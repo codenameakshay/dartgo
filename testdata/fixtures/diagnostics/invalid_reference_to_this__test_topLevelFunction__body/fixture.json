@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleThisExpression",
+   "expected": "ThisExpression\n  thisKeyword: this\n  staticType: InvalidType\n"
+  }
+ ]
 }

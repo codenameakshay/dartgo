@@ -29,6 +29,10 @@ func TestPortedLintDiagnostics(t *testing.T) {
 	const review = "../../testdata/lint"
 	selected := map[string]string{}
 	for _, name := range strings.Fields(lintTestFile(t, review+"/sdk-cases.txt")) {
+		// The 3.14 suite split and renamed the dot-shorthand cases.
+		if name == "exhaustive_cases__test_dotShorthands_enumLike" {
+			name = "exhaustive_cases__test_class_enumLike_dotShorthand_missingCase"
+		}
 		rule, _, _ := strings.Cut(name, "__")
 		selected[rule] = filepath.Join(fixtures, name)
 	}

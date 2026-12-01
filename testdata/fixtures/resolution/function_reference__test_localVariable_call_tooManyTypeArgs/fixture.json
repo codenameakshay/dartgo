@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('fn.call<int>;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: fn\n      element: fn@55\n      staticType: void Function(int)\n    period: .\n    identifier: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function(int)\n    element: <null>\n    staticType: void Function(int)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n"
+   "query": "result.findNode.functionInstantiation('fn.call<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: fn\n      resolution: VariableReadResolution\n        element: fn@55\n        type: void Function(int)\n      staticType: void Function(int)\n    operator: .\n    name: call\n    resolution: FunctionCallTearOffResolution\n      type: void Function(int)\n      associatedFunctionType: void Function(int)\n    staticType: void Function(int)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: fn\n      element: fn@55\n      staticType: void Function(int)\n    period: .\n    identifier: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function(int)\n    element: <null>\n    staticType: void Function(int)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n"
   }
  ]
 }

@@ -8,10 +8,10 @@ import (
 
 type CommentReferenceResolver interface {
 	Resolve(commentReference CommentReference)
-	_resolvePrefixedIdentifierReference(expression PrefixedIdentifierImpl, hasNewKeyword bool)
-	_resolvePropertyAccessReference(expression PropertyAccessImpl, hasNewKeyword bool)
+	_resolvePrefixedIdentifierReference(expression PrefixedIdentifierImpl)
+	_resolvePropertyAccessReference(expression PropertyAccessImpl)
 	_resolveSimpleIdentifier(identifier ASTSimpleIdentifierImpl) Element
-	_resolveSimpleIdentifierReference(expression ASTSimpleIdentifierImpl, hasNewKeyword bool)
+	_resolveSimpleIdentifierReference(expression ASTSimpleIdentifierImpl)
 	_typeProvider() TypeProviderImpl
 	_resolver() ResolverVisitor
 	_typePropertyResolver() TypePropertyResolver
@@ -58,16 +58,16 @@ func (this *commentReferenceResolverObj) Resolve(commentReference CommentReferen
 		}()
 		var expression CommentReferableExpression = commentReference.Expression()
 		if rtIs[ASTSimpleIdentifierImpl](expression) {
-			this.self._resolveSimpleIdentifierReference(expression.(ASTSimpleIdentifierImpl), commentReference.NewKeyword() != nil)
+			this.self._resolveSimpleIdentifierReference(expression.(ASTSimpleIdentifierImpl))
 		} else if rtIs[PrefixedIdentifierImpl](expression) {
-			this.self._resolvePrefixedIdentifierReference(expression.(PrefixedIdentifierImpl), commentReference.NewKeyword() != nil)
+			this.self._resolvePrefixedIdentifierReference(expression.(PrefixedIdentifierImpl))
 		} else if rtIs[PropertyAccessImpl](expression) {
-			this.self._resolvePropertyAccessReference(expression.(PropertyAccessImpl), commentReference.NewKeyword() != nil)
+			this.self._resolvePropertyAccessReference(expression.(PropertyAccessImpl))
 		}
 	}()
 }
 
-func (this *commentReferenceResolverObj) _resolvePrefixedIdentifierReference(expression PrefixedIdentifierImpl, hasNewKeyword bool) {
+func (this *commentReferenceResolverObj) _resolvePrefixedIdentifierReference(expression PrefixedIdentifierImpl) {
 	var prefix ASTSimpleIdentifierImpl = expression.Prefix()
 	var prefixElement Element = this.self._resolveSimpleIdentifier(prefix)
 	prefix.SetElement(prefixElement)
@@ -90,54 +90,12 @@ func (this *commentReferenceResolverObj) _resolvePrefixedIdentifierReference(exp
 		name.SetElement(element)
 		return
 	}
-	if !hasNewKeyword {
-		if rtIs[InterfaceElement](prefixElement) {
-			name.SetElement(func() ExecutableElement {
-				if _v38 := func() ExecutableElement {
-					if _v39 := func() ExecutableElement {
-						if _v40 := func() ExecutableElement {
-							if _v41 := this.f__resolver.Inheritance().GetMember(prefixElement.(InterfaceElement), NewName(rtPtr(prefixElement.(InterfaceElement).Library().Uri()), name.Name()), false, -1, false); _v41 != nil {
-								return _v41
-							}
-							return prefixElement.(InterfaceElement).GetMethod(name.Name())
-						}(); _v40 != nil {
-							return _v40
-						}
-						return prefixElement.(InterfaceElement).GetGetter(name.Name())
-					}(); _v39 != nil {
-						return _v39
-					}
-					return prefixElement.(InterfaceElement).GetSetter(name.Name())
-				}(); _v38 != nil {
-					return _v38
-				}
-				return prefixElement.(InterfaceElement).GetNamedConstructor(name.Name())
-			}())
-		} else if rtIs[ExtensionElement](prefixElement) {
-			name.SetElement(func() ExecutableElement {
-				if _v42 := func() ExecutableElement {
-					if _v43 := prefixElement.(ExtensionElement).GetMethod(name.Name()); _v43 != nil {
-						return _v43
-					}
-					return prefixElement.(ExtensionElement).GetGetter(name.Name())
-				}(); _v42 != nil {
-					return _v42
-				}
-				return prefixElement.(ExtensionElement).GetSetter(name.Name())
-			}())
-		} else {
-		}
-	} else if rtIs[InterfaceElement](prefixElement) {
-		var constructor ConstructorElement = prefixElement.(InterfaceElement).GetNamedConstructor(name.Name())
-		if constructor == nil {
-		} else {
-			name.SetElement(constructor)
-		}
-	} else {
+	if container, ok := prefixElement.(InstanceElement); ok {
+		name.SetElement(this.resolveInstanceMember(container, name.Name(), true))
 	}
 }
 
-func (this *commentReferenceResolverObj) _resolvePropertyAccessReference(expression PropertyAccessImpl, hasNewKeyword bool) {
+func (this *commentReferenceResolverObj) _resolvePropertyAccessReference(expression PropertyAccessImpl) {
 	var target ASTExpressionImpl = rtAsNil[ASTExpressionImpl](expression.Target())
 	if !(rtIs[PrefixedIdentifierImpl](target)) {
 		return
@@ -162,35 +120,8 @@ func (this *commentReferenceResolverObj) _resolvePropertyAccessReference(express
 	if rtIs[TypeAliasElement](element) {
 		element = element.(TypeAliasElement).AliasedType().Element()
 	}
-	if rtIs[InterfaceElement](element) {
-		propertyName.SetElement(func() ExecutableElement {
-			if _v45 := func() ExecutableElement {
-				if _v46 := func() ExecutableElement {
-					if _v47 := element.(InterfaceElement).GetMethod(propertyName.Name()); _v47 != nil {
-						return _v47
-					}
-					return element.(InterfaceElement).GetGetter(propertyName.Name())
-				}(); _v46 != nil {
-					return _v46
-				}
-				return element.(InterfaceElement).GetSetter(propertyName.Name())
-			}(); _v45 != nil {
-				return _v45
-			}
-			return element.(InterfaceElement).GetNamedConstructor(propertyName.Name())
-		}())
-	} else if rtIs[ExtensionElement](element) {
-		propertyName.SetElement(func() ExecutableElement {
-			if _v48 := func() ExecutableElement {
-				if _v49 := element.(ExtensionElement).GetMethod(propertyName.Name()); _v49 != nil {
-					return _v49
-				}
-				return element.(ExtensionElement).GetGetter(propertyName.Name())
-			}(); _v48 != nil {
-				return _v48
-			}
-			return element.(ExtensionElement).GetSetter(propertyName.Name())
-		}())
+	if container, ok := element.(InstanceElement); ok {
+		propertyName.SetElement(this.resolveInstanceMember(container, propertyName.Name(), true))
 	}
 }
 
@@ -202,11 +133,20 @@ func (this *commentReferenceResolverObj) _resolveSimpleIdentifier(identifier AST
 		}
 		return lookupResult.Setter()
 	}()
+	// V1's instance scope can still return inherited members. V2 resolves
+	// these through the receiver, after checking the container's declarations.
+	if enclosing := this.f__resolver.EnclosingClass(); enclosing != nil {
+		if member, ok := element.(ExecutableElement); ok {
+			if _, instanceMember := member.EnclosingElement().(InstanceElement); instanceMember && member.EnclosingElement() != enclosing {
+				element = nil
+			}
+		}
+	}
 	if rtIs[PrefixElementImpl](element) {
-		element.(PrefixElementImpl).Scope().(PrefixScope).NotifyPrefixUsedInCommentReference()
+		element.(PrefixElementImpl).Scope().(PrefixScope).NotifyPrefixUsedWithoutName()
 	}
 	if element == nil {
-		var enclosingType InterfaceTypeImpl
+		var enclosingType TypeImpl
 		var enclosingClass InterfaceElementImpl = this.f__resolver.EnclosingClass()
 		if enclosingClass != nil {
 			enclosingType = enclosingClass.ThisType().(InterfaceTypeImpl)
@@ -216,15 +156,14 @@ func (this *commentReferenceResolverObj) _resolveSimpleIdentifier(identifier AST
 				return nil
 			}
 			var extendedType TypeImpl = this.self._typeSystem().ResolveToBound(enclosingExtension.ExtendedType().(TypeImpl)).(TypeImpl)
-			if rtIs[InterfaceTypeImpl](extendedType) {
-				enclosingType = extendedType.(InterfaceTypeImpl)
-			} else if rtIs[FunctionType](extendedType) {
-				enclosingType = this.f__typeProvider.FunctionType().(InterfaceTypeImpl)
-			} else {
-				return nil
+			enclosingType = extendedType
+		}
+		if interfaceType, ok := enclosingType.(InterfaceTypeImpl); ok {
+			if member := this.resolveInstanceMember(interfaceType.Element().(InstanceElement), identifier.Name(), false); member != nil {
+				return member
 			}
 		}
-		var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, true, identifier.Name(), identifier, nil, identifier, nil, enclosingType)
+		var result ExtensionResolutionResult = this.f__resolver.ExtensionResolver().FindExtension(enclosingType, identifier, NewName(rtPtr(this.f__resolver.DefiningLibrary().Uri()), identifier.Name()))
 		element = func() InternalExecutableElement {
 			if _v51 := result.Getter2(); _v51 != nil {
 				return _v51
@@ -235,20 +174,37 @@ func (this *commentReferenceResolverObj) _resolveSimpleIdentifier(identifier AST
 	return element
 }
 
-func (this *commentReferenceResolverObj) _resolveSimpleIdentifierReference(expression ASTSimpleIdentifierImpl, hasNewKeyword bool) {
+func (this *commentReferenceResolverObj) _resolveSimpleIdentifierReference(expression ASTSimpleIdentifierImpl) {
 	var element Element = this.self._resolveSimpleIdentifier(expression)
 	if element == nil {
 		return
 	}
 	expression.SetElement(element)
-	if hasNewKeyword {
-		if rtIs[InterfaceElement](element) {
-			var constructor ConstructorElement = element.(InterfaceElement).UnnamedConstructor()
-			if constructor == nil {
-			} else {
-				expression.SetElement(constructor)
-			}
-		} else {
-		}
+}
+
+// Declared members (including constructors in qualified references) take
+// precedence over inherited getters. A setter is looked up separately.
+func (this *commentReferenceResolverObj) resolveInstanceMember(container InstanceElement, name string, allowConstructors bool) Element {
+	if method := container.GetMethod(name); method != nil {
+		return method
 	}
+	if getter := container.GetGetter(name); getter != nil {
+		return getter
+	}
+	if setter := container.GetSetter(name); setter != nil {
+		return setter
+	}
+	if element, ok := container.(InterfaceElement); ok {
+		if allowConstructors {
+			if constructor := element.GetNamedConstructor(name); constructor != nil {
+				return constructor
+			}
+		}
+		memberName := NewName(rtPtr(element.Library().Uri()), name)
+		if member := this.f__resolver.Inheritance().GetMember(element, memberName, false, -1, false); member != nil {
+			return member
+		}
+		return this.f__resolver.Inheritance().GetMember(element, memberName.ForSetter(), false, -1, false)
+	}
+	return nil
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.configuration('if (')",
-   "expected": "Configuration\n  ifKeyword: if\n  leftParenthesis: (\n  name: DottedName\n    tokens\n      x\n  rightParenthesis: )\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: null\n    stringValue: null\n  resolvedUri: DirectiveUri\n"
+   "expected": "Configuration\n  ifKeyword: if\n  leftParenthesis: (\n  name: DottedName\n    tokens\n      x\n  rightParenthesis: )\n  uri: StringInterpolation\n    elements\n      InterpolationString\n        contents: '\n      InterpolationExpression\n        leftBracket: ${\n        expression2: SimpleStringLiteral\n          literal: 'foo'\n        rightBracket: }\n      InterpolationString\n        contents: .dart'\n    staticType: null\n    stringValue: null\n  resolvedUri: DirectiveUri\n"
   }
  ]
 }

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_prefixed_name_test.dart",
+ "class": "UndefinedPrefixedNameTest",
+ "test": "test_annotation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 10,
+     "code": "diag.undefinedPrefixedName",
+     "message": "The name 'unresolved' is being referenced through the prefix 'p', but it isn't defined in any of the libraries imported using that prefix."
+    }
+   ]
+  }
+ }
+}

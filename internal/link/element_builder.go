@@ -215,6 +215,11 @@ func (this *elementBuilderObj) _buildTopFragments(topFragments map[LibraryFragme
 	var lastFragments map[string]FragmentImpl = map[string]FragmentImpl{}
 	for _, libraryFragment := range orderedLibraryFragments(this.self.LibraryElement(), topFragments) {
 		for _, fragment := range topFragments[libraryFragment] {
+			if extension, ok := fragment.(ExtensionFragmentImpl); ok && extension.IsAugmentation() && extension.Name() == nil {
+				this.self._handleExtensionFragment(libraryFragment, nil, extension)
+				continue
+			}
+
 			var lastFragment FragmentImpl = lastFragments[nameKey(fragment.Name())]
 			switch tsv := any(fragment).(type) {
 			case ClassFragmentImpl:
@@ -1828,7 +1833,7 @@ func (this *fragmentBuilderObj) VisitPrimaryConstructorDeclaration(node PrimaryC
 	fragment.SetIsOriginDeclaration(true)
 	fragment.SetIsConst(node.ConstKeyword() != nil || rtIs[EnumDeclarationImpl](parent))
 	fragment.SetIsPrimary(true)
-	fragment.SetIsComplete(true)
+	fragment.SetIsComplete(node.IsComplete())
 	fragment.SetTypeName(rtPtr(node.TypeName().Lexeme()))
 	node.SetDeclaredFragment(fragment)
 	this.self._linker().SetFragmentNode(fragment, node)

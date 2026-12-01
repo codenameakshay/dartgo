@@ -601,6 +601,12 @@ func (this *_element2WriterObj) _writeConstructorFragment(f ConstructorFragment)
 				this.f__sink.WritelnWithIndent("thisKeywordOffset: " + strconv.Itoa(thisKeywordOffset))
 			}
 		}
+		if r := f.(ConstructorFragmentImpl).PrimaryHeaderCodeRange(); r != nil {
+			this.f__sink.WritelnWithIndent("primaryHeaderCodeRange: " + strconv.Itoa(r.Offset()) + " + " + strconv.Itoa(r.Length()))
+		}
+		if r := f.(ConstructorFragmentImpl).PrimaryBodyCodeRange(); r != nil {
+			this.f__sink.WritelnWithIndent("primaryBodyCodeRange: " + strconv.Itoa(r.Offset()) + " + " + strconv.Itoa(r.Length()))
+		}
 		this.self._writeFragmentList("formalParameters", f.(ConstructorFragmentImpl), rtConvSlice[any, FormalParameterFragmentImpl](rtConvSlice[FormalParameterFragmentImpl, FormalParameterFragment](f.(ConstructorFragmentImpl).FormalParameters())), func() func(any) {
 			_f := this.self._writeFormalParameterFragment
 			return func(_a0 any) { _f(_a0.(FormalParameterFragment)) }
@@ -1611,7 +1617,7 @@ func (this *_element2WriterObj) _writeTypeParameterFragment(f TypeParameterFragm
 
 func (this *_element2WriterObj) _writeVariableElementConstantInitializer(e VariableElementImpl) {
 	{
-		_s34 := e.ConstantInitializer2()
+		_s34 := e.ConstantInitializerData()
 		_ = _s34
 		if _s34 != nil {
 			var initializer ConstantInitializerImpl = _s34

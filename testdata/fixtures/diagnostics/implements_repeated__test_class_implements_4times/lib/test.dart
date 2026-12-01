@@ -1,2 +1,2 @@
-class A {} class C{}
+class A {}
 class B implements A, A, A, A {}

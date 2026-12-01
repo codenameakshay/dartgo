@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 56,
+     "offset": 26,
      "length": 1,
      "code": "diag.missingDefaultValueForParameterPositional",
      "message": "The parameter 'a' can't have a value of 'null' because of its type, but the implicit default value is 'null'."

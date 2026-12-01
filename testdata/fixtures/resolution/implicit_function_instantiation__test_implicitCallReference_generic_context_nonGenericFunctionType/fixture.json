@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationResolutionTest",
+ "test": "test_implicitCallReference_generic_context_nonGenericFunctionType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitFunctionInstantiation",
+   "expected": "ImplicitFunctionInstantiation\n  operand: ImplicitCallTearOff\n    operand: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::c\n        type: C\n      staticType: C\n    element: <testLibrary>::@class::C::@method::call\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: ImplicitCallReference\n  expression: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

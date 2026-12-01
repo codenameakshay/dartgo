@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/record_literal_test.dart",
+ "class": "RecordLiteralResolutionTest",
+ "test": "test_beforeRecords_singleField_noComma",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration",
+   "expected": "VariableDeclaration\n  name: x\n  equals: =\n  initializer2: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: IntegerLiteral\n      literal: 0\n      staticType: int\n    rightParenthesis: )\n    staticType: int\n  declaredFragment: <testLibraryFragment> x@22\n"
+  }
+ ]
+}

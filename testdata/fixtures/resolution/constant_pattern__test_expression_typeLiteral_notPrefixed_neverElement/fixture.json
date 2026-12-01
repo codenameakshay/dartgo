@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ConstantPattern\n  expression: TypeLiteral\n    type: NamedType\n      name: Never\n      element: Never\n      type: Never\n    staticType: Type\n  matchedValueType: Object?\n"
+   "expected": "ConstantPattern\n  expression2: TypeLiteral\n    type: NamedType\n      name: Never\n      element: Never\n      type: Never\n    staticType: Type\n  matchedValueType: Object?\n"
   }
  ]
 }

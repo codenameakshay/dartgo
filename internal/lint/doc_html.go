@@ -18,28 +18,38 @@ var unrecognizedHTML = regexp.MustCompile(`(?s)^</?[a-zA-Z].*?>`)
 func init() {
 	defineNode(codeUnintendedHtmlInDocComment, func(c *context, n *ast.Comment) {
 		for _, token := range n.Tokens() {
-			offset := token.Offset + 3
-			inCode := false
-			for _, block := range n.CodeBlocks() {
-				for _, line := range block.Lines {
-					if line.Offset <= offset && offset <= line.Offset+line.Length {
-						inCode = true
-						break
+			lineOffset := token.Offset
+			for _, s := range strings.Split(token.Lexeme(), "\n") {
+				prefix := len(s) - len(strings.TrimLeft(s, " \t"))
+				if strings.HasPrefix(token.Lexeme(), "///") {
+					prefix += 3
+				} else {
+					prefix++
+				}
+				if prefix < len(s) && s[prefix] == ' ' {
+					prefix++
+				}
+				offset := lineOffset + prefix
+				inCode := false
+				for _, block := range n.CodeBlocks() {
+					for _, line := range block.Lines {
+						if line.Offset <= offset && offset <= line.Offset+line.Length {
+							inCode = true
+						}
 					}
 				}
-			}
-			if inCode {
-				continue
-			}
-			s := token.Lexeme()
-			for i := 0; i < len(s); {
-				consumed, bad := markdownToken(s, i)
-				if bad {
-					start := token.Offset + len(utf16.Encode([]rune(s[:i])))
-					length := len(utf16.Encode([]rune(s[i : i+consumed])))
-					c.reportSpan(codeUnintendedHtmlInDocComment, start, start+length)
+				if !inCode && strings.Contains(s, "<") {
+					for i := 0; i < len(s); {
+						consumed, bad := markdownToken(s, i)
+						if bad {
+							start := lineOffset + len(utf16.Encode([]rune(s[:i])))
+							length := len(utf16.Encode([]rune(s[i : i+consumed])))
+							c.reportSpan(codeUnintendedHtmlInDocComment, start, start+length)
+						}
+						i += consumed
+					}
 				}
-				i += consumed
+				lineOffset += len(utf16.Encode([]rune(s))) + 1
 			}
 		}
 	})

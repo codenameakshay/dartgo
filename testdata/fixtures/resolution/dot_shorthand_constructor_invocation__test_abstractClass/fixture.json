@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: Foo<dynamic>\n    lookupType: Foo<dynamic>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::Foo::@constructor::new\n    substitution: {T: dynamic}\n  staticType: Foo<dynamic>\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: new\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::Foo::@constructor::new\n      substitution: {T: dynamic}\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: Foo<dynamic>\n"
+  }
+ ]
 }

@@ -685,7 +685,7 @@ func (this *Parser) ParseClassOrMixinOrExtensionOrEnumMemberImpl(token *scanner.
 				if lateToken != nil {
 					this.ReportRecoverableErrorWithToken(lateToken, diag.ExtraneousModifier)
 				}
-				token = this.ParsePrimaryConstructorBody(next)
+				token = this.ParsePrimaryConstructorBody(next, augmentToken)
 				this.Listener.EndMember()
 				return token
 			}
@@ -973,32 +973,6 @@ func (this *Parser) ParseMethod(beforeStart *scanner.Token, abstractToken *scann
 		}
 		if varFinalOrConst != nil {
 			this.ReportRecoverableError(varFinalOrConst, diag.ConstMethod)
-		}
-		switch kind {
-		case DeclarationKindClass, DeclarationKindMixin, DeclarationKindEnum:
-			break
-		case DeclarationKindExtension:
-			if bodyStart.IsA(scanner.TokenTypeSemicolon) && externalToken == nil {
-				this.ReportRecoverableError(func() *scanner.Token {
-					if isOperator {
-						return nonNull(name.Next)
-					}
-					return name
-				}(), diag.ExtensionDeclaresAbstractMember)
-			}
-			break
-		case DeclarationKindExtensionType:
-			if bodyStart.IsA(scanner.TokenTypeSemicolon) && externalToken == nil {
-				this.ReportRecoverableError(func() *scanner.Token {
-					if isOperator {
-						return nonNull(name.Next)
-					}
-					return name
-				}(), diag.ExtensionTypeDeclaresAbstractMember)
-			}
-			break
-		case DeclarationKindTopLevel:
-			panic("Internal error: TopLevel method.")
 		}
 		this.Listener.EndMethod(kind, getOrSet, nonNull(beforeStart.Next), nonNull(beforeParam.Next), func() *scanner.Token {
 			if _t := beforeInitializers; _t != nil {

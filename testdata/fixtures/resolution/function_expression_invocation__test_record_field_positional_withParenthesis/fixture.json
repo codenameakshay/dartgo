@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_record_field_positional_withParenthesis",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('(0)')",
-   "expected": "FunctionExpressionInvocation\n  function: ParenthesizedExpression\n    leftParenthesis: (\n    expression: PropertyAccess\n      target: SimpleIdentifier\n        token: r\n        element: <testLibrary>::@function::f::@formalParameter::r\n        staticType: (void Function(int),)\n      operator: .\n      propertyName: SimpleIdentifier\n        token: $1\n        element: <null>\n        staticType: void Function(int)\n      staticType: void Function(int)\n    rightParenthesis: )\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+   "query": "result.findNode.callInvocation('(0)')",
+   "expected": "CallInvocation\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: ReceiverPropertyExtraction\n      receiver: UnqualifiedNameExpression\n        name: r\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::r\n          type: (void Function(int),)\n        staticType: (void Function(int),)\n      operator: .\n      name: $1\n      resolution: RecordFieldReadResolution\n        type: void Function(int)\n      staticType: void Function(int)\n    rightParenthesis: )\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function(int)\n    type: void\n  staticType: void\nV1: FunctionExpressionInvocation\n  function: ParenthesizedExpression\n    leftParenthesis: (\n    expression: PropertyAccess\n      target: SimpleIdentifier\n        token: r\n        element: <testLibrary>::@function::f::@formalParameter::r\n        staticType: (void Function(int),)\n      operator: .\n      propertyName: SimpleIdentifier\n        token: $1\n        element: <null>\n        staticType: void Function(int)\n      staticType: void Function(int)\n    rightParenthesis: )\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null-name>@null\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function(int)\n  staticType: void\n"
   }
  ]
 }

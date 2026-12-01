@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern",
-   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression: IntegerLiteral\n      literal: 0\n      staticType: int\n    matchedValueType: dynamic\n"
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression2: IntegerLiteral\n      literal: 0\n      staticType: int\n    matchedValueType: dynamic\n"
   }
  ]
 }

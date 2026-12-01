@@ -1,0 +1,130 @@
+// Copyright (c) 2014, the Dart project authors. Please see the AUTHORS file
+// for details. All rights reserved. Use of this source code is governed by a
+// BSD-style license that can be found in the LICENSE file.
+
+// V1 storage retained where 3.14 replaced it with lazy V2 projections.
+// Field/constructor/child-order schema from analyzer 3.13.7; not compiled.
+class AnnotationImpl {
+  final Token atSign;
+  IdentifierImpl _name;
+  TypeArgumentListImpl? _typeArguments;
+  final Token? period;
+  SimpleIdentifierImpl? _constructorName;
+  ArgumentListImpl? _arguments;
+  Element? _element;
+  ElementAnnotationImpl? elementAnnotation;
+  AnnotationImpl({required this.atSign, required IdentifierImpl name, required TypeArgumentListImpl? typeArguments, required this.period, required SimpleIdentifierImpl? constructorName, required ArgumentListImpl? arguments});
+  ChildEntities get _childEntities => ChildEntities()..addToken('atSign', atSign)..addNode('name', name)..addNode('typeArguments', typeArguments)..addToken('period', period)..addNode('constructorName', constructorName)..addNode('arguments', arguments);
+}
+class BinaryExpressionImpl {
+  ExpressionImpl _leftOperand;
+  final Token operator;
+  ExpressionImpl _rightOperand;
+  MethodElement? element;
+  FunctionTypeImpl? staticInvokeType;
+  BinaryExpressionImpl({required ExpressionImpl leftOperand, required this.operator, required ExpressionImpl rightOperand});
+  ChildEntities get _childEntities => ChildEntities()..addNode('leftOperand', leftOperand)..addToken('operator', operator)..addNode('rightOperand', rightOperand);
+}
+class CommentReferenceImpl {
+  final Token? newKeyword;
+  CommentReferableExpressionImpl _expression;
+  final bool isSynthetic;
+  CommentReferenceImpl({required this.newKeyword, required CommentReferableExpressionImpl expression, required this.isSynthetic});
+  ChildEntities get _childEntities => ChildEntities()..addToken('newKeyword', newKeyword)..addNode('expression', expression);
+}
+class ConstructorDeclarationImpl {
+  final Token? augmentKeyword;
+  final Token? externalKeyword;
+  Token? constKeyword;
+  final Token? factoryKeyword;
+  final Token? newKeyword;
+  SimpleIdentifierImpl? _typeName;
+  final Token? period;
+  final Token? name;
+  FormalParameterListImpl _parameters;
+  Token? separator;
+  final NodeListImpl<ConstructorInitializerImpl> initializers;
+  ConstructorNameImpl? _redirectedConstructor;
+  FunctionBodyImpl _body;
+  ConstructorFragmentImpl? declaredFragment;
+  Scope? formalParameterInitializerScope;
+  List<FieldElement>? notInitializedFields;
+  ConstructorDeclarationImpl({required super.comment, required super.metadata, required this.augmentKeyword, required this.externalKeyword, required this.constKeyword, required this.factoryKeyword, required this.newKeyword, required SimpleIdentifierImpl? typeName, required this.period, required this.name, required FormalParameterListImpl parameters, required this.separator, required List<ConstructorInitializerImpl> initializers, required ConstructorNameImpl? redirectedConstructor, required FunctionBodyImpl body});
+  ChildEntities get _childEntities => super._childEntities..addToken('augmentKeyword', augmentKeyword)..addToken('externalKeyword', externalKeyword)..addToken('constKeyword', constKeyword)..addToken('factoryKeyword', factoryKeyword)..addToken('newKeyword', newKeyword)..addNode('typeName', typeName)..addToken('period', period)..addToken('name', name)..addNode('parameters', parameters)..addToken('separator', separator)..addNodeList('initializers', initializers)..addNode('redirectedConstructor', redirectedConstructor)..addNode('body', body);
+}
+class ConstructorNameImpl {
+  NamedTypeImpl _type;
+  Token? period;
+  SimpleIdentifierImpl? _name;
+  InternalConstructorElement? element;
+  ConstructorNameImpl({required NamedTypeImpl type, required this.period, required SimpleIdentifierImpl? name});
+  ChildEntities get _childEntities => ChildEntities()..addNode('type', type)..addToken('period', period)..addNode('name', name);
+}
+class FormalParameterListImpl {
+  final Token leftParenthesis;
+  final NodeListImpl<FormalParameterImpl> parameters;
+  final Token? leftDelimiter;
+  final Token? rightDelimiter;
+  final Token rightParenthesis;
+  FormalParameterListImpl({required this.leftParenthesis, required List<FormalParameterImpl> parameters, required this.leftDelimiter, required this.rightDelimiter, required this.rightParenthesis});
+  ChildEntities get _childEntities {var result = ChildEntities()..addToken('leftParenthesis', leftParenthesis); bool leftDelimiterNeeded = leftDelimiter != null; int length = parameters.length; for (int i = 0; i < length; i++) {FormalParameter parameter = parameters[i]; if (leftDelimiterNeeded && leftDelimiter!.offset < parameter.offset) {result.addToken('leftDelimiter', leftDelimiter); leftDelimiterNeeded = false;} result.addNode('parameter', parameter);} return result..addToken('rightDelimiter', rightDelimiter)..addToken('rightParenthesis', rightParenthesis);}
+}
+class HideCombinatorImpl {
+  final NodeListImpl<SimpleIdentifierImpl> hiddenNames;
+  HideCombinatorImpl({required super.keyword, required List<SimpleIdentifierImpl> hiddenNames});
+  ChildEntities get _childEntities => ChildEntities()..addToken('keyword', keyword)..addNodeList('hiddenNames', hiddenNames);
+}
+class ImportDirectiveImpl {
+  final Token importKeyword;
+  final Token? deferredKeyword;
+  final Token? asKeyword;
+  SimpleIdentifierImpl? _prefix;
+  LibraryImportImpl? libraryImport;
+  ImportDirectiveImpl({required super.comment, required super.metadata, required this.importKeyword, required super.uri, required super.configurations, required this.deferredKeyword, required this.asKeyword, required SimpleIdentifierImpl? prefix, required super.combinators, required super.semicolon});
+  ChildEntities get _childEntities => super._childEntities..addToken('importKeyword', importKeyword)..addNode('uri', uri)..addNodeList('configurations', configurations)..addToken('deferredKeyword', deferredKeyword)..addToken('asKeyword', asKeyword)..addNode('prefix', prefix)..addNodeList('combinators', combinators)..addToken('semicolon', semicolon);
+}
+class InstanceCreationExpressionImpl {
+  Token? keyword;
+  ConstructorNameImpl _constructorName;
+  TypeArgumentListImpl? _typeArguments;
+  ArgumentListImpl _argumentList;
+  InstanceCreationExpressionImpl({required this.keyword, required ConstructorNameImpl constructorName, required TypeArgumentListImpl? typeArguments, required ArgumentListImpl argumentList});
+  ChildEntities get _childEntities => ChildEntities()..addToken('keyword', keyword)..addNode('constructorName', constructorName)..addNode('typeArguments', typeArguments)..addNode('argumentList', argumentList);
+}
+class PostfixExpressionImpl {
+  ExpressionImpl _operand;
+  final Token operator;
+  MethodElement? element;
+  PostfixExpressionImpl({required ExpressionImpl operand, required this.operator});
+  ChildEntities get _childEntities => ChildEntities()..addNode('operand', operand)..addToken('operator', operator);
+}
+class PrefixExpressionImpl {
+  final Token operator;
+  ExpressionImpl _operand;
+  MethodElement? element;
+  PrefixExpressionImpl({required this.operator, required ExpressionImpl operand});
+  ChildEntities get _childEntities => ChildEntities()..addToken('operator', operator)..addNode('operand', operand);
+}
+class RedirectingConstructorInvocationImpl {
+  final Token thisKeyword;
+  final Token? period;
+  SimpleIdentifierImpl? _constructorName;
+  ArgumentListImpl _argumentList;
+  ConstructorElementImpl? element;
+  RedirectingConstructorInvocationImpl({required this.thisKeyword, required this.period, required SimpleIdentifierImpl? constructorName, required ArgumentListImpl argumentList});
+  ChildEntities get _childEntities => ChildEntities()..addToken('thisKeyword', thisKeyword)..addToken('period', period)..addNode('constructorName', constructorName)..addNode('argumentList', argumentList);
+}
+class ShowCombinatorImpl {
+  final NodeListImpl<SimpleIdentifierImpl> shownNames;
+  ShowCombinatorImpl({required super.keyword, required List<SimpleIdentifierImpl> shownNames});
+  ChildEntities get _childEntities => ChildEntities()..addToken('keyword', keyword)..addNodeList('shownNames', shownNames);
+}
+class SuperConstructorInvocationImpl {
+  final Token superKeyword;
+  final Token? period;
+  SimpleIdentifierImpl? _constructorName;
+  ArgumentListImpl _argumentList;
+  InternalConstructorElement? element;
+  SuperConstructorInvocationImpl({required this.superKeyword, required this.period, required SimpleIdentifierImpl? constructorName, required ArgumentListImpl argumentList});
+  ChildEntities get _childEntities => ChildEntities()..addToken('superKeyword', superKeyword)..addToken('period', period)..addNode('constructorName', constructorName)..addNode('argumentList', argumentList);
+}

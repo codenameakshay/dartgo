@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleForElement",
-   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithExpression\n    leftSeparator: ;\n    rightSeparator: ;\n    updaters\n      SuperExpression\n        superKeyword: super\n        staticType: A\n  rightParenthesis: )\n  body: IntegerLiteral\n    literal: 0\n    staticType: int\n"
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForPartsWithExpression\n    leftSeparator: ;\n    rightSeparator: ;\n    updaters2\n      InvalidSuperExpression\n        superReference: SuperReference\n          superKeyword: super\n        staticType: InvalidType\n    updaters(v1)\n      SuperExpression\n        superKeyword: super\n        staticType: A\n  rightParenthesis: )\n  body2: IntegerLiteral\n    literal: 0\n    staticType: int\n"
   }
  ]
 }

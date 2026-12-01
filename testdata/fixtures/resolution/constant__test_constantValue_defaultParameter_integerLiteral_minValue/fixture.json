@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_constantValue_defaultParameter_integerLiteral_minValue",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "dartObject",
+   "query": "parameter.computeConstantValue()",
+   "expected": "int -9223372036854775808\n"
+  }
+ ]
+}

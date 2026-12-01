@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "NullAssertionExpressionResolutionTest",
  "test": "test_nullCheck_functionExpressionInvocation_rewrite",
  "language": null,
  "experiments": [

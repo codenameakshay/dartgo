@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ambiguous_extension_member_access_test.dart",
+ "class": "AmbiguousExtensionMemberAccessTest",
+ "test": "test_cascadePropertyAssignment_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 165,
+     "length": 3,
+     "code": "diag.ambiguousExtensionMemberAccessTwo",
+     "message": "A member named 'foo' is defined in 'extension E1 on C' and 'extension E2 on C', and neither is more specific."
+    }
+   ]
+  }
+ }
+}

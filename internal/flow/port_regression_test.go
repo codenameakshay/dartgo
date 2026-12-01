@@ -206,3 +206,84 @@ func TestFlowKeepsIdenticalLookingNodesAndVariablesSeparate(t *testing.T) {
 		}
 	}
 }
+
+// 3.14 flow_analysis_test.dart: divergent types followed by common types.
+type diamondOperations struct{ FlowAnalysisTypeOperations }
+
+func (diamondOperations) IsSubtypeOf(left, right SharedTypeView) bool {
+	l := left.Unwrap().(*valueEqualType).name
+	r := right.Unwrap().(*valueEqualType).name
+	return l == r || r == "A" || l == "E" || (l == "D" && (r == "B" || r == "C"))
+}
+
+func TestPromotionChainIntersectionJoin314(t *testing.T) {
+	view := func(name string) SharedTypeView { return NewSharedTypeView(&valueEqualType{name: name}) }
+	chain := func(names string) []SharedTypeView {
+		result := make([]SharedTypeView, 0, len(names))
+		for _, n := range names {
+			result = append(result, view(string(n)))
+		}
+		return result
+	}
+	for _, tc := range []struct{ left, right, legacy, intersection string }{
+		{"ABD", "ACD", "A", "AD"}, {"BDE", "CDE", "", "DE"},
+		{"", "AB", "", ""}, {"AD", "ABD", "AD", "AD"},
+		{"AB", "AB", "AB", "AB"}, {"AB", "AC", "A", "A"},
+	} {
+		for _, enabled := range []bool{false, true} {
+			for _, swapped := range []bool{false, true} {
+				left, right := chain(tc.left), chain(tc.right)
+				if swapped {
+					left, right = right, left
+				}
+				want := tc.legacy
+				if enabled {
+					want = tc.intersection
+				}
+				got := PromotionModel_joinPromotedTypes(left, right, diamondOperations{}, enabled)
+				names := ""
+				for _, typ := range got {
+					names += typ.Unwrap().(*valueEqualType).name
+				}
+				if names != want {
+					t.Fatalf("join(%s,%s), enabled=%v swapped=%v = %s; want %s", tc.left, tc.right, enabled, swapped, names, want)
+				}
+			}
+		}
+	}
+}
+
+func TestAnonymousThisBindingHasIndependentPromotions314(t *testing.T) {
+	assigned := NewAssignedVariables[int, int]()
+	f := NewFlowAnalysis[int, int, int, int](nil, assigned, TypeAnalyzerOptions{ThisPromotionEnabled: true}).(*_flowAnalysisImplObj[int, int, int, int])
+	typ := NewSharedTypeView(&valueEqualType{name: "int"})
+	key := rtLast(f.f__thisPromotionKeys)
+	f.f__current = f.f__current.UpdatePromotionInfo(f, key, NewPromotionModel(true, nil, []SharedTypeView{typ}, NewSsaNode(nil), nil, false))
+	if f.PromotedTypeOfThis() == nil {
+		t.Fatal("outer this should be promoted")
+	}
+	f.ThisBinding_begin(nil)
+	if f.PromotedTypeOfThis() != nil {
+		t.Fatal("anonymous this inherited unrelated outer promotion")
+	}
+	f.ThisBinding_end()
+	if got := f.PromotedTypeOfThis(); got == nil || !got.Equal(typ) {
+		t.Fatal("outer this promotion was not restored")
+	}
+}
+
+func TestStatementCompletionUsesOverallReachability314(t *testing.T) {
+	f := NewFlowAnalysis[int, int, int, int](nil, NewAssignedVariables[int, int](), TypeAnalyzerOptions{})
+	if !f.IsReachable() {
+		t.Fatal("empty statement should complete")
+	}
+	f.HandleExit()
+	if f.IsReachable() {
+		t.Fatal("return/throw statement should not complete")
+	}
+	f.IfStatement_conditionBegin()
+	// A local checkpoint must not resurrect a statement in dead code.
+	if f.IsReachable() {
+		t.Fatal("dead statement became reachable at a checkpoint")
+	}
+}

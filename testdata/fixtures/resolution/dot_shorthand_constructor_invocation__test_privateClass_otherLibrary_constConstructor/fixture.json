@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  constKeyword: const\n  period: .\n  name: named\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: InvalidDotShorthandContextResolution\n    contextType: _Private\n      alias: package:test/a.dart::@typeAlias::Public\n  element: <null>\n  correspondingParameter: <null>\n  staticType: dynamic\nV1: DotShorthandConstructorInvocation\n  constKeyword: const\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <null>\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: <null>\n  staticType: dynamic\n"
+  }
+ ]
 }

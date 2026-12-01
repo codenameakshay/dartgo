@@ -21,7 +21,7 @@
    "lib/test.dart": [
     {
      "offset": 4,
-     "length": 16,
+     "length": 15,
      "code": "diag.docDirectiveMissingOneArgument",
      "message": "The 'canonicalFor' directive is missing a 'element' argument."
     }

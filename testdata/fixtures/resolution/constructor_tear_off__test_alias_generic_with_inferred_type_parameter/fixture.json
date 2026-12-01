@@ -1,0 +1,31 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_tear_off_test.dart",
+ "class": "ConstructorTearOffResolutionTest_TypeArgs",
+ "test": "test_alias_generic_with_inferred_type_parameter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 87,
+     "length": 1,
+     "code": "diag.unusedLocalVariable",
+     "message": "The value of the local variable 'x' isn't used."
+    }
+   ]
+  }
+ }
+}

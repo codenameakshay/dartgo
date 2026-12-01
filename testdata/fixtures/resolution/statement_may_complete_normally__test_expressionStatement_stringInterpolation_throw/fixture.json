@@ -1,0 +1,41 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_expressionStatement_stringInterpolation_throw",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 3,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleExpressionStatement",
+   "expected": "ExpressionStatement\n  expression2: StringInterpolation\n    elements\n      InterpolationString\n        contents: 'a\n      InterpolationExpression\n        leftBracket: ${\n        expression2: ThrowExpression\n          throwKeyword: throw\n          expression2: IntegerLiteral\n            literal: 0\n            staticType: int\n          staticType: Never\n        rightBracket: }\n      InterpolationString\n        contents: b'\n    staticType: String\n    stringValue: null\n  semicolon: ;\n  mayCompleteNormally: false\n"
+  }
+ ]
+}

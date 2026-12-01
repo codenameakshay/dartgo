@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleIndexExpression",
-   "expected": "IndexExpression\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  leftBracket: [\n  index: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightBracket: ]\n  element: <testLibrary>::@class::A::@method::[]\n  staticType: int\n"
+   "query": "result.findNode.singleReceiverIndexExpression",
+   "expected": "ReceiverIndexExpression\n  receiver: ThisExpression\n    thisKeyword: this\n    staticType: A\n  leftBracket: [\n  index: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  rightBracket: ]\n  resolution: MethodIndexReadResolution\n    element: <testLibrary>::@class::A::@method::[]\n    invokeType: int Function(Object)\n    type: int\n  staticType: int\nV1: IndexExpression\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  leftBracket: [\n  index: SuperExpression\n    superKeyword: super\n    staticType: A\n  rightBracket: ]\n  element: <testLibrary>::@class::A::@method::[]\n  staticType: int\n"
   }
  ]
 }

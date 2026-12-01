@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_functionType_genericCall_topLevelInitializer_secondResolution",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascadeMethodInvocation('call<int>(0)')",
+   "expected": "CascadeMethodInvocation\n  name: call\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::id::@formalParameter::value\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  resolution: FunctionCallInvocationResolution\n    invokeType: int Function(int)\n    type: int\n  staticType: int\n  typeArgumentTypes\n    int\nV1: MethodInvocation\n  operator: ..\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: int Function(int)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@function::id::@formalParameter::value\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

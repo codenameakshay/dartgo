@@ -22,7 +22,7 @@
     {
      "offset": 39,
      "length": 3,
-     "code": "diag.undefinedMethod",
+     "code": "diag.undefinedMethodOnTypeLiteral",
      "message": "The method 'foo' isn't defined for the type 'List'."
     }
    ]

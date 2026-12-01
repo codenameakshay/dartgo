@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.implicitCallReference('c1 ?? c2')",
-   "expected": "ImplicitCallReference\n  expression: BinaryExpression\n    leftOperand: SimpleIdentifier\n      token: c1\n      element: <testLibrary>::@function::foo::@formalParameter::c1\n      staticType: C?\n    operator: ??\n    rightOperand: SimpleIdentifier\n      token: c2\n      correspondingParameter: <null>\n      element: <testLibrary>::@function::foo::@formalParameter::c2\n      staticType: C\n    element: <null>\n    staticInvokeType: null\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function(int)\n"
+   "query": "result.findNode.implicitCallTearOff('c1 ?? c2')",
+   "expected": "ImplicitCallTearOff\n  operand: IfNull\n    leftOperand: UnqualifiedNameExpression\n      name: c1\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::foo::@formalParameter::c1\n        type: C?\n      staticType: C?\n    operator: ??\n    rightOperand: UnqualifiedNameExpression\n      name: c2\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::foo::@formalParameter::c2\n        type: C\n      staticType: C\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function(int)\nV1: ImplicitCallReference\n  expression: BinaryExpression\n    leftOperand: SimpleIdentifier\n      token: c1\n      element: <testLibrary>::@function::foo::@formalParameter::c1\n      staticType: C?\n    operator: ??\n    rightOperand: SimpleIdentifier\n      token: c2\n      correspondingParameter: <null>\n      element: <testLibrary>::@function::foo::@formalParameter::c2\n      staticType: C\n    element: <null>\n    staticInvokeType: null\n    staticType: C\n  element: <testLibrary>::@class::C::@method::call\n  staticType: void Function(int)\n"
   }
  ]
 }

@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/unqualified_name_assignment_target_test.dart",
+ "class": "UnqualifiedNameAssignmentTargetResolutionTest",
+ "test": "test_ifNull_topLevelGetterSetter_ambiguous_differentLibraries",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 82,
+     "length": 3,
+     "code": "diag.ambiguousImport",
+     "message": "The setter 'foo' is defined in the libraries 'package:test/c.dart' and 'package:test/d.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('foo ??= 1')",
+   "expected": "IfNullAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/a.dart::@getter::foo\n        package:test/b.dart::@getter::foo\n    write: InvalidNamedWriteResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/c.dart::@setter::foo\n        package:test/d.dart::@setter::foo\n  operator: ??=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  staticType: InvalidType\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: multiplyDefinedElement\n    package:test/a.dart::@getter::foo\n    package:test/b.dart::@getter::foo\n  readType: InvalidType\n  writeElement: multiplyDefinedElement\n    package:test/c.dart::@setter::foo\n    package:test/d.dart::@setter::foo\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternAssignment",
-   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: x\n      element: <testLibrary>::@class::A::@getter::x\n      matchedValueType: InvalidType\n    rightParenthesis: )\n    matchedValueType: InvalidType\n  equals: =\n  expression: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n  staticType: int\n"
+   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: x\n      element: <testLibrary>::@class::A::@getter::x\n      matchedValueType: InvalidType\n    rightParenthesis: )\n    matchedValueType: InvalidType\n  equals: =\n  expression2: IntegerLiteral\n    literal: 0\n    staticType: int\n  patternTypeSchema: _\n  staticType: int\n"
   }
  ]
 }

@@ -3,7 +3,7 @@
 package features
 
 // CurrentVersion is the language version of the SDK the tables come from.
-var CurrentVersion = Version{Major: 3, Minor: 13}
+var CurrentVersion = Version{Major: 3, Minor: 14}
 
 var Features = []*Feature{
 	{Index: 0, EnableString: "anonymous-methods", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
@@ -36,69 +36,75 @@ var Features = []*Feature{
 	{Index: 27, EnableString: "patterns", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 0}},
 	{Index: 28, EnableString: "primary-constructors", ExperimentalReleaseVersion: &Version{Major: 3, Minor: 12}, ReleaseVersion: &Version{Major: 3, Minor: 13}},
 	{Index: 29, EnableString: "private-named-parameters", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 12}},
-	{Index: 30, EnableString: "record-use", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 13}},
-	{Index: 31, EnableString: "records", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 0}},
-	{Index: 32, EnableString: "sealed-class", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 0}},
-	{Index: 33, EnableString: "set-literals", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 0}},
-	{Index: 34, EnableString: "sound-flow-analysis", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 9}},
-	{Index: 35, EnableString: "spread-collections", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 0}},
-	{Index: 36, EnableString: "static-extensions", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
-	{Index: 37, EnableString: "super-parameters", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 17}},
-	{Index: 38, EnableString: "test-experiment", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
-	{Index: 39, EnableString: "this-promotion", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
-	{Index: 40, EnableString: "triple-shift", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 14}},
-	{Index: 41, EnableString: "unnamed-libraries", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 19}},
-	{Index: 42, EnableString: "unquoted-imports", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
-	{Index: 43, EnableString: "variance", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
-	{Index: 44, EnableString: "wildcard-variables", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 7}},
+	{Index: 30, EnableString: "promotion-chain-intersection-join", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 31, EnableString: "receiver-type-inference", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 32, EnableString: "record-use", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 13}},
+	{Index: 33, EnableString: "records", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 0}},
+	{Index: 34, EnableString: "sealed-class", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 0}},
+	{Index: 35, EnableString: "set-literals", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 0}},
+	{Index: 36, EnableString: "single-combinators", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 37, EnableString: "sound-flow-analysis", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 9}},
+	{Index: 38, EnableString: "spread-collections", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 0}},
+	{Index: 39, EnableString: "static-extensions", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 40, EnableString: "super-parameters", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 17}},
+	{Index: 41, EnableString: "test-experiment", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 42, EnableString: "this-promotion", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 43, EnableString: "triple-shift", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 14}},
+	{Index: 44, EnableString: "unnamed-libraries", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 2, Minor: 19}},
+	{Index: 45, EnableString: "unquoted-imports", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 46, EnableString: "variance", ExperimentalReleaseVersion: nil, ReleaseVersion: nil},
+	{Index: 47, EnableString: "wildcard-variables", ExperimentalReleaseVersion: nil, ReleaseVersion: &Version{Major: 3, Minor: 7}},
 }
 
 var (
-	FeatureAnonymous_methods        = Features[0]
-	FeatureAugmentations            = Features[1]
-	FeatureClass_modifiers          = Features[2]
-	FeatureConst_functions          = Features[3]
-	FeatureConstant_update_2018     = Features[4]
-	FeatureConstructor_tearoffs     = Features[5]
-	FeatureControl_flow_collections = Features[6]
-	FeatureData_assets              = Features[7]
-	FeatureDigit_separators         = Features[8]
-	FeatureDot_shorthands           = Features[9]
-	FeatureEnhanced_enums           = Features[10]
-	FeatureEnhanced_parts           = Features[11]
-	FeatureExtension_methods        = Features[12]
-	FeatureGeneric_metadata         = Features[13]
-	FeatureGetter_setter_error      = Features[14]
-	FeatureInference_update_1       = Features[15]
-	FeatureInference_update_2       = Features[16]
-	FeatureInference_update_3       = Features[17]
-	FeatureInference_update_4       = Features[18]
-	FeatureInference_using_bounds   = Features[19]
-	FeatureInline_class             = Features[20]
-	FeatureMacros                   = Features[21]
-	FeatureNamed_arguments_anywhere = Features[22]
-	FeatureNative_assets            = Features[23]
-	FeatureNon_nullable             = Features[24]
-	FeatureNonfunction_type_aliases = Features[25]
-	FeatureNull_aware_elements      = Features[26]
-	FeaturePatterns                 = Features[27]
-	FeaturePrimary_constructors     = Features[28]
-	FeaturePrivate_named_parameters = Features[29]
-	FeatureRecord_use               = Features[30]
-	FeatureRecords                  = Features[31]
-	FeatureSealed_class             = Features[32]
-	FeatureSet_literals             = Features[33]
-	FeatureSound_flow_analysis      = Features[34]
-	FeatureSpread_collections       = Features[35]
-	FeatureStatic_extensions        = Features[36]
-	FeatureSuper_parameters         = Features[37]
-	FeatureTest_experiment          = Features[38]
-	FeatureThis_promotion           = Features[39]
-	FeatureTriple_shift             = Features[40]
-	FeatureUnnamed_libraries        = Features[41]
-	FeatureUnquoted_imports         = Features[42]
-	FeatureVariance                 = Features[43]
-	FeatureWildcard_variables       = Features[44]
+	FeatureAnonymous_methods                 = Features[0]
+	FeatureAugmentations                     = Features[1]
+	FeatureClass_modifiers                   = Features[2]
+	FeatureConst_functions                   = Features[3]
+	FeatureConstant_update_2018              = Features[4]
+	FeatureConstructor_tearoffs              = Features[5]
+	FeatureControl_flow_collections          = Features[6]
+	FeatureData_assets                       = Features[7]
+	FeatureDigit_separators                  = Features[8]
+	FeatureDot_shorthands                    = Features[9]
+	FeatureEnhanced_enums                    = Features[10]
+	FeatureEnhanced_parts                    = Features[11]
+	FeatureExtension_methods                 = Features[12]
+	FeatureGeneric_metadata                  = Features[13]
+	FeatureGetter_setter_error               = Features[14]
+	FeatureInference_update_1                = Features[15]
+	FeatureInference_update_2                = Features[16]
+	FeatureInference_update_3                = Features[17]
+	FeatureInference_update_4                = Features[18]
+	FeatureInference_using_bounds            = Features[19]
+	FeatureInline_class                      = Features[20]
+	FeatureMacros                            = Features[21]
+	FeatureNamed_arguments_anywhere          = Features[22]
+	FeatureNative_assets                     = Features[23]
+	FeatureNon_nullable                      = Features[24]
+	FeatureNonfunction_type_aliases          = Features[25]
+	FeatureNull_aware_elements               = Features[26]
+	FeaturePatterns                          = Features[27]
+	FeaturePrimary_constructors              = Features[28]
+	FeaturePrivate_named_parameters          = Features[29]
+	FeaturePromotion_chain_intersection_join = Features[30]
+	FeatureReceiver_type_inference           = Features[31]
+	FeatureRecord_use                        = Features[32]
+	FeatureRecords                           = Features[33]
+	FeatureSealed_class                      = Features[34]
+	FeatureSet_literals                      = Features[35]
+	FeatureSingle_combinators                = Features[36]
+	FeatureSound_flow_analysis               = Features[37]
+	FeatureSpread_collections                = Features[38]
+	FeatureStatic_extensions                 = Features[39]
+	FeatureSuper_parameters                  = Features[40]
+	FeatureTest_experiment                   = Features[41]
+	FeatureThis_promotion                    = Features[42]
+	FeatureTriple_shift                      = Features[43]
+	FeatureUnnamed_libraries                 = Features[44]
+	FeatureUnquoted_imports                  = Features[45]
+	FeatureVariance                          = Features[46]
+	FeatureWildcard_variables                = Features[47]
 )
 
 var (

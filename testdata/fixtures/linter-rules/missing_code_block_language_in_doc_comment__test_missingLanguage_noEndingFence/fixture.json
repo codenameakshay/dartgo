@@ -20,8 +20,8 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 3,
-     "length": 4,
+     "offset": 4,
+     "length": 3,
      "code": "lint.missing_code_block_language_in_doc_comment"
     }
    ]

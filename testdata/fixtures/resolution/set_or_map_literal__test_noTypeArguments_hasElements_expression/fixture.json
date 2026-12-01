@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSetOrMapLiteral",
-   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    IntegerLiteral\n      literal: 0\n      staticType: int\n  rightBracket: }\n  isMap: false\n  staticType: Set<int>\n"
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements2\n    IntegerLiteral\n      literal: 0\n      staticType: int\n  rightBracket: }\n  isMap: false\n  staticType: Set<int>\n"
   }
  ]
 }

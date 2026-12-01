@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePrefixExpression",
-   "expected": "PrefixExpression\n  operator: -\n  operand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  element: <null>\n  staticType: dynamic\n"
+   "query": "result.findNode.singleUnaryOperatorInvocation",
+   "expected": "UnaryOperatorInvocation\n  operator: -\n  operand: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: dynamic\n    staticType: dynamic\n  unaryOperator: negate\n  element: <null>\n  staticType: dynamic\nV1: PrefixExpression\n  operator: -\n  operand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  element: <null>\n  staticType: dynamic\n"
   }
  ]
 }

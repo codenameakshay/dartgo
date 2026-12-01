@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_super_class_constraint_test.dart",
+ "class": "ImplementsSuperClassConstraintTest",
+ "test": "test_it_beforeAugmentations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 1,
+     "code": "diag.implementsSuperClassConstraint",
+     "message": "'class A' can't be used in both the 'on' and 'implements' clauses."
+    }
+   ]
+  }
+ }
+}

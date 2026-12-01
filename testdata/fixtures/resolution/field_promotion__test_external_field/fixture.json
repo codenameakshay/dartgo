@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefixed('c._field;')",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  period: .\n  identifier: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: int?\n  element: <testLibrary>::@class::C::@getter::_field\n  staticType: int?\n"
+   "query": "result.findNode.receiverPropertyExtraction('c._field;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c\n      type: C\n    staticType: C\n  operator: .\n  name: _field\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::_field\n    invokeType: int? Function()\n    type: int?\n  staticType: int?\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C\n  period: .\n  identifier: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: int?\n  element: <testLibrary>::@class::C::@getter::_field\n  staticType: int?\n"
   }
  ]
 }

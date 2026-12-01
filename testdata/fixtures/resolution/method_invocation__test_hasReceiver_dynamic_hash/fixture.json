@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('hash(')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  operator: .\n  methodName: SimpleIdentifier\n    token: hash\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.receiverMethodInvocation('hash(')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: dynamic\n    staticType: dynamic\n  operator: .\n  name: hash\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  resolution: DynamicInvocationResolution\n    type: dynamic\n  staticType: dynamic\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  operator: .\n  methodName: SimpleIdentifier\n    token: hash\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

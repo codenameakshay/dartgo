@@ -442,5 +442,16 @@ func applyPrimaryConstructor(f FragmentImpl, node *ast.PrimaryConstructorDeclara
 	} else {
 		c.SetThisKeywordOffset(nil)
 	}
+	headerOffset := node.FormalParameters().Offset()
+	if cn := node.ConstructorName(); cn != nil {
+		headerOffset = cn.Offset()
+	}
+	c.SetPrimaryHeaderCodeRange(NewSourceRange(headerOffset, node.End()-headerOffset))
+	if body != nil {
+		c.SetPrimaryBodyCodeRange(NewSourceRange(body.Offset(), body.Length()))
+	} else {
+		c.SetPrimaryBodyCodeRange(nil)
+	}
+
 	applyFormalParameters(fragmentsOf(c.FormalParameters()), node.FormalParameters())
 }

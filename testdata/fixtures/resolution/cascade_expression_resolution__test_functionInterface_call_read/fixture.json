@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_functionInterface_call_read",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascadePropertyExtraction('call;')",
+   "expected": "CascadePropertyExtraction\n  name: call\n  resolution: FunctionInterfaceCallTearOffResolution\n    type: Function\n  staticType: Function\nV1: PropertyAccess\n  operator: ..\n  propertyName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: Function\n  staticType: Function\n"
+  }
+ ]
+}

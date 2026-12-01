@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/different_inherited_getter_and_setter_types_test.dart",
+ "class": "DifferentInheritedGetterAndSetterTypesTest",
+ "test": "test_setterSupertypeOfGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 84,
+     "length": 3,
+     "code": "diag.differentInheritedGetterAndSetterTypes",
+     "message": "Can't infer a type for 'foo' because the combined member signature of the getter has return type 'int', which is not the same as the parameter type 'num' of the combined member signature of the setter."
+    },
+    {
+     "offset": 84,
+     "length": 3,
+     "code": "diag.invalidOverrideSetter",
+     "message": "The setter 'C.foo' ('void Function(int)') isn't a valid override of 'A.foo' ('void Function(num)').",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 21,
+       "length": 3,
+       "message": "The setter being overridden."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

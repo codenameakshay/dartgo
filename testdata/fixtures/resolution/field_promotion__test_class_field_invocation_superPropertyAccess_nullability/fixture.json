@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('_foo()')",
-   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: D\n    operator: .\n    propertyName: SimpleIdentifier\n      token: _foo\n      element: <testLibrary>::@class::C::@getter::_foo\n      staticType: void Function()\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n"
+   "query": "result.findNode.callInvocation('_foo()')",
+   "expected": "CallInvocation\n  receiver: ReceiverPropertyExtraction\n    receiver: SuperReference\n      superKeyword: super\n    operator: .\n    name: _foo\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::_foo\n      invokeType: void Function()? Function()\n      type: void Function()\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function()\n    type: void\n  staticType: void\nV1: FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: D\n    operator: .\n    propertyName: SimpleIdentifier\n      token: _foo\n      element: <testLibrary>::@class::C::@getter::_foo\n      staticType: void Function()\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n"
   }
  ]
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternAssignment",
-   "expected": "PatternAssignment\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        name: PatternFieldName\n          colon: :\n        pattern: AssignedVariablePattern\n          name: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          matchedValueType: int\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: ({int a})\n  equals: =\n  expression: RecordLiteral\n    leftParenthesis: (\n    fields\n      RecordLiteralNamedField\n        name: a\n        colon: :\n        fieldExpression: IntegerLiteral\n          literal: 0\n          staticType: int\n    rightParenthesis: )\n    staticType: ({int a})\n  patternTypeSchema: ({int a})\n  staticType: ({int a})\n"
+   "expected": "PatternAssignment\n  pattern: RecordPattern\n    leftParenthesis: (\n    fields\n      PatternField\n        name: PatternFieldName\n          colon: :\n        pattern: AssignedVariablePattern\n          name: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          matchedValueType: int\n        element: <null>\n    rightParenthesis: )\n    matchedValueType: ({int a})\n  equals: =\n  expression2: RecordLiteral\n    leftParenthesis: (\n    fields2\n      RecordLiteralNamedField\n        name: a\n        colon: :\n        fieldExpression2: IntegerLiteral\n          literal: 0\n          staticType: int\n    rightParenthesis: )\n    staticType: ({int a})\n  patternTypeSchema: ({int a})\n  staticType: ({int a})\n"
   }
  ]
 }

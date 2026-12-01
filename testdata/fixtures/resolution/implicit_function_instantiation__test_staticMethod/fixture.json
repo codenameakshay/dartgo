@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/implicit_function_instantiation_test.dart",
+ "class": "ImplicitFunctionInstantiationLegacyTest",
+ "test": "test_staticMethod",
+ "language": "2.14",
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImplicitFunctionInstantiation",
+   "expected": "ImplicitFunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: StaticQualifier\n      name: C\n      element: <testLibrary>::@class::C\n    operator: .\n    name: id\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::C::@method::id\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: C\n    element: <testLibrary>::@class::C\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@class::C::@method::id\n    staticType: int Function(int)\n    tearOffTypeArgumentTypes\n      int\n  element: <testLibrary>::@class::C::@method::id\n  staticType: int Function(int)\n"
+  }
+ ]
+}

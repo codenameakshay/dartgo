@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleVariableDeclarationStatement",
-   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer: SuperExpression\n          superKeyword: super\n          staticType: A\n        declaredFragment: isFinal isPublic a@33\n          element: hasImplicitType isFinal isPublic\n            type: A\n  semicolon: ;\n"
+   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer2: InvalidSuperExpression\n          superReference: SuperReference\n            superKeyword: super\n          staticType: InvalidType\n        initializer(v1): SuperExpression\n          superKeyword: super\n          staticType: A\n        declaredFragment: isFinal isPublic a@33\n          element: hasImplicitType isFinal isPublic\n            type: InvalidType\n  semicolon: ;\n"
   }
  ]
 }

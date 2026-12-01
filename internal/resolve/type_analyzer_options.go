@@ -8,5 +8,8 @@ import (
 )
 
 func ComputeTypeAnalyzerOptions(featureSet FeatureSet) TypeAnalyzerOptions {
-	return NewTypeAnalyzerOptions(featureSet.IsEnabled(Feature_inference_update_2), featureSet.IsEnabled(Feature_inference_update_3), featureSet.IsEnabled(Feature_inference_update_4), featureSet.IsEnabled(Feature_patterns), featureSet.IsEnabled(Feature_constructor_tearoffs), featureSet.IsEnabled(Feature_sound_flow_analysis), featureSet.IsEnabled(Feature_this_promotion))
+	options := NewTypeAnalyzerOptions(featureSet.IsEnabled(Feature_inference_update_2), featureSet.IsEnabled(Feature_inference_update_3), featureSet.IsEnabled(Feature_inference_update_4), featureSet.IsEnabled(Feature_patterns), featureSet.IsEnabled(Feature_constructor_tearoffs), featureSet.IsEnabled(Feature_sound_flow_analysis), featureSet.IsEnabled(Feature_this_promotion))
+	options.PromotionChainIntersectionJoinEnabled = featureSet.IsEnabled(Feature_promotion_chain_intersection_join)
+	options.ReceiverTypeInferenceEnabled = featureSet.IsEnabled(Feature_receiver_type_inference)
+	return options
 }

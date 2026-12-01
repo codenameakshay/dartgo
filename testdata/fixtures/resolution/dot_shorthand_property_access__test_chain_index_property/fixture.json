@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_chain_index_property",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ReceiverIndexExpression\n    receiver: DotShorthandNameExpression\n      period: .\n      name: instances\n      shorthandContext: ValidDotShorthandContextResolution\n        contextType: C\n        lookupType: C\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::C::@getter::instances\n        invokeType: List<C> Function()\n        type: List<C>\n      staticType: List<C>\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: dart:core::@class::List::@method::[]::@formalParameter::index\n        substitution: {E: C}\n      staticType: int\n    rightBracket: ]\n    resolution: MethodIndexReadResolution\n      element: SubstitutedMethodElementImpl\n        baseElement: dart:core::@class::List::@method::[]\n        substitution: {E: C}\n      invokeType: C Function(int)\n      type: C\n    staticType: C\n  operator: .\n  name: self\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::self\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: PropertyAccess\n  target: IndexExpression\n    target: DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: instances\n        element: <testLibrary>::@class::C::@getter::instances\n        staticType: List<C>\n      staticType: List<C>\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: dart:core::@class::List::@method::[]::@formalParameter::index\n        substitution: {E: C}\n      staticType: int\n    rightBracket: ]\n    element: SubstitutedMethodElementImpl\n      baseElement: dart:core::@class::List::@method::[]\n      substitution: {E: C}\n    staticType: C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: self\n    element: <testLibrary>::@class::C::@getter::self\n    staticType: C\n  staticType: C\n"
+  }
+ ]
+}

@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('a.foo<int>;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::bar::@formalParameter::a\n      staticType: dynamic\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: dynamic\n    element: <null>\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+   "query": "result.findNode.functionInstantiation('a.foo<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::bar::@formalParameter::a\n        type: dynamic\n      staticType: dynamic\n    operator: .\n    name: foo\n    resolution: DynamicPropertyReadResolution\n      type: dynamic\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::bar::@formalParameter::a\n      staticType: dynamic\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: dynamic\n    element: <null>\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
   }
  ]
 }

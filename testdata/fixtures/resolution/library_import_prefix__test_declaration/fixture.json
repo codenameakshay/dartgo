@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_prefix_test.dart",
+ "class": "ImportPrefixResolutionTest",
+ "test": "test_declaration",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleImportDirective",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'dart:async'\n  asKeyword: as\n  prefixName: p\n  semicolon: ;\n  prefix: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: null\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: dart:async\n"
+  }
+ ]
+}

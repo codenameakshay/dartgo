@@ -35,7 +35,7 @@
      "offset": 28,
      "length": 4,
      "code": "diag.returnOfInvalidTypeFromConstructor",
-     "message": "A value of type 'Null' can't be returned from the constructor 'C' because it has a return type of 'C'."
+     "message": "A value of type 'Null' can't be returned from the constructor 'C.new' because it has a return type of 'C'."
     }
    ]
   }

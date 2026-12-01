@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "CastPattern\n  pattern: ConstantPattern\n    expression: SimpleIdentifier\n      token: a\n      element: a@20\n      staticType: int\n    matchedValueType: int\n  asToken: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  matchedValueType: dynamic\n"
+   "expected": "CastPattern\n  pattern: ConstantPattern\n    expression2: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: a@20\n        type: int\n      staticType: int\n    expression(v1): SimpleIdentifier\n      token: a\n      element: a@20\n      staticType: int\n    matchedValueType: int\n  asToken: as\n  type: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  matchedValueType: dynamic\n"
   }
  ]
 }

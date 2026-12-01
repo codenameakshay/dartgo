@@ -9,6 +9,7 @@ import (
 	"strconv"
 	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -312,4 +313,71 @@ func handStringInterpolation_isSingleQuoted(n *StringInterpolation) bool {
 func handStringInterpolation_isMultiline(n *StringInterpolation) bool {
 	_, _, m := lexemeFlags(firstContentsLexeme(n))
 	return m
+}
+
+func handDotShorthandConstructorInvocation_isConst(n *DotShorthandConstructorInvocation) bool {
+	return n.constKeyword != nil || handExpression_inConstantContext(n)
+}
+
+func handExpressionStatement_isSynthetic(n *ExpressionStatement) bool {
+	return nodeIsSynthetic(n.expression)
+}
+
+func handIndexExpression_isCascaded(n *IndexExpression) bool { return n.target == nil }
+
+func handInstanceCreationExpression_isImplicit(n *InstanceCreationExpression) bool {
+	return n.keyword == nil
+}
+
+func handPrimaryConstructorDeclaration_isComplete(n *PrimaryConstructorDeclaration) bool {
+	var classBody Node
+	switch p := n.Parent().(type) {
+	case *ClassDeclaration:
+		classBody = p.body
+	case *EnumDeclaration:
+		classBody = p.body
+	case *ExtensionTypeDeclaration:
+		return true
+	}
+	if members, ok := classBody.(interface{ Members() *NodeList[ClassMember] }); ok {
+		for _, member := range members.Members().Slice() {
+			if body, ok := member.(*PrimaryConstructorBody); ok {
+				if _, empty := body.body.(*EmptyFunctionBody); !empty {
+					return true
+				}
+				if !body.initializers.IsEmpty() {
+					return true
+				}
+				break
+			}
+		}
+	}
+	for _, param := range n.formalParameters.parameters.Slice() {
+		switch p := param.(type) {
+		case *FieldFormalParameter, *SuperFormalParameter:
+			return true
+		case *RegularFormalParameter:
+			if p.FinalOrVarKeyword() != nil {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+func handRegularFormalParameter_isDeclaringFieldTypeInferred(n *RegularFormalParameter) bool {
+	if n.declaredFragment == nil {
+		return false
+	}
+	param, ok := n.declaredFragment.Element().(model.FieldFormalParameterElement)
+	if !ok || !param.IsDeclaring() {
+		return false
+	}
+	field := param.Field()
+	if inferred, ok := field.(interface{ IsTypeInferredFromInitializer() bool }); ok && inferred.IsTypeInferredFromInitializer() {
+		return true
+	}
+	// The override flag is introduced by the 3.14 element-model port.
+	inferred, ok := field.(interface{ IsTypeInferredFromOverride() bool })
+	return ok && inferred.IsTypeInferredFromOverride()
 }

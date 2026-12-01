@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_name_expression_test.dart",
+ "class": "ImportPrefixedNameExpressionResolutionTest",
+ "test": "test_deferred_loadLibrary",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'a.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.importPrefixedNameExpression('p.loadLibrary')",
+   "expected": "ImportPrefixedNameExpression\n  importPrefix: ImportPrefixReference\n    name: p\n    period: .\n    element: <testLibraryFragment>::@prefix::p\n  name: loadLibrary\n  resolution: ExecutableTearOffResolution\n    element: package:test/a.dart::@function::loadLibrary\n    type: Future<dynamic> Function()\n  staticType: Future<dynamic> Function()\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: loadLibrary\n    element: package:test/a.dart::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  element: package:test/a.dart::@function::loadLibrary\n  staticType: Future<dynamic> Function()\n"
+  }
+ ]
+}

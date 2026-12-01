@@ -34,8 +34,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.instanceCreation('B(<num>')",
-   "expected": "InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: B\n      element: <testLibrary>::@class::B\n      type: B<num>\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::B::@constructor::new\n      substitution: {T: num}\n  staticType: B<num>\n"
+   "query": "result.findNode.constructorInvocation('B(<num>')",
+   "expected": "ConstructorInvocation\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: B\n      element: <testLibrary>::@class::B\n      type: B<num>\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::B::@constructor::new\n      substitution: {T: num}\n  staticType: B<num>\nV1: InstanceCreationExpression\n  constructorName: ConstructorName\n    type: NamedType\n      name: B\n      element: <testLibrary>::@class::B\n      type: B<num>\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::B::@constructor::new\n      substitution: {T: num}\n  staticType: B<num>\n"
   }
  ]
 }

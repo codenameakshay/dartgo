@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_with_cascade_test.dart",
+ "class": "ExtensionOverrideWithCascadeTest",
+ "test": "test_index",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 129,
+     "length": 1,
+     "code": "diag.extensionOverrideWithCascade",
+     "message": "Extension overrides have no value so they can't be used as the receiver of a cascade expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('E(')",
+   "expected": "CascadeExpression\n  target2: InvalidExtensionOverrideExpression\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 3\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    staticType: InvalidType\n  target(v1): ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 3\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: dynamic\n  sections\n    CascadeSection\n      operator: ..\n      body: CascadePropertyExtraction\n        name: g\n        resolution: GetterInvocationResolution\n          element: <testLibrary>::@extension::E::@getter::g\n          invokeType: int Function()\n          type: int\n        staticType: int\n    CascadeSection\n      operator: ..\n      body: CascadeIndexExpression\n        leftBracket: [\n        index: IntegerLiteral\n          literal: 0\n          correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n          staticType: int\n        rightBracket: ]\n        resolution: MethodIndexReadResolution\n          element: <testLibrary>::@extension::E::@method::[]\n          invokeType: int Function(int)\n          type: int\n        staticType: int\n    CascadeSection\n      operator: ..\n      body: DirectAssignment\n        target: CascadeIndexAssignmentTarget\n          leftBracket: [\n          index: IntegerLiteral\n            literal: 1\n            correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n            staticType: int\n          rightBracket: ]\n          read: <null>\n          write: MethodIndexWriteResolution\n            element: <testLibrary>::@extension::E::@method::[]=\n            invokeType: void Function(int, int)\n            acceptedType: int\n        operator: =\n        value: IntegerLiteral\n          literal: 2\n          correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n          staticType: int\n        staticType: int\n  cascadeSections\n    PropertyAccess\n      operator: ..\n      propertyName: SimpleIdentifier\n        token: g\n        element: <testLibrary>::@extension::E::@getter::g\n        staticType: int\n      staticType: int\n    IndexExpression\n      period: ..\n      leftBracket: [\n      index: IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n        staticType: int\n      rightBracket: ]\n      element: <testLibrary>::@extension::E::@method::[]\n      staticType: int\n    AssignmentExpression\n      leftHandSide: IndexExpression\n        period: ..\n        leftBracket: [\n        index: IntegerLiteral\n          literal: 1\n          correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n          staticType: int\n        rightBracket: ]\n        element: <null>\n        staticType: null\n      operator: =\n      rightHandSide: IntegerLiteral\n        literal: 2\n        correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n        staticType: int\n      readElement: <null>\n      readType: null\n      writeElement: <testLibrary>::@extension::E::@method::[]=\n      writeType: int\n      element: <null>\n      staticType: int\n  staticType: InvalidType\n"
+  }
+ ]
+}

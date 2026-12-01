@@ -22,13 +22,13 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('_field.toString')",
-   "expected": "PropertyAccess\n  operator: ..\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object\n  staticType: Object\n"
+   "query": "result.findNode.cascadePropertyExtraction('_field.toString')",
+   "expected": "CascadePropertyExtraction\n  name: _field\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::_field\n    invokeType: Object? Function()\n    type: Object\n  staticType: Object\nV1: PropertyAccess\n  operator: ..\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object\n  staticType: Object\n"
   },
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('c?._field')",
-   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C?\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object?\n  staticType: Object?\n"
+   "query": "result.findNode.receiverPropertyExtraction('c?._field')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c\n      type: C?\n    staticType: C?\n  operator: ?.\n  name: _field\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::_field\n    invokeType: Object? Function()\n    type: Object?\n  staticType: Object?\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@function::f::@formalParameter::c\n    staticType: C?\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: _field\n    element: <testLibrary>::@class::C::@getter::_field\n    staticType: Object?\n  staticType: Object?\n"
   }
  ]
 }

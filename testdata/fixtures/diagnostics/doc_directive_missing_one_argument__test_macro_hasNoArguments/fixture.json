@@ -21,7 +21,7 @@
    "lib/test.dart": [
     {
      "offset": 4,
-     "length": 9,
+     "length": 8,
      "code": "diag.docDirectiveMissingOneArgument",
      "message": "The 'macro' directive is missing a 'name' argument."
     }

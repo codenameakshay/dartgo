@@ -33,8 +33,13 @@ newest=$(find oracle/bin/resolved.dart oracle/lib/analysis_common.dart oracle/li
 [ -f "$oracle" ] && [ -z "$newest" ] || (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/resolved.dart -o "../$oracle" >/dev/null)
 cache=out/resolved-oracle
 [ -d "$cache" ] && [ "$cache" -nt "$oracle" ] || { rm -rf "$cache"; mkdir -p "$cache"; }
+sdk_key=$(printf '%s\n%s\n' "$(cd "$DARTGO_SDK" 2>/dev/null && pwd -P || printf '%s' "$DARTGO_SDK")" "$(cat "$DARTGO_SDK/version" 2>/dev/null || true)")
+if [ "$(cat "$cache"/.sdk-key 2>/dev/null || true)" != "$sdk_key" ]; then
+  rm -f "$cache"/*.txt
+  printf '%s\n' "$sdk_key" > "$cache"/.sdk-key
+fi
 # One build for the whole run, so edits made meanwhile do not split it.
-go build -tags "${DARTGO_TAGS:-}" -o out/dartgo ./cmd/dartgo
+"${GO:-go}" build -tags "${DARTGO_TAGS:-}" -o out/dartgo ./cmd/dartgo
 log=out/resolved-gate-$mode.log
 : > "$log"
 want=out/resolved-want.txt
@@ -42,7 +47,16 @@ got=out/resolved-got.txt
 for d in "$fixtures"/*/; do
   name=$(basename "$d")
   if [ -n "$filter" ] && ! echo "$name" | grep -q -e "$filter"; then continue; fi
-  [ -f "$cache/$name.txt" ] || "$oracle" dump "$d" --sdk="$DARTGO_SDK" > "$cache/$name.txt" 2>&1 || true
+  if [ ! -f "$cache/$name.txt" ] || [ "$oracle" -nt "$cache/$name.txt" ] ||
+     [ -n "$(find "$d" testdata/fixtures/_packages -newer "$cache/$name.txt" -print -quit 2>/dev/null)" ]; then
+    tmp=$(mktemp "$cache/$name.txt.XXXXXX")
+    if ! "$oracle" dump "$d" --sdk="$DARTGO_SDK" > "$tmp"; then
+      rm -f "$tmp"
+      echo "$name: oracle dump failed; cache not updated" >&2
+      exit 1
+    fi
+    mv "$tmp" "$cache/$name.txt"
+  fi
   failed=
   out/dartgo resolved dump "$d" > "$got" 2>&1 || failed=1
   if [ "$mode" = syntax ]; then

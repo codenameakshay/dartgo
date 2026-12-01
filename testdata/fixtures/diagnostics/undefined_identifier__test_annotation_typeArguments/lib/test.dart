@@ -1,0 +1,2 @@
+@unresolved<int>
+void f() {}

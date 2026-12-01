@@ -1,6 +1,6 @@
 #!/bin/sh
 # Compare the selected rule's diagnostics, one fixture at a time.
-# Usage: tool/lint-sweep.sh <rule-list-file>
+# Usage: tool/lint-sweep.sh <rule-list-file>   (tool/lint-rules.txt lists every ported rule)
 set -eu
 if [ "$#" -ne 1 ] || [ ! -f "$1" ]; then
   echo "usage: tool/lint-sweep.sh <rule-list-file>" >&2

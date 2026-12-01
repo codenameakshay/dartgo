@@ -3,6 +3,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"strings"
 )
@@ -45,6 +46,10 @@ func NewDeprecatedElementUsageReporter(diagnosticReporter DiagnosticReporter) De
 }
 
 func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool) {
+	this.reportUsage(usageSite, displayName, tagInfo, isInSamePackage, elementUsageExplicit)
+}
+
+func (this *deprecatedElementUsageReporterObj) reportUsage(usageSite SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool, kind elementUsageKind) {
 	if isInSamePackage {
 		return
 	}
@@ -53,9 +58,23 @@ func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity,
 		_ = _s190
 		if _s190 != nil {
 			var message string = (*_s190)
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUseWithMessage.WithArguments()(message, displayName).At(usageSite))
+			code := diagnostic.DeprecatedMemberUseWithMessage
+			switch kind {
+			case elementUsageImplicitSuper:
+				code = diagnostic.DeprecatedMemberUseImplicitSuperConstructorInvocationWithMessage
+			case elementUsageImplicitType:
+				code = diagnostic.DeprecatedMemberUseImplicitTypeWithMessage
+			}
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, code.WithArguments()(message, displayName).At(usageSite))
 		} else {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, DeprecatedMemberUse.WithArguments()(displayName).At(usageSite))
+			code := diagnostic.DeprecatedMemberUse
+			switch kind {
+			case elementUsageImplicitSuper:
+				code = diagnostic.DeprecatedMemberUseImplicitSuperConstructorInvocation
+			case elementUsageImplicitType:
+				code = diagnostic.DeprecatedMemberUseImplicitType
+			}
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, code.WithArguments()(displayName).At(usageSite))
 		}
 	}
 }

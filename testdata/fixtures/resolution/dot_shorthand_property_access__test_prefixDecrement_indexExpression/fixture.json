@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_prefixDecrement_indexExpression",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 91,
+     "length": 7,
+     "code": "diag.dotShorthandMissingContext",
+     "message": "A dot shorthand can't be used where there is no context type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.incrementOrDecrement('--.')",
+   "expected": "IncrementOrDecrementExpression\n  operator: --\n  target: InvalidExpressionAssignmentTarget\n    expression: ReceiverIndexExpression\n      receiver: DotShorthandNameExpression\n        period: .\n        name: values\n        shorthandContext: InvalidDotShorthandContextResolution\n          contextType: null\n        resolution: InvalidNamedReadResolution\n          recoveryElement: <null>\n        staticType: InvalidType\n      leftBracket: [\n      index: IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n      rightBracket: ]\n      resolution: InvalidIndexReadResolution\n        recoveryElement: <null>\n      staticType: InvalidType\n    read: InvalidReadResolution\n    write: InvalidWriteResolution\n  operation: decrement\n  position: prefix\n  correspondingParameter: <null>\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: PrefixExpression\n  operator: --\n  operand: IndexExpression\n    target: DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: values\n        element: <null>\n        staticType: InvalidType\n      staticType: InvalidType\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <null>\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: InvalidType\n  correspondingParameter: <null>\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

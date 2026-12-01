@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/invalid_extension_argument_count_test.dart",
+ "class": "InvalidExtensionArgumentCountTest",
+ "test": "test_zero_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 75,
+     "length": 2,
+     "code": "diag.invalidExtensionArgumentCount",
+     "message": "Extension overrides must have exactly one argument: the value of 'this' in the extension method."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverIndexExpression('E(')",
+   "expected": "ReceiverIndexExpression\n  receiver: ExtensionOverride2\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: dynamic\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  resolution: MethodIndexReadResolution\n    element: <testLibrary>::@extension::E::@method::[]\n    invokeType: int Function(int)\n    type: int\n  staticType: int\nV1: IndexExpression\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: dynamic\n    staticType: null\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@extension::E::@method::[]\n  staticType: int\n"
+  }
+ ]
+}

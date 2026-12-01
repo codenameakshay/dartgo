@@ -32,6 +32,12 @@
      "message": "Methods can't be assigned a value."
     },
     {
+     "offset": 68,
+     "length": 2,
+     "code": "diag.undefinedOperator",
+     "message": "The operator '+' isn't defined for the type 'void Function()'."
+    },
+    {
      "offset": 80,
      "length": 3,
      "code": "diag.assignmentToMethod",

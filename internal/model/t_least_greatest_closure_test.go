@@ -89,7 +89,7 @@ func (this *greatestClosureTestObj) Test_unrelated() any {
 
 func (this *greatestClosureTestObj) _check(type_ TypeImpl, greatest string, least string, typeParameters []TypeParameterElementImpl) {
 	var greatestResult TypeImpl = this.f_typeSystem.GreatestClosure(type_, typeParameters)
-	Expect(greatestResult.GetDisplayString(false, true), greatest, nil)
+	Expect(greatestResult.GetDisplayString(false, false, true), greatest, nil)
 	var leastResult TypeImpl = this.f_typeSystem.LeastClosure(type_, typeParameters)
-	Expect(leastResult.GetDisplayString(false, true), least, nil)
+	Expect(leastResult.GetDisplayString(false, false, true), least, nil)
 }

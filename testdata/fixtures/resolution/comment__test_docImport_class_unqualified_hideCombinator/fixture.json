@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_class_unqualified_hideCombinator",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.comment('/// [A]')",
+   "expected": "Comment\n  references\n    CommentReference\n      components\n        CommentReferenceComponent\n          name: A\n          element: <null>\n      expression: SimpleIdentifier\n        token: A\n        element: <null>\n        staticType: null\n      element: <null>\n    CommentReference\n      components\n        CommentReferenceComponent\n          name: B\n          element: package:test/a.dart::@class::B\n      expression: SimpleIdentifier\n        token: B\n        element: package:test/a.dart::@class::B\n        staticType: null\n      element: package:test/a.dart::@class::B\n  tokens\n    /// [A] and [B].\n"
+  }
+ ]
+}

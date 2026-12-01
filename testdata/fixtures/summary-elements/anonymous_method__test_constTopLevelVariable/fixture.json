@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/anonymous_method_test.dart",
+ "class": "AnonymousMethodElementTest",
+ "test": "test_constTopLevelVariable",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic v (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::v\n          initializer: expression_0\n            UnqualifiedNameExpression\n              name: _notSerializableExpression @-1\n              resolution: <null>\n              staticType: null\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic v (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::v\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer v\n      reference: <testLibrary>::@topLevelVariable::v\n      firstFragment: #F1\n      type: int\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::v\n  getters\n    isOriginVariable isStatic v\n      reference: <testLibrary>::@getter::v\n      firstFragment: #F2\n      returnType: int\n      variable: <testLibrary>::@topLevelVariable::v\n"
+ }
+}

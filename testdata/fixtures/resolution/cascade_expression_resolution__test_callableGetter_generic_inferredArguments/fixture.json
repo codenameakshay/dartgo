@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_callableGetter_generic_inferredArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverPropertyExtraction('isEven')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: CallInvocation\n    receiver: CascadePropertyExtraction\n      name: callback\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::A::@getter::callback\n        invokeType: T Function<T>(T) Function()\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        IntegerLiteral\n          literal: 0\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <null-name>@null\n            substitution: {T: int}\n          staticType: int\n      rightParenthesis: )\n    resolution: FunctionTypeInvocationResolution\n      invokeType: int Function(int)\n      type: int\n    staticType: int\n    typeArgumentTypes\n      int\n  operator: .\n  name: isEven\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::int::@getter::isEven\n    invokeType: bool Function()\n    type: bool\n  staticType: bool\nV1: PropertyAccess\n  target: FunctionExpressionInvocation\n    function: PropertyAccess\n      operator: ..\n      propertyName: SimpleIdentifier\n        token: callback\n        element: <testLibrary>::@class::A::@getter::callback\n        staticType: T Function<T>(T)\n      staticType: T Function<T>(T)\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 0\n          correspondingParameter: SubstitutedFormalParameterElementImpl\n            baseElement: <null-name>@null\n            substitution: {T: int}\n          staticType: int\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function(int)\n    staticType: int\n    typeArgumentTypes\n      int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: isEven\n    element: dart:core::@class::int::@getter::isEven\n    staticType: bool\n  staticType: bool\n"
+  }
+ ]
+}

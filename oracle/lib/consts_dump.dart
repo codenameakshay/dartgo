@@ -79,6 +79,7 @@ Future<String> dumpConsts(
   final result = await project.resolvedUnit(context, path);
   if (result == null) return '// no resolved unit\n';
   final collector = _ConstCollector();
+  // RecursiveAstVisitor and accept intentionally walk the V1 projection.
   result.unit.accept(collector);
   return project.scrub.text(collector.out.toString());
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleAwaitExpression",
-   "expected": "AwaitExpression\n  awaitKeyword: await\n  expression: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: hashCode\n      element: dart:core::@class::Object::@getter::hashCode\n      staticType: int\n    staticType: int\n  staticType: int\n"
+   "expected": "AwaitExpression\n  awaitKeyword: await\n  expression2: ReceiverPropertyExtraction\n    receiver: SuperReference\n      superKeyword: super\n    operator: .\n    name: hashCode\n    resolution: GetterInvocationResolution\n      element: dart:core::@class::Object::@getter::hashCode\n      invokeType: int Function()\n      type: int\n    staticType: int\n  expression(v1): PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: hashCode\n      element: dart:core::@class::Object::@getter::hashCode\n      staticType: int\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

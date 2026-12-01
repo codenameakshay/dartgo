@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo()')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibraryFragment>::@prefix::foo\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo()')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    candidates\n      candidate: <testLibraryFragment>::@prefix::foo\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

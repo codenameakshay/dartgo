@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: t\n      element: <testLibrary>::@class::C::@method::f::@formalParameter::t\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: t\n      resolution: VariableReadResolution\n        element: <testLibrary>::@class::C::@method::f::@formalParameter::t\n        type: T\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  name: foo\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: t\n      element: <testLibrary>::@class::C::@method::f::@formalParameter::t\n      staticType: T\n    rightParenthesis: )\n    staticType: T\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

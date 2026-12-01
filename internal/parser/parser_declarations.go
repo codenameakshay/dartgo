@@ -66,6 +66,7 @@ func (this *Parser) ParseUnit(token *scanner.Token) *scanner.Token {
 }
 
 func (this *Parser) ParseDirectives(token *scanner.Token) *scanner.Token {
+	token = this.SkipErrorTokens(token)
 	this.Listener.BeginCompilationUnit(token)
 	var count int = 0
 	var directiveState *DirectiveContext = NewDirectiveContext(this.isEnhancedPartsFeatureEnabled)
@@ -76,9 +77,11 @@ func (this *Parser) ParseDirectives(token *scanner.Token) *scanner.Token {
 		if (strEq(nextValue, strp("."))) || (strEq(nextValue, strp("<"))) || (strEq(nextValue, strp("("))) {
 			break
 		}
+		var reportTopLevelDeclarationEnd bool = true
 		if nonNull(token.Next).Type == scanner.TokenTypeScriptTag {
 			directiveState.CheckScriptTag(this, nonNull(token.Next))
 			token = this.ParseScript(token)
+			reportTopLevelDeclarationEnd = false
 		} else {
 			token = this.ParseMetadataStar(token)
 			var keyword *scanner.Token = nonNull(token.Next)
@@ -97,12 +100,16 @@ func (this *Parser) ParseDirectives(token *scanner.Token) *scanner.Token {
 			} else if strEq(value, strp(";")) {
 				token = start
 				this.Listener.HandleDirectivesOnly()
+				reportTopLevelDeclarationEnd = false
 			} else {
 				this.Listener.HandleDirectivesOnly()
+				reportTopLevelDeclarationEnd = false
 				break
 			}
 		}
-		this.Listener.EndTopLevelDeclaration(token)
+		if reportTopLevelDeclarationEnd {
+			this.Listener.EndTopLevelDeclaration(token)
+		}
 	}
 	token = nonNull(token.Next)
 	this.Listener.EndCompilationUnit(count, token)
@@ -436,8 +443,14 @@ func (this *Parser) ParseCombinatorStar(token *scanner.Token) *scanner.Token {
 	for {
 		var value *string = next.StringValue()
 		if strEq(strp("hide"), value) {
+			if count > 0 && this.isSingleCombinatorsFeatureEnabled {
+				this.ReportRecoverableError(next, diag.MultipleCombinators)
+			}
 			token = this.ParseHide(token)
 		} else if strEq(strp("show"), value) {
+			if count > 0 && this.isSingleCombinatorsFeatureEnabled {
+				this.ReportRecoverableError(next, diag.MultipleCombinators)
+			}
 			token = this.ParseShow(token)
 		} else {
 			this.Listener.EndCombinators(count)
@@ -909,8 +922,8 @@ func (this *Parser) ParseNamedMixinApplication(token *scanner.Token, begin *scan
 }
 
 func (this *Parser) ParseClass(token *scanner.Token, beginToken *scanner.Token, classKeyword *scanner.Token, constToken *scanner.Token, className string) *scanner.Token {
-	var start *scanner.Token = token
 	token = this.ParsePrimaryConstructorOpt(DeclarationKindClass, token, constToken, true)
+	var headerStart *scanner.Token = token
 	token = this.ParseClassHeaderOpt(token, beginToken, classKeyword)
 	if nonNull(token.Next).IsA(scanner.TokenTypeSemicolon) {
 		var semicolonToken *scanner.Token = func() *scanner.Token { var _v *scanner.Token = nonNull(token.Next); token = _v; return _v }()
@@ -920,7 +933,7 @@ func (this *Parser) ParseClass(token *scanner.Token, beginToken *scanner.Token, 
 		this.Listener.HandleNoClassBody(semicolonToken)
 	} else {
 		if !nonNull(token.Next).IsA(scanner.TokenTypeOpenCurlyBracket) {
-			token = this.ParseClassHeaderRecovery(start, beginToken, classKeyword)
+			token = this.ParseClassHeaderRecovery(headerStart, beginToken, classKeyword)
 			this.EnsureBlock(token, BlockKindClassDeclaration)
 		}
 		token = this.ParseClassOrMixinOrExtensionBody(token, DeclarationKindClass, ptr(className))
@@ -999,7 +1012,7 @@ func (this *Parser) ParseMixin(beginToken *scanner.Token, augmentToken *scanner.
 	var name *scanner.Token = this.EnsureIdentifier(token, IdentifierContextClassOrMixinOrExtensionDeclaration)
 	var headerStart *scanner.Token = computeTypeParamOrArg(name, true, true).ParseVariables(name, this)
 	this.Listener.BeginMixinDeclaration(beginToken, augmentToken, baseToken, mixinKeyword, name)
-	token = this.ParseMixinHeaderOpt(headerStart, constKeyword, mixinKeyword)
+	token = this.ParseMixinHeaderOpt(headerStart, constKeyword, mixinKeyword, augmentToken != nil)
 	if nonNull(token.Next).IsA(scanner.TokenTypeSemicolon) {
 		var semicolonToken *scanner.Token = func() *scanner.Token { var _v *scanner.Token = nonNull(token.Next); token = _v; return _v }()
 		if !this.IsPrimaryConstructorsFeatureEnabled {
@@ -1008,7 +1021,7 @@ func (this *Parser) ParseMixin(beginToken *scanner.Token, augmentToken *scanner.
 		this.Listener.HandleNoMixinBody(semicolonToken)
 	} else {
 		if !nonNull(token.Next).IsA(scanner.TokenTypeOpenCurlyBracket) {
-			token = this.ParseMixinHeaderRecovery(token, mixinKeyword, headerStart)
+			token = this.ParseMixinHeaderRecovery(token, mixinKeyword, headerStart, augmentToken != nil)
 			this.EnsureBlock(token, BlockKindMixinDeclaration)
 		}
 		token = this.ParseClassOrMixinOrExtensionBody(token, DeclarationKindMixin, ptr(name.Lexeme()))
@@ -1017,18 +1030,22 @@ func (this *Parser) ParseMixin(beginToken *scanner.Token, augmentToken *scanner.
 	return token
 }
 
-func (this *Parser) ParseMixinHeaderOpt(token *scanner.Token, constKeyword *scanner.Token, mixinKeyword *scanner.Token) *scanner.Token {
+func (this *Parser) ParseMixinHeaderOpt(token *scanner.Token, constKeyword *scanner.Token, mixinKeyword *scanner.Token, isAugmentation bool) *scanner.Token {
 	token = this.ParsePrimaryConstructorOpt(DeclarationKindMixin, token, constKeyword, true)
-	token = this.ParseMixinOnOpt(token)
+	token = this.ParseMixinOnOpt(token, isAugmentation)
 	token = this.ParseClassOrMixinOrEnumImplementsOpt(token)
 	this.Listener.HandleMixinHeader(mixinKeyword)
 	return token
 }
 
-func (this *Parser) ParseMixinOnOpt(token *scanner.Token) *scanner.Token {
-	if !nonNull(token.Next).IsA(scanner.KeywordOn) {
+func (this *Parser) ParseMixinOnOpt(token *scanner.Token, isAugmentation bool) *scanner.Token {
+	var onKeyword *scanner.Token = nonNull(token.Next)
+	if !onKeyword.IsA(scanner.KeywordOn) {
 		this.Listener.HandleMixinOn(nil, 0)
 		return token
+	}
+	if isAugmentation {
+		this.ReportRecoverableError(onKeyword, diag.MixinAugmentationHasOnClause)
 	}
 	return this.ParseMixinOn(token)
 }
@@ -1067,6 +1084,9 @@ func (this *Parser) ParseExtensionDeclaration(beginToken *scanner.Token, token *
 			this.ReportRecoverableErrorWithToken(token, diag.BuiltInIdentifierInDeclaration)
 		}
 	} else {
+		if augmentToken != nil {
+			this.ReportRecoverableError(augmentToken, diag.ExtensionAugmentationWithoutName)
+		}
 		name = nil
 	}
 	token = computeTypeParamOrArg(token, true, false).ParseVariables(token, this)

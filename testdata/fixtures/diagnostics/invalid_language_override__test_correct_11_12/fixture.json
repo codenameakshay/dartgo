@@ -23,7 +23,7 @@
      "offset": 0,
      "length": 16,
      "code": "diag.invalidLanguageVersionOverrideGreater",
-     "message": "The language version override can't specify a version greater than the latest known language version: 3.13."
+     "message": "The language version override can't specify a version greater than the latest known language version: 3.14."
     }
    ]
   }

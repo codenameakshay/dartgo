@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: SuperReference\n    superKeyword: super\n  operator: .\n  name: foo\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::A::@getter::foo\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: SuperExpression\n    superKeyword: super\n    staticType: B\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@getter::foo\n    staticType: int\n  staticType: int\n"
   }
  ]
 }

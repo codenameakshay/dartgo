@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_prefixed_class_staticGetter_typeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.callInvocation('m<int>()')",
+   "expected": "CallInvocation\n  receiver: ReceiverPropertyExtraction\n    receiver: StaticQualifier\n      importPrefix: ImportPrefixReference\n        name: p\n        period: .\n        element: <testLibraryFragment>::@prefix::p\n      name: C\n      element: package:test/a.dart::@class::C\n    operator: .\n    name: m\n    resolution: GetterInvocationResolution\n      element: package:test/a.dart::@class::C::@getter::m\n      invokeType: void Function<T>() Function()\n      type: void Function<T>()\n    staticType: void Function<T>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function()\n    type: void\n  staticType: void\n  typeArgumentTypes\n    int\nV1: FunctionExpressionInvocation\n  function: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: p\n        element: <testLibraryFragment>::@prefix::p\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: C\n        element: package:test/a.dart::@class::C\n        staticType: null\n      element: package:test/a.dart::@class::C\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: m\n      element: package:test/a.dart::@class::C::@getter::m\n      staticType: void Function<T>()\n    staticType: void Function<T>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n  staticType: void\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

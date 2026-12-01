@@ -68,6 +68,10 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 		this.self._resolveReceiverExtensionOverride(node, function.(ExtensionOverrideImpl), whyNotPromotedArguments, contextType)
 		return
 	}
+	if rtIs[SuperExpression](function) && this.f__resolver.SuperLookupType(function.(SuperExpression)) == InvalidTypeImpl_instance {
+		this.self._unresolved(node, InvalidTypeImpl_instance, whyNotPromotedArguments, contextType)
+		return
+	}
 	var receiverType TypeImpl = ExpressionImplExtension_typeOrThrow(function)
 	if this.self._checkForUseOfVoidResult(function, receiverType) {
 		this.self._unresolved(node, DynamicTypeImpl_instance, whyNotPromotedArguments, contextType)
@@ -96,7 +100,7 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		}
 		var type_ TypeImpl = func() TypeImpl {
-			if result.IsGetterInvalid() {
+			if result.IsGetterInvalid() && !(receiverType.IsDartCoreFunction() && this.self._typeSystem().IsPotentiallyNullable(receiverType)) {
 				return InvalidTypeImpl_instance
 			}
 			return DynamicTypeImpl_instance
@@ -117,12 +121,7 @@ func (this *functionExpressionInvocationResolverObj) _checkForUseOfVoidResult(ex
 	if !(rtIs[VoidTypeImpl](type_)) {
 		return false
 	}
-	if rtIs[MethodInvocation](expression) {
-		var methodName ASTSimpleIdentifier = expression.(MethodInvocation).MethodName()
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(methodName))
-	} else {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
-	}
+	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
 	return true
 }
 

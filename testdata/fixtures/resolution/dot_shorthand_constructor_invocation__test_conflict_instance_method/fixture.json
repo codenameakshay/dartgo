@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleDotShorthandConstructorInvocation",
-   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: value\n    element: <testLibrary>::@class::A::@constructor::value\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <testLibrary>::@class::A::@constructor::value::@formalParameter::val\n        staticType: int\n    rightParenthesis: )\n  isDotShorthand: true\n  staticType: A\n"
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: value\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <testLibrary>::@class::A::@constructor::value::@formalParameter::val\n        staticType: int\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: A\n    lookupType: A\n  element: <testLibrary>::@class::A::@constructor::value\n  staticType: A\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: value\n    element: <testLibrary>::@class::A::@constructor::value\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 1\n        correspondingParameter: <testLibrary>::@class::A::@constructor::value::@formalParameter::val\n        staticType: int\n    rightParenthesis: )\n  staticType: A\n"
   }
  ]
 }

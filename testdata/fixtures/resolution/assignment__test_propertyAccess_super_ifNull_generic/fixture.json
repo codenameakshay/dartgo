@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_super_ifNull_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleIfNullAssignment",
+   "expected": "IfNullAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: SuperReference\n      superKeyword: super\n    operator: .\n    name: x\n    read: GetterInvocationResolution\n      element: SubstitutedGetterElementImpl\n        baseElement: <testLibrary>::@class::A::@getter::x\n        substitution: {T: int}\n      invokeType: int? Function()\n      type: int?\n    write: SetterInvocationResolution\n      element: SubstitutedSetterElementImpl\n        baseElement: <testLibrary>::@class::A::@setter::x\n        substitution: {T: int}\n      acceptedType: int?\n  operator: ??=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: SubstitutedFormalParameterElementImpl\n      baseElement: <testLibrary>::@class::A::@setter::x::@formalParameter::value\n      substitution: {T: int}\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: SubstitutedFormalParameterElementImpl\n      baseElement: <testLibrary>::@class::A::@setter::x::@formalParameter::value\n      substitution: {T: int}\n    staticType: int\n  readElement: SubstitutedGetterElementImpl\n    baseElement: <testLibrary>::@class::A::@getter::x\n    substitution: {T: int}\n  readType: int?\n  writeElement: SubstitutedSetterElementImpl\n    baseElement: <testLibrary>::@class::A::@setter::x\n    substitution: {T: int}\n  writeType: int?\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

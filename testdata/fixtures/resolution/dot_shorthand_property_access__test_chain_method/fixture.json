@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandPropertyAccess",
-   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: member\n    element: <testLibrary>::@class::C::@getter::member\n    staticType: C\n  isDotShorthand: false\n  staticType: C\n"
+   "query": "result.findNode.singleReceiverMethodInvocation",
+   "expected": "ReceiverMethodInvocation\n  receiver: DotShorthandNameExpression\n    period: .\n    name: member\n    shorthandContext: ValidDotShorthandContextResolution\n      contextType: C\n      lookupType: C\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::member\n      invokeType: C Function()\n      type: C\n    staticType: C\n  operator: .\n  name: method\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::C::@method::method\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: MethodInvocation\n  target: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: member\n      element: <testLibrary>::@class::C::@getter::member\n      staticType: C\n    staticType: C\n  operator: .\n  methodName: SimpleIdentifier\n    token: method\n    element: <testLibrary>::@class::C::@method::method\n    staticType: C Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: C Function()\n  staticType: C\n"
   }
  ]
 }

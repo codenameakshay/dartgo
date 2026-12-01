@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConditionalExpression",
-   "expected": "ConditionalExpression\n  condition: SimpleIdentifier\n    token: c\n    element: <testLibrary>::@class::A::@method::f::@formalParameter::c\n    staticType: bool\n  question: ?\n  thenExpression: IntegerLiteral\n    literal: 0\n    staticType: int\n  colon: :\n  elseExpression: SuperExpression\n    superKeyword: super\n    staticType: A\n  staticType: Object\n"
+   "expected": "ConditionalExpression\n  condition2: UnqualifiedNameExpression\n    name: c\n    resolution: VariableReadResolution\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::c\n      type: bool\n    staticType: bool\n  condition(v1): SimpleIdentifier\n    token: c\n    element: <testLibrary>::@class::A::@method::f::@formalParameter::c\n    staticType: bool\n  question: ?\n  thenExpression2: IntegerLiteral\n    literal: 0\n    staticType: int\n  colon: :\n  elseExpression2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  elseExpression(v1): SuperExpression\n    superKeyword: super\n    staticType: A\n  staticType: InvalidType\n"
   }
  ]
 }

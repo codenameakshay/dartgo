@@ -107,6 +107,8 @@ func (this *simpleIdentifierResolverObj) _isValidAsPrefix(node ASTSimpleIdentifi
 	var parent ASTAstNode = node.Parent()
 	if rtIs[ImportDirectiveImpl](parent) {
 		return (rtAsNil[ASTSimpleIdentifierImpl](parent.(ImportDirectiveImpl).Prefix()) == node)
+	} else if access, ok := parent.(PropertyAccessImpl); ok && access.Target() == node && access.Operator().Type == TokenType_PERIOD {
+		return true
 	} else if rtIs[PrefixedIdentifierImpl](parent) {
 		return true
 	} else if rtIs[MethodInvocationImpl](parent) {
@@ -159,7 +161,10 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 	var result PropertyElementResolverResult = resolver.ResolveSimpleIdentifier(hasRead, hasWrite, node)
 	var callFunctionType DartType = result.FunctionTypeCallType()
 	if callFunctionType != nil {
-		var staticType DartType = this.f__resolver.InferenceHelper().InferTearOff(node, node, callFunctionType, contextType)
+		var staticType DartType = callFunctionType
+		if !this.f__resolver.IsConstructorTearoffsEnabled() {
+			staticType = this.f__resolver.InferenceHelper().InferTearOff(node, node, callFunctionType, contextType)
+		}
 		recordStaticType(node, staticType, this.f__resolver)
 		this.f__currentAlreadyResolved = true
 		return nil
@@ -190,7 +195,7 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), PrefixIdentifierNotFollowedByDot.WithArguments()(name).At(node))
 			}
 		}
-	} else if element == nil {
+	} else if element == nil || hasRead && result.ReadElementRequested2() == nil && result.ReadElementRecovery2() != nil && this.f__resolver.EnclosingExtension() == nil {
 		if node.Name() == "await" && this.f__resolver.EnclosingFunction() != nil {
 			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), UndefinedIdentifierAwait.At(node))
 		} else if !shouldIgnoreUndefinedIdentifier(this.f__resolver.LibraryFragment(), node) {
@@ -198,11 +203,16 @@ func (this *simpleIdentifierResolverObj) _resolve1(node ASTSimpleIdentifierImpl,
 		}
 	}
 	node.SetElement(element)
+	node.SetInvalidRead(result.ReadElementRequested2() == nil && result.ReadElementRecovery2() != nil)
 	return result
 }
 
 func (this *simpleIdentifierResolverObj) _resolve2(node ASTSimpleIdentifierImpl, propertyResult PropertyElementResolverResult, contextType DartType) {
 	if this.f__currentAlreadyResolved {
+		return
+	}
+	if propertyResult != nil && propertyResult.ReadElementRequested2() == nil && propertyResult.ReadElementRecovery2() != nil {
+		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return
 	}
 	var element Element = node.Element()
@@ -276,10 +286,10 @@ func (this *simpleIdentifierResolverObj) _setExtensionIdentifierType(node Identi
 	}
 	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionAsExpression.WithArguments()(node.Name()).At(node))
 	if rtIs[PrefixedIdentifierImpl](node) {
-		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl).Identifier(), DynamicTypeImpl_instance)
-		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl), DynamicTypeImpl_instance)
+		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl).Identifier(), InvalidTypeImpl_instance)
+		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl), InvalidTypeImpl_instance)
 	} else if rtIs[ASTSimpleIdentifier](node) {
-		setPseudoExpressionStaticType(node, DynamicTypeImpl_instance)
+		setPseudoExpressionStaticType(node, InvalidTypeImpl_instance)
 	}
 }
 

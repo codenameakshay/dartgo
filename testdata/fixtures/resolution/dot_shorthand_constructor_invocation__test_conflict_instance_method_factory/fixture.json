@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleDotShorthandConstructorInvocation",
-   "expected": "DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@constructor::foo\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  staticType: A\n"
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: A\n    lookupType: A\n  element: <testLibrary>::@class::A::@constructor::foo\n  staticType: A\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@constructor::foo\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: A\n"
   }
  ]
 }

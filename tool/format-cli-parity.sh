@@ -98,7 +98,8 @@ base_opts_dir() { base; mkdir analysis_options.yaml; cp "$IN/comma.dart" c.dart;
 base_opts_parent() { w proj/analysis_options.yaml 'formatter:\n  page_width: 40\n'; mkdir -p proj/lib/deep; cp "$IN/comma.dart" proj/lib/deep/x.dart; }
 base_pkgcfg_bad() { base; w .dart_tool/package_config.json '{ not json'; }
 base_pkgcfg_ver() { base; w .dart_tool/package_config.json '{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}'; w short_new.dart 'class  A{}\n'; w lib/x.dart 'class  A{void  m(){if(a)b();}}\n'; }
-base_pkgcfg_new() { base; w .dart_tool/package_config.json '{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"}]}'; w lib/x.dart 'class  A{void  m(){if(a)b();}}\n'; }
+base_override_new() { base; w a.dart '// @dart=3.14\nvoid  a(){}\n'; }
+base_pkgcfg_new() { base; w .dart_tool/package_config.json '{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.14"}]}'; w lib/x.dart 'class  A{void  m(){if(a)b();}}\n'; }
 base_packages_file() { base; w .packages 'app:lib/\n'; w lib/x.dart 'class  A{void  m(){if(a)b();}}\n'; }
 base_width_comment() { w w.dart '// dart format width=30\nvoid f() { foo(argumentOne, argumentTwo, argumentThree); }\n'; w off.dart 'void  a( ){}\n// dart format off\nvoid   b( ){ }\n// dart format on\nvoid  c( ){}\n'; w short.dart '// @dart=3.6\nvoid  a( ){}\n'; w short_old.dart '// @dart=2.9\nvoid  a( ){var x=1;}\n'; }
 base_selfmt() { w a.dart 'void a() {}\n'; w sub/b.dart 'class B {}\n'; }
@@ -123,8 +124,8 @@ fmt() {
 tree_listing() {
   (cd "$1" && find . -print | sort | while IFS= read -r p; do
     if [ -L "$p" ]; then echo "L $p -> $(readlink "$p")"
-    elif [ -d "$p" ]; then echo "D $p $(stat -f %Lp "$p" 2>/dev/null || stat -c %a "$p")"
-    else echo "F $p $(stat -f %Lp "$p" 2>/dev/null || stat -c %a "$p") $(cksum <"$p")"
+    elif [ -d "$p" ]; then echo "D $p $(stat -c %a "$p" 2>/dev/null || stat -f %Lp "$p")"
+    else echo "F $p $(stat -c %a "$p" 2>/dev/null || stat -f %Lp "$p") $(cksum <"$p")"
     fi
   done)
 }
@@ -302,13 +303,14 @@ t set_exit_missing base 'fmt --set-exit-if-changed nope.dart'
 t set_exit_value base 'fmt --set-exit-if-changed=1 a.dart'
 # language version, width, commas, indent
 t langver_latest base 'fmt --language-version=latest -o show a.dart'
+t langver_314 base 'fmt --language-version=3.14 -o show a.dart'
 t langver_37 base 'fmt --language-version=3.7 -o show a.dart'
 t langver_36 base 'fmt --language-version=3.6 -o show a.dart' handoff
 t langver_212 base 'fmt --language-version=2.12 -o show a.dart' handoff
 t langver_old base 'fmt --language-version=1.0 -o show a.dart' handoff
 t langver_future base 'fmt --language-version=3.99 -o show a.dart'
 t langver_future_major base 'fmt --language-version=4.0 -o show a.dart'
-t langver_leading_zero base 'fmt --language-version=03.013 -o show a.dart'
+t langver_leading_zero base 'fmt --language-version=03.014 -o show a.dart'
 t langver_huge base 'fmt --language-version=99999999999999999999.1 -o show a.dart' handoff stack
 t langver_bad base 'fmt --language-version=abc a.dart'
 t langver_bad_one base 'fmt --language-version=3 a.dart'
@@ -317,8 +319,10 @@ t langver_bad_plus base 'fmt --language-version=3.+2 a.dart'
 t langver_bad_space base 'fmt "--language-version= 3.2" a.dart'
 t langver_empty base 'fmt --language-version= a.dart'
 t langver_file_overrides_dir base_pkgcfg_ver 'fmt -o show lib short_new.dart' handoff
-t langver_cli_over_pkg base_pkgcfg_ver 'fmt --language-version=3.13 -o show lib'
+t langver_cli_over_pkg base_pkgcfg_ver 'fmt --language-version=3.14 -o show lib'
 t langver_pkg_new base_pkgcfg_new 'fmt -o show lib'
+t langver_override_new base_override_new 'fmt -o show a.dart'
+t stdin_override_new base_override_new 'fmt < a.dart'
 t langver_pkg_bad_json base_pkgcfg_bad 'fmt -o show a.dart' handoff stack
 t langver_packages_file base_packages_file 'fmt -o show lib'
 t width_80 base_comma 'fmt -o show c.dart'

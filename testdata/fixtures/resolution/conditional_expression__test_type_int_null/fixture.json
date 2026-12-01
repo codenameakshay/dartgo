@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConditionalExpression",
-   "expected": "ConditionalExpression\n  condition: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression: IntegerLiteral\n    literal: 42\n    staticType: int\n  colon: :\n  elseExpression: NullLiteral\n    literal: null\n    staticType: Null\n  staticType: int?\n"
+   "expected": "ConditionalExpression\n  condition2: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool\n    staticType: bool\n  condition(v1): SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression2: IntegerLiteral\n    literal: 42\n    staticType: int\n  colon: :\n  elseExpression2: NullLiteral\n    literal: null\n    staticType: Null\n  staticType: int?\n"
   }
  ]
 }

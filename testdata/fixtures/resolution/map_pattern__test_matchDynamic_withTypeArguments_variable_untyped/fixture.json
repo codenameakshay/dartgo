@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "MapPattern\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@57\n          element: hasImplicitType isPublic\n            type: String\n        matchedValueType: String\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<int, String>\n"
+   "expected": "MapPattern\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key2: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@57\n          element: hasImplicitType isPublic\n            type: String\n        matchedValueType: String\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<int, String>\n"
   }
  ]
 }

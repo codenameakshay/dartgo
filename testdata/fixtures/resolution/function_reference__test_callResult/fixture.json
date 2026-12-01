@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_callResult",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionInstantiation('makeFunction()<int>')",
+   "expected": "FunctionInstantiation\n  operand: UnqualifiedFunctionInvocation\n    name: makeFunction\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@function::makeFunction\n      invokeType: T Function<T>(T) Function()\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: MethodInvocation\n    methodName: SimpleIdentifier\n      token: makeFunction\n      element: <testLibrary>::@function::makeFunction\n      staticType: T Function<T>(T) Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: T Function<T>(T) Function()\n    staticType: T Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

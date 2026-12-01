@@ -1,8 +1,0 @@
-analyzer:
-  enable-experiment:
-    - augmentations
-    - enhanced-parts
-    - static-extensions
-    - variance
-  language:
-    strict-inference: true

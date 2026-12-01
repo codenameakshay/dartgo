@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_read_invalid_twoParameters_indexType_cascade",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 2,
+     "code": "diag.wrongNumberOfParametersForOperator",
+     "message": "Operator '[]' should declare exactly 1 parameters, but 2 found."
+    },
+    {
+     "offset": 83,
+     "length": 5,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascadeIndexExpression(\"['bar']\")",
+   "expected": "CascadeIndexExpression\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'bar'\n  rightBracket: ]\n  resolution: InvalidIndexReadResolution\n    recoveryElement: <testLibrary>::@class::A::@method::[]\n  staticType: InvalidType\nV1: IndexExpression\n  period: ..\n  leftBracket: [\n  index: SimpleStringLiteral\n    literal: 'bar'\n  rightBracket: ]\n  element: <testLibrary>::@class::A::@method::[]\n  staticType: InvalidType\n"
+  }
+ ]
+}

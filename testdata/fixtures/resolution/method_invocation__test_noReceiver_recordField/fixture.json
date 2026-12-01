@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_noReceiver_recordField",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: $1\n    resolution: RecordFieldReadResolution\n      type: int Function(String)\n    staticType: int Function(String)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      SimpleStringLiteral\n        literal: 'x'\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function(String)\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: $1\n    element: <null>\n    staticType: int Function(String)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: 'x'\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(String)\n  staticType: int\n"
+  }
+ ]
+}

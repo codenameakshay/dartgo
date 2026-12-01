@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 30,
+     "offset": 64,
      "length": 5,
      "code": "diag.unnecessaryFinal",
      "message": "The keyword 'final' isn't necessary because the parameter is implicitly 'final'."

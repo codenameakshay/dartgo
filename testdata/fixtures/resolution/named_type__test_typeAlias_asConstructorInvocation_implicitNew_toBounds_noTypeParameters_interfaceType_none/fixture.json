@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_typeAlias_asConstructorInvocation_implicitNew_toBounds_noTypeParameters_interfaceType_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorInvocation('X()').constructorReference.typeReference",
+   "expected": "ConstructorTypeReference\n  name: X\n  element: <testLibrary>::@typeAlias::X\n  type: A<int>\n"
+  }
+ ]
+}

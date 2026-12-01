@@ -5,7 +5,10 @@
  "test": "test_parameterized_cascaded_deadCode",
  "language": null,
  "experiments": [
-  "anonymous-methods"
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
  ],
  "meta": false,
  "ignoredAsserts": 0,

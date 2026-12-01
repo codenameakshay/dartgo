@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_name_expression_test.dart",
+ "class": "ImportPrefixedNameExpressionResolutionTest",
+ "test": "test_topLevelSetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 48,
+     "length": 3,
+     "code": "diag.undefinedPrefixedName",
+     "message": "The name 'foo' is being referenced through the prefix 'prefix', but it isn't defined in any of the libraries imported using that prefix."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.importPrefixedNameExpression('prefix.foo;')",
+   "expected": "ImportPrefixedNameExpression\n  importPrefix: ImportPrefixReference\n    name: prefix\n    period: .\n    element: <testLibraryFragment>::@prefix::prefix\n  name: foo\n  resolution: InvalidNamedReadResolution\n    recoveryElement: package:test/a.dart::@setter::foo\n  staticType: InvalidType\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: prefix\n    element: <testLibraryFragment>::@prefix::prefix\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: package:test/a.dart::@setter::foo\n    staticType: InvalidType\n  element: package:test/a.dart::@setter::foo\n  staticType: InvalidType\n"
+  }
+ ]
+}

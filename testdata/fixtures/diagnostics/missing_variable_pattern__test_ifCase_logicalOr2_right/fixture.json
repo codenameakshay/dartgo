@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "LogicalOrPattern\n  leftOperand: ConstantPattern\n    expression: IntegerLiteral\n      literal: 1\n      staticType: int\n    matchedValueType: int\n  operator: ||\n  rightOperand: DeclaredVariablePattern\n    keyword: final\n    name: a\n    declaredFragment: isFinal isPublic a@40\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n  matchedValueType: int\n"
+   "expected": "LogicalOrPattern\n  leftOperand: ConstantPattern\n    expression2: IntegerLiteral\n      literal: 1\n      staticType: int\n    matchedValueType: int\n  operator: ||\n  rightOperand: DeclaredVariablePattern\n    keyword: final\n    name: a\n    declaredFragment: isFinal isPublic a@40\n      element: hasImplicitType isFinal isPublic\n        type: int\n    matchedValueType: int\n  matchedValueType: int\n"
   }
  ]
 }

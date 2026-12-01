@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/prefix_expression_test.dart",
+ "class": "PrefixExpressionResolutionTest",
+ "test": "test_minus_super",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleUnaryOperatorInvocation",
+   "expected": "UnaryOperatorInvocation\n  operator: -\n  operand: SuperReference\n    superKeyword: super\n  unaryOperator: negate\n  element: <testLibrary>::@class::A::@method::unary-\n  staticType: int\nV1: PrefixExpression\n  operator: -\n  operand: SuperExpression\n    superKeyword: super\n    staticType: B\n  element: <testLibrary>::@class::A::@method::unary-\n  staticType: int\n"
+  }
+ ]
+}

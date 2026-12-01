@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: Object?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
+   "expected": "RecordPattern\n  leftParenthesis: (\n  fields\n    PatternField\n      name: PatternFieldName\n        name: foo\n        colon: :\n      pattern: ConstantPattern\n        expression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: Object?\n      element: <null>\n  rightParenthesis: )\n  matchedValueType: Object?\n"
   }
  ]
 }

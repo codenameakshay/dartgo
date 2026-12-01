@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/subtype_of_struct_class_test.dart",
+ "class": "SubtypeOfStructClassInWithTest",
+ "test": "test_with_mixin_constrained_to_struct",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 173,
+     "length": 12,
+     "code": "diag.subtypeOfStructClassInWith",
+     "message": "The class 'ExampleStruct' can't mix in 'HeaderFields' because 'HeaderFields' is a subtype of 'Struct', 'Union', or 'AbiSpecificInteger'."
+    }
+   ]
+  }
+ }
+}

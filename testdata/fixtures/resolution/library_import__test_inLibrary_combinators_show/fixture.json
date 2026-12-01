@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleImportDirective",
-   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    ShowCombinator\n      keyword: show\n      shownNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    ShowCombinator\n      keyword: show\n      names\n        CombinatorName\n          name: Random\n          element: dart:math::@class::Random\n          setterElement: <null>\n      shownNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
   }
  ]
 }

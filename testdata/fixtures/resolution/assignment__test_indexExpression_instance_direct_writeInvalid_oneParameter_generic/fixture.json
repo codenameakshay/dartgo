@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_indexExpression_instance_direct_writeInvalid_oneParameter_generic",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.wrongNumberOfParametersForOperator",
+     "message": "Operator '[]=' should declare exactly 2 parameters, but 1 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('foo[[]] = 0')",
+   "expected": "DirectAssignment\n  target: ReceiverIndexAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: foo\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::foo\n        type: A<int>\n      staticType: A<int>\n    leftBracket: [\n    index: ListLiteral\n      leftBracket: [\n      rightBracket: ]\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n        substitution: {T: int}\n      staticType: List<int>\n    rightBracket: ]\n    read: <null>\n    write: InvalidIndexWriteResolution\n      recoveryElement: SubstitutedMethodElementImpl\n        baseElement: <testLibrary>::@class::A::@method::[]=\n        substitution: {T: int}\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@function::f::@formalParameter::foo\n      staticType: A<int>\n    leftBracket: [\n    index: ListLiteral\n      leftBracket: [\n      rightBracket: ]\n      correspondingParameter: SubstitutedFormalParameterElementImpl\n        baseElement: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n        substitution: {T: int}\n      staticType: List<int>\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: SubstitutedMethodElementImpl\n    baseElement: <testLibrary>::@class::A::@method::[]=\n    substitution: {T: int}\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

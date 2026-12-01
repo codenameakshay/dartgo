@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('++x')",
-   "expected": "PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.incrementOrDecrement('++x')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: InvalidNamedReadResolution\n      recoveryElement: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operation: increment\n  position: prefix\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: x\n    element: <null>\n    staticType: null\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

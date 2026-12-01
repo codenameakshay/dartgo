@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_inc_super",
  "language": null,
  "experiments": [
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePostfixExpression",
-   "expected": "PostfixExpression\n  operand: SuperExpression\n    superKeyword: super\n    staticType: A\n  operator: ++\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.singleIncrementOrDecrement",
+   "expected": "IncrementOrDecrementExpression\n  target: InvalidSuperAssignmentTarget\n    superReference: SuperReference\n      superKeyword: super\n    read: InvalidReadResolution\n    write: InvalidWriteResolution\n  operator: ++\n  operation: increment\n  position: postfix\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: PostfixExpression\n  operand: SuperExpression\n    superKeyword: super\n    staticType: A\n  operator: ++\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

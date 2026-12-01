@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_parenthesized_propertyAccess_simple",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('y = 0')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ReceiverPropertyExtraction\n      receiver: ParenthesizedExpression\n        leftParenthesis: (\n        expression2: UnqualifiedNameExpression\n          name: a\n          resolution: VariableReadResolution\n            element: <testLibrary>::@function::f::@formalParameter::a\n            type: A\n          staticType: A\n        rightParenthesis: )\n        staticType: A\n      operator: .\n      name: x\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::A::@getter::x\n        invokeType: B Function()\n        type: B\n      staticType: B\n    operator: .\n    name: y\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::B::@setter::y\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::B::@setter::y::@formalParameter::_\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PropertyAccess\n      target: ParenthesizedExpression\n        leftParenthesis: (\n        expression: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@function::f::@formalParameter::a\n          staticType: A\n        rightParenthesis: )\n        staticType: A\n      operator: .\n      propertyName: SimpleIdentifier\n        token: x\n        element: <testLibrary>::@class::A::@getter::x\n        staticType: B\n      staticType: B\n    operator: .\n    propertyName: SimpleIdentifier\n      token: y\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::B::@setter::y::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::B::@setter::y\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

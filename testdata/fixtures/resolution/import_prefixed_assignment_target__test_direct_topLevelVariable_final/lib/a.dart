@@ -1,0 +1,1 @@
+final foo = 0;

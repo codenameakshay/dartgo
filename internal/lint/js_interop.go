@@ -18,7 +18,7 @@ func init() {
 		})
 		on(r, func(c *context, n *ast.CatchClause) {
 			if t := n.ExceptionType(); t != nil && containsInterop(t.Type(), map[model.Element]bool{}) {
-				c.report(codeInvalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType, t, t.Type().GetDisplayString(false, true))
+				c.report(codeInvalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType, t, t.Type().GetDisplayString(false, false, true))
 			}
 		})
 	})
@@ -235,6 +235,6 @@ func checkInterop(c *context, n ast.Node, left, right model.TypeImpl, isTest boo
 		return model.Rec_F0_TypeImpl_F1_TypeImpl{F0: x, F1: y}
 	})
 	if code != nil {
-		c.report(code, n, left.GetDisplayString(false, true), right.GetDisplayString(false, true))
+		c.report(code, n, left.GetDisplayString(false, false, true), right.GetDisplayString(false, false, true))
 	}
 }

@@ -18,15 +18,6 @@
    "lib/a.dart",
    "lib/b.dart"
   ],
-  "expected": {
-   "lib/b.dart": [
-    {
-     "offset": 46,
-     "length": 1,
-     "code": "diag.implementsSuperClass",
-     "message": "'class A' can't be used in both the 'extends' and 'implements' clauses."
-    }
-   ]
-  }
+  "expected": {}
  }
 }

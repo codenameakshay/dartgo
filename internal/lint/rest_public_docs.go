@@ -85,12 +85,25 @@ func init() {
 			checkPublicTypeDocs(c, n, n.Name(), n.Body().Members().Slice())
 		})
 		onPublicDocs(r, func(c *context, n *ast.PrimaryConstructorBody) {
-			if _, class := n.Parent().Parent().(*ast.ClassDeclaration); class && !privateDocMember(n) {
+			if _, class := n.Parent().Parent().(*ast.ClassDeclaration); class && !privateDocMember(n) && !effectivelyPrivateDocs(n.Parent().Parent()) {
 				checkDoc(c, n, n.ThisKeyword(), nil)
 			}
 		})
 		onPublicDocs(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if _, class := n.Parent().(*ast.ClassDeclaration); !class || n.Body() != nil || privateToken(n.TypeName()) {
+			if _, class := n.Parent().(*ast.ClassDeclaration); !class || privateToken(n.TypeName()) || internalDocDeclaration(n.Parent()) {
+				return
+			}
+			for _, p := range n.FormalParameters().Parameters().Slice() {
+				if privateToken(p.Name()) || p.DeclaredFragment() == nil {
+					continue
+				}
+				if e, ok := p.DeclaredFragment().Element().(model.FieldFormalParameterElement); ok && e.IsDeclaring() {
+					if overriddenMember(e.Field()) == nil && p.DocumentationComment() == nil {
+						c.report(codePublicMemberApiDocs, p.Name())
+					}
+				}
+			}
+			if n.Body() != nil || effectivelyPrivateDocs(n.Parent()) {
 				return
 			}
 			name := n.TypeName()
@@ -247,4 +260,13 @@ func checkAccessorDocs(c *context, members []documentedMember) {
 			checkDoc(c, m.node, m.name, m.element)
 		}
 	}
+}
+
+func effectivelyPrivateDocs(n ast.Node) bool {
+	cl, ok := n.(*ast.ClassDeclaration)
+	if !ok {
+		return false
+	}
+	e, ok := declarationElement(cl.DeclaredFragment()).(model.ClassElement)
+	return ok && (e.IsPrivate() || e.IsSealed() || e.IsAbstract() && (e.IsFinal() || e.IsInterface()))
 }

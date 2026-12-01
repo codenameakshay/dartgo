@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAccess_super_nested_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCompoundAssignment",
+   "expected": "CompoundAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ReceiverPropertyExtraction\n      receiver: SuperReference\n        superKeyword: super\n      operator: .\n      name: x\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::A::@getter::x\n        invokeType: C Function()\n        type: C\n      staticType: C\n    operator: .\n    name: y\n    read: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::y\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::C::@setter::y\n      acceptedType: int\n  operator: +=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  binaryOperator: add\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PropertyAccess\n      target: SuperExpression\n        superKeyword: super\n        staticType: B\n      operator: .\n      propertyName: SimpleIdentifier\n        token: x\n        element: <testLibrary>::@class::A::@getter::x\n        staticType: C\n      staticType: C\n    operator: .\n    propertyName: SimpleIdentifier\n      token: y\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@class::C::@getter::y\n  readType: int\n  writeElement: <testLibrary>::@class::C::@setter::y\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

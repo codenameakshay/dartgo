@@ -6,7 +6,7 @@ diagnostics and lint rules) and prints the same output, on the same streams, wit
 exit code as `flutter analyze`. Replace `flutter analyze` with `dartgo analyze` in scripts
 and CI; the arguments do not change.
 
-It needs Dart 3.13.7 (Flutter 3.47.8 or 3.47.9), the SDK it was ported from and is checked
+It needs Dart 3.14.0 (Flutter 3.50.1), the SDK it was ported from and is checked
 against.
 With any other SDK it hands the run to `flutter analyze`.
 
@@ -54,7 +54,7 @@ dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet
 
 It hands off when:
 
-- the Dart SDK is not 3.13.7;
+- the Dart SDK is not 3.14.0;
 - `analysis_options.yaml` enables one of the four unported lint rules (the line names it),
   new-style analyzer `plugins:`, language experiments, or Chrome OS manifest checks;
 - the package has data-driven fixes (`lib/fix_data.yaml` or `lib/fix_data/`), which

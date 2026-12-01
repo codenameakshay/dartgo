@@ -76,6 +76,9 @@ var unsupportedConfigKeys = map[string]bool{
 // unsupportedTestConfig names the first dart_test.yaml key whose effect the
 // runner does not reproduce.
 func unsupportedTestConfig(root string) string {
+	if _, set := os.LookupEnv("DART_TEST_REPORTER"); set {
+		return "DART_TEST_REPORTER environment configuration"
+	}
 	global, set := os.LookupEnv("DART_TEST_CONFIG")
 	if !set {
 		global = filepath.Join(os.Getenv("HOME"), ".dart_test.yaml")

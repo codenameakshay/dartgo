@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSwitchExpression",
-   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: void\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: void\n      arrow: =>\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  rightBracket: }\n  staticType: int\n"
+   "expected": "SwitchExpression\n  switchKeyword: switch\n  leftParenthesis: (\n  expression2: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: void\n    staticType: void\n  expression(v1): SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: void\n  rightParenthesis: )\n  leftBracket: {\n  cases\n    SwitchExpressionCase\n      guardedPattern: GuardedPattern\n        pattern: WildcardPattern\n          name: _\n          matchedValueType: void\n      arrow: =>\n      expression2: IntegerLiteral\n        literal: 0\n        staticType: int\n  rightBracket: }\n  staticType: int\n"
   }
  ]
 }

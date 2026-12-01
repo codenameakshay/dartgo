@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_cascade_propertyCall_argumentCount",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 163,
+     "length": 2,
+     "code": "diag.extraPositionalArguments",
+     "message": "Too many positional arguments: 0 expected, but 1 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverMethodInvocation(\"call('')\")",
+   "expected": "ReceiverMethodInvocation\n  receiver: CascadePropertyExtraction\n    name: call\n    resolution: FunctionCallTearOffResolution\n      type: void Function<X extends int?>() Function()\n        alias: <testLibrary>::@typeAlias::F\n      associatedFunctionType: void Function<X extends int?>() Function()\n        alias: <testLibrary>::@typeAlias::F\n    staticType: void Function<X extends int?>() Function()\n      alias: <testLibrary>::@typeAlias::F\n  operator: .\n  name: call\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      SimpleStringLiteral\n        literal: ''\n    rightParenthesis: )\n  resolution: FunctionCallInvocationResolution\n    invokeType: void Function<X extends int?>() Function()\n      alias: <testLibrary>::@typeAlias::F\n    type: void Function<X extends int?>()\n  staticType: void Function<X extends int?>()\nV1: MethodInvocation\n  target: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: call\n      element: <null>\n      staticType: void Function<X extends int?>() Function()\n        alias: <testLibrary>::@typeAlias::F\n    staticType: void Function<X extends int?>() Function()\n      alias: <testLibrary>::@typeAlias::F\n  operator: .\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: void Function<X extends int?>() Function()\n      alias: <testLibrary>::@typeAlias::F\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: ''\n    rightParenthesis: )\n  staticInvokeType: void Function<X extends int?>() Function()\n    alias: <testLibrary>::@typeAlias::F\n  staticType: void Function<X extends int?>()\n"
+  }
+ ]
+}

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleMethodInvocation",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: E Function<E>(A<E>)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      ThisExpression\n        thisKeyword: this\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::foo::@formalParameter::p\n          substitution: {E: T}\n        staticType: A<T>\n    rightParenthesis: )\n  staticInvokeType: T Function(A<T>)\n  staticType: T\n  typeArgumentTypes\n    T\n"
+   "query": "result.findNode.singleUnqualifiedFunctionInvocation",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      ThisExpression\n        thisKeyword: this\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::foo::@formalParameter::p\n          substitution: {E: T}\n        staticType: A<T>\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::A::@method::foo\n    invokeType: T Function(A<T>)\n    type: T\n  staticType: T\n  typeArgumentTypes\n    T\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: E Function<E>(A<E>)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      ThisExpression\n        thisKeyword: this\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::foo::@formalParameter::p\n          substitution: {E: T}\n        staticType: A<T>\n    rightParenthesis: )\n  staticInvokeType: T Function(A<T>)\n  staticType: T\n  typeArgumentTypes\n    T\n"
   }
  ]
 }

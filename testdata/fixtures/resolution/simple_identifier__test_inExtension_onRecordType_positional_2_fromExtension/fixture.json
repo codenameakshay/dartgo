@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple(r'$3;')",
-   "expected": "SimpleIdentifier\n  token: $3\n  element: <testLibrary>::@extension::E::@getter::$3\n  staticType: bool\n"
+   "query": "result.findNode.unqualifiedNameExpression(r'$3;')",
+   "expected": "UnqualifiedNameExpression\n  name: $3\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@extension::E::@getter::$3\n    invokeType: bool Function()\n    type: bool\n  staticType: bool\nV1: SimpleIdentifier\n  token: $3\n  element: <testLibrary>::@extension::E::@getter::$3\n  staticType: bool\n"
   }
  ]
 }

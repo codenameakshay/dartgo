@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_invalid_class_staticMethod_typeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 1,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 49,
+     "length": 1,
+     "code": "diag.annotationWithTypeArgumentsUninstantiated",
+     "message": "An annotation with type arguments must be followed by an argument list."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  expression: FunctionInstantiation\n    operand: ReceiverPropertyExtraction\n      receiver: StaticQualifier\n        name: A\n        element: <testLibrary>::@class::A\n      operator: .\n      name: foo\n      resolution: ExecutableTearOffResolution\n        element: <testLibrary>::@class::A::@method::foo\n        type: void Function<T>()\n      staticType: void Function<T>()\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    staticType: void Function()\n    typeArgumentTypes\n      int\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@method::foo\n      staticType: null\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: null\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <testLibrary>::@class::A::@method::foo\n"
+  }
+ ]
+}

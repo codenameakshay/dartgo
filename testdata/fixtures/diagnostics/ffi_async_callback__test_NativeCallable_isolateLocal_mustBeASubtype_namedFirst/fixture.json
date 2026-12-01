@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_async_callback_test.dart",
+ "class": "FfiNativeCallableListenersMustReturnVoid",
+ "test": "test_NativeCallable_isolateLocal_mustBeASubtype_namedFirst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 129,
+     "length": 1,
+     "code": "diag.mustBeASubtype",
+     "message": "The type 'int Function(int)' must be a subtype of 'Int32 Function(Double)' for 'NativeCallable'."
+    }
+   ]
+  }
+ }
+}

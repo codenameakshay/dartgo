@@ -20,27 +20,27 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 64,
+     "offset": 86,
      "length": 1,
      "code": "diag.unusedLocalVariable",
      "message": "The value of the local variable 'a' isn't used."
     },
     {
-     "offset": 77,
+     "offset": 99,
      "length": 1,
      "code": "diag.duplicateDefinition",
      "message": "The name 'a' is already defined.",
      "contexts": [
       {
        "file": "lib/test.dart",
-       "offset": 64,
+       "offset": 86,
        "length": 1,
        "message": "The first definition of this name."
       }
      ]
     },
     {
-     "offset": 77,
+     "offset": 99,
      "length": 1,
      "code": "diag.unusedLocalVariable",
      "message": "The value of the local variable 'a' isn't used."

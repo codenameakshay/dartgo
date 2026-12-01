@@ -8,6 +8,7 @@
 // _childEntities getter. Properties the resolver fills in (elements, types,
 // scopes) are not generated.
 import 'dart:io';
+import 'v1.dart';
 
 import 'package:analyzer/dart/analysis/utilities.dart';
 import 'package:analyzer/dart/ast/ast.dart';
@@ -108,6 +109,8 @@ const overriddenGetters = {
 };
 
 final extras = [
+  Extra('PrimaryConstructorDeclaration', 'IsComplete() bool', (n) => 'return n.propIsComplete()'),
+  Extra('RegularFormalParameter', 'IsDeclaringFieldTypeInferred() bool', (n) => 'return n.propIsDeclaringFieldTypeInferred()'),
   Extra('Argument', 'ArgumentExpression() Expression', (n) => n == 'NamedArgument' ? 'return n.argumentExpression' : 'return n'),
   Extra('RecordLiteralField', 'FieldExpression() Expression', (n) => n == 'RecordLiteralNamedField' ? 'return n.expression' : 'return n'),
   Extra('Expression', 'IsAssignable() bool', (n) => 'return ${const {'SimpleIdentifier', 'PrefixedIdentifier', 'IndexExpression', 'PropertyAccess'}.contains(n)}'),
@@ -185,11 +188,13 @@ const resolutionFields = {
   'ContinueStatement': [('target', 'Node')],
   'CatchClauseParameter': [('declaredFragment', 'LocalVariableFragmentImpl')],
   'Configuration': [('resolvedUri', 'DirectiveUri')],
+  'ConstructorFieldInitializer': [('fieldElement', 'FieldElementImpl')],
   'ConstructorName': [('element', 'InternalConstructorElement')],
   'DeclaredIdentifier': [('declaredFragment', 'LocalVariableFragmentImpl')],
   'DeclaredVariablePattern': [('declaredFragment', 'BindPatternVariableFragmentImpl')],
   'DotShorthandConstructorInvocation': [('element', 'ConstructorElementImpl')],
   'ExtensionOverride': [('element', 'ExtensionElementImpl'), ('typeArgumentTypes', '[]model.DartType'), ('extendedType', 'TypeImpl')],
+  'ForEachPartsWithIdentifier': [('write', 'NamedWriteResolution')],
   'ForEachPartsWithPattern': [('variables', '[]model.BindPatternVariableElementImpl')],
   'FunctionExpressionInvocation': [('element', 'ExecutableElement')],
   'FunctionReference': [('typeArgumentTypes', '[]model.TypeImpl')],
@@ -214,6 +219,7 @@ const resolutionFields = {
 // Resolution state of an abstract class or mixin, given to every concrete
 // node that inherits it. A node's own entry above wins on a name clash.
 const resolutionInherited = {
+  'StatementImpl': [('mayCompleteNormally', 'bool')],
   'ExpressionImpl': [('staticType', 'TypeImpl')],
   'InvocationExpressionImpl': [('typeArgumentTypes', '[]model.TypeImpl'), ('staticInvokeType', 'TypeImpl')],
   'CompoundAssignmentExpressionImpl': [('readElement', 'Element'), ('writeElement', 'Element'), ('readType', 'TypeImpl'), ('writeType', 'TypeImpl')],
@@ -236,10 +242,11 @@ const resolutionGetters = {
 
 // Go type of a resolution field: a bare name is a model type.
 String resType(String t) =>
-    t.contains('.') || t.startsWith('[]') || t.startsWith('*') || const {'Node', 'any', 'SetOrMapKind'}.contains(t) ? t : 'model.$t';
+    t.contains('.') || t.startsWith('[]') || t.startsWith('*') || const {'Node', 'any', 'bool', 'NamedWriteResolution', 'SetOrMapKind'}.contains(t) ? t : 'model.$t';
 
 // Accessors the category interfaces of those nodes share.
 const resolutionCategories = {
+  'Statement': ['MayCompleteNormally() bool', 'SetMayCompleteNormally(bool)'],
   'FormalParameter': ['DeclaredFragment() model.FormalParameterFragmentImpl', 'SetDeclaredFragment(model.FormalParameterFragmentImpl)', 'Scope() model.Scope', 'SetScope(model.Scope)', 'ExplicitFragmentType() model.TypeImpl', 'SetExplicitFragmentType(model.TypeImpl)'],
   'TypeAnnotation': ['Type() model.TypeImpl', 'SetType(model.TypeImpl)'],
   'Expression': ['StaticType() model.TypeImpl', 'SetStaticType(model.TypeImpl)'],
@@ -260,6 +267,7 @@ void main(List<String> args) {
   final unit = parseString(content: src, throwIfDiagnostics: false).unit;
   for (final d in unit.declarations) {
     if (d is ClassDeclaration) {
+      if (isV2(d)) continue;
       final name = d.namePart.typeName.lexeme;
       final isConcrete = d.finalKeyword != null && d.abstractKeyword == null && d.sealedKeyword == null && name.endsWith('Impl');
       final ann = d.metadata.where((m) => m.name.name == 'GenerateNodeImpl').toList();
@@ -268,7 +276,7 @@ void main(List<String> args) {
       if (ann.isNotEmpty) {
         final text = ann.first.toSource();
         for (final part in text.split('GenerateNodeProperty(').skip(1)) {
-          final name = RegExp(r"^\s*'(\w+)'").firstMatch(part)![1]!;
+          final name = v1Name(RegExp(r"^\s*'(\w+)'").firstMatch(part)![1]!);
           order.add(name);
           final g = RegExp(r'tokenGroupId:\s*(\d+)').firstMatch(part.split(RegExp(r'\)\s*,\s*GenerateNodeProperty|\)\s*,?\s*\]'))[0]);
           if (g != null) groups[name] = int.parse(g[1]!);
@@ -278,7 +286,7 @@ void main(List<String> args) {
         name, false, isConcrete, d.extendsClause?.superclass.name.lexeme,
         [for (final w in d.withClause?.mixinTypes ?? <NamedType>[]) typeName(w)],
         [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
-        const [], (d.body as BlockClassBody).members.toList(), ann.isNotEmpty, order, groups,
+        const [], v1Members(d), ann.isNotEmpty && !(d.body as BlockClassBody).members.any((m) => m is MethodDeclaration && m.name.lexeme == '_childEntities2'), order, groups,
       );
     } else if (d is MixinDeclaration) {
       final name = d.name.lexeme;
@@ -286,7 +294,7 @@ void main(List<String> args) {
         name, true, false, null, const [],
         [for (final w in d.implementsClause?.interfaces ?? <NamedType>[]) typeName(w)],
         [for (final w in d.onClause?.superclassConstraints ?? <NamedType>[]) typeName(w)],
-        (d.body as BlockClassBody).members.toList(), false, const [],
+        (d.body as BlockClassBody).members.where(v1Member).toList(), false, const [],
       );
     }
   }
@@ -344,6 +352,17 @@ class Gen {
       final c = classes[cname]!;
       final props = <Prop>[];
       for (final m in c.members) {
+        if (m is MethodDeclaration && m.isGetter && m.returnType is NamedType &&
+            !c.members.whereType<FieldDeclaration>().any((f) => f.fields.variables.any((v) => v.name.lexeme.replaceFirst(RegExp(r'^_'), '') == m.name.lexeme)) &&
+            (ownEntities(cname) ?? const <Ent>[]).any((e) => e.prop == m.name.lexeme)) {
+          final t = m.returnType as NamedType;
+          final tn = typeName(t);
+          if (tn == 'Token') {
+            props.add(Prop(m.name.lexeme, Kind.token, '*scanner.Token', t.question != null, true));
+          } else if (classFor(tn) != null) {
+            props.add(Prop(m.name.lexeme, Kind.node, goNodeType(tn), t.question != null, true));
+          }
+        }
         if (m is! FieldDeclaration || m.isStatic) continue;
         final t = m.fields.type;
         if (t is! NamedType) continue;
@@ -361,7 +380,7 @@ class Gen {
             p = Prop(name, Kind.tokens, '*scanner.Token', false, false);
           } else if (tn == 'NodeListImpl') {
             final e = (t.typeArguments!.arguments[0] as NamedType).name.lexeme;
-            p = Prop(name, Kind.list, goNodeType(e), false, false);
+            if (classFor(e) != null) p = Prop(name, Kind.list, goNodeType(e), false, false);
           } else if (tn == 'List' && t.typeArguments?.arguments.length == 1) {
             final e = (t.typeArguments!.arguments[0] as NamedType).name.lexeme;
             if (dataTypes.containsKey(e)) {
@@ -413,10 +432,15 @@ class Gen {
   List<MapEntry<String, Prop>> ctorParams(String cname) {
     final props = {for (final p in allProps(cname)) p.name: p};
     final ctor = ctorOf(cname);
-    if (ctor == null) throw 'no ctor for $cname';
+    if (ctor == null) {
+      final out = [for (final p in props.values) MapEntry(p.name, p)];
+      out.sort((a, b) => a.key.compareTo(b.key));
+      return out;
+    }
     final out = <MapEntry<String, Prop>>[];
     for (final p in ctor.parameters.parameters) {
-      final pn = p.name!.lexeme;
+      final pn = v1Name(p.name!.lexeme);
+      if (cname == 'PrimaryConstructorBodyImpl' && pn == 'augmentKeyword') continue;
       var propName = ctorParamToProp[pn] ?? propRenames[pn] ?? pn;
       final prop = props[propName] ?? props[pn];
       if (prop == null) {
@@ -504,6 +528,7 @@ class Gen {
       if (c == null || !seen.add(c)) return;
       final s = strip(c);
       final cl = classes[c]!;
+      if (const {'FlowAnalysisRoot', 'InstanceReceiver', 'NamedReceiver', 'TopLevelDeclarationV1OrV2'}.contains(s)) return;
       if (!concrete.contains(c) && !c.startsWith('_') && s != 'AstNode' && (!c.endsWith('Mixin') || c == 'DotShorthandMixin') && c != 'AstNodeWithNameScopeMixin') out.add(s);
       for (final sup in cl.supers) {
         visit(sup);
@@ -566,7 +591,7 @@ import (
       for (final a in resolutionCategories[cat] ?? const <String>[]) {
         accessors.add('\t$a');
       }
-      out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
+      out.write('type $cat interface {\n\tNode\n${supers.map((x) => '\t$x\n').join()}\tis$cat()\n${accessors.toSet().join('\n')}${accessors.isEmpty ? '' : '\n'}}\n\n');
     }
 
     for (final cn in concrete) {
@@ -591,7 +616,9 @@ import (
     for (final p in props) {
       out.write('\t${p.field} ${p.fieldType}\n');
     }
-    final res = [...resolutionFields[n] ?? const <(String, String)>[]];
+    final res = [...resolutionFields[n] ?? const <(String, String)>[],
+      if (const {'AnonymousMethodInvocation', 'DotShorthandConstructorInvocation', 'DotShorthandInvocation', 'DotShorthandPropertyAccess', 'FunctionExpressionInvocation', 'FunctionReference', 'IndexExpression', 'MethodInvocation', 'PostfixExpression', 'PropertyAccess'}.contains(n)) ('isDotShorthand', 'bool'),
+    ];
     for (final l in lineage(cn)) {
       for (final f in resolutionInherited[l] ?? const <(String, String)>[]) {
         if (!res.any((r) => r.$1 == f.$1)) res.add(f);
@@ -627,6 +654,7 @@ import (
     for (final p in props) {
       if (p.kind == Kind.list && !given.containsKey(p.name)) out.write('\tn.${p.field}.init(n, nil)\n');
     }
+    if (cats.contains('Statement')) out.write('\tn.mayCompleteNormally = true\n');
     out.write('\treturn n\n}\n\n');
 
     out.write('func (n *$n) NodeKind() NodeKind { return Kind$n }\n\n');
@@ -752,7 +780,7 @@ import (
     }
     for (var i = 0; i < own.length; i++) {
       final e = own[i];
-      final p = byName[e.prop]!;
+      final p = byName[e.prop] ?? (throw 'missing ${e.prop} in $cn');
       final gid = cls.groups[e.prop];
       if (gid != null) {
         final grp = [e];
@@ -788,7 +816,7 @@ import (
     final own = ownPart(cn, ents).reversed.toList();
     final b = StringBuffer();
     for (final e in own) {
-      final p = byName[e.prop]!;
+      final p = byName[e.prop] ?? (throw 'missing ${e.prop} in $cn');
       final get = p.kind == Kind.token ? 'n.${p.field}' : 'n.${p.field}.EndToken()';
       if (p.kind == Kind.token || p.kind == Kind.node) {
         if (p.nullable) {
@@ -941,7 +969,11 @@ func dummyToken() *scanner.Token {
             args.add('zero[${p.goType}]()');
         }
       }
-      test.write('func dummy$n(full bool) *$n {\n\treturn New$n(${args.join(', ')})\n}\n\n');
+      if (n == 'PrimaryConstructorBody') {
+        test.write('func dummy$n(full bool) *$n {\n\tn := New$n(${args.join(', ')})\n\tn.augmentKeyword = optToken(full)\n\treturn n\n}\n\n');
+      } else {
+        test.write('func dummy$n(full bool) *$n {\n\treturn New$n(${args.join(', ')})\n}\n\n');
+      }
     }
     test.write('''func zero[T any]() T {
 	var z T

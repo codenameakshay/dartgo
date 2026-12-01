@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.index('this[2]')",
-   "expected": "IndexExpression\n  target: ThisExpression\n    thisKeyword: this\n    staticType: C\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@extension::E::@method::[]\n  staticType: void\n"
+   "query": "result.findNode.receiverIndexExpression('this[2]')",
+   "expected": "ReceiverIndexExpression\n  receiver: ThisExpression\n    thisKeyword: this\n    staticType: C\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  resolution: MethodIndexReadResolution\n    element: <testLibrary>::@extension::E::@method::[]\n    invokeType: void Function(int)\n    type: void\n  staticType: void\nV1: IndexExpression\n  target: ThisExpression\n    thisKeyword: this\n    staticType: C\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 2\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@extension::E::@method::[]\n  staticType: void\n"
   }
  ]
 }

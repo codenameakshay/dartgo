@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_cascadeSection_indexInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 5,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidExpressionAssignmentTarget\n    expression: CallInvocation\n      receiver: CascadeIndexExpression\n        leftBracket: [\n        index: IntegerLiteral\n          literal: 0\n          correspondingParameter: <testLibrary>::@class::A::@method::[]::@formalParameter::index\n          staticType: int\n        rightBracket: ]\n        resolution: MethodIndexReadResolution\n          element: <testLibrary>::@class::A::@method::[]\n          invokeType: void Function() Function(int)\n          type: void Function()\n        staticType: void Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      resolution: FunctionTypeInvocationResolution\n        invokeType: void Function()\n        type: void\n      staticType: void\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: FunctionExpressionInvocation\n    function: IndexExpression\n      period: ..\n      leftBracket: [\n      index: IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@method::[]::@formalParameter::index\n        staticType: int\n      rightBracket: ]\n      element: <testLibrary>::@class::A::@method::[]\n      staticType: void Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: void Function()\n    staticType: void\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

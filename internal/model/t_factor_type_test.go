@@ -36,7 +36,7 @@ func init() {
 
 func (this *factorTypeTestObj) Check(T TypeImpl, S TypeImpl, expectedStr string) {
 	var result TypeImpl = this.f_typeSystem.Factor(T, S)
-	var resultStr string = result.GetDisplayString(false, true)
+	var resultStr string = result.GetDisplayString(false, false, true)
 	Expect(resultStr, expectedStr, nil)
 }
 

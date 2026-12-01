@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.namedType('A()')",
-   "expected": "NamedType\n  name: A\n  element: <testLibrary>::@getter::A\n  type: InvalidType\n"
+   "query": "result.findNode.constructorInvocation('A()').constructorReference.typeReference",
+   "expected": "ConstructorTypeReference\n  name: A\n  element: <testLibrary>::@getter::A\n  type: InvalidType\n"
   }
  ]
 }

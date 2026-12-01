@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 44,
-     "length": 5,
-     "code": "diag.wrongNumberOfTypeArgumentsElement",
-     "message": "The class 'A' is declared with 0 type parameters, but 1 type arguments are given."
+     "offset": 43,
+     "length": 6,
+     "code": "diag.wrongNumberOfTypeArguments",
+     "message": "The type 'B' is declared with 0 type parameters, but 1 type arguments were given."
     }
    ]
   }

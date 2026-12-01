@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_throws_idbze_test.dart",
+ "class": "ConstEvalThrowsIdbzeTest",
+ "test": "test_divisionByZero_fromMinimumInt",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 100,
+     "length": 9,
+     "code": "diag.constEvalThrowsIdbze",
+     "message": "Evaluation of this constant expression throws an IntegerDivisionByZeroException."
+    }
+   ]
+  }
+ }
+}

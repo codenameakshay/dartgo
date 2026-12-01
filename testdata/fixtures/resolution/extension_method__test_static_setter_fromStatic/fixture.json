@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('a = 3')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <testLibrary>::@extension::E::@setter::a::@formalParameter::x\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::a\n  writeType: int\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('a = 3')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: a\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@extension::E::@setter::a\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 3\n    correspondingParameter: <testLibrary>::@extension::E::@setter::a::@formalParameter::x\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 3\n    correspondingParameter: <testLibrary>::@extension::E::@setter::a::@formalParameter::x\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::a\n  writeType: int\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

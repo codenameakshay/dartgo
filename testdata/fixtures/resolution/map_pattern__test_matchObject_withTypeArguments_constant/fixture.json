@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "MapPattern\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: BooleanLiteral\n        literal: true\n        staticType: bool\n      separator: :\n      value: ConstantPattern\n        expression: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: int\n  rightBracket: }\n  matchedValueType: Object\n  requiredType: Map<bool, int>\n"
+   "expected": "MapPattern\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key2: BooleanLiteral\n        literal: true\n        staticType: bool\n      separator: :\n      value: ConstantPattern\n        expression2: IntegerLiteral\n          literal: 0\n          staticType: int\n        matchedValueType: int\n  rightBracket: }\n  matchedValueType: Object\n  requiredType: Map<bool, int>\n"
   }
  ]
 }

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_variable_different_getter_setter_types_test.dart",
+ "class": "AugmentationVariableDifferentGetterSetterTypesTest",
+ "test": "test_topLevelGetterSetter_different",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 3,
+     "code": "diag.augmentationVariableDifferentGetterSetterTypes",
+     "message": "The getter and setter augmented by this variable have different types: 'int' and 'String'."
+    }
+   ]
+  }
+ }
+}

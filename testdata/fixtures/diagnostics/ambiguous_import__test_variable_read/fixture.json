@@ -23,7 +23,7 @@
      "offset": 48,
      "length": 1,
      "code": "diag.ambiguousImport",
-     "message": "The name 'x' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+     "message": "The getter 'x' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
     }
    ]
   }

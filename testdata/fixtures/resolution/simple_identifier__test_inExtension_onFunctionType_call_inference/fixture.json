@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('call;')",
-   "expected": "SimpleIdentifier\n  token: call\n  element: <null>\n  staticType: int Function(double)\n  tearOffTypeArgumentTypes\n    double\n"
+   "query": "result.findNode.implicitFunctionInstantiation('call;')",
+   "expected": "ImplicitFunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: call\n    resolution: FunctionCallTearOffResolution\n      type: int Function<T>(T)\n      associatedFunctionType: int Function<T>(T)\n    staticType: int Function<T>(T)\n  staticType: int Function(double)\n  typeArgumentTypes\n    double\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: int Function<T>(T)\n  staticType: int Function(double)\n  typeArgumentTypes\n    double\n"
   }
  ]
 }

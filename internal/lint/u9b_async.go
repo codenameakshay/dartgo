@@ -46,10 +46,10 @@ func init() {
 					return
 				}
 				t := e.StaticType()
-				if (!stmt || !async) && !futureLike(t, c.library.Element.TypeProvider(), true) ||
-					async && !hasInterface(t, isNamedFuture) || awaitNotRequired(e) {
+				if !futureLike(t, c.library.Element.TypeProvider(), true) || awaitNotRequired(e) {
 					return
 				}
+
 				var at ast.Node = e
 				switch e := e.(type) {
 				case *ast.AssignmentExpression:
@@ -79,7 +79,15 @@ func init() {
 				case *ast.PropertyAccess:
 					at = e.PropertyName()
 				}
-				c.report(code, at)
+				reportCode := code
+				if t.IsDartAsyncFutureOr() {
+					if async {
+						reportCode = codeUnawaitedFutureOr
+					} else {
+						reportCode = codeDiscardedFutureOr
+					}
+				}
+				c.report(reportCode, at)
 			}
 			on(r, func(c *context, n *ast.ExpressionStatement) { check(c, n.Expression(), true) })
 			on(r, func(c *context, n *ast.InterpolationExpression) { check(c, n.Expression(), false) })
@@ -117,10 +125,6 @@ func init() {
 
 func futureLike(t model.DartType, p model.TypeProvider, futureOr bool) bool {
 	return t != nil && (t.AsInstanceOf(p.FutureElement()) != nil || futureOr && t.AsInstanceOf(p.FutureOrElement()) != nil)
-}
-
-func isNamedFuture(e model.Element) bool {
-	return elementInNamedLibrary(e, "Future", "dart.async")
 }
 
 func lintBodyReturnType(body ast.FunctionBody) model.DartType {

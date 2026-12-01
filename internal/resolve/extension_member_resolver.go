@@ -133,7 +133,7 @@ func (this *extensionMemberResolverObj) FindExtension(type_ TypeImpl, nameEntity
 			if name != nil {
 				return "extension '" + (*name) + "'"
 			}
-			var type_ string = e.ExtendedType().GetDisplayString(false, true)
+			var type_ string = e.ExtendedType().GetDisplayString(false, false, true)
 			return "unnamed extension on '" + type_ + "'"
 		})), name.Name()).WithContextMessages(ConvertTypeNames(func() []any {
 			var _l90 []any

@@ -39,8 +39,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('v;')",
-   "expected": "SimpleIdentifier\n  token: v\n  element: v@75\n  staticType: dynamic\n"
+   "query": "result.findNode.unqualifiedNameExpression('v;')",
+   "expected": "UnqualifiedNameExpression\n  name: v\n  resolution: VariableReadResolution\n    element: v@75\n    type: dynamic\n  staticType: dynamic\nV1: SimpleIdentifier\n  token: v\n  element: v@75\n  staticType: dynamic\n"
   }
  ]
 }

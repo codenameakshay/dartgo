@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple(r'$1;')",
-   "expected": "SimpleIdentifier\n  token: $1\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedNameExpression(r'$1;')",
+   "expected": "UnqualifiedNameExpression\n  name: $1\n  resolution: RecordFieldReadResolution\n    type: int\n  staticType: int\nV1: SimpleIdentifier\n  token: $1\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

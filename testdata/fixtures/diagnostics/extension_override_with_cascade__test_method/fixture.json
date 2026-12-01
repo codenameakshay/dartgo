@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('E(')",
+   "expected": "CascadeExpression\n  target2: InvalidExtensionOverrideExpression\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 3\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    staticType: InvalidType\n  target(v1): ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 3\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: dynamic\n  sections\n    CascadeSection\n      operator: ..\n      body: CascadeMethodInvocation\n        name: m\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        resolution: ExecutableInvocationResolution\n          element: <testLibrary>::@extension::E::@method::m\n          invokeType: void Function()\n          type: void\n        staticType: void\n    CascadeSection\n      operator: ..\n      body: CascadeMethodInvocation\n        name: m\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        resolution: ExecutableInvocationResolution\n          element: <testLibrary>::@extension::E::@method::m\n          invokeType: void Function()\n          type: void\n        staticType: void\n  cascadeSections\n    MethodInvocation\n      operator: ..\n      methodName: SimpleIdentifier\n        token: m\n        element: <testLibrary>::@extension::E::@method::m\n        staticType: void Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: void Function()\n      staticType: void\n    MethodInvocation\n      operator: ..\n      methodName: SimpleIdentifier\n        token: m\n        element: <testLibrary>::@extension::E::@method::m\n        staticType: void Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: void Function()\n      staticType: void\n  staticType: InvalidType\n"
+  }
+ ]
 }

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleFieldDeclaration",
-   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: var\n    variables\n      VariableDeclaration\n        name: f\n        equals: =\n        initializer: ListLiteral\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: T\n                element: #E0 T\n                type: T\n            rightBracket: >\n          leftBracket: [\n          rightBracket: ]\n          staticType: List<T>\n        declaredFragment: <testLibraryFragment> f@19\n  semicolon: ;\n  declaredFragment: <null>\n"
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: var\n    variables\n      VariableDeclaration\n        name: f\n        equals: =\n        initializer2: ListLiteral\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: T\n                element: #E0 T\n                type: T\n            rightBracket: >\n          leftBracket: [\n          rightBracket: ]\n          staticType: List<T>\n        declaredFragment: <testLibraryFragment> f@19\n  semicolon: ;\n  declaredFragment: <null>\n"
   }
  ]
 }

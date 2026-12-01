@@ -23,7 +23,7 @@ func TestMixinApplicationConstructorsOverGenericSuperclass(t *testing.T) {
 		if sc == nil {
 			t.Fatalf("constructor %v has no super constructor", c.Name())
 		}
-		if got := c.FormalParameters()[0].Type().GetDisplayString(false, true); got != "int" {
+		if got := c.FormalParameters()[0].Type().GetDisplayString(false, false, true); got != "int" {
 			t.Errorf("parameter type %s, want int", got)
 		}
 	}

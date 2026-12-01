@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('f;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: C\n      element: <testLibrary>::@class::C\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@method::f\n      staticType: T Function<T>(T)\n    element: <testLibrary>::@class::C::@method::f\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.implicitFunctionInstantiation('f;')",
+   "expected": "ImplicitFunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: StaticQualifier\n      name: C\n      element: <testLibrary>::@class::C\n    operator: .\n    name: f\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::C::@method::f\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: C\n      element: <testLibrary>::@class::C\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::C::@method::f\n      staticType: T Function<T>(T)\n    element: <testLibrary>::@class::C::@method::f\n    staticType: T Function<T>(T)\n  staticType: int Function(int)\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

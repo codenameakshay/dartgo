@@ -1,0 +1,50 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/extension_override_test.dart",
+ "class": "ExtensionOverrideResolutionTest",
+ "test": "test_invalidTarget_direct",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 73,
+     "length": 4,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 73,
+     "length": 4,
+     "code": "diag.illegalAssignmentToNonAssignable",
+     "message": "Illegal assignment to non-assignable expression."
+    },
+    {
+     "offset": 73,
+     "length": 4,
+     "code": "diag.extensionOverrideWithoutAccess",
+     "message": "An extension override can only be used to access instance members."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: InvalidExtensionOverrideAssignmentTarget\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    write: InvalidWriteResolution\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 0\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: dynamic\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

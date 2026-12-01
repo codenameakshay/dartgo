@@ -1,4 +1,4 @@
-// @dart = 2.12
+// %before-language-feature: constructor-tearoffs
 class Foo<X> {
   const Foo.bar();
   int get baz => 0;

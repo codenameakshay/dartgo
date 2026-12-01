@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/js_interop_extension_constructor_js_annotation_has_no_effect_test.dart",
+ "class": "JsInteropExtensionConstructorJsAnnotationHasNoEffectTest",
+ "test": "test_constructor_named",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 63,
+     "length": 2,
+     "code": "diag.jsInteropExtensionConstructorJsAnnotationHasNoEffect",
+     "message": "The '@JS' annotation on an extension type constructor has no effect and is disallowed."
+    }
+   ]
+  }
+ }
+}

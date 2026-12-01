@@ -4,4 +4,5 @@ extension E on int {
 
 f(){
   E(0).v++;
+  ++E(0).v;
 }

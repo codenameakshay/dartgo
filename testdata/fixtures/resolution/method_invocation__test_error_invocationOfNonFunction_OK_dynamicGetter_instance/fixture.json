@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('foo();')",
-   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    target: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::C::@getter::foo\n      staticType: dynamic\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
+   "query": "result.findNode.callInvocation('foo();')",
+   "expected": "CallInvocation\n  receiver: ReceiverPropertyExtraction\n    receiver: UnqualifiedNameExpression\n      name: c\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::c\n        type: C\n      staticType: C\n    operator: .\n    name: foo\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::foo\n      invokeType: dynamic Function()\n      type: dynamic\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: DynamicInvocationResolution\n    type: dynamic\n  staticType: dynamic\nV1: FunctionExpressionInvocation\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: c\n      element: <testLibrary>::@function::f::@formalParameter::c\n      staticType: C\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::C::@getter::foo\n      staticType: dynamic\n    element: <testLibrary>::@class::C::@getter::foo\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: dynamic\n  staticType: dynamic\n"
   }
  ]
 }

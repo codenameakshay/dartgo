@@ -29,7 +29,7 @@
        "file": "lib/test.dart",
        "offset": 51,
        "length": 12,
-       "message": "The error is in the field initializer of 'C', and occurs here."
+       "message": "The error is in the field initializer of 'C.new', and occurs here."
       }
      ]
     },
@@ -43,7 +43,7 @@
        "file": "lib/test.dart",
        "offset": 51,
        "length": 12,
-       "message": "The error is in the field initializer of 'C', and occurs here."
+       "message": "The error is in the field initializer of 'C.new', and occurs here."
       }
      ]
     }

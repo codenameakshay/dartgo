@@ -92,6 +92,11 @@ func init() {
 				slices.ContainsFunc(class.DeclaredFragment().Element().(model.ClassElement).Constructors(), model.ConstructorElement.IsConst) {
 				for _, variable := range n.Fields().Variables().Slice() {
 					if variable.Initializer() != nil {
+						if p, ok := class.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.DeclaredFragment() != nil {
+							if ctor, ok := p.DeclaredFragment().Element().(model.ConstructorElement); ok && referencesConstructorParameter(variable.Initializer(), ctor) {
+								continue
+							}
+						}
 						c.report(codeAvoidFieldInitializersInConstClasses, variable)
 					}
 				}

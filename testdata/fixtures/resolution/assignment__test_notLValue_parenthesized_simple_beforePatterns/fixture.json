@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_notLValue_parenthesized_simple_beforePatterns",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 66,
+     "length": 7,
+     "code": "diag.missingAssignableSelector",
+     "message": "Missing selector such as '.identifier' or '[0]'."
+    },
+    {
+     "offset": 66,
+     "length": 7,
+     "code": "diag.illegalAssignmentToNonAssignable",
+     "message": "Illegal assignment to non-assignable expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment('= b')",
+   "expected": "DirectAssignment\n  target: InvalidExpressionAssignmentTarget\n    expression: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: BinaryOperatorInvocation\n        leftOperand: UnqualifiedNameExpression\n          name: a\n          resolution: VariableReadResolution\n            element: <testLibrary>::@function::f::@formalParameter::a\n            type: int\n          staticType: int\n        operator: +\n        rightOperand: IntegerLiteral\n          literal: 0\n          correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n          staticType: int\n        binaryOperator: add\n        element: dart:core::@class::num::@method::+\n        staticType: int\n      rightParenthesis: )\n      staticType: int\n    write: InvalidWriteResolution\n  operator: =\n  value: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: double\n    correspondingParameter: <null>\n    staticType: double\n  staticType: double\nV1: AssignmentExpression\n  leftHandSide: ParenthesizedExpression\n    leftParenthesis: (\n    expression: BinaryExpression\n      leftOperand: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: int\n      operator: +\n      rightOperand: IntegerLiteral\n        literal: 0\n        correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n        staticType: int\n      element: dart:core::@class::num::@method::+\n      staticInvokeType: num Function(num)\n      staticType: int\n    rightParenthesis: )\n    staticType: int\n  operator: =\n  rightHandSide: SimpleIdentifier\n    token: b\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: double\n  readElement: <null>\n  readType: null\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: double\n"
+  }
+ ]
+}

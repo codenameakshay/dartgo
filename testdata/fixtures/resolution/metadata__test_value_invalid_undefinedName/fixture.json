@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_invalid_undefinedName",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 1,
+     "length": 9,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'undefined'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  expression: UnqualifiedNameExpression\n    name: undefined\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  name: SimpleIdentifier\n    token: undefined\n    element: <null>\n    staticType: null\n  element: <null>\n"
+  }
+ ]
+}

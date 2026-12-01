@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_tryStatement_finally_return",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleTryStatement",
+   "expected": "TryStatement\n  tryKeyword: try\n  body: Block\n    leftBracket: {\n    rightBracket: }\n    mayCompleteNormally: true\n  finallyKeyword: finally\n  finallyBlock: Block\n    leftBracket: {\n    statements\n      ReturnStatement\n        returnKeyword: return\n        semicolon: ;\n        mayCompleteNormally: false\n    rightBracket: }\n    mayCompleteNormally: false\n  mayCompleteNormally: false\n"
+  }
+ ]
+}

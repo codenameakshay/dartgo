@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_nestedOrdinaryDotChain",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverPropertyExtraction('.isEven')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ReceiverPropertyExtraction\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: SimpleStringLiteral\n        literal: 'foo'\n      rightParenthesis: )\n      staticType: String\n    operator: .\n    name: length\n    resolution: GetterInvocationResolution\n      element: dart:core::@class::String::@getter::length\n      invokeType: int Function()\n      type: int\n    staticType: int\n  operator: .\n  name: isEven\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::int::@getter::isEven\n    invokeType: bool Function()\n    type: bool\n  staticType: bool\nV1: PropertyAccess\n  target: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleStringLiteral\n        literal: 'foo'\n      rightParenthesis: )\n      staticType: String\n    operator: .\n    propertyName: SimpleIdentifier\n      token: length\n      element: dart:core::@class::String::@getter::length\n      staticType: int\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: isEven\n    element: dart:core::@class::int::@getter::isEven\n    staticType: bool\n  staticType: bool\n"
+  }
+ ]
+}

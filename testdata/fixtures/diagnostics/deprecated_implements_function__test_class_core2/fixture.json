@@ -28,12 +28,6 @@
     {
      "offset": 29,
      "length": 8,
-     "code": "diag.implementsRepeated",
-     "message": "'Function' can only be implemented once."
-    },
-    {
-     "offset": 29,
-     "length": 8,
      "code": "diag.finalClassImplementedOutsideOfLibrary",
      "message": "The class 'Function' can't be implemented outside of its library because it's a final class."
     }

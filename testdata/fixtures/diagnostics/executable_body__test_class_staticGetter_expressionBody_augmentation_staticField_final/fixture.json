@@ -1,0 +1,39 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/executable_body_test.dart",
+ "class": "ExecutableBodyTest",
+ "test": "test_class_staticGetter_expressionBody_augmentation_staticField_final",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 64,
+     "length": 3,
+     "code": "diag.augmentationInducedGetterAlreadyComplete",
+     "message": "The getter induced by this augmentation is complete, but the getter being augmented is already complete.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 27,
+       "length": 3,
+       "message": "The complete declaration is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

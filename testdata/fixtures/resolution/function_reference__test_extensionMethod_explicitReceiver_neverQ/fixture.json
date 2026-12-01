@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_extensionMethod_explicitReceiver_neverQ",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionInstantiation('foo<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: UnqualifiedNameExpression\n        name: x\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::x\n          type: Never?\n        staticType: Never?\n      rightParenthesis: )\n      staticType: Never?\n    operator: .\n    name: foo\n    resolution: ExecutableTearOffResolution\n      element: SubstitutedMethodElementImpl\n        baseElement: <testLibrary>::@extension::E::@method::foo\n        substitution: {T: Never?, U: U}\n      type: Never? Function<U>()\n    staticType: Never? Function<U>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: Never? Function()\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: x\n        element: <testLibrary>::@function::f::@formalParameter::x\n        staticType: Never?\n      rightParenthesis: )\n      staticType: Never?\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: SubstitutedMethodElementImpl\n        baseElement: <testLibrary>::@extension::E::@method::foo\n        substitution: {T: Never?, U: U}\n      staticType: Never? Function<U>()\n    staticType: Never? Function<U>()\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: Never? Function()\n  typeArgumentTypes\n    int\n"
+  }
+ ]
+}

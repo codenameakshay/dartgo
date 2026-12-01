@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleIndexExpression",
-   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: dynamic\n"
+   "query": "result.findNode.singleReceiverIndexExpression",
+   "expected": "ReceiverIndexExpression\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: dynamic\n    staticType: dynamic\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  resolution: DynamicIndexReadResolution\n    type: dynamic\n  staticType: dynamic\nV1: IndexExpression\n  target: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: dynamic\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: dynamic\n"
   }
  ]
 }

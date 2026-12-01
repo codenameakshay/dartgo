@@ -26,7 +26,7 @@ type FunctionTypeBuilder interface {
 	is_FunctionTypeBuilder()
 }
 type functionTypeBuilderObj struct {
-	LinkTypeBase
+	linkTypeBase
 	self                FunctionTypeBuilder
 	f_typeParameters    []TypeParameterElementImpl
 	f_formalParameters  []FormalParameterElementImpl

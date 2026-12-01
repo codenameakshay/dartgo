@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_receiverIndexAssignmentTarget_extensionOverride",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: ReceiverIndexAssignmentTarget\n    receiver: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 1\n      correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    read: <null>\n    write: MethodIndexWriteResolution\n      element: <testLibrary>::@extension::E::@method::[]=\n      invokeType: void Function(int, num)\n      acceptedType: num\n  operator: =\n  value: DoubleLiteral\n    literal: 2.3\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n    staticType: double\n  staticType: double\nV1: AssignmentExpression\n  leftHandSide: IndexExpression\n    target: ExtensionOverride\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n      staticType: null\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 1\n      correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: DoubleLiteral\n    literal: 2.3\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]=::@formalParameter::value\n    staticType: double\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@method::[]=\n  writeType: num\n  element: <null>\n  staticType: double\n"
+  }
+ ]
+}

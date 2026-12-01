@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/index_expression_test.dart",
+ "class": "IndexExpressionResolutionTest",
+ "test": "test_read_invalid_noParameters",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 25,
+     "length": 2,
+     "code": "diag.wrongNumberOfParametersForOperator",
+     "message": "Operator '[]' should declare exactly 1 parameters, but 0 found."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverIndexExpression('foo[[]]')",
+   "expected": "ReceiverIndexExpression\n  receiver: UnqualifiedNameExpression\n    name: foo\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::foo\n      type: A\n    staticType: A\n  leftBracket: [\n  index: ListLiteral\n    leftBracket: [\n    rightBracket: ]\n    correspondingParameter: <null>\n    staticType: List<dynamic>\n  rightBracket: ]\n  resolution: InvalidIndexReadResolution\n    recoveryElement: <testLibrary>::@class::A::@method::[]\n  staticType: InvalidType\nV1: IndexExpression\n  target: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::f::@formalParameter::foo\n    staticType: A\n  leftBracket: [\n  index: ListLiteral\n    leftBracket: [\n    rightBracket: ]\n    correspondingParameter: <null>\n    staticType: List<dynamic>\n  rightBracket: ]\n  element: <testLibrary>::@class::A::@method::[]\n  staticType: InvalidType\n"
+  }
+ ]
+}

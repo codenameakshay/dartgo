@@ -18,30 +18,33 @@ known differences.
 ## Numbers
 
 Median wall-clock time on public Flutter projects, on a 4-vCPU Linux VM like a GitHub
-Actions runner, with Flutter 3.47.8. In every run, dartgo printed the same diagnostics and
+Actions runner, with Flutter 3.50.1. In every run, dartgo printed the same diagnostics and
 test results and exited with the same code as the stock command.
 
 | Project | flutter test (first run) | dartgo test (first run) | flutter analyze (cold) | dartgo analyze | dart format | dartgo format |
 | --- | --- | --- | --- | --- | --- | --- |
-| [localsend](https://github.com/localsend/localsend) app | 26.0 s | **20.5 s** | 15.7 s | **6.0 s** | 0.90 s | **0.39 s** |
-| [provider](https://github.com/rrousselGit/provider) | 19.1 s | **17.4 s** | 10.1 s | **4.3 s** | 0.09 s | hands off |
-| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 38.7 s | **32.3 s** | 13.3 s | **6.3 s** | 0.07 s | hands off |
-| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 43.3 s | **31.5 s** | 14.6 s | hands off | 0.59 s | **0.25 s** |
-| [flutter_bloc](https://github.com/felangel/bloc) | **11.7 s** | 14.4 s | 8.3 s | **5.7 s** | 0.04 s | hands off |
-| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 17.7 s | **6.6 s** | 0.31 s | **0.13 s** |
-| [gitjournal](https://github.com/GitJournal/gitjournal) | 62.4 s* | 85.8 s* | 13.0 s | **5.9 s** | 0.30 s | hands off |
-| [flutter/gallery](https://github.com/flutter/gallery) | 19.4 s* | 27.2 s* | 13.5 s | 12.4 s | 1.43 s | hands off |
+| [provider](https://github.com/rrousselGit/provider) | 16.3 s | **15.8 s** | 9.6 s | **4.5 s** | 0.10 s | hands off |
+| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 24.2 s | **18.0 s** | 7.6 s | **4.6 s** | 0.08 s | hands off |
+| [flutter_bloc](https://github.com/felangel/bloc) | **11.9 s** | 15.8 s | **4.4 s** | 5.3 s | 0.05 s | hands off |
+| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 37.0 s | **29.5 s** | 7.9 s | hands off | 0.41 s | **0.18 s** |
+| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 10.5 s | **5.7 s** | 0.29 s | **0.12 s** |
+| [flutter/gallery](https://github.com/flutter/gallery) | 25.0 s* | 33.4 s* | 15.7 s | 15.5 s | 1.85 s | hands off |
+| [lottie](https://github.com/xvrh/lottie-flutter) | **47.5 s** | 54.3 s | 10.9 s | **5.4 s** | 0.26 s | **0.12 s** |
+| [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | **13.7 s** | 16.0 s | 5.8 s | **3.3 s** | 0.07 s | **0.04 s** |
+| [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | **12.4 s** | 17.1 s | 8.1 s | **4.8 s** | 0.05 s | **0.03 s** |
 
-- **Test:** on the first run in a fresh checkout, which is what a CI job sees, 0.8x to
-  1.4x the speed of `flutter test` (flutter_bloc is slower). On later runs, when dartgo's
-  compiled test programs are already in `.dart_tool`, 1.8x to 2.6x faster.
-- **Analyze:** 1.1x to 2.7x faster than a cold `flutter analyze`, which is what a CI job
-  sees without a cached `~/.dartServer`. dartgo keeps no cache, so once the analysis
-  server's cache is fully warm, as on a developer machine, `flutter analyze` is faster
-  than dartgo. dartgo also needs more memory: 2 to 4.2 GiB on these projects.
-- **Format:** about 2.4x faster on code in the current style. Code in the pre-3.7 short
-  style is handed to `dart format`, which costs about 0.03 s.
-- \* These test suites do not compile on Flutter 3.47.8, with stock `flutter test` either.
+- **Analyze:** 1.7x to 2.1x faster than a cold `flutter analyze` on seven of the eight
+  projects it analyzes itself; flutter_bloc is slower (0.84x) and gallery is even (1.0x).
+  Cold is what a CI job sees without a cached `~/.dartServer`. dartgo keeps no cache, so
+  once the analysis server's cache is warm, as on a developer machine, `flutter analyze`
+  is faster on most of these projects. dartgo needs 1.3 to 4.4 GiB of memory here.
+- **Test:** on the first run in a fresh checkout, which is what a CI job sees, dartgo is
+  0.7x to 1.3x the speed of `flutter test`: faster on three projects, slower on four.
+  On later runs, when dartgo's compiled test programs are already in `.dart_tool`, it is
+  1.2x to 2.4x faster (lottie: 0.95x).
+- **Format:** 1.7x to 2.4x faster on code in the current style. Code in the pre-3.7 short
+  style is handed to `dart format`, which costs about 0.02 to 0.03 s.
+- \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
   dartgo compiles once and then hands off, so it costs more.
 
 [docs/benchmarks.md](docs/benchmarks.md) has the method, all the measurements and how to
@@ -55,7 +58,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.1.3`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.2.0`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -65,9 +68,9 @@ go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 ```
 
 **Flutter version.** dartgo is a port of one SDK release and is checked against it:
-**Dart 3.13.7, which Flutter 3.47.8 and 3.47.9 ship**. With another Dart SDK,
-`dartgo analyze` and `dartgo format` hand every run to the stock commands, so they stay
-correct but are no faster. `dartgo version` prints the SDK version it supports.
+**Dart 3.14.0, which Flutter 3.50.1 ships**. With another Dart SDK, `dartgo analyze`,
+`dartgo format` and `dartgo test` hand every run to the stock commands, so they stay
+correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `dartgo version` prints the SDK version it supports.
 
 ## Use it in CI
 
@@ -78,8 +81,8 @@ steps:
   - uses: actions/checkout@v4
   - uses: subosito/flutter-action@v2
     with:
-      flutter-version: 3.47.8
-  - uses: codenameakshay/dartgo@v0.1.3
+      flutter-version: 3.50.1
+  - uses: codenameakshay/dartgo@v0.2.0
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -95,7 +98,7 @@ checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (defa
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.3 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.2.0 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -119,7 +122,7 @@ dartgo analyze
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, a package that ships
-`fix_data` YAML, code in the pre-3.7 formatting style, or a Dart SDK other than 3.13.7.
+`fix_data` YAML, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0.
 You see one line on stderr, such as:
 
 ```
@@ -148,7 +151,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.1.3  # release archives in dist/
+make dist VERSION=v0.2.0  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.

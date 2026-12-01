@@ -379,6 +379,7 @@ type TypeAnalyzer[Node comparable, Statement comparable, Expression comparable, 
 	GetSwitchExpressionMemberInfo(node Expression, index int) SwitchExpressionMemberInfo[Node, Expression, Variable]
 	GetSwitchStatementMemberInfo(node Statement, caseIndex int) SwitchStatementMemberInfo[Node, Statement, Expression, Variable]
 	Handle_ifCaseStatement_afterPattern(node Statement)
+	Handle_ifCaseElement_afterPattern(node Node)
 	Handle_ifElement_conditionEnd(node Node)
 	Handle_ifElement_elseEnd(node Node, ifFalse Node)
 	Handle_ifElement_thenEnd(node Node, ifTrue Node)
@@ -462,7 +463,9 @@ func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	var variableDeclaredType SharedTypeView = this.self.Operations().(typeAnalyzerOps[Variable]).VariableType(variable)
 	var irrefutableContext Node = context.IrrefutableContext()
 	var patternTypeMismatchInIrrefutableContextError Error
-	if any(irrefutableContext) != nil && !(rtIs[SharedDynamicType](matchedValueType)) && !(rtIs[SharedInvalidType](matchedValueType)) && !this.self.Operations().(typeAnalyzerOps[Variable]).IsSubtypeOf(matchedValueType, variableDeclaredType) {
+	if any(irrefutableContext) == nil {
+		this.self.Errors().AssertInErrorRecovery()
+	} else if !(rtIs[SharedDynamicType](matchedValueType)) && !(rtIs[SharedInvalidType](matchedValueType)) && !this.self.Operations().(typeAnalyzerOps[Variable]).IsSubtypeOf(matchedValueType, variableDeclaredType) {
 		patternTypeMismatchInIrrefutableContextError = this.self.Errors().PatternTypeMismatchInIrrefutableContext(irrefutableContext, matchedValueType, node, variableDeclaredType)
 	}
 	this.self.Flow().(FlowAnalysis[Node, Statement, Expression, Variable]).PromoteForPattern(variableDeclaredType, true, false, matchedValueType)
@@ -607,6 +610,7 @@ func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Erro
 	var patternVariablePromotionKeys map[string]int = map[string]int{}
 	this.self.DispatchPattern(NewMatchContext[Node, Expression, Pattern, Variable](nil, componentVariables, rtZero[Node](), false, patternVariablePromotionKeys, rtZero[Expression](), nil), asNode[Node](pattern))
 	this.self._finishJoinedPatternVariables(variables, componentVariables, patternVariablePromotionKeys, JoinedPatternVariableLocation_singlePattern)
+	this.self.Handle_ifCaseElement_afterPattern(node)
 	var nonBooleanGuardError Error
 	var guardType *SharedTypeView
 	var guardInfo ExpressionInfo
@@ -1734,4 +1738,7 @@ type typeAnalyzerErrorsBaseObj struct {
 func (this *typeAnalyzerErrorsBaseObj) Is_TypeAnalyzerErrorsBase() {}
 func init_TypeAnalyzerErrorsBase(this *typeAnalyzerErrorsBaseObj, self TypeAnalyzerErrorsBase) {
 	this.self = self
+}
+
+func (this *TypeAnalyzerObj[Node, Statement, Expression, Variable, Pattern, Error, TypeDeclarationType, TypeDeclaration]) Handle_ifCaseElement_afterPattern(node Node) {
 }

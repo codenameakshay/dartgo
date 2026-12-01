@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('_field()')",
-   "expected": "FunctionExpressionInvocation\n  function: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: _field\n      element: <testLibrary>::@class::C::@getter::_field\n      staticType: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
+   "query": "result.findNode.callInvocation('_field()')",
+   "expected": "CallInvocation\n  receiver: CascadePropertyExtraction\n    name: _field\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::_field\n      invokeType: Object? Function()\n      type: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: PropertyAccess\n    operator: ..\n    propertyName: SimpleIdentifier\n      token: _field\n      element: <testLibrary>::@class::C::@getter::_field\n      staticType: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
   }
  ]
 }

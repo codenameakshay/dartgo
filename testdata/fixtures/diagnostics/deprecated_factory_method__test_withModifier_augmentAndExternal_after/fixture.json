@@ -24,12 +24,6 @@
      "length": 7,
      "code": "diag.augmentationWithoutDeclaration",
      "message": "The declaration being augmented doesn't exist."
-    },
-    {
-     "offset": 20,
-     "length": 8,
-     "code": "diag.conflictingModifiers",
-     "message": "Members can't be declared to be both 'external' and 'augment'."
     }
    ]
   }

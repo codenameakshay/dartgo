@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
- "class": "TypeLiteralResolutionTest_WithoutConstructorTearoffs",
+ "class": "TypeLiteralResolutionTest_BeforeConstructorTearoffs",
  "test": "test_class",
  "language": "2.14",
  "experiments": [

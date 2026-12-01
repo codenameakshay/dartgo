@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_invalid_constructorWithoutArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 2,
+     "code": "diag.noAnnotationConstructorArguments",
+     "message": "Annotation creation must have arguments."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  expression: TypeLiteral\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    staticType: Type\n  name: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  element: <testLibrary>::@class::A::@constructor::new\n"
+  }
+ ]
+}

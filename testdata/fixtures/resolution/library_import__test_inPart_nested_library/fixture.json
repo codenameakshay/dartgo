@@ -1,0 +1,40 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/library_import_test.dart",
+ "class": "ImportDirectiveResolutionTest",
+ "test": "test_inPart_nested_library",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/a.dart",
+   "lib/b.dart",
+   "lib/c.dart"
+  ],
+  "expected": {
+   "lib/c.dart": [
+    {
+     "offset": 25,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'd.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.import('d.dart')",
+   "expected": "ImportDirective\n  importKeyword: import\n  uri: SimpleStringLiteral\n    literal: 'd.dart'\n  semicolon: ;\n  libraryImport: LibraryImport\n    uri: DirectiveUriWithLibrary\n      uri: package:test/d.dart\n"
+  }
+ ]
+}

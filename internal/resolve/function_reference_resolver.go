@@ -90,13 +90,15 @@ func (this *functionReferenceResolverObj) Resolve(node FunctionReferenceImpl) {
 			}())
 		}
 	} else {
-		this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
+		this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), true, false, false)
 		function = this.f__resolver.PopRewrite()
 		var functionType TypeImpl = rtAsNil[TypeImpl](function.StaticType())
 		if functionType == nil {
 			this.self._resolveDisallowedExpression(node, functionType)
 		} else if rtIs[FunctionTypeImpl](functionType) {
 			this.self._resolve(nil, node, functionType.(FunctionTypeImpl), NewInvocationTargetFunctionTypedExpression(functionType.(FunctionTypeImpl)))
+		} else if rtIs[SuperExpression](function) {
+			this.self._resolveDisallowedExpression(node, functionType)
 		} else {
 			var callMethod ExecutableElement = this.self._getCallMethod(node, rtAsNil[TypeImpl](function.StaticType()))
 			if rtIs[MethodElement](callMethod) {
@@ -166,6 +168,9 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 		rawType = rtAsNil[TypeImpl](rawType.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound())
 	}
 	if rtIs[FunctionType](rawType) {
+		if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() {
+			setPseudoExpressionStaticType(operand, this.f__resolver.TypeSystem().PromoteToNonNull(rawType))
+		}
 		if rtIs[ConstructorReference](node.Function().(ASTExpressionImpl)) {
 			recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		} else {
@@ -175,6 +180,9 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 			} else {
 				var typeArgumentTypes []TypeImpl = this.self._checkTypeArguments(typeArguments, name, rawType.(FunctionType).TypeParameters(), target)
 				var invokeType FunctionType = rawType.(FunctionType).Instantiate(rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
+				if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() {
+					invokeType = this.f__resolver.TypeSystem().PromoteToNonNull(invokeType).(FunctionType)
+				}
 				node.SetTypeArgumentTypes(typeArgumentTypes)
 				recordStaticType(node, invokeType, this.f__resolver)
 			}
@@ -248,8 +256,11 @@ func (this *functionReferenceResolverObj) _resolveFunctionTypeFunction(receiver 
 }
 
 func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(node FunctionReferenceImpl, function PrefixedIdentifierImpl) {
-	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
+	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), true, false, false)
 	this.f__resolver.PopRewrite()
+	if this.resolveSpecialTypeLiteral(node, function, identifierElement(function)) {
+		return
+	}
 	var propertyType TypeImpl = ExpressionImplExtension_typeOrThrow(function)
 	if rtIs[ExtensionElement](identifierElement(function)) {
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
@@ -296,7 +307,13 @@ func (this *functionReferenceResolverObj) _resolvePrefixedIdentifierFunction(nod
 }
 
 func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node FunctionReferenceImpl, function PropertyAccessImpl) {
-	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), false, false, false)
+	defer func() {
+		if qualifier, ok := function.Target().(PrefixedIdentifierImpl); ok && rtIs[TypeAliasElement](qualifier.Element()) && rtIs[InterfaceType](qualifier.Element().(TypeAliasElement).AliasedType()) {
+			setPseudoExpressionStaticType(qualifier, nil)
+			setPseudoExpressionStaticType(qualifier.Identifier(), nil)
+		}
+	}()
+	this.f__resolver.AnalyzeExpression(function, this.f__resolver.TypeOps().UnknownType(), true, false, false)
 	this.f__resolver.PopRewrite()
 	var callMethod ExecutableElement = this.self._getCallMethod(node, rtAsNil[TypeImpl](function.StaticType()))
 	if rtIs[MethodElement](callMethod) {
@@ -306,7 +323,7 @@ func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node Fu
 	var target ASTExpressionImpl = function.RealTarget().(ASTExpressionImpl)
 	var targetType TypeImpl
 	if rtIs[SuperExpressionImpl](target) {
-		targetType = ExpressionImplExtension_typeOrThrow(target.(SuperExpressionImpl))
+		targetType = this.f__resolver.SuperLookupType(target.(SuperExpressionImpl))
 	} else if rtIs[ThisExpressionImpl](target) {
 		targetType = ExpressionImplExtension_typeOrThrow(target.(ThisExpressionImpl))
 	} else if rtIs[ASTSimpleIdentifierImpl](target) {
@@ -353,6 +370,9 @@ func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node Fu
 }
 
 func (this *functionReferenceResolverObj) _resolveReceiverPrefix(node FunctionReferenceImpl, prefixElement PrefixElement, prefix PrefixedIdentifierImpl, element Element) {
+	if this.resolveSpecialTypeLiteral(node, prefix, element) {
+		return
+	}
 	if rtIs[MultiplyDefinedElement](element) {
 		var multiply MultiplyDefinedElement = element.(MultiplyDefinedElement)
 		element = multiply.ConflictingElements()[0]
@@ -380,6 +400,9 @@ func (this *functionReferenceResolverObj) _resolveReceiverPrefix(node FunctionRe
 
 func (this *functionReferenceResolverObj) _resolveSimpleIdentifierFunction(node FunctionReferenceImpl, function ASTSimpleIdentifierImpl) {
 	var element Element = function.ScopeLookupResult().Getter()
+	if this.resolveSpecialTypeLiteral(node, function, element) {
+		return
+	}
 	if element == nil {
 		var receiverType TypeImpl = this.f__resolver.ThisType()
 		if receiverType == nil {
@@ -405,7 +428,7 @@ func (this *functionReferenceResolverObj) _resolveSimpleIdentifierFunction(node 
 			this.self._resolve(rtPtr(function.Name()), node, method.Type().(FunctionTypeImpl), NewInvocationTargetExecutableElement(method))
 			return
 		} else {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(function.Name(), receiverType.GetDisplayString(false, true)).At(function))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(function.Name(), receiverType.GetDisplayString(false, false, true)).At(function))
 			setPseudoExpressionStaticType(function, InvalidTypeImpl_instance)
 			recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 			return
@@ -462,13 +485,14 @@ func (this *functionReferenceResolverObj) _resolveSimpleIdentifierFunction(node 
 		return
 	} else if rtIs[VariableElement](element) {
 		function.SetElement(element.(VariableElement))
-		setPseudoExpressionStaticType(function, element.(VariableElement).Type())
-		var callMethod ExecutableElement = this.self._getCallMethod(node, element.(VariableElement).Type())
+		variableType := this.f__resolver.LocalVariableTypeProvider().GetType(function, true)
+		setPseudoExpressionStaticType(function, variableType)
+		var callMethod ExecutableElement = this.self._getCallMethod(node, variableType)
 		if rtIs[MethodElement](callMethod) {
 			this.self._resolveAsImplicitCallReference(node, callMethod.(MethodElement))
 			return
 		}
-		this.self._resolve(nil, node, element.(VariableElement).Type(), InvocationTargetFunctionTypedExpression_orNull(element.(VariableElement).Type()))
+		this.self._resolve(nil, node, variableType, InvocationTargetFunctionTypedExpression_orNull(variableType))
 		return
 	} else if rtIs[ExtensionElement](element) {
 		function.SetElement(element.(ExtensionElement))
@@ -599,4 +623,33 @@ func ext1_referenceType(this Element) DartType {
 			return nil
 		}
 	}()
+}
+
+// Non-interface type names are still type literals when applied to type arguments.
+func (this *functionReferenceResolverObj) resolveSpecialTypeLiteral(node FunctionReferenceImpl, name IdentifierImpl, element Element) bool {
+	var type_ TypeImpl
+	switch e := element.(type) {
+	case DynamicElementImpl:
+		type_ = DynamicTypeImpl_instance
+	case NeverElementImpl:
+		type_ = NeverTypeImpl_instance
+	case TypeParameterElementImpl:
+		type_ = e.Instantiate(NullabilitySuffix_none).(TypeImpl)
+		if node.TypeArguments().Arguments().Length() != 0 {
+			type_ = InvalidTypeImpl_instance
+		}
+	default:
+		return false
+	}
+	if id, ok := name.(ASTSimpleIdentifierImpl); ok {
+		id.SetElement(element)
+	}
+	if id, ok := name.(PrefixedIdentifierImpl); ok {
+		id.Identifier().SetElement(element)
+	}
+	if this.f__resolver.IsConstructorTearoffsEnabled() {
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DisallowedTypeInstantiationExpression.At(name))
+	}
+	this.self._resolveTypeLiteral(type_, name, node)
+	return true
 }

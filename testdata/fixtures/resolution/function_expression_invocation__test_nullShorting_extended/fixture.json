@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_nullShorting_extended",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('a?.f()()')",
-   "expected": "FunctionExpressionInvocation\n  function: MethodInvocation\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::test::@formalParameter::a\n      staticType: A?\n    operator: ?.\n    methodName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::A::@method::f\n      staticType: int Function() Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: int Function() Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int?\n"
+   "query": "result.findNode.callInvocation('a?.f()()')",
+   "expected": "CallInvocation\n  receiver: ReceiverMethodInvocation\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::test::@formalParameter::a\n        type: A?\n      staticType: A?\n    operator: ?.\n    name: f\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: ExecutableInvocationResolution\n      element: <testLibrary>::@class::A::@method::f\n      invokeType: int Function() Function()\n      type: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int?\nV1: FunctionExpressionInvocation\n  function: MethodInvocation\n    target: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::test::@formalParameter::a\n      staticType: A?\n    operator: ?.\n    methodName: SimpleIdentifier\n      token: f\n      element: <testLibrary>::@class::A::@method::f\n      staticType: int Function() Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticInvokeType: int Function() Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int?\n"
   }
  ]
 }

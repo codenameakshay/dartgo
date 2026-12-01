@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefixed('foo;')",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: int\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverPropertyExtraction('foo;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: int\n    staticType: int\n  operator: .\n  name: foo\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: int\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

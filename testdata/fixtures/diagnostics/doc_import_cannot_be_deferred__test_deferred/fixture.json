@@ -24,12 +24,6 @@
      "length": 8,
      "code": "diag.docImportCannotBeDeferred",
      "message": "Doc imports can't be deferred."
-    },
-    {
-     "offset": 39,
-     "length": 4,
-     "code": "diag.docImportCannotHavePrefix",
-     "message": "Doc imports can't have prefixes."
     }
    ]
   }

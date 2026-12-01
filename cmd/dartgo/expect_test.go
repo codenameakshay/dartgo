@@ -1,8 +1,10 @@
 package main
 
 import (
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"strings"
 	"testing"
@@ -91,8 +93,12 @@ func TestUpstreamParserExpectations(t *testing.T) {
 	if _, err := os.Stat(root); err != nil {
 		t.Skip("Dart SDK checkout not found:", root)
 	}
+	version, err := exec.Command("git", "-C", sdk, "describe", "--tags", "--exact-match", "HEAD").Output()
+	if err != nil || strings.TrimSpace(string(version)) != formatcli.DartSDKVersion {
+		t.Skipf("Dart SDK checkout is not pinned version %s (tag %q, error %v)", formatcli.DartSDKVersion, strings.TrimSpace(string(version)), err)
+	}
 	total, matched := 0, 0
-	err := filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
+	err = filepath.WalkDir(root, func(path string, d fs.DirEntry, err error) error {
 		if err != nil || !d.Type().IsRegular() || !strings.HasSuffix(path, ".dart") {
 			return err
 		}

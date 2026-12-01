@@ -1,0 +1,2 @@
+@Unresolved()
+void f() {}

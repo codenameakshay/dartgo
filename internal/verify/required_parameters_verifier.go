@@ -45,15 +45,11 @@ func (this *requiredParametersVerifierObj) VisitAnnotation(node ASTAnnotation) {
 	var element Element = node.Element()
 	var argumentList ArgumentList = node.Arguments()
 	if rtIs[ConstructorElement](element) && argumentList != nil {
-		var errorNode ASTSimpleIdentifier = func() ASTSimpleIdentifier {
-			if _v314 := _InstantiatedAnnotation_constructorIdentifier(node); _v314 != nil {
-				return _v314
-			}
-			return _InstantiatedAnnotation_classIdentifier(node)
-		}()
-		if errorNode != nil {
-			this.self._check(argumentList.Arguments().Slice(), nil, errorNode, element.(ConstructorElement).FormalParameters())
+		end := node.Name().End()
+		if constructorName := node.ConstructorName(); constructorName != nil {
+			end = constructorName.End()
 		}
+		this.self._check(argumentList.Arguments().Slice(), nil, NewSourceRange(node.Name().Offset(), end-node.Name().Offset()), element.(ConstructorElement).FormalParameters())
 	}
 }
 
@@ -122,7 +118,7 @@ func (this *requiredParametersVerifierObj) VisitMethodInvocation(node MethodInvo
 			return nil
 		}()
 		if rtIs[FunctionType](targetType) {
-			this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.ArgumentList(), targetType.(FunctionType).FormalParameters())
+			this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.MethodName(), targetType.(FunctionType).FormalParameters())
 			return
 		}
 	}

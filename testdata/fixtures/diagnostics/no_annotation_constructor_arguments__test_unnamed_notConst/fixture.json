@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/no_annotation_constructor_arguments_test.dart",
+ "class": "NoAnnotationConstructorArgumentsTest",
+ "test": "test_unnamed_notConst",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 20,
+     "length": 2,
+     "code": "diag.noAnnotationConstructorArguments",
+     "message": "Annotation creation must have arguments."
+    }
+   ]
+  }
+ }
+}

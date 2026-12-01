@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('foo =')",
-   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: M\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::A::@setter::foo::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('foo =')",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: SuperReference\n      superKeyword: super\n    operator: .\n    name: foo\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::A::@setter::foo\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::A::@setter::foo::@formalParameter::_\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SuperExpression\n      superKeyword: super\n      staticType: M\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@class::A::@setter::foo::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

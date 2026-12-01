@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/executable_body_test.dart",
+ "class": "ExecutableBodyTest",
+ "test": "test_enum_instanceField_abstract",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.inducedGetterWithoutBody",
+     "message": "The getter induced by 'foo' must have a body."
+    },
+    {
+     "offset": 29,
+     "length": 3,
+     "code": "diag.inducedSetterWithoutBody",
+     "message": "The setter induced by 'foo' must have a body."
+    }
+   ]
+  }
+ }
+}

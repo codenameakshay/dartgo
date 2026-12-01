@@ -1,1 +1,1 @@
-void f(bool p) {}
+void f(bool p1, bool p2) {}

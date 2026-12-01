@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_invalidConst_topLevelVariable",
  "language": null,
  "experiments": [
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleFunctionExpressionInvocation",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@getter::id\n    staticType: bool Function(Object?, Object?)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: a\n        correspondingParameter: dart:core::@function::identical::@formalParameter::a\n        element: <testLibrary>::@getter::a\n        staticType: int\n      SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@function::identical::@formalParameter::b\n        element: <testLibrary>::@getter::b\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function(Object?, Object?)\n  staticType: bool\n"
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: id\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@getter::id\n      invokeType: bool Function(Object?, Object?) Function()\n      type: bool Function(Object?, Object?)\n    staticType: bool Function(Object?, Object?)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      UnqualifiedNameExpression\n        name: a\n        resolution: GetterInvocationResolution\n          element: <testLibrary>::@getter::a\n          invokeType: int Function()\n          type: int\n        correspondingParameter: dart:core::@function::identical::@formalParameter::a\n        staticType: int\n      UnqualifiedNameExpression\n        name: b\n        resolution: GetterInvocationResolution\n          element: <testLibrary>::@getter::b\n          invokeType: int Function()\n          type: int\n        correspondingParameter: dart:core::@function::identical::@formalParameter::b\n        staticType: int\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: bool Function(Object?, Object?)\n    type: bool\n  staticType: bool\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: id\n    element: <testLibrary>::@getter::id\n    staticType: bool Function(Object?, Object?)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: a\n        correspondingParameter: dart:core::@function::identical::@formalParameter::a\n        element: <testLibrary>::@getter::a\n        staticType: int\n      SimpleIdentifier\n        token: b\n        correspondingParameter: dart:core::@function::identical::@formalParameter::b\n        element: <testLibrary>::@getter::b\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: bool Function(Object?, Object?)\n  staticType: bool\n"
   }
  ]
 }

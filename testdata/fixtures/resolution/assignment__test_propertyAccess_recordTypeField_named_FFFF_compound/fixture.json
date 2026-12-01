@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('+= 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: ({int bar})\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.compoundAssignment('+= 0')",
+   "expected": "CompoundAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: r\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::r\n        type: ({int bar})\n      staticType: ({int bar})\n    operator: .\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: <null>\n    write: InvalidNamedWriteResolution\n      recoveryElement: <null>\n  operator: +=\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  binaryOperator: add\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleIdentifier\n      token: r\n      element: <testLibrary>::@function::f::@formalParameter::r\n      staticType: ({int bar})\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleIndexExpression",
-   "expected": "IndexExpression\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@extension::E::@method::[]\n  staticType: bool\n"
+   "query": "result.findNode.singleReceiverIndexExpression",
+   "expected": "ReceiverIndexExpression\n  receiver: IntegerLiteral\n    literal: 0\n    staticType: int\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  resolution: MethodIndexReadResolution\n    element: <testLibrary>::@extension::E::@method::[]\n    invokeType: bool Function(int)\n    type: bool\n  staticType: bool\nV1: IndexExpression\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@method::[]::@formalParameter::index\n    staticType: int\n  rightBracket: ]\n  element: <testLibrary>::@extension::E::@method::[]\n  staticType: bool\n"
   }
  ]
 }

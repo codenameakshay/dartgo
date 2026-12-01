@@ -22,13 +22,13 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('i]; // 1')",
-   "expected": "SimpleIdentifier\n  token: i\n  element: i@26\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedNameExpression('i]; // 1')",
+   "expected": "UnqualifiedNameExpression\n  name: i\n  resolution: VariableReadResolution\n    element: i@26\n    type: int\n  staticType: int\nV1: SimpleIdentifier\n  token: i\n  element: i@26\n  staticType: int\n"
   },
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('i]; // 2')",
-   "expected": "SimpleIdentifier\n  token: i\n  element: i@65\n  staticType: double\n"
+   "query": "result.findNode.unqualifiedNameExpression('i]; // 2')",
+   "expected": "UnqualifiedNameExpression\n  name: i\n  resolution: VariableReadResolution\n    element: i@65\n    type: double\n  staticType: double\nV1: SimpleIdentifier\n  token: i\n  element: i@65\n  staticType: double\n"
   }
  ]
 }

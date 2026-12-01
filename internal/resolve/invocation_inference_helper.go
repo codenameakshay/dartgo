@@ -135,7 +135,9 @@ func (this *invocationInferenceHelperObj) ConstructorElementToInfer(constructorN
 func (this *invocationInferenceHelperObj) InferTearOff(expression ASTExpressionImpl, identifier ASTSimpleIdentifierImpl, tearOffType DartType, contextType DartType) DartType {
 	if rtIs[FunctionTypeImpl](contextType) && rtIs[FunctionTypeImpl](tearOffType) {
 		var typeArguments []TypeImpl = this.f__typeSystem.InferFunctionTypeInstantiation(contextType.(FunctionTypeImpl), tearOffType.(FunctionTypeImpl), this.f_dataForTesting, this.f__diagnosticReporter, expression, this.f__genericMetadataIsEnabled, this.f__resolver.InferenceUsingBoundsIsEnabled(), expression, this.f__resolver.AnalysisOptions().StrictCasts(), this.f__resolver.AnalysisOptions().StrictInference(), this.f__resolver.FlowAnalysis().TypeOperations())
-		identifier.SetTearOffTypeArgumentTypes(typeArguments)
+		if identifier != nil {
+			identifier.SetTearOffTypeArgumentTypes(typeArguments)
+		}
 		if len(typeArguments) > 0 {
 			return tearOffType.(FunctionTypeImpl).Instantiate(rtConvSlice[DartType, TypeImpl](typeArguments)).(FunctionTypeImpl)
 		}

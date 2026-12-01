@@ -116,10 +116,10 @@ func TestLinkProjectParallelImportedTypes(t *testing.T) {
 			continue
 		}
 		c := lib.Classes()[0]
-		if ms := c.Mixins(); len(ms) != 1 || ms[0].GetDisplayString(false, false) != want {
+		if ms := c.Mixins(); len(ms) != 1 || ms[0].GetDisplayString(false, false, false) != want {
 			t.Fatalf("%s: mixins = %v, want %s", uri, ms, want)
 		}
-		if got := c.Getters()[0].ReturnType().GetDisplayString(false, false); got != "int" {
+		if got := c.Getters()[0].ReturnType().GetDisplayString(false, false, false); got != "int" {
 			t.Fatalf("%s: getter type = %s, want int", uri, got)
 		}
 	}
@@ -191,7 +191,7 @@ int after() => 0;
 		t.Fatal(err)
 	}
 	lib := res.Libraries[uri]
-	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false); got != "int" {
+	if got := lib.TopLevelVariables()[1].Type().GetDisplayString(false, false, false); got != "int" {
 		t.Errorf("inferred type = %s, want int", got)
 	}
 	class := lib.Classes()[0]

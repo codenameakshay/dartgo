@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.typeLiteral('dynamic;')",
-   "expected": "TypeLiteral\n  type: NamedType\n    name: dynamic\n    element: dynamic\n    type: dynamic\n  correspondingParameter: <null>\n  staticType: Type\n"
+   "expected": "TypeLiteral\n  type: NamedType\n    name: dynamic\n    element: dynamic\n    type: dynamic\n  staticType: Type\n"
   }
  ]
 }

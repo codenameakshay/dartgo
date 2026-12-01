@@ -5,12 +5,6 @@ import (
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-// exitBool is the bool an ExitDetector visit returns through Accept.
-func exitBool(v any) bool {
-	b, _ := v.(bool)
-	return b
-}
-
 // ifElementOrStatement is IfElementOrStatementImpl: an IfElement or IfStatement.
 type ifElementOrStatement interface {
 	ast.Node

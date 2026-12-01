@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleImplicitCallReference",
-   "expected": "ImplicitCallReference\n  expression: SuperExpression\n    superKeyword: super\n    staticType: B\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  element: <testLibrary>::@class::A::@method::call\n  staticType: void Function()\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.singleFunctionInstantiation",
+   "expected": "FunctionInstantiation\n  operand: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\nV1: FunctionReference\n  function: SuperExpression\n    superKeyword: super\n    staticType: B\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
   }
  ]
 }

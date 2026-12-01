@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleMethodInvocation",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::a\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Iterable<Object?> Function()\n  staticType: Iterable<Object?>\n  typeArgumentTypes\n    Iterable<Object?>\n"
+   "query": "result.findNode.singleUnqualifiedFunctionInvocation",
+   "expected": "UnqualifiedFunctionInvocation\n  name: a\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::a\n    invokeType: Iterable<Object?> Function()\n    type: Iterable<Object?>\n  staticType: Iterable<Object?>\n  typeArgumentTypes\n    Iterable<Object?>\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::a\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: Iterable<Object?> Function()\n  staticType: Iterable<Object?>\n  typeArgumentTypes\n    Iterable<Object?>\n"
   }
  ]
 }

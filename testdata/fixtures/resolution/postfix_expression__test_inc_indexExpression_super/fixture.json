@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/postfix_expression_test.dart",
- "class": "PostfixExpressionResolutionTest",
+ "class": "PostfixIncrementOrDecrementResolutionTest",
  "test": "test_inc_indexExpression_super",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('[0]++')",
-   "expected": "PostfixExpression\n  operand: IndexExpression\n    target: SuperExpression\n      superKeyword: super\n      staticType: B\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@class::A::@method::[]\n  readType: int\n  writeElement: <testLibrary>::@class::A::@method::[]=\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+   "query": "result.findNode.incrementOrDecrement('[0]++')",
+   "expected": "IncrementOrDecrementExpression\n  target: ReceiverIndexAssignmentTarget\n    receiver: SuperReference\n      superKeyword: super\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    read: MethodIndexReadResolution\n      element: <testLibrary>::@class::A::@method::[]\n      invokeType: int Function(int)\n      type: int\n    write: MethodIndexWriteResolution\n      element: <testLibrary>::@class::A::@method::[]=\n      invokeType: void Function(int, num)\n      acceptedType: num\n  operator: ++\n  operation: increment\n  position: postfix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: PostfixExpression\n  operand: IndexExpression\n    target: SuperExpression\n      superKeyword: super\n      staticType: B\n    leftBracket: [\n    index: IntegerLiteral\n      literal: 0\n      correspondingParameter: <testLibrary>::@class::A::@method::[]=::@formalParameter::index\n      staticType: int\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@class::A::@method::[]\n  readType: int\n  writeElement: <testLibrary>::@class::A::@method::[]=\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
   }
  ]
 }

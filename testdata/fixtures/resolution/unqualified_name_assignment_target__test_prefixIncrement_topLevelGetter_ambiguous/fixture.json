@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/unqualified_name_assignment_target_test.dart",
+ "class": "UnqualifiedNameAssignmentTargetResolutionTest",
+ "test": "test_prefixIncrement_topLevelGetter_ambiguous",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'a.dart'."
+    },
+    {
+     "offset": 24,
+     "length": 8,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'b.dart'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.incrementOrDecrement('++foo')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: UnqualifiedNameAssignmentTarget\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: multiplyDefinedElement\n        package:test/a.dart::@getter::foo\n        package:test/b.dart::@getter::foo\n    write: SetterInvocationResolution\n      element: package:test/c.dart::@setter::foo\n      acceptedType: int\n  operation: increment\n  position: prefix\n  element: <null>\n  operatorResultType: InvalidType\n  staticType: InvalidType\nV1: PrefixExpression\n  operator: ++\n  operand: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  readElement: multiplyDefinedElement\n    package:test/a.dart::@getter::foo\n    package:test/b.dart::@getter::foo\n  readType: InvalidType\n  writeElement: package:test/c.dart::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

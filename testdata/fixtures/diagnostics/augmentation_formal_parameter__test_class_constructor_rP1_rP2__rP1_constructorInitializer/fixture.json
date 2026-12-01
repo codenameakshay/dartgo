@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/augmentation_formal_parameter_test.dart",
+ "class": "AugmentationFormalParameterScopeTest",
+ "test": "test_class_constructor_rP1_rP2__rP1_constructorInitializer",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 71,
+     "length": 1,
+     "code": "diag.augmentationRequiredPositionalFormalParameterCount",
+     "message": "The augmentation has 1 required positional formal parameters, but the declaration has 2.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 31,
+       "length": 1,
+       "message": "The declaration being augmented."
+      }
+     ]
+    },
+    {
+     "offset": 83,
+     "length": 2,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'p2'."
+    }
+   ]
+  }
+ }
+}

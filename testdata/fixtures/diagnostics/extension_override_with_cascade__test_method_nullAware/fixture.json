@@ -1,0 +1,38 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/extension_override_with_cascade_test.dart",
+ "class": "ExtensionOverrideWithCascadeTest",
+ "test": "test_method_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 52,
+     "length": 1,
+     "code": "diag.extensionOverrideWithCascade",
+     "message": "Extension overrides have no value so they can't be used as the receiver of a cascade expression."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('E(')",
+   "expected": "CascadeExpression\n  target2: InvalidExtensionOverrideExpression\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          UnqualifiedNameExpression\n            name: x\n            resolution: VariableReadResolution\n              element: <testLibrary>::@function::f::@formalParameter::x\n              type: int?\n            correspondingParameter: <null>\n            staticType: int?\n        arguments(v1)\n          SimpleIdentifier\n            token: x\n            correspondingParameter: <null>\n            element: <testLibrary>::@function::f::@formalParameter::x\n            staticType: int?\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int?\n    staticType: InvalidType\n  target(v1): ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleIdentifier\n          token: x\n          correspondingParameter: <null>\n          element: <testLibrary>::@function::f::@formalParameter::x\n          staticType: int?\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int?\n    staticType: dynamic\n  sections\n    CascadeSection\n      operator: ?..\n      body: CascadeMethodInvocation\n        name: m\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        resolution: ExecutableInvocationResolution\n          element: <testLibrary>::@extension::E::@method::m\n          invokeType: void Function()\n          type: void\n        staticType: void\n  cascadeSections\n    MethodInvocation\n      operator: ?..\n      methodName: SimpleIdentifier\n        token: m\n        element: <testLibrary>::@extension::E::@method::m\n        staticType: void Function()\n      argumentList: ArgumentList\n        leftParenthesis: (\n        rightParenthesis: )\n      staticInvokeType: void Function()\n      staticType: void\n  staticType: InvalidType\n"
+  }
+ ]
+}

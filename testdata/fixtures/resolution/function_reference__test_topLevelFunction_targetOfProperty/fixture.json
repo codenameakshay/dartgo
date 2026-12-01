@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_topLevelFunction_targetOfProperty",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration.initializer2!",
+   "expected": "ReceiverPropertyExtraction\n  receiver: FunctionInstantiation\n    operand: UnqualifiedNameExpression\n      name: identity\n      resolution: ExecutableTearOffResolution\n        element: <testLibrary>::@function::identity\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  operator: .\n  name: hashCode\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::Object::@getter::hashCode\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: PropertyAccess\n  target: FunctionReference\n    function: SimpleIdentifier\n      token: identity\n      element: <testLibrary>::@function::identity\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: int\n  staticType: int\n"
+  }
+ ]
+}

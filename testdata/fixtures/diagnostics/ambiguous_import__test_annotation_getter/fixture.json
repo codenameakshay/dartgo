@@ -20,16 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 35,
-     "length": 4,
-     "code": "diag.invalidAnnotation",
-     "message": "Annotation must be either a const variable reference or const constructor invocation."
-    },
-    {
      "offset": 36,
      "length": 3,
      "code": "diag.ambiguousImport",
-     "message": "The name 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
+     "message": "The getter 'foo' is defined in the libraries 'package:test/a.dart' and 'package:test/b.dart'."
     }
    ]
   }

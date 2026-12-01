@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_name_expression_test.dart",
+ "class": "ImportPrefixedNameExpressionResolutionTest",
+ "test": "test_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 36,
+     "length": 1,
+     "code": "diag.prefixIdentifierNotFollowedByDot",
+     "message": "The name 'p' refers to an import prefix, so it must be followed by '.'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverPropertyExtraction('p?.value')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: p\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <testLibraryFragment>::@prefix::p\n    staticType: InvalidType\n  operator: ?.\n  name: value\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: InvalidType\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: value\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

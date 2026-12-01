@@ -12,11 +12,4 @@ func NewDiagnosticMessageImpl(filePath string, length int, message string, offse
 	return diagnostic.DiagnosticMessage{FilePath: filePath, Offset: offset, Length: length, Message: message, URL: url}
 }
 
-type SourceRange struct{ offset, length int }
-
-func NewSourceRange(offset, length int) SourceRange { return SourceRange{offset, length} }
-func (r SourceRange) Offset() int                   { return r.offset }
-func (r SourceRange) Length() int                   { return r.length }
-func (r SourceRange) End() int                      { return r.offset + r.length }
-
 func entitySpan(entity any) (offset, length int) { return diagnostic.Span(entity) }

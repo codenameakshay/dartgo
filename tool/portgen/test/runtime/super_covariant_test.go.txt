@@ -1,0 +1,10 @@
+package rt
+
+import "testing"
+
+func TestSuperCovariantGetterSpread(t *testing.T) {
+    got := NewLeaf().Children()
+    if len(got) != 1 || got[0] != "child" {
+        t.Fatalf("children = %v, want [child]", got)
+    }
+}

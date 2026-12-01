@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleMethodDeclaration",
-   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  propertyKeyword: get\n  name: foo\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: IntegerLiteral\n      literal: 0\n      staticType: int\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@20\n    element: <testLibrary>::@mixin::M::@getter::foo\n      type: int Function()\n"
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: int\n    element: dart:core::@class::int\n    type: int\n  propertyKeyword: get\n  name: foo\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression2: IntegerLiteral\n      literal: 0\n      staticType: int\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> foo@20\n    element: <testLibrary>::@mixin::M::@getter::foo\n      type: int Function()\n"
   }
  ]
 }

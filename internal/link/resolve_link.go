@@ -81,15 +81,18 @@ func resolveConstantVariable(linker *linkerObj, analysisOptions resolve.Analysis
 	if field, ok := element.(FieldElementImpl); ok && field.IsEnumConstant() {
 		return
 	}
-	constantInitializer := element.ConstantInitializer2()
+	constantInitializer := element.ConstantInitializerData()
 	if constantInitializer == nil {
 		return
 	}
 	fragment := constantInitializer.Fragment()
 	node := linker.GetLinkingNode(fragment.(FragmentImpl)).(*ast.VariableDeclaration)
-	astResolver := resolve.NewAstResolver(linker.self, fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope(), analysisOptions, nil, nil)
-	astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type().(TypeImpl), primaryConstructorParametersInScope(element))
+	if !element.IsTypeInferredFromInitializer() {
+		astResolver := resolve.NewAstResolver(linker.self, fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope(), analysisOptions, nil, nil)
+		astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type().(TypeImpl), primaryConstructorParametersInScope(element))
+	}
 	fragment.SetConstantInitializer(node.Initializer())
+	element.ResetConstantInitializer()
 }
 
 func (p *propertyTypeInference) Perform() Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl {
@@ -97,24 +100,23 @@ func (p *propertyTypeInference) Perform() Rec_IsTypeInferredFromInitializer_bool
 	var scope Scope
 	var getInitializer func() ast.Expression
 	var inScopePrimaryConstructorParameters []FormalParameterElementImpl
-	for _, fragment := range p.element.Fragments() {
-		switch node := p.linker.GetLinkingNode(fragment.(FragmentImpl)).(type) {
-		case *ast.VariableDeclaration:
-			if node.Initializer() != nil {
-				initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
-				scope = node.InitializerScope()
-				getInitializer = func() ast.Expression { return node.Initializer() }
-				inScopePrimaryConstructorParameters = primaryConstructorParametersInScope(p.element)
-			}
-		case ast.FormalParameter:
-			if clause := node.DefaultClause(); clause != nil {
-				initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
-				scope = node.Scope()
-				getInitializer = func() ast.Expression { return clause.Value() }
-			} else if _, regular := node.(*ast.RegularFormalParameter); regular && node.FunctionTypedSuffix() == nil {
-				p.status = inferred
-				return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: p.element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl).ObjectQuestion()}
-			}
+	fragment := p.element.FirstFragment()
+	switch node := p.linker.GetLinkingNode(fragment.(FragmentImpl)).(type) {
+	case *ast.VariableDeclaration:
+		if node.Initializer() != nil {
+			initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
+			scope = node.InitializerScope()
+			getInitializer = func() ast.Expression { return node.Initializer() }
+			inScopePrimaryConstructorParameters = primaryConstructorParametersInScope(p.element)
+		}
+	case ast.FormalParameter:
+		if clause := node.DefaultClause(); clause != nil {
+			initializerLibraryFragment = fragment.LibraryFragment().(LibraryFragmentImpl)
+			scope = node.Scope()
+			getInitializer = func() ast.Expression { return clause.Value() }
+		} else if _, regular := node.(*ast.RegularFormalParameter); regular && node.FunctionTypedSuffix() == nil {
+			p.status = inferred
+			return Rec_IsTypeInferredFromInitializer_bool_Type_TypeImpl{Type: p.element.Library().(LibraryElementImpl).TypeSystem().(TypeSystemImpl).ObjectQuestion()}
 		}
 	}
 	if initializerLibraryFragment == nil || scope == nil || getInitializer == nil {

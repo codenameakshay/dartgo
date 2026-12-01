@@ -1,6 +1,4 @@
 analyzer:
-  exclude:
-    - deps/**
   enable-experiment:
     - augmentations
     - enhanced-parts

@@ -7,7 +7,7 @@ import (
 
 func TestTesterArgsCarryEveryFilter(t *testing.T) {
 	r := &runner{opts: Options{
-		Names: []string{"a.b", "c"}, PlainNames: []string{"x"}, Tags: "a || b", ExcludeTags: "golden",
+		Names: []string{"a.b", "c"}, PlainNames: []string{"x"}, Tags: []string{"a || b", "slow"}, ExcludeTags: []string{"golden", "web"},
 		FailFast: true, RunSkipped: true, Timeout: "2x", IgnoreTimeouts: true, Seed: "7", Concurrency: 3,
 	}}
 	got := r.args("/e.jsonl")
@@ -15,7 +15,7 @@ func TestTesterArgsCarryEveryFilter(t *testing.T) {
 		"--no-color", "-r", "silent", "--file-reporter=json:/e.jsonl", "--chain-stack-traces",
 		"--timeout", "2x", "--ignore-timeouts", "--concurrency=3",
 		"--name", "a.b", "--name", "c", "--plain-name", "x",
-		"--test-randomize-ordering-seed=7", "--tags", "a || b", "--exclude-tags", "golden",
+		"--test-randomize-ordering-seed=7", "--tags", "a || b", "--tags", "slow", "--exclude-tags", "golden", "--exclude-tags", "web",
 		"--fail-fast", "--run-skipped",
 	}
 	if !reflect.DeepEqual(got, want) {

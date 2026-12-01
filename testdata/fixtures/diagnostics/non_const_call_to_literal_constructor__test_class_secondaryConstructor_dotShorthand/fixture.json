@@ -23,7 +23,7 @@
      "offset": 81,
      "length": 8,
      "code": "diag.nonConstCallToLiteralConstructor",
-     "message": "This instance creation must be 'const', because the A.named constructor is marked as '@literal'."
+     "message": "This instance creation must be 'const', because 'A.named' is marked as '@literal'."
     }
    ]
   }

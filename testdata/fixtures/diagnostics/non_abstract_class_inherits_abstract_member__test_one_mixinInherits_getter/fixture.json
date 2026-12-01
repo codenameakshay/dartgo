@@ -20,7 +20,7 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 103,
+     "offset": 135,
      "length": 1,
      "code": "diag.nonAbstractClassInheritsAbstractMemberOne",
      "message": "Missing concrete implementation of 'getter A.g2'."

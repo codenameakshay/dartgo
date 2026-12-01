@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/for_element_test.dart",
+ "class": "ForElementResolutionTest_ForEachPartsWithPattern",
+ "test": "test_sync_metadata_shadowing",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 2,
+     "code": "diag.invalidAnnotation",
+     "message": "Annotation must be either a const variable reference or const constructor invocation."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleForElement",
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithPattern\n    metadata\n      Annotation\n        atSign: @\n        expression: UnqualifiedNameExpression\n          name: a\n          resolution: VariableReadResolution\n            element: a@51\n            type: InvalidType\n          staticType: InvalidType\n        name: SimpleIdentifier\n          token: a\n          element: a@51\n          staticType: null\n        element: a@51\n    keyword: var\n    pattern: ParenthesizedPattern\n      leftParenthesis: (\n      pattern: DeclaredVariablePattern\n        name: a\n        declaredFragment: isPublic a@51\n          element: hasImplicitType isPublic\n            type: int\n        matchedValueType: int\n      rightParenthesis: )\n      matchedValueType: int\n    inKeyword: in\n    iterable2: UnqualifiedNameExpression\n      name: x\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::x\n        type: List<int>\n      staticType: List<int>\n    iterable(v1): SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: List<int>\n  rightParenthesis: )\n  body2: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: a@51\n      type: int\n    staticType: int\n  body(v1): SimpleIdentifier\n    token: a\n    element: a@51\n    staticType: int\n"
+  }
+ ]
+}

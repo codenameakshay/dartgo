@@ -44,7 +44,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleSetOrMapLiteral",
-   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: <empty> <synthetic>\n        element: <null>\n        staticType: InvalidType\n      isDotShorthand: true\n      staticType: InvalidType\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
+   "expected": "SetOrMapLiteral\n  leftBracket: {\n  elements2\n    DotShorthandNameExpression\n      period: .\n      name: <empty> <synthetic>\n      shorthandContext: ValidDotShorthandContextResolution\n        contextType: E\n        lookupType: E\n      resolution: InvalidNamedReadResolution\n        recoveryElement: <null>\n      staticType: InvalidType\n  elements(v1)\n    DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: <empty> <synthetic>\n        element: <null>\n        staticType: InvalidType\n      staticType: InvalidType\n  rightBracket: }\n  isMap: true\n  staticType: Map<E, String>\n"
   }
  ]
 }

@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('T<int>;')",
-   "expected": "FunctionReference\n  function: SimpleIdentifier\n    token: T\n    element: <null>\n    staticType: null\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+   "query": "result.findNode.typeLiteral('T<int>;')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: T\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: #E0 T\n    type: InvalidType\n  staticType: Type\n"
   }
  ]
 }

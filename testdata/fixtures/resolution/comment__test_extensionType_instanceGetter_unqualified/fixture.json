@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_extensionType_instanceGetter_unqualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: foo\n      element: <testLibrary>::@extensionType::A::@getter::foo\n  expression: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@extensionType::A::@getter::foo\n    staticType: null\n  element: <testLibrary>::@extensionType::A::@getter::foo\n"
+  }
+ ]
+}

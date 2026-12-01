@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_tear_off_test.dart",
+ "class": "ConstructorTearOffResolutionTest",
+ "test": "test_functionTypeAlias_instantiated_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 3,
+     "code": "diag.undefinedGetterOnFunctionType",
+     "message": "The getter 'foo' isn't defined for the 'Fn' function type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleConstructorTearOff",
+   "expected": "ConstructorTearOff\n  typeReference: ConstructorTypeReference\n    name: Fn\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: <testLibrary>::@typeAlias::Fn\n    type: void Function(int)\n      alias: <testLibrary>::@typeAlias::Fn\n        typeArguments\n          int\n  selector: ConstructorSelector\n    period: .\n    name2: foo\n  element: <null>\n  staticType: InvalidType\nV1: ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: Fn\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      element: <testLibrary>::@typeAlias::Fn\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

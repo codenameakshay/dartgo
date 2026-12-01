@@ -11,9 +11,6 @@
   "variance"
  ],
  "meta": false,
- "packages": [
-  "foo"
- ],
  "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "rule:prefer_relative_imports",

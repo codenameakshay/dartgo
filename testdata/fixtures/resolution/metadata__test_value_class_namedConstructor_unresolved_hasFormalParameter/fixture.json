@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 48,
-     "length": 12,
-     "code": "diag.invalidAnnotation",
-     "message": "Annotation must be either a const variable reference or const constructor invocation."
+     "offset": 51,
+     "length": 5,
+     "code": "diag.constWithUndefinedConstructor",
+     "message": "The class 'A' doesn't have a constant constructor 'named'."
     },
     {
      "offset": 67,
@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleAnnotation",
-   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n"
+   "expected": "Annotation\n  atSign: @\n  expression: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      selector: ConstructorSelector\n        period: .\n        name2: named\n      element: <null>\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        IntegerLiteral\n          literal: 42\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    staticType: A\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: named\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 42\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n"
   }
  ]
 }

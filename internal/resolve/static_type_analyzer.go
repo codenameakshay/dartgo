@@ -91,6 +91,10 @@ func (this *staticTypeAnalyzerObj) VisitBooleanLiteral(node BooleanLiteralImpl) 
 }
 
 func (this *staticTypeAnalyzerObj) VisitCascadeExpression(node CascadeExpressionImpl) {
+	if rtIs[ExtensionOverrideImpl](node.Target()) {
+		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
+		return
+	}
 	recordStaticType(node, ExpressionImplExtension_typeOrThrow(node.Target().(ASTExpressionImpl)), this.f__resolver)
 }
 
@@ -172,20 +176,21 @@ func (this *staticTypeAnalyzerObj) VisitStringInterpolation(node StringInterpola
 
 func (this *staticTypeAnalyzerObj) VisitSuperExpression(node SuperExpressionImpl) {
 	var thisType TypeImpl = this.f__resolver.ThisType()
-	this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, func() ExpressionInfo {
-		if _t783 := this.f__resolver.FlowAnalysis().Flow(); _t783 != nil {
-			return _t783.ThisOrSuper(NewSharedTypeView(func() TypeImpl {
-				if _v784 := thisType; _v784 != nil {
-					return _v784
-				}
-				return this.f__dynamicType
-			}()), true)
-		}
-		return nil
-	}())
-	if thisType == nil || thisOrAncestorOfType[ExtensionDeclaration](node) != nil {
+
+	if !this.f__resolver.IsThisAccessible() || thisType == nil || thisOrAncestorOfType[ExtensionDeclaration](node) != nil {
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 	} else {
+		this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, func() ExpressionInfo {
+			if _t783 := this.f__resolver.FlowAnalysis().Flow(); _t783 != nil {
+				return _t783.ThisOrSuper(NewSharedTypeView(func() TypeImpl {
+					if _v784 := thisType; _v784 != nil {
+						return _v784
+					}
+					return this.f__dynamicType
+				}()), true)
+			}
+			return nil
+		}())
 		recordStaticType(node, thisType, this.f__resolver)
 	}
 }
@@ -196,10 +201,10 @@ func (this *staticTypeAnalyzerObj) VisitSymbolLiteral(node SymbolLiteralImpl) {
 
 func (this *staticTypeAnalyzerObj) VisitThisExpression(node ThisExpressionImpl) {
 	var staticType TypeImpl = func() TypeImpl {
-		if _v785 := this.f__resolver.EffectiveThisType(); _v785 != nil {
+		if _v785 := this.f__resolver.EffectiveThisType(); this.f__resolver.IsThisAccessible() && _v785 != nil {
 			return _v785
 		}
-		return this.f__dynamicType
+		return InvalidTypeImpl_instance
 	}()
 	this.f__resolver.FlowAnalysis().StoreExpressionInfo(node, func() ExpressionInfo {
 		if _t786 := this.f__resolver.FlowAnalysis().Flow(); _t786 != nil {

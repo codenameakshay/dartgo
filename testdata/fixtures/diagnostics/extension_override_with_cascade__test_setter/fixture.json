@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascade('E(')",
+   "expected": "CascadeExpression\n  target2: InvalidExtensionOverrideExpression\n    extensionOverride: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 3\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    staticType: InvalidType\n  target(v1): ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        IntegerLiteral\n          literal: 3\n          correspondingParameter: <null>\n          staticType: int\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: int\n    staticType: dynamic\n  sections\n    CascadeSection\n      operator: ..\n      body: DirectAssignment\n        target: CascadePropertyAssignmentTarget\n          name: s\n          read: <null>\n          write: SetterInvocationResolution\n            element: <testLibrary>::@extension::E::@setter::s\n            acceptedType: int\n        operator: =\n        value: IntegerLiteral\n          literal: 1\n          correspondingParameter: <testLibrary>::@extension::E::@setter::s::@formalParameter::i\n          staticType: int\n        staticType: int\n    CascadeSection\n      operator: ..\n      body: DirectAssignment\n        target: CascadePropertyAssignmentTarget\n          name: s\n          read: <null>\n          write: SetterInvocationResolution\n            element: <testLibrary>::@extension::E::@setter::s\n            acceptedType: int\n        operator: =\n        value: IntegerLiteral\n          literal: 2\n          correspondingParameter: <testLibrary>::@extension::E::@setter::s::@formalParameter::i\n          staticType: int\n        staticType: int\n  cascadeSections\n    AssignmentExpression\n      leftHandSide: PropertyAccess\n        operator: ..\n        propertyName: SimpleIdentifier\n          token: s\n          element: <null>\n          staticType: null\n        staticType: null\n      operator: =\n      rightHandSide: IntegerLiteral\n        literal: 1\n        correspondingParameter: <testLibrary>::@extension::E::@setter::s::@formalParameter::i\n        staticType: int\n      readElement: <null>\n      readType: null\n      writeElement: <testLibrary>::@extension::E::@setter::s\n      writeType: int\n      element: <null>\n      staticType: int\n    AssignmentExpression\n      leftHandSide: PropertyAccess\n        operator: ..\n        propertyName: SimpleIdentifier\n          token: s\n          element: <null>\n          staticType: null\n        staticType: null\n      operator: =\n      rightHandSide: IntegerLiteral\n        literal: 2\n        correspondingParameter: <testLibrary>::@extension::E::@setter::s::@formalParameter::i\n        staticType: int\n      readElement: <null>\n      readType: null\n      writeElement: <testLibrary>::@extension::E::@setter::s\n      writeType: int\n      element: <null>\n      staticType: int\n  staticType: InvalidType\n"
+  }
+ ]
 }

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_hasReceiver_prefixed_topGetter_method",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.receiverMethodInvocation('bar(0);')",
+   "expected": "ReceiverMethodInvocation\n  receiver: ImportPrefixedNameExpression\n    importPrefix: ImportPrefixReference\n      name: prefix\n      period: .\n      element: <testLibraryFragment>::@prefix::prefix\n    name: foo\n    resolution: GetterInvocationResolution\n      element: package:test/a.dart::@getter::foo\n      invokeType: A Function()\n      type: A\n    staticType: A\n  operator: .\n  name: bar\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@class::A::@method::bar::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: package:test/a.dart::@class::A::@method::bar\n    invokeType: void Function(int)\n    type: void\n  staticType: void\nV1: MethodInvocation\n  target: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/a.dart::@getter::foo\n      staticType: A\n    element: package:test/a.dart::@getter::foo\n    staticType: A\n  operator: .\n  methodName: SimpleIdentifier\n    token: bar\n    element: package:test/a.dart::@class::A::@method::bar\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@class::A::@method::bar::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+  }
+ ]
+}

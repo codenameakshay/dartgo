@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo(0)')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: multiplyDefinedElement\n      package:test/a.dart::@function::foo\n      package:test/b.dart::@function::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo(0)')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: void\n    candidates\n      candidate: multiplyDefinedElement\n        package:test/a.dart::@function::foo\n        package:test/b.dart::@function::foo\n    recovery: FunctionCallInvocationResolution\n      invokeType: void Function(int)\n      type: void\n  staticType: void\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: multiplyDefinedElement\n      package:test/a.dart::@function::foo\n      package:test/b.dart::@function::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: package:test/a.dart::@function::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
   }
  ]
 }

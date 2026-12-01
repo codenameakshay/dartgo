@@ -27,6 +27,7 @@ String resolvedNodeText(
       ..withRedirectedConstructors = config.withRedirectedConstructors
       ..withSuperConstructors = config.withSuperConstructors,
   );
+  // accept (not accept2) traverses the compatibility AST used by dartgo.
   unit.accept(
     ResolvedAstPrinter(
       sink: sink,

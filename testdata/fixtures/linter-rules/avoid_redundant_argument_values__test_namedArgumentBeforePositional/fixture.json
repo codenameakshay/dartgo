@@ -1,7 +1,7 @@
 {
  "suite": "linter-rules",
  "source": "pkg/linter/test/rules/avoid_redundant_argument_values_test.dart",
- "class": "AvoidRedundantArgumentValuesNamedArgsAnywhereTest",
+ "class": "AvoidRedundantArgumentValuesTest",
  "test": "test_namedArgumentBeforePositional",
  "language": null,
  "experiments": [

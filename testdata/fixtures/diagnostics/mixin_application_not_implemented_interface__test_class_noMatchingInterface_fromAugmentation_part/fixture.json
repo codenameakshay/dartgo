@@ -26,6 +26,14 @@
      "code": "diag.mixinApplicationNotImplementedInterface",
      "message": "'M' can't be mixed onto 'Object' because 'Object' doesn't implement 'A'."
     }
+   ],
+   "lib/b.dart": [
+    {
+     "offset": 35,
+     "length": 2,
+     "code": "diag.mixinAugmentationHasOnClause",
+     "message": "Mixin augmentations can't have 'on' clauses."
+    }
    ]
   }
  }

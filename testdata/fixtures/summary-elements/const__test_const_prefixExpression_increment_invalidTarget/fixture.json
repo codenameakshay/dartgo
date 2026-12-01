@@ -1,0 +1,20 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/const_test.dart",
+ "class": "ConstElementTest",
+ "test": "test_const_prefixExpression_increment_invalidTarget",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {},
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      topLevelVariables\n        #F1 hasImplicitType hasInitializer isConst isOriginDeclaration isStatic a (nameOffset:6) (firstTokenOffset:6) (offset:6)\n          element: <testLibrary>::@topLevelVariable::a\n          initializer: expression_0\n            ParenthesizedExpression\n              leftParenthesis: ( @10\n              expression2: IncrementOrDecrementExpression\n                operator: ++ @11\n                target: InvalidExpressionAssignmentTarget\n                  expression: ParenthesizedExpression\n                    leftParenthesis: ( @13\n                    expression2: IntegerLiteral\n                      literal: 0 @14\n                      staticType: int\n                    rightParenthesis: ) @15\n                    staticType: int\n                  read: InvalidReadResolution\n                  write: InvalidWriteResolution\n                operation: increment\n                position: prefix\n                element: <null>\n                operatorResultType: InvalidType\n                staticType: InvalidType\n              expression(v1): PrefixExpression\n                operator: ++ @11\n                operand: ParenthesizedExpression\n                  leftParenthesis: ( @13\n                  expression: IntegerLiteral\n                    literal: 0 @14\n                    staticType: int\n                  rightParenthesis: ) @15\n                  staticType: int\n                readElement: <null>\n                readType: InvalidType\n                writeElement: <null>\n                writeType: InvalidType\n                element: <null>\n                staticType: InvalidType\n              rightParenthesis: ) @16\n              staticType: InvalidType\n          inducedGetter: #F2\n      getters\n        #F2 isComplete isOriginVariable isStatic a (nameOffset:<null>) (firstTokenOffset:<null>) (offset:6)\n          element: <testLibrary>::@getter::a\n          inducingVariable: #F1\n  topLevelVariables\n    hasImplicitType hasInitializer isConst isOriginDeclaration isStatic isTypeInferredFromInitializer a\n      reference: <testLibrary>::@topLevelVariable::a\n      firstFragment: #F1\n      type: InvalidType\n      constantInitializer\n        fragment: #F1\n        expression: expression_0\n      getter: <testLibrary>::@getter::a\n  getters\n    isOriginVariable isStatic a\n      reference: <testLibrary>::@getter::a\n      firstFragment: #F2\n      returnType: InvalidType\n      variable: <testLibrary>::@topLevelVariable::a\n"
+ }
+}

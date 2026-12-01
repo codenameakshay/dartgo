@@ -62,6 +62,7 @@ func (this *prefixedIdentifierResolverObj) Resolve(node PrefixedIdentifierImpl, 
 	var element Element = result.ReadElement2()
 	var identifier ASTSimpleIdentifierImpl = node.Identifier()
 	identifier.SetElement(element)
+	identifier.SetInvalidRead(result.ReadElementRequested2() == nil && result.ReadElementRecovery2() != nil)
 	if rtIs[ExtensionElement](element) {
 		this.self._setExtensionIdentifierType(node)
 		return nil
@@ -145,9 +146,9 @@ func (this *prefixedIdentifierResolverObj) _setExtensionIdentifierType(node Iden
 	}
 	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), ExtensionAsExpression.WithArguments()(node.Name()).At(node))
 	if rtIs[PrefixedIdentifierImpl](node) {
-		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl).Identifier(), DynamicTypeImpl_instance)
-		recordStaticType(node.(PrefixedIdentifierImpl), DynamicTypeImpl_instance, this.f__resolver)
+		setPseudoExpressionStaticType(node.(PrefixedIdentifierImpl).Identifier(), InvalidTypeImpl_instance)
+		recordStaticType(node.(PrefixedIdentifierImpl), InvalidTypeImpl_instance, this.f__resolver)
 	} else if rtIs[ASTSimpleIdentifier](node) {
-		recordStaticType(node, DynamicTypeImpl_instance, this.f__resolver)
+		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 	}
 }

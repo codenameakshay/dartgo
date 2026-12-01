@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/conditional_expression_test.dart",
+ "class": "ConditionalExpressionResolutionTest",
+ "test": "test_ifNull_lubUsedEvenIfItDoesNotSatisfyContext_beforeInferenceUpdate3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.conditionalExpression('b ? c1 : c2')",
+   "expected": "ConditionalExpression\n  condition2: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool\n    staticType: bool\n  condition(v1): SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  question: ?\n  thenExpression2: UnqualifiedNameExpression\n    name: c1\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c1\n      type: C1\n    staticType: C1\n  thenExpression(v1): SimpleIdentifier\n    token: c1\n    element: <testLibrary>::@function::f::@formalParameter::c1\n    staticType: C1\n  colon: :\n  elseExpression2: UnqualifiedNameExpression\n    name: c2\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::c2\n      type: C2\n    staticType: C2\n  elseExpression(v1): SimpleIdentifier\n    token: c2\n    element: <testLibrary>::@function::f::@formalParameter::c2\n    staticType: C2\n  correspondingParameter: <null>\n  staticType: A\n"
+  }
+ ]
+}

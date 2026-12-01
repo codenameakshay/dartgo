@@ -19,3 +19,13 @@ for f in src/summary/element_text.dart src/summary/resolved_ast_printer.dart uti
       "$t/$f"
   } > "$dst"
 done
+
+# dartgo models the analyzer's compatibility AST, not its V2 implementation.
+# Keep this patch here so re-vendoring cannot silently switch the oracle view.
+perl -pi \
+  -e 's/_AstView _view = _AstView\.v2;/_AstView _view = _AstView.v1;/;' \
+  -e 's/bool _includeInlineV1ChildEntities = true;/bool _includeInlineV1ChildEntities = false;/' \
+  "$out/resolved_ast_printer.dart"
+# Element initializers are stored as detached V2 expressions. Their IDs still
+# refer to the stored expression, but the printed tree must use its V1 projection.
+perl -pi -e 's/_writeNode\(expression\);/_writeNode(v1);/' "$out/element_text.dart"

@@ -22,8 +22,14 @@
     {
      "offset": 45,
      "length": 1,
-     "code": "diag.undefinedExtensionSetter",
-     "message": "The setter 'v' isn't defined for the extension 'E'."
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
+    },
+    {
+     "offset": 59,
+     "length": 1,
+     "code": "diag.assignmentToMethod",
+     "message": "Methods can't be assigned a value."
     }
    ]
   }
@@ -31,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.postfix('++;')",
-   "expected": "PostfixExpression\n  operand: PropertyAccess\n    target: ExtensionOverride\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: v\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@extension::E::@method::v\n  readType: InvalidType\n  writeElement: <null>\n  writeType: InvalidType\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.incrementOrDecrement('++;')",
+   "expected": "IncrementOrDecrementExpression\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ExtensionOverride2\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments2\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n    operator: .\n    name: v\n    read: ExecutableTearOffResolution\n      element: <testLibrary>::@extension::E::@method::v\n      type: dynamic Function()\n    write: InvalidNamedWriteResolution\n      recoveryElement: <testLibrary>::@extension::E::@method::v\n  operator: ++\n  operation: increment\n  position: postfix\n  element: <null>\n  operatorResultType: dynamic\n  staticType: dynamic Function()\nV1: PostfixExpression\n  operand: PropertyAccess\n    target: ExtensionOverride\n      name: E\n      argumentList: ArgumentList\n        leftParenthesis: (\n        arguments\n          IntegerLiteral\n            literal: 0\n            correspondingParameter: <null>\n            staticType: int\n        rightParenthesis: )\n      element: <testLibrary>::@extension::E\n      extendedType: int\n      staticType: int\n    operator: .\n    propertyName: SimpleIdentifier\n      token: v\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: ++\n  readElement: <testLibrary>::@extension::E::@method::v\n  readType: dynamic Function()\n  writeElement: <testLibrary>::@extension::E::@method::v\n  writeType: InvalidType\n  element: <null>\n  staticType: dynamic Function()\n"
   }
  ]
 }

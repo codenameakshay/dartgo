@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(f1')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: PropertyAccess\n        target: SimpleIdentifier\n          token: r\n          element: <testLibrary>::@function::f::@formalParameter::r\n          staticType: (int, String)\n        operator: .\n        propertyName: SimpleIdentifier\n          token: $1\n          element: <null>\n          staticType: int\n        staticType: int\n  rightParenthesis: )\n  staticType: ({int f1})\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression2: ReceiverPropertyExtraction\n        receiver: UnqualifiedNameExpression\n          name: r\n          resolution: VariableReadResolution\n            element: <testLibrary>::@function::f::@formalParameter::r\n            type: (int, String)\n          staticType: (int, String)\n        operator: .\n        name: $1\n        resolution: RecordFieldReadResolution\n          type: int\n        staticType: int\n      fieldExpression(v1): PropertyAccess\n        target: SimpleIdentifier\n          token: r\n          element: <testLibrary>::@function::f::@formalParameter::r\n          staticType: (int, String)\n        operator: .\n        propertyName: SimpleIdentifier\n          token: $1\n          element: <null>\n          staticType: int\n        staticType: int\n  rightParenthesis: )\n  staticType: ({int f1})\n"
   }
  ]
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo(0)')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::C::@method::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@method::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('foo(0)')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@method::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::C::@method::foo\n    invokeType: void Function(int)\n    type: void\n  staticType: void\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::C::@method::foo\n    staticType: void Function(int)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@method::foo::@formalParameter::_\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: void Function(int)\n  staticType: void\n"
   }
  ]
 }

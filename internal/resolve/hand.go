@@ -100,14 +100,6 @@ func NewAnalysisOptions(strictCasts, strictInference, strictRawTypes bool) Analy
 	return analysisOptions{strictCasts, strictInference, strictRawTypes}
 }
 
-type SourceRange struct{ offset, length int }
-
-func NewSourceRange(offset, length int) SourceRange { return SourceRange{offset, length} }
-func (r SourceRange) Offset() int                   { return r.offset }
-func (r SourceRange) Length() int                   { return r.length }
-func (r SourceRange) End() int                      { return r.offset + r.length }
-func (r SourceRange) Contains(x int) bool           { return r.offset <= x && x < r.offset+r.length }
-
 func ConditionallyStartInferenceLogging(enabled bool) {}
 func StopInferenceLogging()                           {}
 

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/const_eval_type_bool_num_string_test.dart",
+ "class": "ConstEvalTypeBoolNumStringTest",
+ "test": "test_equal_userClass_int_beforePatterns",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 89,
+     "length": 6,
+     "code": "diag.constEvalTypeBoolNumString",
+     "message": "In constant expressions, operands of this operator must be of type 'bool', 'num', 'String' or 'null'."
+    }
+   ]
+  }
+ }
+}

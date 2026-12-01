@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: new\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: Foo<dynamic>\n    lookupType: Foo<dynamic>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::Foo::@constructor::new\n    substitution: {T: int}\n  staticType: Foo<int>\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: new\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::Foo::@constructor::new\n      substitution: {T: int}\n    staticType: null\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: Foo<int>\n"
+  }
+ ]
 }

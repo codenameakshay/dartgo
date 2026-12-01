@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_onFieldFormalParameter_unqualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('int]')",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: int\n      element: dart:core::@class::int\n  expression: SimpleIdentifier\n    token: int\n    element: dart:core::@class::int\n    staticType: null\n  element: dart:core::@class::int\n"
+  }
+ ]
+}

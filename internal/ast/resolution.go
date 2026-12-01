@@ -184,7 +184,7 @@ func CorrespondingParameter(e Expression) model.InternalFormalParameterElement {
 			return nil
 		}
 		var element any = p.writeElement
-		if p.operator.Type != scanner.TokenTypeEq {
+		if p.operator.Type != scanner.TokenTypeEq && p.operator.Type != scanner.TokenTypeQuestionQuestionEq {
 			element = p.element
 		}
 		x, ok := element.(model.ExecutableElement)
@@ -195,11 +195,16 @@ func CorrespondingParameter(e Expression) model.InternalFormalParameterElement {
 		if len(ps) == 0 {
 			return nil
 		}
-		if p.operator.Type == scanner.TokenTypeEq {
+		if p.operator.Type == scanner.TokenTypeEq || p.operator.Type == scanner.TokenTypeQuestionQuestionEq {
 			if _, ok := p.leftHandSide.(*IndexExpression); ok {
 				if len(ps) == 2 {
 					return ps[1].(model.InternalFormalParameterElement)
 				}
+				return nil
+			}
+		}
+		if p.operator.Type == scanner.TokenTypeEq || p.operator.Type == scanner.TokenTypeQuestionQuestionEq {
+			if _, setter := element.(model.SetterElement); !setter {
 				return nil
 			}
 		}

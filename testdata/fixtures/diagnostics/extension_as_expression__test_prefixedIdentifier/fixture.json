@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 2,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.importPrefixedNameExpression('p.E;')",
+   "expected": "ImportPrefixedNameExpression\n  importPrefix: ImportPrefixReference\n    name: p\n    period: .\n    element: <testLibraryFragment>::@prefix::p\n  name: E\n  resolution: InvalidNamedReadResolution\n    recoveryElement: package:test/a.dart::@extension::E\n  staticType: InvalidType\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: p\n    element: <testLibraryFragment>::@prefix::p\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: E\n    element: package:test/a.dart::@extension::E\n    staticType: InvalidType\n  element: package:test/a.dart::@extension::E\n  staticType: InvalidType\n"
+  }
+ ]
 }

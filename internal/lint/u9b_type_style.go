@@ -10,7 +10,7 @@ import (
 
 func init() {
 	define(codeAlwaysSpecifyTypesAddType.Name, func(r *registry) {
-		typeText := func(t model.DartType) string { return t.GetDisplayString(true, true) }
+		typeText := func(t model.DartType) string { return t.GetDisplayString(false, true, true) }
 		keyword := func(c *context, k *scanner.Token, t model.DartType) {
 			if t == nil {
 				return
@@ -145,9 +145,7 @@ func init() {
 		case model.FunctionType:
 			exists = name.Lexeme() == "call"
 		case model.InterfaceType:
-			if e, ok := t.Element().(model.InstanceElement); ok {
-				exists = e.GetGetter(name.Lexeme()) != nil || e.GetMethod(name.Lexeme()) != nil || t.IsDartCoreFunction() && name.Lexeme() == "call"
-			}
+			exists = t.LookUpGetter(name.Lexeme(), c.library.Element, false, false, false) != nil || t.LookUpMethod(name.Lexeme(), c.library.Element, false, false, false) != nil || t.IsDartCoreFunction() && name.Lexeme() == "call"
 		}
 		if exists {
 			c.report(codeSimplifyVariablePattern, name, name.Lexeme(), accessor)

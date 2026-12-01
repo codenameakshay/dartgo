@@ -84,7 +84,11 @@ func init() {
 	})
 	defineNode(codeNoLeadingUnderscoresForLibraryPrefixes, func(c *context, n *ast.ImportDirective) {
 		if p := n.Prefix(); p != nil && !wildcardPrefix(c, p) && strings.HasPrefix(p.Name(), "_") {
-			c.report(codeNoLeadingUnderscoresForLibraryPrefixes, p, p.Name())
+			code := codeNoLeadingUnderscoresForLibraryPrefixes
+			if lintRenameShadows(n, p.Element(), strings.TrimPrefix(p.Name(), "_")) {
+				code = codeNoLeadingUnderscoresForLibraryPrefixesShadowed
+			}
+			c.report(code, p, p.Name())
 		}
 	})
 	defineNode(codeNoWildcardVariableUses, func(c *context, n *ast.SimpleIdentifier) {

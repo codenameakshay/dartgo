@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(f1:')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: MethodInvocation\n        methodName: SimpleIdentifier\n          token: g\n          element: <testLibrary>::@function::g\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: dynamic Function()\n        staticType: dynamic\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({dynamic f1})\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression2: UnqualifiedFunctionInvocation\n        name: g\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        resolution: ExecutableInvocationResolution\n          element: <testLibrary>::@function::g\n          invokeType: dynamic Function()\n          type: dynamic\n        staticType: dynamic\n        typeArgumentTypes\n          dynamic\n      fieldExpression(v1): MethodInvocation\n        methodName: SimpleIdentifier\n          token: g\n          element: <testLibrary>::@function::g\n          staticType: T Function<T>()\n        argumentList: ArgumentList\n          leftParenthesis: (\n          rightParenthesis: )\n        staticInvokeType: dynamic Function()\n        staticType: dynamic\n        typeArgumentTypes\n          dynamic\n  rightParenthesis: )\n  staticType: ({dynamic f1})\n"
   }
  ]
 }

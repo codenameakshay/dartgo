@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePrefixedIdentifier",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never\n  period: .\n  identifier: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: Never\n  element: dart:core::@class::Object::@getter::hashCode\n  staticType: Never\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: Never\n    staticType: Never\n  operator: .\n  name: hashCode\n  resolution: GetterInvocationResolution\n    element: dart:core::@class::Object::@getter::hashCode\n    invokeType: int Function()\n    type: int\n  staticType: Never\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: Never\n  period: .\n  identifier: SimpleIdentifier\n    token: hashCode\n    element: dart:core::@class::Object::@getter::hashCode\n    staticType: Never\n  element: dart:core::@class::Object::@getter::hashCode\n  staticType: Never\n"
   }
  ]
 }

@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/built_in_identifier_as_prefix_name_test.dart",
+ "class": "BuiltInIdentifierAsPrefixNameTest",
+ "test": "test_out_beforePrimaryConstructors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 57,
+     "length": 12,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:async'."
+    }
+   ]
+  }
+ }
+}

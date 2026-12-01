@@ -188,6 +188,11 @@ func (this *methodInvocationResolverObj) Resolve(node MethodInvocationImpl, whyN
 		}
 	}
 	var receiverType TypeImpl = ExpressionImplExtension_typeOrThrow(receiver)
+	if node.IsCascaded() && node.IsNullAware() && this.self._typeSystem().IsNull(receiverType) {
+		this.self._setDynamicTypeResolution(node, contextType, true, whyNotPromotedArguments)
+		recordStaticType(node, NeverTypeImpl_instance, this.f__resolver)
+		return
+	}
 	if this.self._typeSystem().IsDynamicBounded(receiverType) {
 		this.self._resolveReceiverDynamicBounded(node, receiverType, whyNotPromotedArguments, contextType)
 		return
@@ -224,7 +229,11 @@ func (this *methodInvocationResolverObj) ResolveDotShorthand(node DotShorthandIn
 			return this.self._resolveReceiverTypeLiteralForDotShorthand(node, element, node.MemberName(), node.MemberName().Name(), whyNotPromotedArguments, contextType)
 		}
 	}
-	LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandUndefinedInvocation.WithArguments()(contextType.GetDisplayString(false, true), node.MemberName().Name()).At(node.MemberName()))
+	if rtIs[InvalidType](dotShorthandContextType) {
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandUndefinedInvocation.WithArguments()(dotShorthandContextType.GetDisplayString(false, false, true), node.MemberName().Name()).At(node.MemberName()))
+	} else {
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), DotShorthandMissingContext.At(node))
+	}
 	this.self._setInvalidTypeResolutionForDotShorthand(node, contextType, false, whyNotPromotedArguments)
 	return nil
 }
@@ -241,9 +250,9 @@ func (this *methodInvocationResolverObj) _reportInstanceAccessToStaticMember(nam
 	var enclosingElement Element = element.EnclosingElement()
 	if nullReceiver {
 		if this.f__resolver.EnclosingExtension() != nil {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UnqualifiedReferenceToStaticMemberOfExtendedType.WithArguments()(enclosingElement.DisplayString(false, false)).At(nameNode))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UnqualifiedReferenceToStaticMemberOfExtendedType.WithArguments()(enclosingElement.DisplayName()).At(nameNode))
 		} else {
-			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UnqualifiedReferenceToNonLocalStaticMember.WithArguments()(enclosingElement.DisplayString(false, false)).At(nameNode))
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UnqualifiedReferenceToNonLocalStaticMember.WithArguments()(enclosingElement.DisplayName()).At(nameNode))
 		}
 	} else if rtIs[ExtensionElement](enclosingElement) && enclosingElement.(ExtensionElement).Name() == nil {
 		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), InstanceAccessToStaticMemberOfUnnamedExtension.WithArguments()(element.Kind().DisplayName(), nameNode.Name()).At(nameNode))
@@ -280,13 +289,17 @@ func (this *methodInvocationResolverObj) _reportUndefinedFunction(node MethodInv
 }
 
 func (this *methodInvocationResolverObj) _reportUndefinedMethodOrNew(receiver InterfaceElement, methodName ASTSimpleIdentifierImpl) {
+	if methodName.IsSynthetic() {
+		return
+	}
 	if methodName.Name() == "new" {
 		if this.f__resolver.IsConstructorTearoffsEnabled() {
 			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), NewWithUndefinedConstructorDefault.WithArguments()(receiver.DisplayName()).At(methodName))
 		} else {
+			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), NewWithUndefinedConstructor.WithArguments()(methodName.Name(), receiver.DisplayName()).At(methodName))
 		}
 	} else {
-		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(methodName.Name(), receiver.DisplayName()).At(methodName))
+		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethodOnTypeLiteral.WithArguments()(methodName.Name(), receiver.DisplayName()).At(methodName))
 	}
 }
 
@@ -323,17 +336,30 @@ func (this *methodInvocationResolverObj) _resolveElement(classElement InterfaceE
 }
 
 func (this *methodInvocationResolverObj) _resolveExtensionMember(node MethodInvocationImpl, receiver Identifier, extension ExtensionElementImpl, nameNode ASTSimpleIdentifierImpl, name string, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
+	if nameNode.IsSynthetic() {
+		this.self._setInvalidTypeResolution(node, contextType, true, whyNotPromotedArguments)
+		return
+	}
+
 	var getter GetterElementImpl = rtAsNil[GetterElementImpl](extension.GetGetter(name))
-	if getter != nil {
+	if getter != nil && getter.IsAccessibleIn(this.f__resolver.DefiningLibrary()) {
 		nameNode.SetElement(getter)
 		this.self._reportStaticAccessToInstanceMember(getter, nameNode)
+		if !getter.IsStatic() {
+			this.setInvalidTypeResolutionForInstanceMember(node, getter, whyNotPromotedArguments, contextType)
+			return
+		}
 		this.self._rewriteAsFunctionExpressionInvocation(node, rtAsNil[ASTExpressionImpl](node.Target()), node.Operator(), node.MethodName(), rtAsNil[TypeArgumentListImpl](node.TypeArguments()), node.ArgumentList(), getter.ReturnType().(TypeImpl), contextType, node.IsCascaded(), false, whyNotPromotedArguments)
 		return
 	}
 	var method MethodElementImpl = rtAsNil[MethodElementImpl](extension.GetMethod(name))
-	if method != nil {
+	if method != nil && method.IsAccessibleIn(this.f__resolver.DefiningLibrary()) {
 		nameNode.SetElement(method)
 		this.self._reportStaticAccessToInstanceMember(method, nameNode)
+		if !method.IsStatic() {
+			this.setInvalidTypeResolutionForInstanceMember(node, method, whyNotPromotedArguments, contextType)
+			return
+		}
 		this.self._setResolution(node, method.Type().(TypeImpl), whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(method))
 		return
 	}
@@ -419,7 +445,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverNever(node MethodInvoca
 		}
 	}
 	if rtIs[NeverTypeImpl](receiverType) && receiverType.(NeverTypeImpl).NullabilitySuffix() == NullabilitySuffix_none {
-		resolveUnreachableInvocation(true, NeverTypeImpl_instance)
+		resolveUnreachableInvocation(true, receiverType)
 	}
 }
 
@@ -449,6 +475,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverNull(node MethodInvocat
 		if rtIs[PrefixElement](element) {
 			this.self._setInvalidTypeResolution(node, contextType, true, whyNotPromotedArguments)
 			this.self._reportPrefixIdentifierNotFollowedByDot(nameNode)
+			nameNode.SetElement(nil)
 			return
 		}
 		this.self._setInvalidTypeResolution(node, contextType, false, whyNotPromotedArguments)
@@ -473,7 +500,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverNull(node MethodInvocat
 					return (*receiverType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Name())
 				case FunctionType:
 					_ = tsv
-					return "Function"
+					return receiverType.GetDisplayString(false, false, true)
 				default:
 					_ = tsv
 					return "<unknown>"
@@ -487,6 +514,12 @@ func (this *methodInvocationResolverObj) _resolveReceiverNull(node MethodInvocat
 }
 
 func (this *methodInvocationResolverObj) _resolveReceiverPrefix(node MethodInvocationImpl, prefix PrefixElementImpl, nameNode ASTSimpleIdentifierImpl, name string, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
+	if nameNode.IsSynthetic() {
+		prefix.Scope().(PrefixScope).NotifyPrefixUsedWithoutName()
+		this.self._setInvalidTypeResolution(node, contextType, true, whyNotPromotedArguments)
+		return
+	}
+
 	if name == TopLevelFunctionElement_LOAD_LIBRARY_NAME {
 		var imports []LibraryImportImpl = rtConvSlice[LibraryImportImpl, LibraryImport](prefix.Imports())
 		if len(imports) == 1 {
@@ -527,7 +560,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverPrefix(node MethodInvoc
 
 func (this *methodInvocationResolverObj) _resolveReceiverSuper(node MethodInvocationImpl, receiver SuperExpression, nameNode ASTSimpleIdentifierImpl, name string, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
 	var enclosingClass InterfaceElementImpl = this.f__resolver.EnclosingClass()
-	if enclosingClass == nil || NewSuperContext_of(receiver) != SuperContext_valid {
+	if enclosingClass == nil || this.f__resolver.SuperLookupType(receiver) == InvalidTypeImpl_instance {
 		this.self._setInvalidTypeResolution(node, contextType, true, whyNotPromotedArguments)
 		return
 	}
@@ -558,7 +591,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverType(contextType TypeIm
 	if callFunctionType != nil {
 		this.self._setResolution(node, callFunctionType, whyNotPromotedArguments, contextType, NewInvocationTargetFunctionTypedExpression(callFunctionType))
 		nameNode.SetElement(nil)
-		setPseudoExpressionStaticType(nameNode, this.f__dynamicType)
+		setPseudoExpressionStaticType(nameNode, node.StaticInvokeType())
 		return
 	}
 	if receiverType.IsDartCoreFunction() && name == MethodElement_CALL_METHOD_NAME {
@@ -591,21 +624,7 @@ func (this *methodInvocationResolverObj) _resolveReceiverType(contextType TypeIm
 	if !result.NeedsGetterError() {
 		return
 	}
-	var receiverClassName string = "<unknown>"
-	if rtIs[InterfaceTypeImpl](receiverType) {
-		{
-			_s201 := receiverType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Name()
-			_ = _s201
-			if _s201 != nil {
-				var name string = (*_s201)
-				receiverClassName = name
-			} else {
-				return
-			}
-		}
-	} else if rtIs[FunctionType](receiverType) {
-		receiverClassName = "Function"
-	}
+	receiverClassName := receiverType.GetDisplayString(false, false, true)
 	if !nameNode.IsSynthetic() {
 		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(name, receiverClassName).At(nameNode))
 	}
@@ -619,6 +638,10 @@ func (this *methodInvocationResolverObj) _resolveReceiverTypeLiteral(node Method
 	if element != nil {
 		if rtIs[InternalExecutableElement](element) {
 			nameNode.SetElement(element.(InternalExecutableElement))
+			if !element.(InternalExecutableElement).IsStatic() {
+				this.setInvalidTypeResolutionForInstanceMember(node, element.(InternalExecutableElement), whyNotPromotedArguments, contextType)
+				return
+			}
 			if rtIs[InternalPropertyAccessorElement](element.(InternalExecutableElement)) {
 				this.self._rewriteAsFunctionExpressionInvocation(node, rtAsNil[ASTExpressionImpl](node.Target()), node.Operator(), node.MethodName(), rtAsNil[TypeArgumentListImpl](node.TypeArguments()), node.ArgumentList(), element.(InternalPropertyAccessorElement).ReturnType().(TypeImpl), contextType, node.IsCascaded(), false, whyNotPromotedArguments)
 				return
@@ -710,7 +733,7 @@ func (this *methodInvocationResolverObj) _rewriteAsFunctionExpressionInvocation(
 			}
 		}
 	} else {
-		if rtIs[ASTSimpleIdentifierImpl](target) && rtIs[PrefixElement](target.(ASTSimpleIdentifierImpl).Element()) {
+		if rtIs[ASTSimpleIdentifierImpl](target) && operator != nil && operator.Type == TokenType_PERIOD && !rtIs[RecordType](target.StaticType()) {
 			functionExpression = NewPrefixedIdentifierImpl(methodName, operator, target.(ASTSimpleIdentifierImpl))
 		} else {
 			functionExpression = NewPropertyAccessImpl(operator, methodName, target)
@@ -752,6 +775,9 @@ func (this *methodInvocationResolverObj) _rewriteAsFunctionExpressionInvocation(
 	this.f__resolver.ReplaceExpression(node, invocation, nil)
 	this.f__resolver.FlowAnalysis().TransferTestData(node, invocation)
 	this.f__resolver.FunctionExpressionInvocationResolver().Resolve(invocation, whyNotPromotedArguments, contextType)
+	if methodName.Name() == "call" && methodName.Element() == nil {
+		setPseudoExpressionStaticType(methodName, invocation.StaticInvokeType())
+	}
 	return invocation
 }
 
@@ -813,6 +839,9 @@ func (this *methodInvocationResolverObj) _setResolution(node MethodInvocationImp
 	}
 	if rtIs[FunctionTypeImpl](type_) {
 		this.f__inferenceHelper.ResolveMethodInvocation(contextType, node, target, whyNotPromotedArguments)
+		if node.IsCascaded() || rtIs[MultiplyDefinedElement](node.MethodName().Element()) || node.MethodName().Name() == "call" && node.MethodName().Element() == nil {
+			setPseudoExpressionStaticType(node.MethodName(), node.StaticInvokeType())
+		}
 		return
 	}
 	if rtIs[VoidType](type_) {
@@ -841,4 +870,15 @@ func (this *methodInvocationResolverObj) _setResolutionForDotShorthand(node DotS
 	}
 	this.self._setInvalidTypeResolutionForDotShorthand(node, contextType, false, whyNotPromotedArguments)
 	this.self._reportInvocationOfNonFunction(node.MemberName())
+}
+
+func (this *methodInvocationResolverObj) setInvalidTypeResolutionForInstanceMember(node MethodInvocationImpl, element InternalExecutableElement, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason, contextType TypeImpl) {
+	var recoveryType TypeImpl = element.Type().(TypeImpl)
+	if accessor, ok := element.(InternalPropertyAccessorElement); ok {
+		recoveryType = accessor.ReturnType().(TypeImpl)
+	}
+	this.self._setResolution(node, recoveryType, whyNotPromotedArguments, contextType, NewInvocationTargetExecutableElement(element))
+	setPseudoExpressionStaticType(node.MethodName(), InvalidTypeImpl_instance)
+	node.SetStaticInvokeType(InvalidTypeImpl_instance)
+	setPseudoExpressionStaticType(node, InvalidTypeImpl_instance)
 }

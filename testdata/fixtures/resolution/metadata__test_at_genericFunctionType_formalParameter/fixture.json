@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.annotation('@a')",
-   "expected": "Annotation\n  atSign: @\n  name: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n  element: <testLibrary>::@getter::a\n"
+   "expected": "Annotation\n  atSign: @\n  expression: UnqualifiedNameExpression\n    name: a\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@getter::a\n      invokeType: int Function()\n      type: int\n    staticType: int\n  name: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@getter::a\n    staticType: null\n  element: <testLibrary>::@getter::a\n"
   }
  ]
 }

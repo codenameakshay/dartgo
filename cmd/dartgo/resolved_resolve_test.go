@@ -28,7 +28,7 @@ func TestResolvedFixtures(t *testing.T) {
 	for _, name := range []string{
 		"assignment__test_compound_plus_int_context_int",
 		"record_literal__test_hasContext_named_extraInContext",
-		"type_literal__test_class",
+		"type_literal__test_class_argumentList_argument_noPrefix_notInstantiated",
 		"field_promotion__test_super_get_inGenericClass",
 	} {
 		t.Run(name, func(t *testing.T) {
@@ -58,14 +58,21 @@ func TestResolvedFixtures(t *testing.T) {
 				lines = append(lines, offset.ReplaceAllString(l, ""))
 			}
 			dump := strings.Join(lines, "\n")
+			checked := 0
 			for _, node := range fixture.Nodes {
 				if node.Kind != "resolved" {
 					continue
 				}
+				checked++
+				node.Expected = fixtureV1(node.Expected)
 				if !containsIndented(dump, strings.TrimRight(node.Expected, "\n")) {
 					t.Errorf("node not in the dump:\n%s\ndump:\n%s", node.Expected, dump)
 				}
 			}
+			if checked == 0 {
+				t.Fatal("fixture has no resolved nodes")
+			}
+			t.Logf("checked %d V1 nodes", checked)
 		})
 	}
 }
@@ -174,4 +181,52 @@ func containsIndented(text, block string) bool {
 		}
 	}
 	return false
+}
+
+// fixtureV1 selects both whole-node and inline compatibility views from 3.14
+// expectations. Shared nodes keep V2 child names even when no projection is needed.
+func fixtureV1(text string) string {
+	if _, v1, ok := strings.Cut(text, "\nV1: "); ok {
+		text = v1
+	}
+	lines := strings.Split(text, "\n")
+	var out []string
+	indent := func(s string) int { return len(s) - len(strings.TrimLeft(s, " ")) }
+	for _, line := range lines {
+		if key, _, ok := strings.Cut(strings.TrimSpace(line), "(v1)"); ok {
+			depth := indent(line)
+			start := len(out)
+			found := false
+			for start > 0 {
+				start--
+				if indent(out[start]) == depth && strings.HasPrefix(strings.TrimSpace(out[start]), key+"2") {
+					found = true
+					break
+				}
+			}
+			if !found {
+				panic("inline V1 without V2 sibling")
+			}
+			out = out[:start]
+			line = strings.Replace(line, "(v1)", "", 1)
+		}
+		out = append(out, line)
+	}
+	return fixtureV1ChildName.ReplaceAllString(strings.Join(out, "\n"), "${1}${2}${3}")
+}
+
+var fixtureV1ChildName = regexp.MustCompile(`(?m)^( *)(fields|fieldExpression|expression|statements|arguments)2(:|$)`)
+
+func TestFixtureV1(t *testing.T) {
+	for _, tc := range []struct{ name, input, want string }{
+		{"whole node", "V2Node\nV1: SimpleIdentifier\n  token: x\n", "SimpleIdentifier\n  token: x\n"},
+		{"inline child", "Block\n  expression2: V2Node\n    name: x\n  expression(v1): SimpleIdentifier\n    token: x\n", "Block\n  expression: SimpleIdentifier\n    token: x\n"},
+		{"shared list", "RecordLiteral\n  fields2\n    RecordLiteralNamedField\n      name: expression2\n", "RecordLiteral\n  fields\n    RecordLiteralNamedField\n      name: expression2\n"},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			if got := fixtureV1(tc.input); got != tc.want {
+				t.Fatalf("got %q, want %q", got, tc.want)
+			}
+		})
+	}
 }

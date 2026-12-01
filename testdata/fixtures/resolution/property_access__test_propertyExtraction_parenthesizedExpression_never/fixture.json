@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_parenthesizedExpression_never",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 42,
+     "length": 7,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: never\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@getter::never\n        invokeType: Never Function()\n        type: Never\n      staticType: Never\n    rightParenthesis: )\n    staticType: Never\n  operator: .\n  name: foo\n  resolution: <null>\n  staticType: Never\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: never\n      element: <testLibrary>::@getter::never\n      staticType: Never\n    rightParenthesis: )\n    staticType: Never\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: Never\n  staticType: Never\n"
+  }
+ ]
+}

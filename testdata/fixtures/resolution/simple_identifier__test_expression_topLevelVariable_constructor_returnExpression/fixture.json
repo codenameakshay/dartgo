@@ -29,7 +29,7 @@
      "offset": 33,
      "length": 1,
      "code": "diag.returnOfInvalidTypeFromConstructor",
-     "message": "A value of type 'int' can't be returned from the constructor 'C' because it has a return type of 'C'."
+     "message": "A value of type 'int' can't be returned from the constructor 'C.new' because it has a return type of 'C'."
     }
    ]
   }
@@ -37,8 +37,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('a;')",
-   "expected": "SimpleIdentifier\n  token: a\n  element: <testLibrary>::@getter::a\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedNameExpression('a;')",
+   "expected": "UnqualifiedNameExpression\n  name: a\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@getter::a\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: SimpleIdentifier\n  token: a\n  element: <testLibrary>::@getter::a\n  staticType: int\n"
   }
  ]
 }

@@ -249,51 +249,51 @@ func init_SharedUnknownType(this *sharedUnknownTypeObj, self SharedUnknownType) 
 	this.self = self
 }
 
-type SharedStructuralContextSchema interface {
-	SharedType
-	Is_SharedStructuralContextSchema()
+type SharedStructuralContextType interface {
+	SharedUnknownType
+	Is_SharedStructuralContextType()
 }
-type sharedStructuralContextSchemaObj struct {
-	self SharedStructuralContextSchema
+type sharedStructuralContextTypeObj struct {
+	self SharedStructuralContextType
 }
 
-func (this *sharedStructuralContextSchemaObj) Is_SharedStructuralContextSchema() {}
-func (this *sharedStructuralContextSchemaObj) Is_SharedType()                    {}
-func init_SharedStructuralContextSchema(this *sharedStructuralContextSchemaObj, self SharedStructuralContextSchema) {
+func (this *sharedStructuralContextTypeObj) Is_SharedStructuralContextType() {}
+func (this *sharedStructuralContextTypeObj) Is_SharedType()                  {}
+func init_SharedStructuralContextType(this *sharedStructuralContextTypeObj, self SharedStructuralContextType) {
 	this.self = self
 }
 
-type SharedInvocationStructuralContextSchema interface {
-	SharedStructuralContextSchema
+type SharedInvocationStructuralContextType interface {
+	SharedStructuralContextType
 	ReturnType() SharedType
-	Is_SharedInvocationStructuralContextSchema()
+	Is_SharedInvocationStructuralContextType()
 }
-type sharedInvocationStructuralContextSchemaObj struct {
-	self SharedInvocationStructuralContextSchema
+type sharedInvocationStructuralContextTypeObj struct {
+	self SharedInvocationStructuralContextType
 }
 
-func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedInvocationStructuralContextSchema() {
+func (this *sharedInvocationStructuralContextTypeObj) Is_SharedInvocationStructuralContextType() {
 }
-func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedStructuralContextSchema() {}
-func (this *sharedInvocationStructuralContextSchemaObj) Is_SharedType()                    {}
-func init_SharedInvocationStructuralContextSchema(this *sharedInvocationStructuralContextSchemaObj, self SharedInvocationStructuralContextSchema) {
+func (this *sharedInvocationStructuralContextTypeObj) Is_SharedStructuralContextType() {}
+func (this *sharedInvocationStructuralContextTypeObj) Is_SharedType()                  {}
+func init_SharedInvocationStructuralContextType(this *sharedInvocationStructuralContextTypeObj, self SharedInvocationStructuralContextType) {
 	this.self = self
 }
 
-type SharedLookupStructuralContextSchema interface {
-	SharedStructuralContextSchema
+type SharedLookupStructuralContextType interface {
+	SharedStructuralContextType
 	LookupName() string
 	LookupType() SharedType
-	Is_SharedLookupStructuralContextSchema()
+	Is_SharedLookupStructuralContextType()
 }
-type sharedLookupStructuralContextSchemaObj struct {
-	self SharedLookupStructuralContextSchema
+type sharedLookupStructuralContextTypeObj struct {
+	self SharedLookupStructuralContextType
 }
 
-func (this *sharedLookupStructuralContextSchemaObj) Is_SharedLookupStructuralContextSchema() {}
-func (this *sharedLookupStructuralContextSchemaObj) Is_SharedStructuralContextSchema()       {}
-func (this *sharedLookupStructuralContextSchemaObj) Is_SharedType()                          {}
-func init_SharedLookupStructuralContextSchema(this *sharedLookupStructuralContextSchemaObj, self SharedLookupStructuralContextSchema) {
+func (this *sharedLookupStructuralContextTypeObj) Is_SharedLookupStructuralContextType() {}
+func (this *sharedLookupStructuralContextTypeObj) Is_SharedStructuralContextType()       {}
+func (this *sharedLookupStructuralContextTypeObj) Is_SharedType()                        {}
+func init_SharedLookupStructuralContextType(this *sharedLookupStructuralContextTypeObj, self SharedLookupStructuralContextType) {
 	this.self = self
 }
 
@@ -485,3 +485,14 @@ func NewSharedRecordTypeView(t SharedRecordType) SharedRecordTypeView {
 func NewSharedTypeParameterView(p SharedTypeParameter) SharedTypeParameterView {
 	return SharedTypeParameterView{f__typeParameter: p}
 }
+
+func (this *sharedStructuralContextTypeObj) Is_SharedUnknownType() {}
+
+func (this *sharedInvocationStructuralContextTypeObj) Is_SharedUnknownType() {}
+
+func (this *sharedLookupStructuralContextTypeObj) Is_SharedUnknownType() {}
+
+// Compatibility names for clients of the 3.13 shared type API.
+type SharedStructuralContextSchema = SharedStructuralContextType
+type SharedInvocationStructuralContextSchema = SharedInvocationStructuralContextType
+type SharedLookupStructuralContextSchema = SharedLookupStructuralContextType

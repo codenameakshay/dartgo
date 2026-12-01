@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.methodDeclaration('toString()')",
-   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: String\n    element: dart:core::@class::String\n    type: String\n  name: toString\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression: SimpleStringLiteral\n      literal: 'E'\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> toString@23\n    element: <testLibrary>::@enum::E::@method::toString\n      type: String Function()\n"
+   "expected": "MethodDeclaration\n  returnType: NamedType\n    name: String\n    element: dart:core::@class::String\n    type: String\n  name: toString\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  body: ExpressionFunctionBody\n    functionDefinition: =>\n    expression2: SimpleStringLiteral\n      literal: 'E'\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> toString@23\n    element: <testLibrary>::@enum::E::@method::toString\n      type: String Function()\n"
   }
  ]
 }

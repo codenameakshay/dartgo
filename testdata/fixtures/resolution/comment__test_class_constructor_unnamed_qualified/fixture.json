@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_class_constructor_unnamed_qualified",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.commentReference('A.new]')",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: A\n      element: <testLibrary>::@class::A\n    CommentReferenceComponent\n      period: .\n      name: new\n      element: <testLibrary>::@class::A::@constructor::new\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: A\n      element: <testLibrary>::@class::A\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: new\n      element: <testLibrary>::@class::A::@constructor::new\n      staticType: null\n    element: <testLibrary>::@class::A::@constructor::new\n    staticType: null\n  element: <testLibrary>::@class::A::@constructor::new\n"
+  }
+ ]
+}

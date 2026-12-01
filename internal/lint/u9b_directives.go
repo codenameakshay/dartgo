@@ -160,8 +160,8 @@ func checkDirectivesOrdering(c *context, n *ast.CompilationUnit) {
 			groups[0] = append(groups[0], entry{d, d.Uri().StringValue()})
 		case *ast.ExportDirective:
 			groups[1] = append(groups[1], entry{d, d.Uri().StringValue()})
-		case *ast.LibraryDirective:
-			if doc := d.DocumentationComment(); doc != nil {
+		case *ast.LibraryDirective, *ast.PartOfDirective:
+			if doc := d.(ast.Directive).DocumentationComment(); doc != nil {
 				for _, i := range doc.DocImports() {
 					groups[2] = append(groups[2], entry{i.Import, i.Import.Uri().StringValue()})
 				}

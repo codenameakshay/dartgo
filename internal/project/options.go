@@ -1,6 +1,6 @@
 package project
 
-//go:generate sh -c "cd ../../oracle && dart --packages=.dart_tool/package_config.json bin/project.dart rules-go ../internal/project/lintrules_g.go"
+//go:generate sh -c "cd ../../oracle && dart --packages=.dart_tool/package_config.json bin/project.dart rules-go ../internal/project/lintrules_g.go && gofmt -w ../internal/project/lintrules_g.go"
 
 import (
 	"fmt"

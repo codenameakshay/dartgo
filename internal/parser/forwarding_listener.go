@@ -125,6 +125,7 @@ type ForwardingListener interface {
 	EndBinaryPattern(operatorToken *scanner.Token)
 	HandleDotAccess(token *scanner.Token, endToken *scanner.Token, isNullAware bool)
 	HandleCascadeAccess(token *scanner.Token, endToken *scanner.Token, isNullAware bool)
+	HandleCascadeExpressionEnd(sectionCount int)
 	EndBlock(count int, beginToken *scanner.Token, endToken *scanner.Token, blockKind *BlockKind)
 	EndBlockFunctionBody(count int, beginToken *scanner.Token, endToken *scanner.Token)
 	EndCascade()
@@ -354,6 +355,8 @@ type ForwardingListener interface {
 	HandleRecoverMixinHeader()
 	HandleScript(token *scanner.Token)
 	HandleSend(beginToken *scanner.Token, endToken *scanner.Token)
+	HandleSendWithoutArguments(beginToken *scanner.Token, endToken *scanner.Token, nextToken *scanner.Token)
+	HandleInvocationWithoutTypeArguments(beginToken *scanner.Token, endToken *scanner.Token)
 	HandleSpreadExpression(spreadToken *scanner.Token)
 	HandleRestPattern(dots *scanner.Token, hasSubPattern bool)
 	HandleAdjacentStringLiterals(startToken *scanner.Token, literalCount int)
@@ -388,8 +391,8 @@ type ForwardingListener interface {
 	HandleDotShorthandContext(token *scanner.Token)
 	BeginConstDotShorthand(token *scanner.Token)
 	EndConstDotShorthand(token *scanner.Token)
-	BeginPrimaryConstructorBody(token *scanner.Token)
-	EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token)
+	BeginPrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token)
+	EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token)
 	Listener() Listener
 	SetListener(v Listener)
 	ForwardErrors() bool
@@ -1300,6 +1303,14 @@ func (this *forwardingListenerBase) HandleCascadeAccess(token *scanner.Token, en
 	func() {
 		if _t := this.Listener(); _t != nil {
 			_t.HandleCascadeAccess(token, endToken, isNullAware)
+		}
+	}()
+}
+
+func (this *forwardingListenerBase) HandleCascadeExpressionEnd(sectionCount int) {
+	func() {
+		if _t := this.Listener(); _t != nil {
+			_t.HandleCascadeExpressionEnd(sectionCount)
 		}
 	}()
 }
@@ -3138,6 +3149,22 @@ func (this *forwardingListenerBase) HandleSend(beginToken *scanner.Token, endTok
 	}()
 }
 
+func (this *forwardingListenerBase) HandleSendWithoutArguments(beginToken *scanner.Token, endToken *scanner.Token, nextToken *scanner.Token) {
+	func() {
+		if _t := this.Listener(); _t != nil {
+			_t.HandleSendWithoutArguments(beginToken, endToken, nextToken)
+		}
+	}()
+}
+
+func (this *forwardingListenerBase) HandleInvocationWithoutTypeArguments(beginToken *scanner.Token, endToken *scanner.Token) {
+	func() {
+		if _t := this.Listener(); _t != nil {
+			_t.HandleInvocationWithoutTypeArguments(beginToken, endToken)
+		}
+	}()
+}
+
 func (this *forwardingListenerBase) HandleSpreadExpression(spreadToken *scanner.Token) {
 	func() {
 		if _t := this.Listener(); _t != nil {
@@ -3410,18 +3437,18 @@ func (this *forwardingListenerBase) EndConstDotShorthand(token *scanner.Token) {
 	}()
 }
 
-func (this *forwardingListenerBase) BeginPrimaryConstructorBody(token *scanner.Token) {
+func (this *forwardingListenerBase) BeginPrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token) {
 	func() {
 		if _t := this.Listener(); _t != nil {
-			_t.BeginPrimaryConstructorBody(token)
+			_t.BeginPrimaryConstructorBody(token, augmentToken)
 		}
 	}()
 }
 
-func (this *forwardingListenerBase) EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
+func (this *forwardingListenerBase) EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
 	func() {
 		if _t := this.Listener(); _t != nil {
-			_t.EndPrimaryConstructorBody(beginToken, beginInitializers, endToken)
+			_t.EndPrimaryConstructorBody(beginToken, thisToken, beginInitializers, endToken)
 		}
 	}()
 }

@@ -1,0 +1,23 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/avoid_web_libraries_in_flutter_test.dart",
+ "class": "AvoidWebLibrariesInFlutterTest",
+ "test": "test_webPlugin_inPart",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "flutter": true,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:avoid_web_libraries_in_flutter",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

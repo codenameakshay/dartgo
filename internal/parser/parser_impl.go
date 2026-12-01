@@ -24,6 +24,7 @@ type Parser struct {
 	isAnonymousMethodsFeatureEnabled       bool
 	IsLastPatternAllowedInsideUnaryPattern bool
 	IsAugmentationsFeatureEnabled          bool
+	isSingleCombinatorsFeatureEnabled      bool
 	StatementDepth                         int
 	ExpressionDepth                        int
 	recoverAtPrecedenceLevel               bool
@@ -47,6 +48,7 @@ func (this *Parser) initParser(listener Listener, experimentalFeatures Experimen
 	this.IsPrimaryConstructorsFeatureEnabled = experimentalFeatures.IsExperimentEnabled(ExperimentalFlagPrimaryConstructors)
 	this.isAnonymousMethodsFeatureEnabled = experimentalFeatures.IsExperimentEnabled(ExperimentalFlagAnonymousMethods)
 	this.IsAugmentationsFeatureEnabled = experimentalFeatures.IsExperimentEnabled(ExperimentalFlagAugmentations)
+	this.isSingleCombinatorsFeatureEnabled = experimentalFeatures.IsExperimentEnabled(ExperimentalFlagSingleCombinators)
 }
 
 func NewParser(listener Listener, experimentalFeatures ExperimentalFeatures, useImplicitCreationExpression bool) *Parser {

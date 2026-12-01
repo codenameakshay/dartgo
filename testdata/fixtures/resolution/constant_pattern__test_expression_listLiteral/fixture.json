@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "ConstantPattern\n  constKeyword: const\n  expression: ListLiteral\n    leftBracket: [\n    elements\n      IntegerLiteral\n        literal: 0\n        staticType: int\n    rightBracket: ]\n    staticType: List<int>\n  matchedValueType: dynamic\n"
+   "expected": "ConstantPattern\n  constKeyword: const\n  expression2: ListLiteral\n    leftBracket: [\n    elements2\n      IntegerLiteral\n        literal: 0\n        staticType: int\n    rightBracket: ]\n    staticType: List<int>\n  matchedValueType: dynamic\n"
   }
  ]
 }

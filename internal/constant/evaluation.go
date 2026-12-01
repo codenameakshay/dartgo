@@ -99,7 +99,7 @@ func (this *constantEvaluationEngineObj) ComputeConstantValue(constant ConstantE
 			var diagnosticListener RecordingDiagnosticListener = NewRecordingDiagnosticListener()
 			var diagnosticReporter DiagnosticReporter = NewDiagnosticReporter(diagnosticListener, libraryFragment.Source())
 			var constantVisitor ConstantVisitor = NewConstantVisitor(this.self, library, diagnosticReporter, nil, nil, nil)
-			var dartConstant Constant = constantVisitor.EvaluateConstant(defaultValue)
+			var dartConstant Constant = constantVisitor.EvaluateConstant(defaultValue, constant.(FormalParameterElementImpl).Type().(TypeImpl))
 			constant.(FormalParameterElementImpl).SetEvaluationResult(dartConstant)
 		} else {
 			constant.(FormalParameterElementImpl).SetEvaluationResult(ConstantEvaluationEngine__nullObject(library))
@@ -114,7 +114,7 @@ func (this *constantEvaluationEngineObj) ComputeConstantValue(constant ConstantE
 				if constant.(VariableElementImpl).IsConst() {
 					if !RuntimeExtensions_runtimeTypeMatch(library.TypeSystem().(TypeSystemImpl), dartConstant.(CDartObjectImpl), constant.(VariableElementImpl).Type().(TypeImpl)) {
 						if library.TypeSystem().(TypeSystemImpl).IsAssignableTo(ExpressionImplExtension_typeOrThrow(constantInitializer), constant.(VariableElementImpl).Type().(TypeImpl), false) {
-							constant.(VariableElementImpl).SetEvaluationResult(NewInvalidConstant_forEntity(false, constantInitializer, false, false, VariableTypeMismatch.WithArguments()(dartConstant.(CDartObjectImpl).Type().GetDisplayString(false, true), constant.(VariableElementImpl).Type().(TypeImpl).GetDisplayString(false, true))))
+							constant.(VariableElementImpl).SetEvaluationResult(NewInvalidConstant_forEntity(false, constantInitializer, false, false, VariableTypeMismatch.WithArguments()(dartConstant.(CDartObjectImpl).Type().GetDisplayString(false, false, true), constant.(VariableElementImpl).Type().(TypeImpl).GetDisplayString(false, false, true))))
 							return
 						}
 					}
@@ -348,7 +348,7 @@ func init_ConstantEvaluationTarget(this *constantEvaluationTargetObj, self Const
 type ConstantVisitor interface {
 	UnifyingAstVisitor
 	EvaluateAndReportInvalidConstant(node ASTAstNode) Constant
-	EvaluateConstant(node ASTAstNode) Constant
+	EvaluateConstant(node ASTAstNode, implicitCastType ...TypeImpl) Constant
 	VisitAdjacentStrings(node AdjacentStrings) Constant
 	VisitAsExpression(node AsExpression) Constant
 	VisitBinaryExpression(node BinaryExpression) Constant
@@ -478,10 +478,19 @@ func (this *constantVisitorObj) EvaluateAndReportInvalidConstant(node ASTAstNode
 	return result
 }
 
-func (this *constantVisitorObj) EvaluateConstant(node ASTAstNode) Constant {
-	var result Constant = rtAsNil[Constant](node.Accept(this.self))
+func (this *constantVisitorObj) EvaluateConstant(node ASTAstNode, implicitCastType ...TypeImpl) Constant {
+	result := rtAsNil[Constant](node.Accept(this.self))
 	if result == nil {
 		panic("The constant evaluator returned an unexpected null value.")
+	}
+	if len(implicitCastType) > 0 && implicitCastType[0] != nil {
+		if expression, ok := node.(ASTExpression); ok {
+			if value, ok := result.(CDartObjectImpl); ok && !value.IsInvalid() &&
+				!RuntimeExtensions_runtimeTypeMatch(this.self.TypeSystem(), value, implicitCastType[0]) &&
+				this.self.TypeSystem().IsAssignableTo(ExpressionExtension_typeOrThrow(expression), implicitCastType[0], false) {
+				return NewInvalidConstant_forEntity(false, node, false, false, ConstEvalThrowsException)
+			}
+		}
 	}
 	return result
 }
@@ -796,15 +805,14 @@ func (this *constantVisitorObj) VisitInstanceCreationExpression(node InstanceCre
 }
 
 func (this *constantVisitorObj) VisitIntegerLiteral(node IntegerLiteral) Constant {
+	return this.evaluateIntegerLiteral(node, false)
+}
+
+func (this *constantVisitorObj) evaluateIntegerLiteral(node IntegerLiteral, negated bool) Constant {
 	if node.StaticType() == this.self._typeProvider().DoubleType().(InterfaceTypeImpl) {
-		return NewDartObjectImpl(this.self.TypeSystem(), this.self._typeProvider().DoubleType().(InterfaceTypeImpl), NewDoubleState(func() *float64 {
-			if _t17 := node.Value(); _t17 != nil {
-				return rtPtr(float64((*_t17)))
-			}
-			return nil
-		}()), nil)
+		return NewDartObjectImpl(this.self.TypeSystem(), this.self._typeProvider().DoubleType().(InterfaceTypeImpl), NewDoubleState(parseIntegerDouble(node, negated)), nil)
 	}
-	return NewDartObjectImpl(this.self.TypeSystem(), this.self._typeProvider().IntType().(InterfaceTypeImpl), NewIntState(node.Value()), nil)
+	return NewDartObjectImpl(this.self.TypeSystem(), this.self._typeProvider().IntType().(InterfaceTypeImpl), NewIntState(parseIntegerInt(node, negated)), nil)
 }
 
 func (this *constantVisitorObj) VisitInterpolationExpression(node InterpolationExpression) Constant {
@@ -921,6 +929,9 @@ func (this *constantVisitorObj) VisitPrefixedIdentifier(node PrefixedIdentifierI
 }
 
 func (this *constantVisitorObj) VisitPrefixExpression(node PrefixExpression) Constant {
+	if node.Operator().Lexeme() == "++" || node.Operator().Lexeme() == "--" {
+		return NewInvalidConstant_genericError(false, node)
+	}
 	var operatorElement MethodElement = node.Element()
 	var operatorContainer Element = func() Element {
 		if _t18 := operatorElement; _t18 != nil {
@@ -935,6 +946,11 @@ func (this *constantVisitorObj) VisitPrefixExpression(node PrefixExpression) Con
 	case ExtensionTypeElement:
 		_ = tsv
 		return NewInvalidConstant_forEntity(false, node, false, false, ConstEvalExtensionTypeMethod)
+	}
+	if node.Operator().Type == TokenType_MINUS {
+		if literal, ok := node.Operand().(IntegerLiteral); ok {
+			return this.evaluateIntegerLiteral(literal, true)
+		}
 	}
 	var operand Constant = this.self.EvaluateConstant(node.Operand())
 	if !(rtIs[CDartObjectImpl](operand)) {
@@ -1418,7 +1434,7 @@ func (this *constantVisitorObj) _evaluatePropertyAccess(targetResult CDartObject
 	if element != nil && rtIs[ExecutableElement](element) && element.(ExecutableElement).IsStatic() {
 		return nil
 	}
-	return NewInvalidConstant_forEntity(false, errorNode, false, false, ConstEvalPropertyAccess.WithArguments()(identifier.Name(), targetType.GetDisplayString(false, true)))
+	return NewInvalidConstant_forEntity(false, errorNode, false, false, ConstEvalPropertyAccess.WithArguments()(identifier.Name(), targetType.GetDisplayString(false, false, true)))
 }
 
 func (this *constantVisitorObj) _getConstantValue(element Element, errorNode ASTAstNode, expression ASTExpression, givenType TypeImpl, identifier ASTSimpleIdentifierImpl) Constant {
@@ -1429,6 +1445,9 @@ func (this *constantVisitorObj) _getConstantValue(element Element, errorNode AST
 		}
 		return nil
 	}()
+	if identifier != nil && identifier.InvalidRead() && !rtIs[VariableElement](element) && !rtIs[ExecutableElement](element) {
+		element = nil
+	}
 	var variableElement Element = func() Element {
 		if rtIs[PropertyAccessorElement](element) {
 			return element.(PropertyAccessorElement).Variable()
@@ -2607,7 +2626,7 @@ type _InstanceCreationEvaluator interface {
 	_checkSymbolArguments(arguments []Argument) bool
 	_checkTypeParameters()
 	_collectImplicitSuperFormalArguments() *rtOrderedMap[FormalParameterElementImpl, CDartObjectImpl]
-	_stackTraceContextMessage(superConstructor InternalConstructorElement, constructor InternalConstructorElement) DiagnosticMessageImpl
+	_stackTraceContextMessage(superConstructor InternalConstructorElement, constructor InternalConstructorElement) *DiagnosticMessageImpl
 	_evaluationEngine() ConstantEvaluationEngine
 	_declaredVariables() DeclaredVariables
 	_library() LibraryElementImpl
@@ -2903,7 +2922,7 @@ func (this *_instanceCreationEvaluatorObj) _checkFields() CInvalidConstant {
 						return *_v117
 					}
 					return ""
-				}(), fieldType.GetDisplayString(false, true), fieldValue.(CDartObjectImpl).Type().GetDisplayString(false, true)))
+				}(), fieldType.GetDisplayString(false, false, true), fieldValue.(CDartObjectImpl).Type().GetDisplayString(false, false, true)))
 			}
 			{
 				_s118 := field.Name()
@@ -2982,7 +3001,7 @@ func (this *_instanceCreationEvaluatorObj) _checkInitializers() _InitializersEva
 								}
 								return this.f__errorNode
 							}()
-							return new_InitializersEvaluationResult(NewInvalidConstant_forEntity(false, errorNode, isRuntimeException, false, ConstConstructorFieldTypeMismatch.WithArguments()(fieldName, field.Type().(TypeImpl).GetDisplayString(false, true), evaluationResult.(CDartObjectImpl).Type().GetDisplayString(false, true))), true, nil, nil)
+							return new_InitializersEvaluationResult(NewInvalidConstant_forEntity(false, errorNode, isRuntimeException, false, ConstConstructorFieldTypeMismatch.WithArguments()(fieldName, field.Type().(TypeImpl).GetDisplayString(false, false, true), evaluationResult.(CDartObjectImpl).Type().GetDisplayString(false, false, true))), true, nil, nil)
 						}
 					}
 				case rtIs[CInvalidConstant](_s119) && _s119.(CInvalidConstant).IsRuntimeException() == false:
@@ -3077,9 +3096,8 @@ func (this *_instanceCreationEvaluatorObj) _checkParameters() CInvalidConstant {
 			}
 		}
 		if argumentValue != nil {
-			if !argumentValue.IsInvalid() && !RuntimeExtensions_runtimeTypeMatch(this.self.TypeSystem(), argumentValue, parameter.Type().(TypeImpl)) {
-				var isEvaluationException bool = rtIs[ASTExpression](errorTarget) && this.f__library.TypeSystem().(TypeSystemImpl).IsAssignableTo(ExpressionExtension_typeOrThrow(errorTarget.(ASTExpression)), parameter.Type().(TypeImpl), false)
-				return NewInvalidConstant_forEntity(false, errorTarget, isEvaluationException, false, ConstConstructorParamTypeMismatch.WithArguments()(parameter.Type().(TypeImpl).GetDisplayString(false, true), argumentValue.Type().GetDisplayString(false, true)))
+			if err := checkArgumentType(this.self.TypeSystem(), argumentValue, parameter.Type().(TypeImpl), errorTarget); err != nil {
+				return err
 			}
 			if rtIs[FieldFormalParameterElement](baseParameter) {
 				var field FieldElement = (any(parameter).(FieldFormalParameterElement)).Field()
@@ -3087,7 +3105,7 @@ func (this *_instanceCreationEvaluatorObj) _checkParameters() CInvalidConstant {
 					var fieldType TypeImpl = field.Type().(TypeImpl)
 					if fieldType != parameter.Type().(TypeImpl) {
 						if !argumentValue.IsInvalid() && !RuntimeExtensions_runtimeTypeMatch(this.self.TypeSystem(), argumentValue, fieldType) {
-							return NewInvalidConstant_forEntity(false, errorTarget, false, false, ConstConstructorParamTypeMismatch.WithArguments()(fieldType.GetDisplayString(false, true), argumentValue.Type().GetDisplayString(false, true)))
+							return NewInvalidConstant_forEntity(false, errorTarget, false, false, ConstConstructorParamTypeMismatch.WithArguments()(fieldType.GetDisplayString(false, false, true), argumentValue.Type().GetDisplayString(false, false, true)))
 						}
 					}
 					var fieldName string = func() string {
@@ -3130,11 +3148,11 @@ func (this *_instanceCreationEvaluatorObj) _checkSuperConstructorCall(superArgum
 					if len(evaluationResult.(CInvalidConstant).LocatableDiagnostic().ContextMessages()) == 0 {
 						evaluationResult.(CInvalidConstant).SetLocatableDiagnostic(evaluationResult.(CInvalidConstant).LocatableDiagnostic().WithContextMessages([]DiagnosticMessage{NewDiagnosticMessageImpl(this.f__constructor.FirstFragment().(ConstructorFragmentImpl).LibraryFragment().(LibraryFragmentImpl).Source().FullName(), evaluationResult.(CInvalidConstant).Length(), "The error is in the super constructor invocation "+"of '"+this.f__constructor.DisplayName()+"', and occurs here.", evaluationResult.(CInvalidConstant).Offset(), nil)}))
 					} else {
-						evaluationResult.(CInvalidConstant).SetLocatableDiagnostic(evaluationResult.(CInvalidConstant).LocatableDiagnostic().WithContextMessages([]DiagnosticMessage{this.self._stackTraceContextMessage(superConstructor, this.f__constructor)}))
+						evaluationResult.(CInvalidConstant).SetLocatableDiagnostic(evaluationResult.(CInvalidConstant).LocatableDiagnostic().WithContextMessages(stackTraceMessages(this.self._stackTraceContextMessage(superConstructor, this.f__constructor))))
 					}
 					return NewInvalidConstant_copyWithEntity(this.f__errorNode, evaluationResult.(CInvalidConstant))
 				case rtIs[CInvalidConstant](_s125):
-					evaluationResult.(CInvalidConstant).SetLocatableDiagnostic(evaluationResult.(CInvalidConstant).LocatableDiagnostic().WithContextMessages([]DiagnosticMessage{this.self._stackTraceContextMessage(superConstructor, this.f__constructor)}))
+					evaluationResult.(CInvalidConstant).SetLocatableDiagnostic(evaluationResult.(CInvalidConstant).LocatableDiagnostic().WithContextMessages(stackTraceMessages(this.self._stackTraceContextMessage(superConstructor, this.f__constructor))))
 					return evaluationResult.(CInvalidConstant)
 				}
 			}
@@ -3194,8 +3212,28 @@ func (this *_instanceCreationEvaluatorObj) _collectImplicitSuperFormalArguments(
 	}()
 }
 
-func (this *_instanceCreationEvaluatorObj) _stackTraceContextMessage(superConstructor InternalConstructorElement, constructor InternalConstructorElement) DiagnosticMessageImpl {
-	return NewDiagnosticMessageImpl(constructor.FirstFragment().(ConstructorFragmentImpl).LibraryFragment().(LibraryFragmentImpl).Source().FullName(), 1, "The evaluated constructor '"+superConstructor.DisplayName()+"' "+"is called by '"+constructor.DisplayName()+"' and "+"'"+constructor.DisplayName()+"' is defined here.", constructor.FirstFragment().(ConstructorFragmentImpl).Offset(), nil)
+func (this *_instanceCreationEvaluatorObj) _stackTraceContextMessage(superConstructor InternalConstructorElement, constructor InternalConstructorElement) *DiagnosticMessageImpl {
+	fragment := constructor.FirstFragment().(ConstructorFragmentImpl)
+	library := fragment.LibraryFragment()
+	if library == nil {
+		return nil
+	}
+	offset, name := fragment.NameOffset(), fragment.Name()
+	if offset == nil {
+		offset, name = fragment.TypeNameOffset(), fragment.TypeName()
+	}
+	if offset == nil {
+		enclosing := fragment.EnclosingFragment()
+		if enclosing == nil {
+			return nil
+		}
+		offset, name = enclosing.NameOffset(), enclosing.Name()
+	}
+	if offset == nil || name == nil {
+		return nil
+	}
+	message := NewDiagnosticMessageImpl(library.Source().FullName(), rtUTF16Length(*name), "The evaluated constructor '"+superConstructor.DisplayName()+"' "+"is called by '"+constructor.DisplayName()+"' and "+"'"+constructor.DisplayName()+"' is defined here.", *offset, nil)
+	return &message
 }
 
 func _InstanceCreationEvaluator_evaluate(evaluationEngine ConstantEvaluationEngine, declaredVariables DeclaredVariables, library LibraryElementImpl, node ASTAstNode, constructor InternalConstructorElement, typeArguments []TypeImpl, arguments []Argument, constantVisitor ConstantVisitor, implicitArgumentValues *rtOrderedMap[FormalParameterElement, CDartObjectImpl], invocation ConstructorInvocationImpl) Constant {
@@ -3315,6 +3353,20 @@ func _InstanceCreationEvaluator_evaluate(evaluationEngine ConstantEvaluationEngi
 		invocation = NewConstructorInvocationImpl(constructor, invocationPositionalValues, invocationNamedValues)
 	}
 	var redirectionResult _RedirectionResult = _InstanceCreationEvaluator__followConstantRedirectionChain(rtMapFromGo(argumentNodeMap), rtMapFromGo(argumentValueMap), constructor, invocationNamedNodes, invocationNamedValues, invocationPositionalNodes, invocationPositionalValues)
+	if redirectionResult.Constructor() != constructor {
+		for _, parameter := range constructor.FormalParameters() {
+			base := parameter.BaseElement().(FormalParameterElementImpl)
+			if value := argumentValueMap[base]; value != nil {
+				target := argumentNodeMap[base]
+				if target == nil {
+					target = node
+				}
+				if err := checkArgumentType(library.TypeSystem().(TypeSystemImpl), value, parameter.Type().(TypeImpl), target); err != nil {
+					return err
+				}
+			}
+		}
+	}
 	constructor = redirectionResult.Constructor()
 	var evaluator _InstanceCreationEvaluator = new_InstanceCreationEvaluator_(evaluationEngine, declaredVariables, library, evaluationEngine.Configuration().ErrorNode(node), constructor, typeArguments, redirectionResult.ArgumentNodeMap(), redirectionResult.ArgumentValueMap(), invocationPositionalValues, invocation)
 	if constructor.IsFactory() {

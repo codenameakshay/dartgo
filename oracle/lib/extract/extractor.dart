@@ -77,6 +77,10 @@ const languageMixins = {
   'WithoutEnhancedEnumsMixin': '2.16',
   'WithoutPrivateNamedParametersMixin': '3.9',
   'LanguageVersion219Mixin': '2.19',
+  'BeforeConstructorTearoffsMixin': '2.14',
+  'BeforeEnhancedEnumsMixin': '2.16',
+  'BeforePatternsMixin': '2.19',
+  'BeforePrivateNamedParametersMixin': '3.9',
 };
 
 const neutralMixins = {'WithStrictCastsMixin'};

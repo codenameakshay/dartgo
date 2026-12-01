@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/unqualified_name_assignment_target_test.dart",
+ "class": "UnqualifiedNameAssignmentTargetResolutionTest",
+ "test": "test_ifNull_topLevelSetter_missingGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 30,
+     "length": 3,
+     "code": "diag.undefinedIdentifier",
+     "message": "Undefined name 'foo'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('foo ??= 1')",
+   "expected": "IfNullAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: foo\n    read: InvalidNamedReadResolution\n      recoveryElement: package:test/a.dart::@setter::foo\n    write: SetterInvocationResolution\n      element: package:test/a.dart::@setter::foo\n      acceptedType: int\n  operator: ??=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: package:test/a.dart::@setter::foo::@formalParameter::value\n    staticType: int\n  staticType: InvalidType\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: package:test/a.dart::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: package:test/a.dart::@setter::foo\n  readType: InvalidType\n  writeElement: package:test/a.dart::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: InvalidType\n"
+  }
+ ]
+}

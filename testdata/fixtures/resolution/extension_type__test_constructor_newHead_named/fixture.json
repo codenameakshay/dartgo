@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleConstructorDeclaration",
-   "expected": "ConstructorDeclaration\n  newKeyword: new\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: :\n  initializers\n    ConstructorFieldInitializer\n      thisKeyword: this\n      period: .\n      fieldName: SimpleIdentifier\n        token: it\n        element: <testLibrary>::@extensionType::A::@field::it\n        staticType: null\n      equals: =\n      expression: IntegerLiteral\n        literal: 0\n        staticType: int\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@33\n    element: <testLibrary>::@extensionType::A::@constructor::named\n      type: A Function()\n"
+   "expected": "ConstructorDeclaration\n  newKeyword: new\n  name: named\n  parameters: FormalParameterList\n    leftParenthesis: (\n    rightParenthesis: )\n  separator: :\n  initializers\n    ConstructorFieldInitializer\n      thisKeyword: this\n      period: .\n      fieldName2: it\n      fieldName(v1): SimpleIdentifier\n        token: it\n        element: <testLibrary>::@extensionType::A::@field::it\n        staticType: null\n      equals: =\n      expression2: IntegerLiteral\n        literal: 0\n        staticType: int\n      fieldElement: <testLibrary>::@extensionType::A::@field::it\n  body: EmptyFunctionBody\n    semicolon: ;\n  declaredFragment: <testLibraryFragment> named@33\n    element: <testLibrary>::@extensionType::A::@constructor::named\n      type: A Function()\n"
   }
  ]
 }

@@ -1,0 +1,23 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/class_used_as_mixin_test.dart",
+ "class": "ClassUsedAsMixinTest",
+ "test": "test_outside_beforeClassModifiers",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/foo.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

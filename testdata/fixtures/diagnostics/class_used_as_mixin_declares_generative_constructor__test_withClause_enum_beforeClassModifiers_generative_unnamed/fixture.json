@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/class_used_as_mixin_declares_generative_constructor_test.dart",
+ "class": "ClassUsedAsMixinDeclaresGenerativeConstructorTest",
+ "test": "test_withClause_enum_beforeClassModifiers_generative_unnamed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 77,
+     "length": 1,
+     "code": "diag.classUsedAsMixinDeclaresGenerativeConstructor",
+     "message": "The class 'A' can't be used as a mixin because it declares a generative constructor."
+    }
+   ]
+  }
+ }
+}

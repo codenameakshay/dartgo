@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/type_literal_test.dart",
+ "class": "TypeLiteralResolutionTest",
+ "test": "test_dynamic_variableDeclaration_initializer_noPrefix_hasTypeArguments_unknownArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 8,
+     "length": 7,
+     "code": "diag.disallowedTypeInstantiationExpression",
+     "message": "Only a generic type, generic function, generic instance method, or generic constructor can have type arguments."
+    },
+    {
+     "offset": 16,
+     "length": 7,
+     "code": "diag.nonTypeAsTypeArgument",
+     "message": "The name 'Missing' isn't a type, so it can't be used as a type argument."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.typeLiteral('dynamic<Missing>')",
+   "expected": "TypeLiteral\n  type: NamedType\n    name: dynamic\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: Missing\n          element: <null>\n          type: InvalidType\n      rightBracket: >\n    element: dynamic\n    type: dynamic\n  staticType: Type\n"
+  }
+ ]
+}

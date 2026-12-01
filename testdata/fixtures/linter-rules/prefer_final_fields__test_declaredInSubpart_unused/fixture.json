@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/prefer_final_fields_test.dart",
+ "class": "PreferFinalFieldsTest",
+ "test": "test_declaredInSubpart_unused",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:prefer_final_fields",
+  "checkedFiles": [
+   "lib/subpart.dart"
+  ],
+  "expected": {
+   "lib/subpart.dart": [
+    {
+     "offset": 37,
+     "length": 6,
+     "code": "lint.prefer_final_fields"
+    }
+   ]
+  }
+ }
+}

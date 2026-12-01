@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 24,
-     "length": 9,
-     "code": "diag.deadCode",
-     "message": "Dead code."
+     "offset": 13,
+     "length": 10,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
     }
    ]
   }
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: ThrowExpression\n      throwKeyword: throw\n      expression: SimpleStringLiteral\n        literal: ''\n      staticType: Never\n    rightParenthesis: )\n    staticType: Never\n  operator: .\n  propertyName: SimpleIdentifier\n    token: toString\n    element: dart:core::@class::Object::@method::toString\n    staticType: String Function()\n  staticType: String Function()\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: ThrowExpression\n      throwKeyword: throw\n      expression2: SimpleStringLiteral\n        literal: ''\n      staticType: Never\n    rightParenthesis: )\n    staticType: Never\n  operator: .\n  name: toString\n  resolution: <null>\n  staticType: Never\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: ThrowExpression\n      throwKeyword: throw\n      expression: SimpleStringLiteral\n        literal: ''\n      staticType: Never\n    rightParenthesis: )\n    staticType: Never\n  operator: .\n  propertyName: SimpleIdentifier\n    token: toString\n    element: <null>\n    staticType: Never\n  staticType: Never\n"
   }
  ]
 }

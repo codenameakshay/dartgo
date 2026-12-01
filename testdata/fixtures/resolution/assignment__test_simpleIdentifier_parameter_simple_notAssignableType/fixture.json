@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('x = true')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: =\n  rightHandSide: BooleanLiteral\n    literal: true\n    correspondingParameter: <null>\n    staticType: bool\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: int\n  element: <null>\n  staticType: bool\n"
+   "query": "result.findNode.directAssignment('x = true')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: <null>\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: int\n  operator: =\n  value: BooleanLiteral\n    literal: true\n    correspondingParameter: <null>\n    staticType: bool\n  staticType: bool\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: =\n  rightHandSide: BooleanLiteral\n    literal: true\n    correspondingParameter: <null>\n    staticType: bool\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: int\n  element: <null>\n  staticType: bool\n"
   }
  ]
 }

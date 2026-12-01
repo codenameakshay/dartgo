@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "RelationalPattern\n  operator: ==\n  operand: FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function()\n    staticType: int\n  element: dart:core::@class::Object::@method::==\n  matchedValueType: dynamic\n"
+   "expected": "RelationalPattern\n  operator: ==\n  operand2: CallInvocation\n    receiver: UnqualifiedNameExpression\n      name: a\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::a\n        type: int Function()\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    resolution: FunctionTypeInvocationResolution\n      invokeType: int Function()\n      type: int\n    staticType: int\n  operand(v1): FunctionExpressionInvocation\n    function: SimpleIdentifier\n      token: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      staticType: int Function()\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    element: <null>\n    staticInvokeType: int Function()\n    staticType: int\n  element: dart:core::@class::Object::@method::==\n  matchedValueType: dynamic\n"
   }
  ]
 }

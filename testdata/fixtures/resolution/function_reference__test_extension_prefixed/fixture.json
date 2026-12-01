@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('E<int>;')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibraryFragment>::@prefix::a\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: E\n      element: package:test/a.dart::@extension::E\n      staticType: dynamic\n    element: package:test/a.dart::@extension::E\n    staticType: dynamic\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
+   "query": "result.findNode.functionInstantiation('E<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ImportPrefixedNameExpression\n    importPrefix: ImportPrefixReference\n      name: a\n      period: .\n      element: <testLibraryFragment>::@prefix::a\n    name: E\n    resolution: InvalidNamedReadResolution\n      recoveryElement: package:test/a.dart::@extension::E\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\nV1: FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: a\n      element: <testLibraryFragment>::@prefix::a\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: E\n      element: package:test/a.dart::@extension::E\n      staticType: InvalidType\n    element: package:test/a.dart::@extension::E\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: InvalidType\n"
   }
  ]
 }

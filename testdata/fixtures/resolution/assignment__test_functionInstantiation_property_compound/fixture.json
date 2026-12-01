@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_functionInstantiation_property_compound",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCompoundAssignment",
+   "expected": "CompoundAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: FunctionInstantiation\n      operand: UnqualifiedNameExpression\n        name: identity\n        resolution: ExecutableTearOffResolution\n          element: <testLibrary>::@function::identity\n          type: T Function<T>(T)\n        staticType: T Function<T>(T)\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      staticType: int Function(int)\n      typeArgumentTypes\n        int\n    operator: .\n    name: value\n    read: GetterInvocationResolution\n      element: <testLibrary>::@extension::E::@getter::value\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: <testLibrary>::@extension::E::@setter::value\n      acceptedType: int\n  operator: +=\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  binaryOperator: add\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: FunctionReference\n      function: SimpleIdentifier\n        token: identity\n        element: <testLibrary>::@function::identity\n        staticType: T Function<T>(T)\n      typeArguments: TypeArgumentList\n        leftBracket: <\n        arguments\n          NamedType\n            name: int\n            element: dart:core::@class::int\n            type: int\n        rightBracket: >\n      staticType: int Function(int)\n      typeArgumentTypes\n        int\n    operator: .\n    propertyName: SimpleIdentifier\n      token: value\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: +=\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: dart:core::@class::num::@method::+::@formalParameter::other\n    staticType: int\n  readElement: <testLibrary>::@extension::E::@getter::value\n  readType: int\n  writeElement: <testLibrary>::@extension::E::@setter::value\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

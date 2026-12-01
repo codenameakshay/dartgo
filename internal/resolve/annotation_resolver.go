@@ -73,6 +73,11 @@ func (this *annotationResolverObj) _classConstructorInvocation(node ASTAnnotatio
 		}
 		return func(_a0 []TypeImpl) InterfaceType { return _f(_a0) }
 	}(), whyNotPromotedArguments)
+	if constructorElement == nil && constructorName != nil {
+		method := classElement.GetMethod(constructorName.Name())
+		constructorName.SetElement(method)
+		node.SetElement(method)
+	}
 }
 
 func (this *annotationResolverObj) _classGetter(node ASTAnnotationImpl, classElement InterfaceElement, getterName ASTSimpleIdentifierImpl, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
@@ -81,6 +86,9 @@ func (this *annotationResolverObj) _classGetter(node ASTAnnotationImpl, classEle
 		getter = classElement.GetGetter(getterName.Name())
 		if getter == nil {
 			getter = classElement.GetNamedConstructor(getterName.Name())
+		}
+		if getter == nil && node.TypeArguments() != nil {
+			getter = classElement.GetMethod(getterName.Name())
 		}
 	} else {
 		getter = classElement.UnnamedConstructor()
@@ -104,7 +112,11 @@ func (this *annotationResolverObj) _constructorInvocation(node ASTAnnotationImpl
 	}
 	node.SetElement(constructorElement)
 	if constructorElement == nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
+		if constructorName != nil {
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithUndefinedConstructor.WithArguments()(typeDisplayName, constructorName.Name()).At(constructorName))
+		} else {
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithUndefinedConstructorDefault.WithArguments()(typeDisplayName).At(node.Name()))
+		}
 		NewAnnotationInferrer(argumentList, constructorName, UnknownInferredType_instance, node, this.f__resolver, nil, whyNotPromotedArguments).ResolveFull()
 		return
 	}
@@ -132,7 +144,9 @@ func (this *annotationResolverObj) _extensionGetter(node ASTAnnotationImpl, exte
 }
 
 func (this *annotationResolverObj) _localVariable(node ASTAnnotationImpl, element VariableElement, whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason) {
-	if !element.IsConst() || rtAsNil[ArgumentListImpl](node.Arguments()) != nil {
+	if node.Arguments() != nil {
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(node.Name().Name()).At(node.Name()))
+	} else if !element.IsConst() {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
@@ -162,7 +176,11 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 	var element1 Element = name1.ScopeLookupResult().Getter()
 	name1.SetElement(element1)
 	if element1 == nil {
-		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedAnnotation.WithArguments()(name1.Name()).At(node))
+		if argumentList != nil && name2 == nil {
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name1.Name()).At(name1))
+		} else {
+			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedIdentifier.WithArguments()(name1.Name()).At(node.Name()))
+		}
 		this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 		return
 	}
@@ -180,6 +198,9 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 	}
 	if rtIs[PrefixElement](element1) {
 		if name2 != nil {
+			if name2.IsSynthetic() {
+				element1.(PrefixElement).Scope().(PrefixScope).NotifyPrefixUsedWithoutName()
+			}
 			var element Element = element1.(PrefixElement).Scope().Lookup(name2.Name()).Getter()
 			name2.SetElement(element)
 			if rtIs[InterfaceElementImpl](element) {
@@ -209,7 +230,18 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 				return
 			}
 			if element == nil {
-				LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedAnnotation.WithArguments()(name2.Name()).At(node))
+				if !name2.IsSynthetic() {
+					if argumentList != nil {
+						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name2.Name()).At(name2))
+					} else {
+						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedPrefixedName.WithArguments()(name1.Name(), name2.Name()).At(name2))
+					}
+				}
+				this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
+				return
+			}
+			if argumentList != nil {
+				LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name2.Name()).At(name2))
 				this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 				return
 			}
@@ -233,12 +265,20 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 		this.self._localVariable(node, element1.(VariableElement), whyNotPromotedArguments)
 		return
 	}
-	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
+	if !rtIs[MultiplyDefinedElement](element1) {
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
+	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
 }
 
 func (this *annotationResolverObj) _resolveAnnotationElementGetter(annotation ASTAnnotation, accessorElement PropertyAccessorElement) {
-	if accessorElement.IsOriginDeclaration() || !accessorElement.Variable().IsConst() || annotation.Arguments() != nil {
+	if annotation.Arguments() != nil {
+		name := annotation.Name()
+		if prefixed, ok := name.(PrefixedIdentifierImpl); ok {
+			name = prefixed.Identifier()
+		}
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name.Name()).At(name))
+	} else if accessorElement.IsOriginDeclaration() || !accessorElement.Variable().IsConst() {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(annotation))
 	}
 }

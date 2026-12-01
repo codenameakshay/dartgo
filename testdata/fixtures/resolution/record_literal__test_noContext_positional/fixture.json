@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(0,')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    IntegerLiteral\n      literal: 0\n      staticType: int\n    BooleanLiteral\n      literal: true\n      staticType: bool\n  rightParenthesis: )\n  staticType: (int, bool)\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    IntegerLiteral\n      literal: 0\n      staticType: int\n    BooleanLiteral\n      literal: true\n      staticType: bool\n  rightParenthesis: )\n  staticType: (int, bool)\n"
   }
  ]
 }

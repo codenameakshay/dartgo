@@ -11,7 +11,7 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "formalParameter.constantInitializer2!",
+   "expected": "ImplicitFunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: foo\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@function::foo\n      type: void Function<T>(T)\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@function::foo\n    staticType: void Function<T>(T)\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
 }

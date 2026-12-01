@@ -1,4 +1,4 @@
-// @dart = 2.19
+// %before-language-feature: patterns
 void f() {
   switch (0) {
     case 0:

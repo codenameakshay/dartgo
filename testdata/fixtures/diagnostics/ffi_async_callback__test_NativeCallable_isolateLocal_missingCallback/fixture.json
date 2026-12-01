@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_async_callback_test.dart",
+ "class": "FfiNativeCallableListenersMustReturnVoid",
+ "test": "test_NativeCallable_isolateLocal_missingCallback",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 17,
+     "code": "diag.notEnoughPositionalArgumentsNameSingular",
+     "message": "1 positional argument expected by 'isolateLocal', but 0 found."
+    }
+   ]
+  }
+ }
+}

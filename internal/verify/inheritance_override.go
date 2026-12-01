@@ -139,7 +139,7 @@ func (this *inheritanceOverrideVerifierObj) _reportInterfaceConflicts(element In
 			_ = tsv
 			var inheritedSignatures string = rtJoin(rtMapSeq(conflict.(CandidatesConflict).Candidates(), func(candidate InternalExecutableElement) string {
 				var className *string = candidate.EnclosingElement().Name()
-				var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString(false, true)
+				var typeStr string = candidate.Type().(FunctionTypeImpl).GetDisplayString(false, false, true)
 				return rtStr(className) + "." + memberName + " (" + typeStr + ")"
 			}), ", ")
 			interfaceTarget.Report(InconsistentInheritance.WithArguments()(inheritedSignatures, memberName))
@@ -382,15 +382,12 @@ func (this *_classVerifierObj) Verify() bool {
 		}
 		return []ASTNamedType{}
 	}()
+	mixinIndex := this.f_classFragment.WithClauseMixinStartIndex()
 	for _, node := range mixinNodes {
 		var mixinType DartType = node.Type()
-		if rtIs[InterfaceTypeImpl](mixinType) && IsInterfaceTypeInterface(mixinType.(InterfaceTypeImpl)) {
-			var index int = func() int {
-				_p := this.f_interfaceElementState.MixinIndex()
-				this.f_interfaceElementState.SetMixinIndex(this.f_interfaceElementState.MixinIndex() + 1)
-				return _p
-			}()
-			this.self._checkDeclaredMembers(node, mixinType.(InterfaceTypeImpl), index)
+		if rtIs[InterfaceTypeImpl](mixinType) && mixinType.(InterfaceTypeImpl).IsValidSuperinterface() {
+			this.self._checkDeclaredMembers(node, mixinType.(InterfaceTypeImpl), mixinIndex)
+			mixinIndex++
 			this.f_directSuperInterfaces = append(this.f_directSuperInterfaces, mixinType.(InterfaceTypeImpl))
 		}
 	}
@@ -832,6 +829,9 @@ func (this *_classVerifierObj) _reportConcreteClassWithAbstractMember(name strin
 	_ = checkMemberNameCombo
 	for _, member := range this.f_members {
 		if rtIs[MethodDeclaration](member) {
+			if member.(MethodDeclaration).AugmentKeyword() != nil {
+				continue
+			}
 			var displayName string = member.(MethodDeclaration).Name().Lexeme()
 			var name string = displayName
 			if member.(MethodDeclaration).IsSetter() {
@@ -841,6 +841,12 @@ func (this *_classVerifierObj) _reportConcreteClassWithAbstractMember(name strin
 				return true
 			}
 		} else if rtIs[FieldDeclaration](member) {
+			if member.(FieldDeclaration).AugmentKeyword() != nil {
+				continue
+			}
+			if rtIs[EnumElement](this.f_classElement) && member.(FieldDeclaration).AbstractKeyword() != nil {
+				continue
+			}
 			for _, variableDeclaration := range member.(FieldDeclaration).Fields().Variables().Slice() {
 				var name string = variableDeclaration.Name().Lexeme()
 				if checkMemberNameCombo(member.(FieldDeclaration), name, name) {

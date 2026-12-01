@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_expression_recordType_hasCall_namedField",
  "language": null,
  "experiments": [
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleFunctionExpressionInvocation",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: r\n    element: r@17\n    staticType: ({int Function() call})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: VariableReadResolution\n      element: r@17\n      type: ({int Function() call})\n    staticType: ({int Function() call})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: r\n    element: r@17\n    staticType: ({int Function() call})\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

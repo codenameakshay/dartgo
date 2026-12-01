@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_propertyAssignmentTarget_stringLiteral_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 65,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?.' is unnecessary."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: SimpleStringLiteral\n      literal: 'a'\n    operator: ?.\n    name: x\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@extension::E::@setter::x\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::x::@formalParameter::value\n    staticType: int\n  staticType: int?\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: SimpleStringLiteral\n      literal: 'a'\n    operator: ?.\n    propertyName: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@extension::E::@setter::x::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::x\n  writeType: int\n  element: <null>\n  staticType: int?\n"
+  }
+ ]
+}

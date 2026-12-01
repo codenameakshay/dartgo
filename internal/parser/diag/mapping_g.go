@@ -8,6 +8,11 @@ type codeMapping struct {
 }
 
 var codeMappings = map[string]codeMapping{
+	"AugmentationExtendsClauseAlreadyPresent": {&SharedCodeValues[SharedCodeAugmentationExtendsClauseAlreadyPresent], nil},
+	"ExtensionAugmentationWithoutName":        {&SharedCodeValues[SharedCodeExtensionAugmentationWithoutName], nil},
+	"MixinAugmentationHasOnClause":            {&SharedCodeValues[SharedCodeMixinAugmentationHasOnClause], nil},
+	"MultipleCombinators":                     {&SharedCodeValues[SharedCodeMultipleCombinators], nil},
+
 	"AbstractClassMember":                                   {&SharedCodeValues[SharedCodeAbstractClassMember], nil},
 	"AbstractExtensionField":                                {nil, &PseudoSharedCodeValues[PseudoSharedCodeAbstractExtensionField]},
 	"AbstractExternalField":                                 {&SharedCodeValues[SharedCodeAbstractExternalField], nil},
@@ -99,7 +104,7 @@ var codeMappings = map[string]codeMapping{
 	"ExtensionDeclaresInstanceField":                        {nil, &PseudoSharedCodeValues[PseudoSharedCodeExtensionDeclaresInstanceField]},
 	"ExtensionPrimaryConstructor":                           {&SharedCodeValues[SharedCodeExtensionPrimaryConstructor], nil},
 	"ExtensionTypeAugmentationSpecifiesRepresentationField": {&SharedCodeValues[SharedCodeExtensionTypeAugmentationSpecifiesRepresentationField], nil},
-	"ExtensionTypeDeclaresAbstractMember":                   {nil, &PseudoSharedCodeValues[PseudoSharedCodeExtensionTypeWithAbstractMember]},
+	"ExtensionTypeWithAbstractMember":                       {&SharedCodeValues[SharedCodeExtensionTypeWithAbstractMember], nil},
 	"ExtensionTypeDeclaresInstanceField":                    {nil, &PseudoSharedCodeValues[PseudoSharedCodeExtensionTypeDeclaresInstanceField]},
 	"ExtensionTypeExtends":                                  {&SharedCodeValues[SharedCodeExtensionTypeExtends], nil},
 	"ExtensionTypeWith":                                     {&SharedCodeValues[SharedCodeExtensionTypeWith], nil},

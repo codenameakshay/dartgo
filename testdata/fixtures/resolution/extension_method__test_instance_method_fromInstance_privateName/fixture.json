@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('_foo();')",
-   "expected": "MethodInvocation\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@extension::E::@method::_foo\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
+   "query": "result.findNode.receiverMethodInvocation('_foo();')",
+   "expected": "ReceiverMethodInvocation\n  receiver: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  name: _foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@extension::E::@method::_foo\n    invokeType: void Function()\n    type: void\n  staticType: void\nV1: MethodInvocation\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  methodName: SimpleIdentifier\n    token: _foo\n    element: <testLibrary>::@extension::E::@method::_foo\n    staticType: void Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: void Function()\n  staticType: void\n"
   }
  ]
 }

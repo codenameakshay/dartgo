@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleListLiteral",
-   "expected": "ListLiteral\n  leftBracket: [\n  elements\n    IntegerLiteral\n      literal: 0\n      staticType: int\n    DoubleLiteral\n      literal: 1.2\n      staticType: double\n  rightBracket: ]\n  staticType: List<num>\n"
+   "expected": "ListLiteral\n  leftBracket: [\n  elements2\n    IntegerLiteral\n      literal: 0\n      staticType: int\n    DoubleLiteral\n      literal: 1.2\n      staticType: double\n  rightBracket: ]\n  staticType: List<num>\n"
   }
  ]
 }

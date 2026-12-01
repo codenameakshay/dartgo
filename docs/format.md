@@ -10,8 +10,16 @@ and by the `tool/` scripts):
 
 | What | Version |
 | --- | --- |
-| dart_style | 3.1.13 |
-| Dart SDK that ships it | 3.13.7 |
+| dart_style | 3.1.14 |
+| Dart SDK that ships it | 3.14.0 (Flutter 3.50.1) |
+
+The upstream pin is `5a9534fad9ff2faba89596a70323d2b1f1bcf163`. Compared with
+3.1.13, it only changes disabled profiling instrumentation, the version string,
+and a test-only URI-to-path conversion; no formatting rules or tall fixtures change.
+The pinned formatter still declares 3.13 as its latest language version, including
+in `--version --verbose`. Keep that default and fixture version history for parity;
+explicit 3.14 language versions are covered by the CLI parity checks. The SDK
+handoff guard reads the 3.14.0 pin, not the formatter's language-version history.
 
 ## Usage
 

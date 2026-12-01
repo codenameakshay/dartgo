@@ -27,5 +27,12 @@
     }
    ]
   }
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandConstructorInvocation",
+   "expected": "DotShorthandConstructorInvocation2\n  period: .\n  name: a\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: T\n        element: #E0 T\n        type: T\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: Foo<T>\n    lookupType: Foo<T>\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::Foo::@constructor::a\n    substitution: {T: T}\n  staticType: Foo<T>\nV1: DotShorthandConstructorInvocation\n  period: .\n  constructorName: SimpleIdentifier\n    token: a\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::Foo::@constructor::a\n      substitution: {T: T}\n    staticType: null\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: T\n        element: #E0 T\n        type: T\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticType: Foo<T>\n"
+  }
+ ]
 }

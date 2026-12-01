@@ -51,7 +51,7 @@ func checkEquality(c *context, code *diagnostic.Code, at any, left, right model.
 		return
 	}
 	if unrelatedTypes(c.library.Element.TypeSystem(), left, right) {
-		c.report(code, at, right.GetDisplayString(false, true), left.GetDisplayString(false, true))
+		c.report(code, at, right.GetDisplayString(false, false, true), left.GetDisplayString(false, false, true))
 	}
 }
 
@@ -113,7 +113,7 @@ func checkCollectionArgument(c *context, target model.DartType, arg ast.Expressi
 		if collection := t.AsInstanceOf(e); collection != nil && index < len(collection.TypeArguments()) {
 			want, actual := collection.TypeArguments()[index], arg.StaticType()
 			if unrelatedTypes(c.library.Element.TypeSystem(), actual, want) {
-				c.report(codeCollectionMethodsUnrelatedType, arg, actual.GetDisplayString(false, true), want.GetDisplayString(false, true))
+				c.report(codeCollectionMethodsUnrelatedType, arg, actual.GetDisplayString(false, false, true), want.GetDisplayString(false, false, true))
 			}
 			return
 		}

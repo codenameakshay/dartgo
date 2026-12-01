@@ -1,0 +1,43 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_tear_off_test.dart",
+ "class": "ConstructorTearOffResolutionTest_TypeArgs",
+ "test": "test_class_generic_named_cascade",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 43,
+     "length": 1,
+     "code": "diag.undefinedOperator",
+     "message": "The operator '<' isn't defined for the type 'Type'."
+    },
+    {
+     "offset": 47,
+     "length": 1,
+     "code": "diag.equalityCannotBeEqualityOperand",
+     "message": "A comparison expression can't be an operand of another comparison expression."
+    },
+    {
+     "offset": 48,
+     "length": 2,
+     "code": "diag.missingIdentifier",
+     "message": "Expected an identifier."
+    }
+   ]
+  }
+ }
+}

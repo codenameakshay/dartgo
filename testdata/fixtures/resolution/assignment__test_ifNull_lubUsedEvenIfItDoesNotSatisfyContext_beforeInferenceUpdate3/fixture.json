@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_ifNull_lubUsedEvenIfItDoesNotSatisfyContext_beforeInferenceUpdate3",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.ifNullAssignment('o1 ??= listNum')",
+   "expected": "IfNullAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: o1\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::o1\n      type: Iterable<int>?\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::o1\n      acceptedType: Object?\n  operator: ??=\n  value: UnqualifiedNameExpression\n    name: listNum\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::listNum\n      type: List<num>\n    correspondingParameter: <null>\n    staticType: List<num>\n  staticType: Object\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: o1\n    element: <testLibrary>::@function::f::@formalParameter::o1\n    staticType: null\n  operator: ??=\n  rightHandSide: SimpleIdentifier\n    token: listNum\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::listNum\n    staticType: List<num>\n  readElement: <testLibrary>::@function::f::@formalParameter::o1\n  readType: Iterable<int>?\n  writeElement: <testLibrary>::@function::f::@formalParameter::o1\n  writeType: Object?\n  element: <null>\n  staticType: Object\n"
+  }
+ ]
+}

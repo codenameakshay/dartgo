@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/named_type_test.dart",
+ "class": "NamedTypeResolutionTest",
+ "test": "test_invalid_prefixedIdentifier_constructorInvocation",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 17,
+     "length": 10,
+     "code": "diag.newWithNonType",
+     "message": "The name 'double' isn't a class."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorInvocation('int.double.other()').constructorReference.typeReference",
+   "expected": "ConstructorTypeReference\n  importPrefix: ImportPrefixReference\n    name: int\n    period: .\n    element: dart:core::@class::int\n  name: double\n  element: <null>\n  type: InvalidType\n"
+  }
+ ]
+}

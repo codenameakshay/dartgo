@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess(r'$0a;')",
-   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $0a\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverPropertyExtraction(r'$0a;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::r\n      type: (int, String)\n    staticType: (int, String)\n  operator: .\n  name: $0a\n  resolution: InvalidNamedReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: $0a\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

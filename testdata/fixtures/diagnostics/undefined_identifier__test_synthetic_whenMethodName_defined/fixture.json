@@ -24,12 +24,6 @@
      "length": 1,
      "code": "diag.missingIdentifier",
      "message": "Expected an identifier."
-    },
-    {
-     "offset": 32,
-     "length": 1,
-     "code": "diag.undefinedGetter",
-     "message": "The getter '(' isn't defined for the type 'int'."
     }
    ]
   }

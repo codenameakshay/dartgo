@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/undefined_class_test.dart",
+ "class": "UndefinedClassTest",
+ "test": "test_builtInIdentifier_prefixed",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 7,
+     "length": 11,
+     "code": "diag.unusedImport",
+     "message": "Unused import: 'dart:math'."
+    },
+    {
+     "offset": 35,
+     "length": 6,
+     "code": "diag.builtInIdentifierAsType",
+     "message": "The built-in identifier 'import' can't be used as a type."
+    }
+   ]
+  }
+ }
+}

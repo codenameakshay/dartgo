@@ -9,7 +9,7 @@ func TestMatchSupertypeConstraints(t *testing.T) {
 		T := scope.TypeParameter("T")
 		ops := x.TypeSystemOperations()
 		got := x.TypeSystem().MatchSupertypeConstraints([]TypeParameterElementImpl{T}, []TypeImpl{scope.ParseType("List<T>").(TypeImpl)}, []TypeImpl{x.ParseType("List<int>", nil)}, true, false, false, false, ops)
-		if len(got) != 1 || got[0].GetDisplayString(false, true) != "int" {
+		if len(got) != 1 || got[0].GetDisplayString(false, false, true) != "int" {
 			t.Errorf("List<T> vs List<int>: got %v", got)
 		}
 		none := x.TypeSystem().MatchSupertypeConstraints([]TypeParameterElementImpl{T}, []TypeImpl{scope.ParseType("List<T>").(TypeImpl)}, []TypeImpl{x.ParseType("Set<int>", nil)}, true, false, false, false, ops)

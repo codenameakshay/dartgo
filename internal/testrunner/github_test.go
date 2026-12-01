@@ -46,7 +46,8 @@ func TestGitHubReporterMatchesPackageTest(t *testing.T) {
 		"⏭️ test/a_test.dart: g skips (skipped)\n" +
 		"Skip: later\n" +
 		"::endgroup::\n" +
-		"::group::✅ test/a_test.dart: g prints\n" +
+		"::group::✅ Passing tests\n" +
+		"✅ test/a_test.dart: g prints\n" +
 		"hello\n" +
 		"::endgroup::\n" +
 		"::group::❌ test/a_test.dart: g fails (failed)\n" +
@@ -215,7 +216,8 @@ func TestGitHubSyntheticTestsAndPaths(t *testing.T) {
 						displayName = "/p/a_test.dart: " + name
 					}
 					if info == "message" {
-						want += "::group::✅ " + displayName + "\nhello\n\n::endgroup::\n"
+						// test_core 0.6.20: a passing test with output joins the passing group.
+						want += "::group::✅ Passing tests\n✅ " + displayName + "\nhello\n\n::endgroup::\n"
 					} else if info == "error" {
 						want += "::group::❌ " + displayName + " (failed)\nboom\n  stack\n::endgroup::\n"
 					}
@@ -248,7 +250,8 @@ func TestGitHubTransitionsAndLateMessage(t *testing.T) {
 	}
 	want := "\n::group::⏭️ Skipped tests\n⏭️ skips (skipped)\n::endgroup::\n" +
 		"::group::✅ Passing tests\n✅ passes\n::endgroup::\nlate\n\n" +
-		"::group::✅ with newline\nhello\n::endgroup::\n"
+		// test_core 0.6.20 keeps a passing test that printed in the passing group.
+		"::group::✅ Passing tests\n✅ with\nnewline\nhello\n"
 	if out.String() != want {
 		t.Fatalf("got %q want %q", out.String(), want)
 	}

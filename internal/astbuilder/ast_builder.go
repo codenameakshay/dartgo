@@ -1,4 +1,5 @@
-// Port of ast_builder.dart.
+// Hand-maintained port of ast_builder.dart for Dart 3.14.
+// Do not regenerate: upstream now builds V2 nodes; this builder retains the V1 AST.
 
 package astbuilder
 
@@ -431,8 +432,11 @@ func (this *AstBuilder) BeginPrimaryConstructor(beginToken *scanner.Token) {
 	this.DebugEvent("PrimaryConstructor")
 }
 
-func (this *AstBuilder) BeginPrimaryConstructorBody(beginToken *scanner.Token) {
+func (this *AstBuilder) BeginPrimaryConstructorBody(beginToken *scanner.Token, augmentToken *scanner.Token) {
 	this.DebugEvent("PrimaryConstructorBody")
+	modifiers := NewModifiers()
+	modifiers.AugmentKeyword = augmentToken
+	this.Push(modifiers)
 }
 
 func (this *AstBuilder) BeginSwitchCaseWhenClause(when *scanner.Token) {
@@ -594,7 +598,7 @@ func (this *AstBuilder) DoDotExpression(dot *scanner.Token) {
 	} else {
 		var token *scanner.Token = identifierOrInvoke.BeginToken()
 		this.HandleRecoverableError(diag.ExpectedIdentifier.WithArguments(token), token, token)
-		var identifier *ast.SimpleIdentifier = ast.NewSimpleIdentifier(token)
+		var identifier *ast.SimpleIdentifier = ast.NewSimpleIdentifier(this.Parser().Rewriter().InsertSyntheticIdentifier(dot, ""))
 		this.Push(ast.NewPropertyAccess(dot, identifier, receiver))
 	}
 }
@@ -1340,7 +1344,7 @@ func (this *AstBuilder) EndLiteralString(interpolationCount int, endToken *scann
 		for i := 1; i < len(parts)-1; i++ {
 			var part any = parts[i]
 			if func() bool { _, ok := any(part).(*scanner.Token); return ok }() {
-				elements = append(elements, ast.NewInterpolationString(part.(*scanner.Token), parser.Unescape(part.(*scanner.Token).Lexeme(), quote, part.(*scanner.Token), this)))
+				elements = append(elements, ast.NewInterpolationString(part.(*scanner.Token), parser.UnescapeMiddleStringPart(part.(*scanner.Token).Lexeme(), quote, part.(*scanner.Token), this)))
 			} else if func() bool { _, ok := any(part).(*ast.InterpolationExpression); return ok }() {
 				elements = append(elements, part.(*ast.InterpolationExpression))
 			} else {
@@ -1568,7 +1572,7 @@ func (this *AstBuilder) EndPrimaryConstructor(kind parser.DeclarationKind, begin
 	this.Push(NewPrimaryConstructorBuilder(constKeyword, constructorName, formalParameterList))
 }
 
-func (this *AstBuilder) EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
+func (this *AstBuilder) EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
 	var body ast.FunctionBody = cast[ast.FunctionBody](this.Pop(nil))
 	var initializers []ast.ConstructorInitializer = func() []ast.ConstructorInitializer {
 		if _v := (castSliceNil[ast.ConstructorInitializer](this.Pop(nil))); _v != nil {
@@ -1577,9 +1581,12 @@ func (this *AstBuilder) EndPrimaryConstructorBody(beginToken *scanner.Token, beg
 		return []ast.ConstructorInitializer{}
 	}()
 	var colon *scanner.Token = castNil[*scanner.Token](this.Pop(nil))
+	var modifiers = cast[*modifiers](this.Pop(nil))
 	var metadata []*ast.Annotation = castSliceNil[*ast.Annotation](this.Pop(nil))
 	var comment *ast.Comment = this.findComment(metadata, beginToken)
-	nonNull(this.classLikeBuilder).SetMembers(append(nonNull(this.classLikeBuilder).Members(), ast.NewPrimaryConstructorBody(body, colon, comment, initializers, metadata, beginToken)))
+	node := ast.NewPrimaryConstructorBody(body, colon, comment, initializers, metadata, thisToken)
+	node.SetAugmentKeyword(modifiers.AugmentKeyword)
+	nonNull(this.classLikeBuilder).SetMembers(append(nonNull(this.classLikeBuilder).Members(), node))
 }
 
 func (this *AstBuilder) EndRecordLiteral(leftParenthesis *scanner.Token, count int, constKeyword *scanner.Token) {
@@ -2106,6 +2113,12 @@ func (this *AstBuilder) HandleBreakStatement(hasTarget bool, breakKeyword *scann
 func (this *AstBuilder) HandleCascadeAccess(operatorToken *scanner.Token, endToken *scanner.Token, isNullAware bool) {
 	this.DebugEvent("CascadeAccess")
 	this.DoDotExpression(operatorToken)
+}
+
+// V1 cascades are assembled by EndCascade, so the V2 finalization event
+// has no additional stack effect here.
+func (this *AstBuilder) HandleCascadeExpressionEnd(sectionCount int) {
+	this.DebugEvent("CascadeExpressionEnd")
 }
 
 func (this *AstBuilder) HandleCastPattern(asOperator *scanner.Token) {
@@ -3185,6 +3198,21 @@ func (this *AstBuilder) HandleSend(beginToken *scanner.Token, endToken *scanner.
 	} else {
 		this.DoPropertyGet()
 	}
+}
+
+// The 3.14 parser combines the old noTypeArguments/noArguments/send events.
+// Keep their V1 stack effects rather than constructing upstream V2 nodes.
+func (this *AstBuilder) HandleSendWithoutArguments(beginToken, endToken, nextToken *scanner.Token) {
+	this.HandleNoTypeArguments(nextToken)
+	this.HandleNoArguments(nextToken)
+	this.HandleSend(beginToken, endToken)
+}
+
+func (this *AstBuilder) HandleInvocationWithoutTypeArguments(beginToken, endToken *scanner.Token) {
+	argumentList := cast[*ast.ArgumentList](this.Pop(nil))
+	this.HandleNoTypeArguments(beginToken)
+	this.Push(argumentList)
+	this.HandleSend(beginToken, endToken)
 }
 
 func (this *AstBuilder) HandleSpreadExpression(spreadToken *scanner.Token) {

@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_chain_staticQualifier_precedingGetter_setterOnly",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ReceiverPropertyExtraction\n      receiver: StaticQualifier\n        name: C\n        element: <testLibrary>::@class::C\n      operator: .\n      name: instance\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@class::C::@getter::instance\n        invokeType: C Function()\n        type: C\n      staticType: C\n    operator: .\n    name: value\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@class::C::@setter::value\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@class::C::@setter::value::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: C\n        element: <testLibrary>::@class::C\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: instance\n        element: <testLibrary>::@class::C::@getter::instance\n        staticType: C\n      element: <testLibrary>::@class::C::@getter::instance\n      staticType: C\n    operator: .\n    propertyName: SimpleIdentifier\n      token: value\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@class::C::@setter::value::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::C::@setter::value\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

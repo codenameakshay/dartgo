@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('f()')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::f\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: dart:core::@class::num::@method::remainder::@formalParameter::other\n  staticInvokeType: num Function()\n  staticType: num\n  typeArgumentTypes\n    num\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('f()')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: f\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@function::f\n    invokeType: num Function()\n    type: num\n  correspondingParameter: dart:core::@class::num::@method::remainder::@formalParameter::other\n  staticType: num\n  typeArgumentTypes\n    num\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: f\n    element: <testLibrary>::@function::f\n    staticType: T Function<T>()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: dart:core::@class::num::@method::remainder::@formalParameter::other\n  staticInvokeType: num Function()\n  staticType: num\n  typeArgumentTypes\n    num\n"
   }
  ]
 }

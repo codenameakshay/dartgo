@@ -290,9 +290,15 @@ func (this *Parser) ParsePrimaryConstructorOpt(kind DeclarationKind, token *scan
 	return token
 }
 
-func (this *Parser) ParsePrimaryConstructorBody(token *scanner.Token) *scanner.Token {
-	var beginToken *scanner.Token = token
-	this.Listener.BeginPrimaryConstructorBody(token)
+func (this *Parser) ParsePrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token) *scanner.Token {
+	var beginToken *scanner.Token = func() *scanner.Token {
+		if _v := augmentToken; _v != nil {
+			return _v
+		}
+		return token
+	}()
+	var thisToken *scanner.Token = token
+	this.Listener.BeginPrimaryConstructorBody(token, augmentToken)
 	var beforeInitializers *scanner.Token = token
 	token = this.ParseInitializersOpt(beforeInitializers)
 	if token == beforeInitializers {
@@ -308,7 +314,7 @@ func (this *Parser) ParsePrimaryConstructorBody(token *scanner.Token) *scanner.T
 	}
 	token = this.ParseAsyncModifierOpt(token)
 	token = this.parseDeclarationBody(token, this.InPlainSync(), false)
-	this.Listener.EndPrimaryConstructorBody(beginToken, func() *scanner.Token {
+	this.Listener.EndPrimaryConstructorBody(beginToken, thisToken, func() *scanner.Token {
 		if _t := beforeInitializers; _t != nil {
 			return _t.Next
 		}
@@ -871,7 +877,7 @@ func (this *Parser) ParsePrimary(token *scanner.Token, context IdentifierContext
 			return this.ParsePrimary(token, context, ConstantPatternContextNone)
 		} else {
 		}
-	} else if kind == scanner.OPEN_PAREN_TOKEN {
+	} else if kind == scanner.OPEN_PAREN_TOKEN && !context.IsContinuation() {
 		return this.ParseParenthesizedExpressionFunctionLiteralOrRecordLiteral(token, constantPatternContext)
 	} else if kind == scanner.OPEN_SQUARE_BRACKET_TOKEN || nonNull(token.Next).IsA(scanner.TokenTypeIndex) {
 		this.Listener.HandleNoTypeArguments(nonNull(token.Next))
@@ -1606,12 +1612,19 @@ func (this *Parser) ParseSend(token *scanner.Token, context IdentifierContext, c
 	}
 	if typeArg != noTypeParamOrArg {
 		token = typeArg.ParseArguments(token, this)
-	} else {
-		this.Listener.HandleNoTypeArguments(nonNull(token.Next))
 	}
 	if constantPatternContext == ConstantPatternContextExplicit && !(nonNull(token.Next).IsA(scanner.TokenTypePeriod) || nonNull(token.Next).IsA(scanner.TokenTypeOpenParen) || nonNull(token.Next).IsA(scanner.TokenTypeLt)) {
 		this.ReportRecoverableError(token, diag.InvalidConstantPatternConstPrefix)
 		constantPatternContext = ConstantPatternContextNone
+	}
+	if typeArg == noTypeParamOrArg && !nonNull(token.Next).IsA(scanner.TokenTypeOpenParen) {
+		this.Listener.HandleSendWithoutArguments(beginToken, token, nonNull(token.Next))
+		return token
+	}
+	if typeArg == noTypeParamOrArg {
+		token = this.ParseArgumentsOpt(token)
+		this.Listener.HandleInvocationWithoutTypeArguments(beginToken, token)
+		return token
 	}
 	token = this.ParseArgumentsOpt(token)
 	this.Listener.HandleSend(beginToken, token)
@@ -1685,9 +1698,7 @@ func (this *Parser) ParseArgumentsRest(token *scanner.Token) *scanner.Token {
 				var next2 *scanner.Token = nonNull(next1.Next)
 				if next2.IsA(scanner.TokenTypeComma) || next2.IsA(scanner.TokenTypeCloseParen) {
 					this.Listener.HandleIdentifier(next1, IdentifierContextExpression)
-					this.Listener.HandleNoTypeArguments(next2)
-					this.Listener.HandleNoArguments(next2)
-					this.Listener.HandleSend(next1, next1)
+					this.Listener.HandleSendWithoutArguments(next1, next1, next2)
 					token = next1
 					expressionHandled = true
 				} else if next2.IsA(scanner.TokenTypePeriod) {
@@ -1696,13 +1707,9 @@ func (this *Parser) ParseArgumentsRest(token *scanner.Token) *scanner.Token {
 						var next4 *scanner.Token = nonNull(next3.Next)
 						if next4.IsA(scanner.TokenTypeComma) || next4.IsA(scanner.TokenTypeCloseParen) {
 							this.Listener.HandleIdentifier(next1, IdentifierContextExpression)
-							this.Listener.HandleNoTypeArguments(next2)
-							this.Listener.HandleNoArguments(next2)
-							this.Listener.HandleSend(next1, next1)
+							this.Listener.HandleSendWithoutArguments(next1, next1, next2)
 							this.Listener.HandleIdentifier(next3, IdentifierContextExpressionContinuation)
-							this.Listener.HandleNoTypeArguments(next4)
-							this.Listener.HandleNoArguments(next4)
-							this.Listener.HandleSend(next3, next3)
+							this.Listener.HandleSendWithoutArguments(next3, next3, next4)
 							this.Listener.HandleDotAccess(next2, next3, false)
 							token = next3
 							expressionHandled = true

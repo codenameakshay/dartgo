@@ -21,7 +21,7 @@ type RecordTypeBuilder interface {
 	is_RecordTypeBuilder()
 }
 type recordTypeBuilderObj struct {
-	LinkTypeBase
+	linkTypeBase
 	self                RecordTypeBuilder
 	f_typeSystem        TypeSystemImpl
 	f_node              RecordTypeAnnotationImpl

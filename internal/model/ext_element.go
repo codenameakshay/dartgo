@@ -6,32 +6,16 @@ import (
 	"strings"
 )
 
-func BindPatternVariableElementImpl2Extension_asElement(this BindPatternVariableElementImpl) BindPatternVariableFragmentImpl {
-	return this.FirstFragment().(BindPatternVariableFragmentImpl)
-}
-
-func BindPatternVariableElementImplExtension_asElement2(this BindPatternVariableFragmentImpl) BindPatternVariableElementImpl {
-	return this.Element().(BindPatternVariableElementImpl)
-}
-
-func ClassElementImpl2Extension_asElement(this ClassElementImpl) ClassFragmentImpl {
-	return this.FirstFragment().(ClassFragmentImpl)
-}
-
-func ClassElementImplExtension_asElement2(this ClassFragmentImpl) ClassElementImpl {
-	return this.Element().(ClassElementImpl)
-}
-
 func CompilationUnitElementImplExtension_withEnclosing(this LibraryFragmentImpl) []LibraryFragmentImpl {
 	var result []LibraryFragmentImpl = []LibraryFragmentImpl{}
 	var current LibraryFragmentImpl = this
 	for {
 		result = append(result, current)
 		{
-			_s556 := rtAsNil[LibraryFragmentImpl](current.EnclosingFragment())
-			_ = _s556
-			if _s556 != nil {
-				var enclosing LibraryFragmentImpl = _s556
+			_s569 := rtAsNil[LibraryFragmentImpl](current.EnclosingFragment())
+			_ = _s569
+			if _s569 != nil {
+				var enclosing LibraryFragmentImpl = _s569
 				current = enclosing
 			} else {
 				break
@@ -41,23 +25,15 @@ func CompilationUnitElementImplExtension_withEnclosing(this LibraryFragmentImpl)
 	return result
 }
 
-func ConstructorElementImpl2Extension_asElement(this ConstructorElementImpl) ConstructorFragmentImpl {
-	return this.LastFragment().(ConstructorFragmentImpl)
-}
-
-func ConstructorElementImplExtension_asElement2(this ConstructorFragmentImpl) ConstructorElementImpl {
-	return this.Element().(ConstructorElementImpl)
-}
-
 func Element2Extension_isInternal(this Element) bool {
 	if this.Metadata().HasInternal() {
 		return true
 	}
 	{
-		_s557 := this
-		_ = _s557
-		if rtIs[PropertyAccessorElement](_s557) {
-			var accessor PropertyAccessorElement = _s557.(PropertyAccessorElement)
+		_s570 := this
+		_ = _s570
+		if rtIs[PropertyAccessorElement](_s570) {
+			var accessor PropertyAccessorElement = _s570.(PropertyAccessorElement)
 			var variable PropertyInducingElement = accessor.Variable()
 			if variable.Metadata().HasInternal() {
 				return true
@@ -89,10 +65,10 @@ func Element2Extension_isVisibleForTesting(this Element) bool {
 		return true
 	}
 	{
-		_s558 := this
-		_ = _s558
-		if rtIs[PropertyAccessorElement](_s558) {
-			var accessor PropertyAccessorElement = _s558.(PropertyAccessorElement)
+		_s571 := this
+		_ = _s571
+		if rtIs[PropertyAccessorElement](_s571) {
+			var accessor PropertyAccessorElement = _s571.(PropertyAccessorElement)
 			var variable PropertyInducingElement = accessor.Variable()
 			if variable.Metadata().HasVisibleForTesting() {
 				return true
@@ -102,82 +78,12 @@ func Element2Extension_isVisibleForTesting(this Element) bool {
 	return false
 }
 
-func ElementOrNullExtension_asElement2(this FragmentImpl) Element {
-	var self_ FragmentImpl = this
-	if self_ == nil {
-		return nil
-	} else if rtIs[DynamicFragmentImpl](self_) {
-		return DynamicElementImpl_instance
-	} else if rtIs[ExtensionFragmentImpl](self_) {
-		return (any(self_.(ExtensionFragmentImpl)).(ExtensionFragment)).Element().(ExtensionElement)
-	} else if rtIs[SubstitutedExecutableElementImpl](self_) {
-		return any(self_).(ExecutableElement)
-	} else if rtIs[SubstitutedFieldElementImpl](self_) {
-		return any(self_).(FieldElement)
-	} else if rtIs[FieldFragmentImpl](self_) {
-		return (any(self_.(FieldFragmentImpl)).(FieldFragment)).Element().(FieldElement)
-	} else if rtIs[FunctionFragmentImpl](self_) {
-		return (any(self_.(FunctionFragmentImpl)).(Fragment)).Element()
-	} else if rtIs[InterfaceFragmentImpl](self_) {
-		return self_.(InterfaceFragmentImpl).Element().(InterfaceElementImpl)
-	} else if rtIs[LabelFragmentImpl](self_) {
-		return self_.(LabelFragmentImpl).Element().(LabelElementImpl)
-	} else if rtIs[LocalVariableFragmentImpl](self_) {
-		return self_.(LocalVariableFragmentImpl).Element().(LocalVariableElementImpl)
-	} else if rtIs[NeverFragmentImpl](self_) {
-		return NeverElementImpl_instance
-	} else if rtIs[SubstitutedFormalParameterElementImpl](self_) {
-		return (any(self_).(FormalParameterFragment)).Element().(FormalParameterElement)
-	} else if rtIs[LibraryImportImpl](self_) || rtIs[LibraryExportImpl](self_) || rtIs[PartIncludeImpl](self_) {
-		return nil
-	} else {
-		return func() Element {
-			if _t559 := (rtAsNil[Fragment](self_)); _t559 != nil {
-				return _t559.Element()
-			}
-			return nil
-		}()
-	}
-}
-
-func EnumElementImplExtension_asElement2(this EnumFragmentImpl) EnumElementImpl {
-	return this.Element().(EnumElementImpl)
-}
-
 func ExecutableElement2OrMemberExtension_declarationImpl(this InternalExecutableElement) ExecutableFragmentImpl {
 	return this.BaseElement().(ExecutableElementImpl).FirstFragment().(ExecutableFragmentImpl)
 }
 
-func ExecutableElementImpl2Extension_asElement(this ExecutableElementImpl) ExecutableFragmentImpl {
-	return this.LastFragment()
-}
-
-func ExecutableElementImplExtension_asElement2(this ExecutableFragmentImpl) ExecutableElementImpl {
-	return this.Element().(ExecutableElementImpl)
-}
-
-func ExtensionElementImpl2Extension_asElement(this ExtensionElementImpl) ExtensionFragmentImpl {
-	return this.FirstFragment().(ExtensionFragmentImpl)
-}
-
-func ExtensionElementImplExtension_asElement2(this ExtensionFragmentImpl) ExtensionElementImpl {
-	return this.Element().(ExtensionElementImpl)
-}
-
-func ExtensionTypeElementImpl2Extension_asElement(this ExtensionTypeElementImpl) ExtensionTypeFragmentImpl {
-	return this.FirstFragment().(ExtensionTypeFragmentImpl)
-}
-
-func FieldElementImpl2Extension_asElement(this FieldElementImpl) FieldFragmentImpl {
-	return this.FirstFragment().(FieldFragmentImpl)
-}
-
-func FieldElementImplExtension_asElement2(this FieldFragmentImpl) FieldElementImpl {
-	return this.Element().(FieldElementImpl)
-}
-
 func FormalParameterElementExtension_appendToWithoutDelimiters(this FormalParameterElement, buffer *strings.Builder, withNullability bool) {
-	buffer.WriteString(this.Type().GetDisplayString(false, withNullability))
+	buffer.WriteString(this.Type().GetDisplayString(false, false, withNullability))
 	buffer.WriteString(" ")
 	buffer.WriteString(this.DisplayName())
 	if this.DefaultValueCode() != nil {
@@ -186,44 +92,16 @@ func FormalParameterElementExtension_appendToWithoutDelimiters(this FormalParame
 	}
 }
 
-func FormalParameterElementImplExtension_asElement(this FormalParameterElementImpl) FormalParameterFragmentImpl {
-	return this.FirstFragment().(FormalParameterFragmentImpl)
-}
-
-func GetterElementImplExtension_asElement(this GetterElementImpl) PropertyAccessorFragmentImpl {
-	return this.LastFragment().(GetterFragmentImpl)
-}
-
-func InstanceElementImpl2Extension_asElement(this InstanceElementImpl) InstanceFragmentImpl {
-	return this.FirstFragment().(InstanceFragmentImpl)
-}
-
-func InstanceElementImplExtension_asElement2(this InstanceFragmentImpl) InstanceElementImpl {
-	return this.Element().(InstanceElementImpl)
-}
-
-func InterfaceElementImpl2Extension_asElement(this InterfaceElementImpl) InterfaceFragmentImpl {
-	return this.FirstFragment().(InterfaceFragmentImpl)
-}
-
-func InterfaceElementImplExtension_asElement2(this InterfaceFragmentImpl) InterfaceElementImpl {
-	return this.Element().(InterfaceElementImpl)
-}
-
-func JoinPatternVariableElementImplExtension_asElement2(this JoinPatternVariableFragmentImpl) JoinPatternVariableElementImpl {
-	return this.Element().(JoinPatternVariableElementImpl)
-}
-
 func LibraryFragmentExtension_withEnclosing2(this LibraryFragment) []LibraryFragment {
 	var result []LibraryFragment = []LibraryFragment{}
 	var current LibraryFragment = this
 	for {
 		result = append(result, current)
 		{
-			_s560 := rtAsNil[LibraryFragment](current.EnclosingFragment())
-			_ = _s560
-			if _s560 != nil {
-				var enclosing LibraryFragment = _s560
+			_s572 := rtAsNil[LibraryFragment](current.EnclosingFragment())
+			_ = _s572
+			if _s572 != nil {
+				var enclosing LibraryFragment = _s572
 				current = enclosing
 			} else {
 				break
@@ -233,42 +111,22 @@ func LibraryFragmentExtension_withEnclosing2(this LibraryFragment) []LibraryFrag
 	return result
 }
 
+func LibraryImportExtension_hasCombinator(this LibraryImport) bool {
+	return (len(this.Combinators()) > 0)
+}
+
+func LibraryImportExtension_hideCombinators(this LibraryImport) []HideElementCombinator {
+	return rtWhereType[HideElementCombinator](this.Combinators())
+}
+
+func LibraryImportExtension_showCombinators(this LibraryImport) []ShowElementCombinator {
+	return rtWhereType[ShowElementCombinator](this.Combinators())
+}
+
 func ListOfTypeParameterElement2Extension_instantiateNone(this []TypeParameterElement) []TypeParameterType {
 	return rtCopy(rtMapSeq(this, func(e TypeParameterElement) TypeParameterType {
 		return e.Instantiate(NullabilitySuffix_none)
 	}))
-}
-
-func LocalVariableElementImplExtension_asElement2(this LocalVariableFragmentImpl) LocalVariableElementImpl {
-	return this.Element().(LocalVariableElementImpl)
-}
-
-func MethodElementImpl2Extension_asElement(this MethodElementImpl) MethodFragmentImpl {
-	return this.LastFragment().(MethodFragmentImpl)
-}
-
-func MethodElementImplExtension_asElement2(this MethodFragmentImpl) MethodElementImpl {
-	return this.Element().(MethodElementImpl)
-}
-
-func MixinElementImplExtension_asElement2(this MixinFragmentImpl) MixinElementImpl {
-	return this.Element().(MixinElementImpl)
-}
-
-func ParameterElementImplExtension_asElement2(this FormalParameterFragmentImpl) FormalParameterElementImpl {
-	return this.Element().(FormalParameterElementImpl)
-}
-
-func PatternVariableElementImpl2Extension_asElement(this PatternVariableElementImpl) PatternVariableFragmentImpl {
-	return this.FirstFragment().(PatternVariableFragmentImpl)
-}
-
-func PatternVariableElementImplExtension_asElement2(this PatternVariableFragmentImpl) PatternVariableElementImpl {
-	return this.Element().(PatternVariableElementImpl)
-}
-
-func PropertyAccessorElementImplExtension_asElement2(this PropertyAccessorFragmentImpl) PropertyAccessorElementImpl {
-	return this.Element().(PropertyAccessorElementImpl)
 }
 
 func PropertyInducingElementExtension_definesSetter(this PropertyInducingElement) bool {
@@ -282,37 +140,9 @@ func PropertyInducingElementExtension_definesSetter(this PropertyInducingElement
 	}
 }
 
-func SetterElementImplExtension_asElement(this SetterElementImpl) PropertyAccessorFragmentImpl {
-	return this.LastFragment().(SetterFragmentImpl)
-}
-
-func TopLevelFunctionElementImplExtension_asElement(this TopLevelFunctionElementImpl) FunctionFragmentImpl {
-	return this.LastFragment().(TopLevelFunctionFragmentImpl)
-}
-
-func TopLevelVariableElementImpl2Extension_asElement(this TopLevelVariableElementImpl) TopLevelVariableFragmentImpl {
-	return this.FirstFragment().(TopLevelVariableFragmentImpl)
-}
-
-func TypeAliasElementImpl2Extension_asElement(this TypeAliasElementImpl) TypeAliasFragmentImpl {
-	return this.FirstFragment().(TypeAliasFragmentImpl)
-}
-
-func TypeAliasElementImplExtension_asElement2(this TypeAliasFragmentImpl) TypeAliasElementImpl {
-	return this.Element().(TypeAliasElementImpl)
-}
-
 func TypeParameterElement2Extension_freshCopy(this TypeParameterElement) TypeParameterElementImpl {
 	var fragment TypeParameterFragmentImpl = NewTypeParameterFragmentImpl(nil, this.Name())
 	var element TypeParameterElementImpl = NewTypeParameterElementImpl(fragment)
 	element.SetBound(rtAsNil[TypeImpl](this.Bound()))
 	return element
-}
-
-func TypeParameterElementImpl2Extension_asElement(this TypeParameterElementImpl) TypeParameterFragmentImpl {
-	return this.FirstFragment().(TypeParameterFragmentImpl)
-}
-
-func TypeParameterElementImplExtension_asElement2(this TypeParameterFragmentImpl) TypeParameterElementImpl {
-	return this.Element().(TypeParameterElementImpl)
 }

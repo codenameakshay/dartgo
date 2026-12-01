@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('a = 0')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@setter::a::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@setter::a\n  writeType: int\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('a = 0')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: a\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@setter::a\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@setter::a::@formalParameter::_\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: a\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <testLibrary>::@setter::a::@formalParameter::_\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@setter::a\n  writeType: int\n  element: <null>\n  staticType: int\n"
   }
  ]
 }

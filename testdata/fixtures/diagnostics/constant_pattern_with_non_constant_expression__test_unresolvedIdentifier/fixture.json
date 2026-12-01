@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern",
-   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: InvalidType\n    matchedValueType: Object?\n"
+   "expected": "GuardedPattern\n  pattern: ConstantPattern\n    expression2: UnqualifiedNameExpression\n      name: foo\n      resolution: InvalidNamedReadResolution\n        recoveryElement: <null>\n      staticType: InvalidType\n    expression(v1): SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: InvalidType\n    matchedValueType: Object?\n"
   }
  ]
 }

@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleFunctionExpressionInvocation",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::A\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: A\n    resolution: VariableReadResolution\n      element: <testLibrary>::@class::A::@constructor::new::@formalParameter::A\n      type: int Function()\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A::@constructor::new::@formalParameter::A\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function()\n  staticType: int\n"
   }
  ]
 }

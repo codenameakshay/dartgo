@@ -85,7 +85,18 @@ func (this *_collectorObj) Collect(node ASTAstNode) {
 		return
 	}
 	if rtIs[DotShorthandPropertyAccess](node) {
-		this.self._identifier(node.(DotShorthandPropertyAccess).PropertyName())
+		identifier := node.(DotShorthandPropertyAccess).PropertyName()
+		element := identifier.Element()
+		if !identifier.InvalidRead() {
+			if getter, ok := element.(GetterElement); ok {
+				if getter.Variable().IsConst() {
+					return
+				}
+			} else if executable, ok := element.(ExecutableElement); ok && executable.IsStatic() {
+				return
+			}
+		}
+		this.f_nodes = append(this.f_nodes, node)
 		return
 	}
 	if rtIs[DotShorthandConstructorInvocation](node) {

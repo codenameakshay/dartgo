@@ -22,12 +22,6 @@
     {
      "offset": 26,
      "length": 4,
-     "code": "diag.nonConstantDefaultValue",
-     "message": "The default value of an optional parameter must be constant."
-    },
-    {
-     "offset": 26,
-     "length": 4,
      "code": "diag.invalidReferenceToThis",
      "message": "Invalid reference to 'this' expression."
     }

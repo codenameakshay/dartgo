@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/analyzer_to_be_deprecated_use_test.dart",
+ "class": "AnalyzerToBeDeprecatedUseTest",
+ "test": "test_getter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:analyzer_to_be_deprecated_use",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 120,
+     "length": 3,
+     "code": "lint.analyzer_to_be_deprecated_use"
+    }
+   ]
+  }
+ }
+}

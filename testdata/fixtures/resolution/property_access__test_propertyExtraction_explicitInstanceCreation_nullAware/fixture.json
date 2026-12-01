@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/property_access_test.dart",
+ "class": "PropertyAccessResolutionTest",
+ "test": "test_propertyExtraction_explicitInstanceCreation_nullAware",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 46,
+     "length": 2,
+     "code": "diag.invalidNullAwareOperator",
+     "message": "The receiver can't be null, so the null-aware operator '?.' is unnecessary."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ConstructorInvocation\n    keyword: new\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: C\n  operator: ?.\n  name: x\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::x\n    invokeType: int Function()\n    type: int\n  staticType: int?\nV1: PropertyAccess\n  target: InstanceCreationExpression\n    keyword: new\n    constructorName: ConstructorName\n      type: NamedType\n        name: C\n        element: <testLibrary>::@class::C\n        type: C\n      element: <testLibrary>::@class::C::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: C\n  operator: ?.\n  propertyName: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@class::C::@getter::x\n    staticType: int\n  staticType: int?\n"
+  }
+ ]
+}

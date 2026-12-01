@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_constructor_invocation_test.dart",
+ "class": "DotShorthandConstructorInvocationResolutionTest",
+ "test": "test_equality_super_neq",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 91,
+     "length": 8,
+     "code": "diag.dotShorthandMissingContext",
+     "message": "A dot shorthand can't be used where there is no context type."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: named\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: InvalidDotShorthandContextResolution\n    contextType: null\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other\n  staticType: InvalidType\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: named\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  correspondingParameter: dart:core::@class::Object::@method::==::@formalParameter::other\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+  }
+ ]
+}

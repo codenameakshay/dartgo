@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('foo(0);')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: bar\n    element: <null>\n    staticType: InvalidType\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverMethodInvocation('foo(0);')",
+   "expected": "ReceiverMethodInvocation\n  receiver: UnqualifiedNameExpression\n    name: bar\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  operator: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: bar\n    element: <null>\n    staticType: InvalidType\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

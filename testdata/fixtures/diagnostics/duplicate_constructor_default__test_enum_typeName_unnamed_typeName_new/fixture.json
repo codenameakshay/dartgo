@@ -29,7 +29,7 @@
      "offset": 37,
      "length": 3,
      "code": "diag.unusedElement",
-     "message": "The declaration 'E' isn't referenced."
+     "message": "The declaration 'E.new' isn't referenced."
     }
    ]
   }

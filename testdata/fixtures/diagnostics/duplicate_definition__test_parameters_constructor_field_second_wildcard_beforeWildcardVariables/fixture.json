@@ -1,0 +1,45 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/duplicate_definition_test.dart",
+ "class": "DuplicateDefinitionTest",
+ "test": "test_parameters_constructor_field_second_wildcard_beforeWildcardVariables",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 66,
+     "length": 1,
+     "code": "diag.unusedField",
+     "message": "The value of the field '_' isn't used."
+    },
+    {
+     "offset": 85,
+     "length": 1,
+     "code": "diag.duplicateDefinition",
+     "message": "The name '_' is already defined.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 77,
+       "length": 1,
+       "message": "The first definition of this name."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

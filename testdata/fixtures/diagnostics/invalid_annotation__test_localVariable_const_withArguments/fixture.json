@@ -20,10 +20,10 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 28,
-     "length": 5,
-     "code": "diag.invalidAnnotation",
-     "message": "Annotation must be either a const variable reference or const constructor invocation."
+     "offset": 29,
+     "length": 1,
+     "code": "diag.constWithNonType",
+     "message": "The name 'a' isn't a class."
     }
    ]
   }

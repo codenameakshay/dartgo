@@ -63,6 +63,10 @@ func TestVersionGuard(t *testing.T) {
 	if got := guardReason(); got != "" {
 		t.Errorf("pinned SDK: %q", got)
 	}
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "previous"), "3.13.7", "exit 0"))
+	if got := guardReason(); !strings.Contains(got, "3.13.7") || !strings.Contains(got, DartSDKVersion) {
+		t.Errorf("previous SDK must hand off: %q", got)
+	}
 	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "other"), "3.0.1", "exit 0"))
 	if got := guardReason(); !strings.Contains(got, "3.0.1") || !strings.Contains(got, DartSDKVersion) {
 		t.Errorf("other SDK: %q", got)

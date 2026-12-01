@@ -220,6 +220,10 @@
     {
       "path": "@analyzer/lib/src/test_utilities/mock_sdk_elements.dart",
       "out": "mock_sdk_elements_test"
+    },
+    {
+      "path": "@_fe_analyzer_shared/lib/src/base/source_range.dart",
+      "out": "source_range"
     }
   ],
   "noop": [
@@ -269,7 +273,8 @@
     "expect",
     "fail",
     "main",
-    "ElementImpl._sinceSdkVersion"
+    "ElementImpl._sinceSdkVersion",
+    "ExecutableElement2OrMemberExtension.contextMessageAt"
   ],
   "typeMap": {
     "EnumSet": "EnumSet",
@@ -382,7 +387,12 @@
     "InterfaceTypeImpl.interfaces",
     "InterfaceTypeImpl.mixins",
     "TypeProviderImpl.enumElement",
-    "TypeProviderImpl.enumType"
+    "TypeProviderImpl.enumType",
+    "ElementAnnotationImpl.element",
+    "GenericInferrer._diagnosticEntity",
+    "GenericInferrer._reportNamedInferenceFailure",
+    "TypeSystemImpl.enterTypeOperation",
+    "TypeSystemImpl.exitTypeOperation"
   ],
   "atomicFields": [
     "ConstructorElementImpl.isConstantEvaluated",
@@ -391,7 +401,7 @@
     "ExecutableElementImpl._returnType",
     "MetadataImpl._metadataFlags2",
     "SubstitutedVariableElementImpl._type",
-    "VariableElementImpl._constantInitializer",
+    "VariableElementImpl._constantInitializerData",
     "VariableElementImpl.evaluationResult"
   ],
   "suiteBase": "AbstractTypeSystemTest",
@@ -432,6 +442,10 @@
     "TypeProviderImpl": [
       "enumElementOnce sync.Once",
       "enumTypeOnce sync.Once"
+    ],
+    "TypeSystemImpl": [
+      "operationMu sync.Mutex",
+      "operationDepth map[uint64]int"
     ]
   }
 }

@@ -15,6 +15,6 @@
  "elements": {
   "flags": {},
   "calls": [],
-  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 hasImplicitReturnType isComplete isExternal isOriginDeclaration isStatic f (nameOffset:9) (firstTokenOffset:0) (offset:9)\n          element: <testLibrary>::@function::f\n  functions\n    isExternal isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F1\n      returnType: dynamic\n"
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      functions\n        #F1 hasImplicitReturnType isComplete isExternal isOriginDeclaration isStatic f (nameOffset:9) (firstTokenOffset:0) (offset:9)\n          element: <testLibrary>::@function::f\n  functions\n    hasImplicitReturnType isExternal isOriginDeclaration isStatic f\n      reference: <testLibrary>::@function::f\n      firstFragment: #F1\n      returnType: dynamic\n"
  }
 }

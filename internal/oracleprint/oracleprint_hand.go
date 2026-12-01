@@ -92,6 +92,12 @@ func (this *_abstractElementWriterObj) _writeExportEntries(e LibraryElementImpl)
 func (this *_element2WriterObj) _writeTypeInferenceError(err TopLevelInferenceError) {
 	switch e := err.(type) {
 	case nil:
+	case TopLevelInferenceErrorDifferentGetterAndSetterTypes:
+		this.f__sink.WritelnWithIndent("typeInferenceError: differentGetterAndSetterTypes")
+		this.f__sink.WithIndent(func() {
+			this.f__sink.WritelnWithIndent("getterType: " + e.GetterType())
+			this.f__sink.WritelnWithIndent("setterType: " + e.SetterType())
+		})
 	case interface{ Cycle() []string }:
 		this.f__sink.WritelnWithIndent("typeInferenceError: dependencyCycle")
 		this.f__sink.WithIndent(func() {
@@ -145,7 +151,7 @@ func substitutionEntries(m *OrderedMap[TypeParameterElement, DartType]) []Ordere
 		if ni != nj {
 			return ni < nj
 		}
-		return out[i].Value.GetDisplayString(false, true) < out[j].Value.GetDisplayString(false, true)
+		return out[i].Value.GetDisplayString(false, false, true) < out[j].Value.GetDisplayString(false, false, true)
 	})
 	return out
 }

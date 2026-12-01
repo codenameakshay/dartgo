@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('x ??=')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: num?\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: num?\n  element: <null>\n  staticType: num\n"
+   "query": "result.findNode.ifNullAssignment('x ??=')",
+   "expected": "IfNullAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: num?\n    write: VariableWriteResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      acceptedType: num?\n  operator: ??=\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: num\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: null\n  operator: ??=\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <testLibrary>::@function::f::@formalParameter::x\n  readType: num?\n  writeElement: <testLibrary>::@function::f::@formalParameter::x\n  writeType: num?\n  element: <null>\n  staticType: num\n"
   }
  ]
 }

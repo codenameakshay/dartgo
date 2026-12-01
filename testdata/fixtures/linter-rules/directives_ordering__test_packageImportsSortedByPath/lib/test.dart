@@ -10,4 +10,4 @@ import 'package:product.ui.api.aaa/manager2.dart';
 import 'package:product.ui.api.bbb/manager1.dart';
 import 'package:product2.client/entity.dart';
 
-// ignore_for_file: unused_import, uri_does_not_exist
+// ignore_for_file: uri_does_not_exist

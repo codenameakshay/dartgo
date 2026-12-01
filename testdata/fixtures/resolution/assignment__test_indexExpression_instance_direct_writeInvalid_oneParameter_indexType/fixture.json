@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_indexExpression_instance_direct_writeInvalid_oneParameter_indexType",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 26,
+     "length": 3,
+     "code": "diag.wrongNumberOfParametersForOperator",
+     "message": "Operator '[]=' should declare exactly 2 parameters, but 1 found."
+    },
+    {
+     "offset": 69,
+     "length": 5,
+     "code": "diag.argumentTypeNotAssignable",
+     "message": "The argument type 'String' can't be assigned to the parameter type 'int'."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.directAssignment(\"foo['bar'] = 0\")",
+   "expected": "DirectAssignment\n  target: ReceiverIndexAssignmentTarget\n    receiver: UnqualifiedNameExpression\n      name: foo\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::foo\n        type: A\n      staticType: A\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'bar'\n    rightBracket: ]\n    read: <null>\n    write: InvalidIndexWriteResolution\n      recoveryElement: <testLibrary>::@class::A::@method::[]=\n  operator: =\n  value: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: IndexExpression\n    target: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@function::f::@formalParameter::foo\n      staticType: A\n    leftBracket: [\n    index: SimpleStringLiteral\n      literal: 'bar'\n    rightBracket: ]\n    element: <null>\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@class::A::@method::[]=\n  writeType: InvalidType\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

@@ -11,12 +11,19 @@
   "variance"
  ],
  "meta": false,
- "ignoredAsserts": 1,
+ "ignoredAsserts": 0,
  "diagnostics": {
   "scope": "all",
   "checkedFiles": [
    "lib/test.dart"
   ],
   "expected": {}
- }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionInstantiation('(1 == 2 ? foo : bar)<int>;')",
+   "expected": "FunctionInstantiation\n  operand: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: ConditionalExpression\n      condition2: BinaryOperatorInvocation\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: ==\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::==::@formalParameter::other\n          staticType: int\n        binaryOperator: equal\n        element: dart:core::@class::num::@method::==\n        staticType: bool\n      question: ?\n      thenExpression2: UnqualifiedNameExpression\n        name: foo\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::foo\n          type: void Function<T>(T)\n        staticType: void Function<T>(T)\n      colon: :\n      elseExpression2: UnqualifiedNameExpression\n        name: bar\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::bar\n          type: void Function<T>(T)\n        staticType: void Function<T>(T)\n      staticType: void Function<T>(T)\n    rightParenthesis: )\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\nV1: FunctionReference\n  function: ParenthesizedExpression\n    leftParenthesis: (\n    expression: ConditionalExpression\n      condition: BinaryExpression\n        leftOperand: IntegerLiteral\n          literal: 1\n          staticType: int\n        operator: ==\n        rightOperand: IntegerLiteral\n          literal: 2\n          correspondingParameter: dart:core::@class::num::@method::==::@formalParameter::other\n          staticType: int\n        element: dart:core::@class::num::@method::==\n        staticInvokeType: bool Function(Object)\n        staticType: bool\n      question: ?\n      thenExpression: SimpleIdentifier\n        token: foo\n        element: <testLibrary>::@function::f::@formalParameter::foo\n        staticType: void Function<T>(T)\n      colon: :\n      elseExpression: SimpleIdentifier\n        token: bar\n        element: <testLibrary>::@function::f::@formalParameter::bar\n        staticType: void Function<T>(T)\n      staticType: void Function<T>(T)\n    rightParenthesis: )\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(int)\n  typeArgumentTypes\n    int\n"
+  }
+ ]
 }

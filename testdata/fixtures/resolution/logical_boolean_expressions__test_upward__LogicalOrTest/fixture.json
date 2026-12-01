@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleBinaryExpression",
-   "expected": "BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: bool\n  operator: ||\n  rightOperand: SimpleIdentifier\n    token: b\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  element: <null>\n  staticInvokeType: null\n  staticType: bool\n"
+   "query": "result.findNode.singleLogicalOr",
+   "expected": "LogicalOr\n  leftOperand: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: bool\n    staticType: bool\n  operator: ||\n  rightOperand: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: bool\n    staticType: bool\n  staticType: bool\nV1: BinaryExpression\n  leftOperand: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: bool\n  operator: ||\n  rightOperand: SimpleIdentifier\n    token: b\n    correspondingParameter: <null>\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: bool\n  element: <null>\n  staticInvokeType: null\n  staticType: bool\n"
   }
  ]
 }

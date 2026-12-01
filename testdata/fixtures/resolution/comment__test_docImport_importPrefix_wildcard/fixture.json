@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_docImport_importPrefix_wildcard",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.comment('/// [_]')",
+   "expected": "Comment\n  references\n    CommentReference\n      components\n        CommentReferenceComponent\n          name: _\n          element: <null>\n      expression: SimpleIdentifier\n        token: _\n        element: <null>\n        staticType: null\n      element: <null>\n    CommentReference\n      components\n        CommentReferenceComponent\n          name: _\n          element: <null>\n        CommentReferenceComponent\n          period: .\n          name: A\n          element: <null>\n      expression: PrefixedIdentifier\n        prefix: SimpleIdentifier\n          token: _\n          element: <null>\n          staticType: null\n        period: .\n        identifier: SimpleIdentifier\n          token: A\n          element: <null>\n          staticType: null\n        element: <null>\n        staticType: null\n      element: <null>\n  tokens\n    /// [_] and [_.A].\n"
+  }
+ ]
+}

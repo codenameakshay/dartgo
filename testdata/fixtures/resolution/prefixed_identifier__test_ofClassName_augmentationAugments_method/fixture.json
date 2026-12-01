@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePrefixedIdentifier",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  element: <testLibrary>::@class::A::@method::foo\n  staticType: void Function()\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: StaticQualifier\n    name: A\n    element: <testLibrary>::@class::A\n  operator: .\n  name: foo\n  resolution: ExecutableTearOffResolution\n    element: <testLibrary>::@class::A::@method::foo\n    type: void Function()\n  staticType: void Function()\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  period: .\n  identifier: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  element: <testLibrary>::@class::A::@method::foo\n  staticType: void Function()\n"
   }
  ]
 }

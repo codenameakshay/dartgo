@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleInstanceCreationExpression",
-   "expected": "InstanceCreationExpression\n  keyword: const\n  constructorName: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <testLibrary>::@class::A::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  staticType: A\n"
+   "query": "result.findNode.singleConstructorInvocation",
+   "expected": "ConstructorInvocation\n  keyword: const\n  constructorReference: ConstructorReference2\n    typeReference: ConstructorTypeReference\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <testLibrary>::@class::A::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  staticType: A\nV1: InstanceCreationExpression\n  keyword: const\n  constructorName: ConstructorName\n    type: NamedType\n      name: A\n      element: <testLibrary>::@class::A\n      type: A\n    element: <testLibrary>::@class::A::@constructor::new\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  staticType: A\n"
   }
  ]
 }

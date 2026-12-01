@@ -1,0 +1,37 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constant_test.dart",
+ "class": "ConstantResolutionTest",
+ "test": "test_topLevel_implicitType_closure_forEachPattern",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 83,
+     "length": 88,
+     "code": "diag.constInitializedWithNonConstantValue",
+     "message": "Const variables must be initialized with a constant value."
+    },
+    {
+     "offset": 85,
+     "length": 85,
+     "code": "diag.constWithNonConstantArgument",
+     "message": "Arguments of a constant creation must be constant expressions."
+    }
+   ]
+  }
+ }
+}

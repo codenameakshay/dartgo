@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  staticType: void Function()\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  name: foo\n  resolution: ExecutableTearOffResolution\n    element: <testLibrary>::@class::A::@method::foo\n    type: void Function()\n  staticType: void Function()\nV1: PropertyAccess\n  target: ThisExpression\n    thisKeyword: this\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function()\n  staticType: void Function()\n"
   }
  ]
 }

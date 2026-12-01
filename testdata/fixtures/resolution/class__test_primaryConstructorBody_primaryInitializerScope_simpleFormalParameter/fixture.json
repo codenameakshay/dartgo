@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePrimaryConstructorBody",
-   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  colon: :\n  initializers\n    AssertInitializer\n      assertKeyword: assert\n      leftParenthesis: (\n      condition: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: bool\n      rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n"
+   "expected": "PrimaryConstructorBody\n  thisKeyword: this\n  colon: :\n  initializers\n    AssertInitializer\n      assertKeyword: assert\n      leftParenthesis: (\n      condition2: UnqualifiedNameExpression\n        name: a\n        resolution: VariableReadResolution\n          element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n          type: bool\n        staticType: bool\n      condition(v1): SimpleIdentifier\n        token: a\n        element: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        staticType: bool\n      rightParenthesis: )\n  body: EmptyFunctionBody\n    semicolon: ;\n"
   }
  ]
 }

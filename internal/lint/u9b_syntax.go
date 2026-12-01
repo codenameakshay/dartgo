@@ -59,6 +59,7 @@ func init() {
 		})
 	})
 	defineNode(codeAlwaysPutRequiredNamedParametersFirst, func(c *context, n *ast.FormalParameterList) {
+		superInOrder := namedSuperParametersInOrder(n)
 		optional := false
 		for _, p := range n.Parameters().Slice() {
 			if !p.IsNamed() {
@@ -74,6 +75,9 @@ func init() {
 					c.report(codeAlwaysPutRequiredNamedParametersFirst, p.Name())
 				}
 			} else {
+				if _, super := p.(*ast.SuperFormalParameter); super && superInOrder {
+					continue
+				}
 				optional = true
 			}
 		}
@@ -201,4 +205,46 @@ func inTestDirectory(c *context) bool {
 func dynamicType(t model.DartType) bool {
 	_, ok := t.(model.DynamicType)
 	return ok
+}
+
+func namedSuperParametersInOrder(n *ast.FormalParameterList) bool {
+	var params []*ast.SuperFormalParameter
+	for _, p := range n.Parameters().Slice() {
+		if p, ok := p.(*ast.SuperFormalParameter); ok && p.IsNamed() {
+			params = append(params, p)
+		}
+	}
+	if len(params) <= 1 {
+		return true
+	}
+	previous := -1
+	for _, p := range params {
+		if p.DeclaredFragment() == nil {
+			return false
+		}
+		e, ok := p.DeclaredFragment().Element().(model.SuperFormalParameterElement)
+		if !ok {
+			return false
+		}
+		super := e.SuperConstructorParameter()
+		if super == nil {
+			return false
+		}
+		enclosing, ok := super.EnclosingElement().(model.FunctionTypedElement)
+		if !ok {
+			return false
+		}
+		index := -1
+		for i, other := range enclosing.FormalParameters() {
+			if other == super {
+				index = i
+				break
+			}
+		}
+		if index < 0 || index < previous {
+			return false
+		}
+		previous = index
+	}
+	return true
 }

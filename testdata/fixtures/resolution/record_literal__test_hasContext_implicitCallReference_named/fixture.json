@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.recordLiteral('(f1')",
-   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression: ImplicitCallReference\n        expression: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@getter::a\n          staticType: A\n        element: <testLibrary>::@class::A::@method::call\n        staticType: void Function()\n  rightParenthesis: )\n  staticType: ({void Function() f1})\n"
+   "expected": "RecordLiteral\n  leftParenthesis: (\n  fields2\n    RecordLiteralNamedField\n      name: f1\n      colon: :\n      fieldExpression2: ImplicitCallTearOff\n        operand: UnqualifiedNameExpression\n          name: a\n          resolution: GetterInvocationResolution\n            element: <testLibrary>::@getter::a\n            invokeType: A Function()\n            type: A\n          staticType: A\n        element: <testLibrary>::@class::A::@method::call\n        staticType: void Function()\n      fieldExpression(v1): ImplicitCallReference\n        expression: SimpleIdentifier\n          token: a\n          element: <testLibrary>::@getter::a\n          staticType: A\n        element: <testLibrary>::@class::A::@method::call\n        staticType: void Function()\n  rightParenthesis: )\n  staticType: ({void Function() f1})\n"
   }
  ]
 }

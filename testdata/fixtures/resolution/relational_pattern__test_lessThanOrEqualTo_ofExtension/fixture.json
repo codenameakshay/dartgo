@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "RelationalPattern\n  operator: <=\n  operand: IntegerLiteral\n    literal: 0\n    staticType: int\n  element: <testLibrary>::@extension::E::@method::<=\n  matchedValueType: A\n"
+   "expected": "RelationalPattern\n  operator: <=\n  operand2: IntegerLiteral\n    literal: 0\n    staticType: int\n  element: <testLibrary>::@extension::E::@method::<=\n  matchedValueType: A\n"
   }
  ]
 }

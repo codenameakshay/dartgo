@@ -20,6 +20,12 @@
   "expected": {
    "lib/test.dart": [
     {
+     "offset": 27,
+     "length": 2,
+     "code": "diag.mixinAugmentationHasOnClause",
+     "message": "Mixin augmentations can't have 'on' clauses."
+    },
+    {
      "offset": 30,
      "length": 1,
      "code": "diag.recursiveInterfaceInheritanceOn",

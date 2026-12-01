@@ -21,10 +21,10 @@
   "expected": {
    "lib/lib2.dart": [
     {
-     "offset": 35,
-     "length": 13,
+     "offset": 42,
+     "length": 4,
      "code": "diag.multipleCombinators",
-     "message": "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results."
+     "message": "At most one 'show' or 'hide' combinator can be used on an import or export directive."
     },
     {
      "offset": 57,
@@ -33,10 +33,10 @@
      "message": "Duplicate import."
     },
     {
-     "offset": 74,
-     "length": 13,
+     "offset": 81,
+     "length": 4,
      "code": "diag.multipleCombinators",
-     "message": "Using multiple 'hide' or 'show' combinators is never necessary and often produces surprising results."
+     "message": "At most one 'show' or 'hide' combinator can be used on an import or export directive."
     }
    ]
   }

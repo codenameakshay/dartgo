@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/implements_super_class_test.dart",
+ "class": "ImplementsSuperClassTest",
+ "test": "test_class_Object_beforeAugmentations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 6,
+     "code": "diag.implementsSuperClass",
+     "message": "'class Object' can't be used in both the 'extends' and 'implements' clauses."
+    }
+   ]
+  }
+ }
+}

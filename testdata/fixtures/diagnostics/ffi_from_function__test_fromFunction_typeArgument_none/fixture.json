@@ -1,0 +1,31 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/ffi_from_function_test.dart",
+ "class": "FfiFromFunctionInvalidCodeTest",
+ "test": "test_fromFunction_typeArgument_none",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 62,
+     "length": 12,
+     "code": "diag.mustBeANativeFunctionType",
+     "message": "The type 'Function' given to 'fromFunction' must be a valid 'dart:ffi' native function type."
+    }
+   ]
+  }
+ }
+}

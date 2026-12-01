@@ -330,18 +330,20 @@ func (this *ParserTestListener) HandleNoPrimaryConstructor(kind DeclarationKind,
 	this.DoPrint("handleNoPrimaryConstructor(" + dartStr(kind) + ", " + dartStr(token) + ", " + dartStr(constKeyword) + ")")
 }
 
-func (this *ParserTestListener) BeginPrimaryConstructorBody(token *scanner.Token) {
+func (this *ParserTestListener) BeginPrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token) {
 	this.Seen(token)
-	this.DoPrint("beginPrimaryConstructorBody(" + dartStr(token) + ")")
+	this.Seen(augmentToken)
+	this.DoPrint("beginPrimaryConstructorBody(" + dartStr(token) + ", " + dartStr(augmentToken) + ")")
 	this.indent++
 }
 
-func (this *ParserTestListener) EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
+func (this *ParserTestListener) EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
 	this.indent--
 	this.Seen(beginToken)
+	this.Seen(thisToken)
 	this.Seen(beginInitializers)
 	this.Seen(endToken)
-	this.DoPrint("endPrimaryConstructorBody(" + dartStr(beginToken) + ", " + dartStr(beginInitializers) + ", " + dartStr(endToken) + ")")
+	this.DoPrint("endPrimaryConstructorBody(" + dartStr(beginToken) + ", " + dartStr(thisToken) + ", " + dartStr(beginInitializers) + ", " + dartStr(endToken) + ")")
 }
 
 func (this *ParserTestListener) BeginCombinators(token *scanner.Token) {
@@ -2389,4 +2391,19 @@ func (this *ParserTestListener) EndConstDotShorthand(token *scanner.Token) {
 	this.indent--
 	this.Seen(token)
 	this.DoPrint("endConstDotShorthand(" + dartStr(token) + ")")
+}
+
+func (this *ParserTestListener) HandleCascadeExpressionEnd(sectionCount int) {
+	this.DoPrint("handleCascadeExpressionEnd(" + dartStr(sectionCount) + ")")
+}
+func (this *ParserTestListener) HandleSendWithoutArguments(beginToken, endToken, nextToken *scanner.Token) {
+	this.Seen(beginToken)
+	this.Seen(endToken)
+	this.Seen(nextToken)
+	this.DoPrint("handleSendWithoutArguments(" + dartStr(beginToken) + ", " + dartStr(endToken) + ", " + dartStr(nextToken) + ")")
+}
+func (this *ParserTestListener) HandleInvocationWithoutTypeArguments(beginToken, endToken *scanner.Token) {
+	this.Seen(beginToken)
+	this.Seen(endToken)
+	this.DoPrint("handleInvocationWithoutTypeArguments(" + dartStr(beginToken) + ", " + dartStr(endToken) + ")")
 }

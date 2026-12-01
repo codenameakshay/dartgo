@@ -20,13 +20,13 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 32,
+     "offset": 71,
      "length": 2,
      "code": "diag.unusedField",
      "message": "The value of the field '_x' isn't used."
     },
     {
-     "offset": 46,
+     "offset": 85,
      "length": 2,
      "code": "diag.experimentNotEnabled",
      "message": "This requires the 'private-named-parameters' language feature to be enabled."

@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleRedirectingConstructorInvocation",
-   "expected": "RedirectingConstructorInvocation\n  thisKeyword: this\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <testLibrary>::@class::C::@constructor::named\n    staticType: null\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@constructor::named::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@class::C::@constructor::named\n"
+   "expected": "RedirectingConstructorInvocation\n  thisKeyword: this\n  constructorSelector: ConstructorSelector\n    period: .\n    name2: named\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <testLibrary>::@class::C::@constructor::named::@formalParameter::a\n        staticType: int\n    rightParenthesis: )\n  period: .\n  constructorName: SimpleIdentifier\n    token: named\n    element: <testLibrary>::@class::C::@constructor::named\n    staticType: null\n  element: <testLibrary>::@class::C::@constructor::named\n"
   }
  ]
 }

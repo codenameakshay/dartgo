@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/assignment_test.dart",
+ "class": "AssignmentExpressionResolutionTest",
+ "test": "test_functionTypeAlias_instantiated_setter_parenthesized",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleDirectAssignment",
+   "expected": "DirectAssignment\n  target: ReceiverPropertyAssignmentTarget\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: TypeLiteral\n        type: NamedType\n          name: Fn\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: int\n                element: dart:core::@class::int\n                type: int\n            rightBracket: >\n          element: <testLibrary>::@typeAlias::Fn\n          type: void Function(int)\n            alias: <testLibrary>::@typeAlias::Fn\n              typeArguments\n                int\n        staticType: Type\n      rightParenthesis: )\n      staticType: Type\n    operator: .\n    name: foo\n    read: <null>\n    write: SetterInvocationResolution\n      element: <testLibrary>::@extension::E::@setter::foo\n      acceptedType: int\n  operator: =\n  value: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: TypeLiteral\n        type: NamedType\n          name: Fn\n          typeArguments: TypeArgumentList\n            leftBracket: <\n            arguments\n              NamedType\n                name: int\n                element: dart:core::@class::int\n                type: int\n            rightBracket: >\n          element: <testLibrary>::@typeAlias::Fn\n          type: void Function(int)\n            alias: <testLibrary>::@typeAlias::Fn\n              typeArguments\n                int\n        staticType: Type\n      rightParenthesis: )\n      staticType: Type\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 1\n    correspondingParameter: <testLibrary>::@extension::E::@setter::foo::@formalParameter::value\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: <testLibrary>::@extension::E::@setter::foo\n  writeType: int\n  element: <null>\n  staticType: int\n"
+  }
+ ]
+}

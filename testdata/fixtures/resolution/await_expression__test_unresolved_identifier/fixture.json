@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleAwaitExpression",
-   "expected": "AwaitExpression\n  awaitKeyword: await\n  expression: SimpleIdentifier\n    token: unresolved\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
+   "expected": "AwaitExpression\n  awaitKeyword: await\n  expression2: UnqualifiedNameExpression\n    name: unresolved\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  expression(v1): SimpleIdentifier\n    token: unresolved\n    element: <null>\n    staticType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

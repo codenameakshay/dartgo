@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/comment_test.dart",
+ "class": "CommentResolutionTest",
+ "test": "test_class_instanceSetter_qualified_importPrefix_preferredOverInheritedGetter",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleCommentReference",
+   "expected": "CommentReference\n  components\n    CommentReferenceComponent\n      name: p\n      element: <testLibraryFragment>::@prefix::p\n    CommentReferenceComponent\n      period: .\n      name: B\n      element: <testLibrary>::@class::B\n    CommentReferenceComponent\n      period: .\n      name: foo\n      element: <testLibrary>::@class::B::@setter::foo\n  expression: PropertyAccess\n    target: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: p\n        element: <testLibraryFragment>::@prefix::p\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: B\n        element: <testLibrary>::@class::B\n        staticType: null\n      element: <testLibrary>::@class::B\n      staticType: null\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::B::@setter::foo\n      staticType: null\n    staticType: null\n  element: <testLibrary>::@class::B::@setter::foo\n"
+  }
+ ]
+}

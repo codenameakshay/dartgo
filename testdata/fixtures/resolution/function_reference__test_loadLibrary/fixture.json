@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.expressionStatement('prefix.loadLibrary')",
-   "expected": "ExpressionStatement\n  expression: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: loadLibrary\n      element: package:test/a.dart::@function::loadLibrary\n      staticType: Future<dynamic> Function()\n    element: package:test/a.dart::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  semicolon: ;\n"
+   "expected": "ExpressionStatement\n  expression2: ImportPrefixedNameExpression\n    importPrefix: ImportPrefixReference\n      name: prefix\n      period: .\n      element: <testLibraryFragment>::@prefix::prefix\n    name: loadLibrary\n    resolution: ExecutableTearOffResolution\n      element: package:test/a.dart::@function::loadLibrary\n      type: Future<dynamic> Function()\n    staticType: Future<dynamic> Function()\n  expression(v1): PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: loadLibrary\n      element: package:test/a.dart::@function::loadLibrary\n      staticType: Future<dynamic> Function()\n    element: package:test/a.dart::@function::loadLibrary\n    staticType: Future<dynamic> Function()\n  semicolon: ;\n"
   }
  ]
 }

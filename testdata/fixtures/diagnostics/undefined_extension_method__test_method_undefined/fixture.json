@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('m();')",
-   "expected": "MethodInvocation\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: m\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverMethodInvocation('m();')",
+   "expected": "ReceiverMethodInvocation\n  receiver: ExtensionOverride2\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n  operator: .\n  name: m\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  target: ExtensionOverride\n    name: E\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments\n        SimpleStringLiteral\n          literal: 'a'\n      rightParenthesis: )\n    element: <testLibrary>::@extension::E\n    extendedType: String\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: m\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

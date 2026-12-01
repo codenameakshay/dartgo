@@ -1,0 +1,22 @@
+{
+ "suite": "summary-elements",
+ "source": "pkg/analyzer/test/src/summary/elements/extension_type_test.dart",
+ "class": "ExtensionTypeElementTest",
+ "test": "test_constructor_primary_formalParameter_regular_requiredPositional_var_beforePrimaryConstructors",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "elements": {
+  "flags": {
+   "withCodeRanges": true
+  },
+  "calls": [],
+  "expected": "library\n  reference: <testLibrary>\n  fragments\n    #F0 <testLibraryFragment>\n      element: <testLibrary>\n      extensionTypes\n        #F1 extension type A (nameOffset:31) (firstTokenOffset:16) (offset:31)\n          element: <testLibrary>::@extensionType::A\n          fields\n            #F2 hasImplicitType isFinal isOriginDeclaringFormalParameter it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n              element: <testLibrary>::@extensionType::A::@field::it\n              inducedGetter: #F3\n          constructors\n            #F4 isComplete isOriginDeclaration isPrimary new (nameOffset:<null>) (firstTokenOffset:31) (offset:31)\n              element: <testLibrary>::@extensionType::A::@constructor::new\n              codeOffset: 31\n              codeLength: 9\n              typeName: A\n              typeNameOffset: 31\n              primaryHeaderCodeRange: 32 + 8\n              formalParameters\n                #F5 requiredPositional hasImplicitType isDeclaring isFinal isOriginDeclaration this.it (nameOffset:37) (firstTokenOffset:33) (offset:37)\n                  element: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it\n          getters\n            #F3 isComplete isOriginVariable it (nameOffset:<null>) (firstTokenOffset:<null>) (offset:31)\n              element: <testLibrary>::@extensionType::A::@getter::it\n              inducingVariable: #F2\n  extensionTypes\n    isSimplyBounded extension type A\n      reference: <testLibrary>::@extensionType::A\n      firstFragment: #F1\n      representation: <testLibrary>::@extensionType::A::@field::it\n      primaryConstructor: <testLibrary>::@extensionType::A::@constructor::new\n      typeErasure: Object?\n      fields\n        hasImplicitType isFinal isOriginDeclaringFormalParameter it\n          reference: <testLibrary>::@extensionType::A::@field::it\n          firstFragment: #F2\n          type: Object?\n          getter: <testLibrary>::@extensionType::A::@getter::it\n          declaringFormalParameter: <testLibrary>::@extensionType::A::@constructor::new::@formalParameter::it\n      constructors\n        isExtensionTypeMember isOriginDeclaration isPrimary new\n          reference: <testLibrary>::@extensionType::A::@constructor::new\n          firstFragment: #F4\n          formalParameters\n            #E0 requiredPositional hasImplicitType isDeclaring isFinal this.it\n              firstFragment: #F5\n              type: Object?\n              field: <testLibrary>::@extensionType::A::@field::it\n      getters\n        isExtensionTypeMember isOriginVariable it\n          reference: <testLibrary>::@extensionType::A::@getter::it\n          firstFragment: #F3\n          returnType: Object?\n          variable: <testLibrary>::@extensionType::A::@field::it\n"
+ }
+}

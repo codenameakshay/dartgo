@@ -16,6 +16,11 @@ type IsNonNullableTest interface {
 	Test_invalidType() any
 	Test_never() any
 	Test_null() any
+	Test_typeParameter_boundCyclic_futureOr() any
+	Test_typeParameter_boundCyclic_futureOrNested() any
+	Test_typeParameter_boundCyclic_futureOrQuestion() any
+	Test_typeParameter_boundCyclic_mutual() any
+	Test_typeParameter_boundFBoundedInterface() any
 	Test_typeParameter_boundNone() any
 	Test_typeParameter_boundQuestion() any
 	Test_typeParameter_promotedBoundNone() any
@@ -108,6 +113,49 @@ func (this *isNonNullableTestObj) Test_never() any {
 
 func (this *isNonNullableTestObj) Test_null() any {
 	this.self.IsNotNonNullable(this.self.ParseType("Null", nil))
+	return nil
+}
+
+func (this *isNonNullableTestObj) Test_typeParameter_boundCyclic_futureOr() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<X>", func(scope TypeParsingScope) any {
+		this.self.IsNotNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotNonNullable(scope.ParseType("X?").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isNonNullableTestObj) Test_typeParameter_boundCyclic_futureOrNested() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<FutureOr<X>>", func(scope TypeParsingScope) any {
+		this.self.IsNotNonNullable(scope.ParseType("X").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isNonNullableTestObj) Test_typeParameter_boundCyclic_futureOrQuestion() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<X?>", func(scope TypeParsingScope) any {
+		this.self.IsNotNonNullable(scope.ParseType("X").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isNonNullableTestObj) Test_typeParameter_boundCyclic_mutual() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<Y>, Y extends FutureOr<X>", func(scope TypeParsingScope) any {
+		this.self.IsNotNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotNonNullable(scope.ParseType("Y").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isNonNullableTestObj) Test_typeParameter_boundFBoundedInterface() any {
+	this.self.WithTypeParameterScope("X extends List<X>", func(scope TypeParsingScope) any {
+		this.self.IsNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotNonNullable(scope.ParseType("X?").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
 	return nil
 }
 
@@ -494,6 +542,10 @@ type IsStrictlyNonNullableTest interface {
 	Test_invalidType() any
 	Test_never() any
 	Test_null() any
+	Test_typeParameter_boundCyclic_futureOr() any
+	Test_typeParameter_boundCyclic_futureOrNested() any
+	Test_typeParameter_boundCyclic_mutual() any
+	Test_typeParameter_boundFBoundedInterface() any
 	Test_typeParameter_boundNone() any
 	Test_typeParameter_boundQuestion() any
 	Test_void() any
@@ -584,6 +636,41 @@ func (this *isStrictlyNonNullableTestObj) Test_never() any {
 
 func (this *isStrictlyNonNullableTestObj) Test_null() any {
 	this.self.IsNotStrictlyNonNullable(this.self.ParseType("Null", nil))
+	return nil
+}
+
+func (this *isStrictlyNonNullableTestObj) Test_typeParameter_boundCyclic_futureOr() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<X>", func(scope TypeParsingScope) any {
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("X?").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isStrictlyNonNullableTestObj) Test_typeParameter_boundCyclic_futureOrNested() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<FutureOr<X>>", func(scope TypeParsingScope) any {
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("X").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isStrictlyNonNullableTestObj) Test_typeParameter_boundCyclic_mutual() any {
+	this.self.WithTypeParameterScope("X extends FutureOr<Y>, Y extends FutureOr<X>", func(scope TypeParsingScope) any {
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("Y").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
+	return nil
+}
+
+func (this *isStrictlyNonNullableTestObj) Test_typeParameter_boundFBoundedInterface() any {
+	this.self.WithTypeParameterScope("X extends List<X>", func(scope TypeParsingScope) any {
+		this.self.IsStrictlyNonNullable(scope.ParseType("X").(TypeImpl))
+		this.self.IsNotStrictlyNonNullable(scope.ParseType("X?").(TypeImpl))
+		return nil
+	}, nil, []TypeParameterElementImpl{})
 	return nil
 }
 

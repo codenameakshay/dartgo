@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/import_prefixed_assignment_target_test.dart",
+ "class": "ImportPrefixedAssignmentTargetResolutionTest",
+ "test": "test_prefixIncrement_topLevelGetterSetter_differentTypes",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.incrementOrDecrement('++p.foo')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: ImportPrefixedAssignmentTarget\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: foo\n    read: GetterInvocationResolution\n      element: package:test/a.dart::@getter::foo\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: package:test/a.dart::@setter::foo\n      acceptedType: num\n  operation: increment\n  position: prefix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: PrefixExpression\n  operator: ++\n  operand: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  readElement: package:test/a.dart::@getter::foo\n  readType: int\n  writeElement: package:test/a.dart::@setter::foo\n  writeType: num\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+  }
+ ]
+}

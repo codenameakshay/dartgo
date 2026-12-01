@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_instanceMethod_explicitReceiver_otherExpression_tooManyTypeArguments",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 13,
+     "code": "diag.wrongNumberOfTypeArgumentsElement",
+     "message": "The method 'foo' is declared with 1 type parameters, but 2 type arguments are given."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.functionInstantiation('foo<int, String>')",
+   "expected": "FunctionInstantiation\n  operand: ReceiverPropertyExtraction\n    receiver: ParenthesizedExpression\n      leftParenthesis: (\n      expression2: UnqualifiedNameExpression\n        name: a\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::a\n          type: A\n        staticType: A\n      rightParenthesis: )\n      staticType: A\n    operator: .\n    name: foo\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::A::@method::foo\n      type: void Function<T>(T)\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  staticType: void Function(dynamic)\n  typeArgumentTypes\n    dynamic\nV1: FunctionReference\n  function: PropertyAccess\n    target: ParenthesizedExpression\n      leftParenthesis: (\n      expression: SimpleIdentifier\n        token: a\n        element: <testLibrary>::@function::f::@formalParameter::a\n        staticType: A\n      rightParenthesis: )\n      staticType: A\n    operator: .\n    propertyName: SimpleIdentifier\n      token: foo\n      element: <testLibrary>::@class::A::@method::foo\n      staticType: void Function<T>(T)\n    staticType: void Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  staticType: void Function(dynamic)\n  typeArgumentTypes\n    dynamic\n"
+  }
+ ]
+}

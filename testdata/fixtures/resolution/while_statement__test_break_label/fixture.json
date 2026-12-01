@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleLabeledStatement",
-   "expected": "LabeledStatement\n  labels\n    Label\n      name: L\n      colon: :\n      declaredFragment: <testLibraryFragment> L@13\n  statement: WhileStatement\n    whileKeyword: while\n    leftParenthesis: (\n    condition: BooleanLiteral\n      literal: true\n      staticType: bool\n    rightParenthesis: )\n    body: Block\n      leftBracket: {\n      statements\n        BreakStatement\n          breakKeyword: break\n          label: LabelReference\n            name: L\n            element: L@13\n          semicolon: ;\n      rightBracket: }\n"
+   "expected": "LabeledStatement\n  labels\n    Label\n      name: L\n      colon: :\n      declaredFragment: <testLibraryFragment> L@13\n  statement: WhileStatement\n    whileKeyword: while\n    leftParenthesis: (\n    condition2: BooleanLiteral\n      literal: true\n      staticType: bool\n    rightParenthesis: )\n    body: Block\n      leftBracket: {\n      statements\n        BreakStatement\n          breakKeyword: break\n          label: LabelReference\n            name: L\n            element: L@13\n          semicolon: ;\n      rightBracket: }\n"
   }
  ]
 }

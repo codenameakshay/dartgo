@@ -1,0 +1,23 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/doc_import_in_part_file_test.dart",
+ "class": "DocImportInPartFileTest",
+ "test": "test_enhancedParts_enabled",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/part.dart",
+   "lib/test.dart"
+  ],
+  "expected": {}
+ }
+}

@@ -1,1 +1,0 @@
-typedef Callback(int i);

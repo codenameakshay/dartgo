@@ -26,7 +26,12 @@ if [ ! -f "$oracle" ] || [ -n "$newest" ]; then
   (cd oracle && dart pub get --offline >/dev/null && dart compile exe bin/diags.dart -o "../$oracle" >/dev/null)
   rm -f out/diags-oracle/*.txt
 fi
-[ -n "${DARTGO_PREBUILT:-}" ] && [ -x out/dartgo-diags ] || go build -o out/dartgo-diags ./cmd/dartgo
+sdk_key=$(printf '%s\n%s\n' "$(cd "$DARTGO_SDK" 2>/dev/null && pwd -P || printf '%s' "$DARTGO_SDK")" "$(cat "$DARTGO_SDK/version" 2>/dev/null || true)")
+if [ "$(cat out/diags-oracle/.sdk-key 2>/dev/null || true)" != "$sdk_key" ]; then
+  rm -f out/diags-oracle/*.txt
+  printf '%s\n' "$sdk_key" > out/diags-oracle/.sdk-key
+fi
+[ -n "${DARTGO_PREBUILT:-}" ] && [ -x out/dartgo-diags ] || "${GO:-go}" build -o out/dartgo-diags ./cmd/dartgo
 lints=out/diags-lint-names.txt
 awk -F'\t' '$1 == "lint" { print $3 }' testdata/fixtures/diagnostic_codes.txt | sort -u > "$lints"
 log=out/diags-sweep.log
@@ -40,7 +45,8 @@ for dir in testdata/fixtures/diagnostics/*/; do
   n=$((n + 1))
   if [ "$max" -gt 0 ] && [ "$n" -gt "$max" ]; then break; fi
   want=out/diags-oracle/$name.txt
-  if [ ! -f "$want" ]; then
+  if [ ! -f "$want" ] || [ "$oracle" -nt "$want" ] ||
+     [ -n "$(find "$dir" testdata/fixtures/_packages -newer "$want" -print -quit 2>/dev/null)" ]; then
     tmp=$(mktemp "$want.XXXXXX")
     if ! "$oracle" dump "${dir%/}" --sdk="$DARTGO_SDK" > "$tmp"; then
       rm -f "$tmp"

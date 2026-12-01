@@ -150,7 +150,7 @@ func dummyConstructorDeclaration(full bool) *ConstructorDeclaration {
 }
 
 func dummyConstructorFieldInitializer(full bool) *ConstructorFieldInitializer {
-	return NewConstructorFieldInitializer(dummyToken(), dummyAdjacentStrings(false), dummySimpleIdentifier(false), optToken(full), optToken(full))
+	return NewConstructorFieldInitializer(dummyToken(), dummyAdjacentStrings(false), optNode(full, func() *SimpleIdentifier { return dummySimpleIdentifier(false) }), optToken(full), optToken(full))
 }
 
 func dummyConstructorName(full bool) *ConstructorName {
@@ -162,7 +162,7 @@ func dummyConstructorReference(full bool) *ConstructorReference {
 }
 
 func dummyConstructorSelector(full bool) *ConstructorSelector {
-	return NewConstructorSelector(dummySimpleIdentifier(false), dummyToken())
+	return NewConstructorSelector(optNode(full, func() *SimpleIdentifier { return dummySimpleIdentifier(false) }), dummyToken())
 }
 
 func dummyContinueStatement(full bool) *ContinueStatement {
@@ -274,7 +274,7 @@ func dummyForEachPartsWithDeclaration(full bool) *ForEachPartsWithDeclaration {
 }
 
 func dummyForEachPartsWithIdentifier(full bool) *ForEachPartsWithIdentifier {
-	return NewForEachPartsWithIdentifier(dummySimpleIdentifier(false), dummyToken(), dummyAdjacentStrings(false))
+	return NewForEachPartsWithIdentifier(optNode(full, func() *SimpleIdentifier { return dummySimpleIdentifier(false) }), dummyToken(), dummyAdjacentStrings(false))
 }
 
 func dummyForEachPartsWithPattern(full bool) *ForEachPartsWithPattern {
@@ -550,7 +550,9 @@ func dummyPrefixExpression(full bool) *PrefixExpression {
 }
 
 func dummyPrimaryConstructorBody(full bool) *PrimaryConstructorBody {
-	return NewPrimaryConstructorBody(dummyEmptyFunctionBody(false), optToken(full), optNode(full, func() *Comment { return dummyComment(false) }), list(full, func() ConstructorInitializer { return dummyAssertInitializer(false) }), list(full, func() *Annotation { return dummyAnnotation(false) }), dummyToken())
+	n := NewPrimaryConstructorBody(dummyEmptyFunctionBody(false), optToken(full), optNode(full, func() *Comment { return dummyComment(false) }), list(full, func() ConstructorInitializer { return dummyAssertInitializer(false) }), list(full, func() *Annotation { return dummyAnnotation(false) }), dummyToken())
+	n.augmentKeyword = optToken(full)
+	return n
 }
 
 func dummyPrimaryConstructorDeclaration(full bool) *PrimaryConstructorDeclaration {
@@ -909,7 +911,7 @@ var wantOrder = map[NodeKind][]string{
 	KindPostfixExpression:                   {"operand", "operator"},
 	KindPrefixedIdentifier:                  {"prefix", "period", "identifier"},
 	KindPrefixExpression:                    {"operator", "operand"},
-	KindPrimaryConstructorBody:              {"documentationComment", "metadata", "thisKeyword", "colon", "initializers", "body"},
+	KindPrimaryConstructorBody:              {"documentationComment", "metadata", "augmentKeyword", "thisKeyword", "colon", "initializers", "body"},
 	KindPrimaryConstructorDeclaration:       {"constKeyword", "typeName", "typeParameters", "constructorName", "formalParameters"},
 	KindPrimaryConstructorName:              {"period", "name"},
 	KindPropertyAccess:                      {"target", "operator", "propertyName"},

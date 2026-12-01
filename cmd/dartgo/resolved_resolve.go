@@ -15,16 +15,9 @@ func init() {
 			// ponytail: an orphan part is not linked as a library; it prints unresolved.
 			return nil
 		}
-		var docImports []model.LibraryElement
-		for _, d := range files[0].DocImports {
-			if f := d.SelectedURI().File; f != nil {
-				if l, ok := res.Libraries[f.URI.String()]; ok {
-					docImports = append(docImports, l)
-				}
-			}
-		}
 		uris := make([]resolve.UnitURIs, len(files))
 		for i, f := range files {
+			uris[i].DocImports = loadedDocImports(res, f)
 			for _, d := range f.Imports {
 				uris[i].Imports = append(uris[i].Imports, configurationURIs(d))
 			}
@@ -32,7 +25,7 @@ func init() {
 				uris[i].Exports = append(uris[i].Exports, configurationURIs(d))
 			}
 		}
-		return resolve.ResolveLibrary(lib, units, uris, docImports, lib.Internal().InheritanceManager(), link.AnalysisOptions(files[0].Options))
+		return resolve.ResolveLibrary(lib, units, uris, nil, lib.Internal().InheritanceManager(), link.AnalysisOptions(files[0].Options))
 	}
 }
 
@@ -60,3 +53,15 @@ type configSource struct{ uri, path string }
 func (s configSource) Uri() string      { return s.uri }
 func (s configSource) FullName() string { return s.path }
 func (s configSource) Hash() int        { return len(s.uri) }
+
+func loadedDocImports(res *link.Result, file *libgraph.File) []model.LibraryElement {
+	libraries := []model.LibraryElement{}
+	for _, d := range file.DocImports {
+		if f := d.SelectedURI().File; f != nil {
+			if library := res.Libraries[f.URIString()]; library != nil {
+				libraries = append(libraries, library)
+			}
+		}
+	}
+	return libraries
+}

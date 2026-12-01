@@ -60,33 +60,39 @@ type ElementDisplayStringBuilder interface {
 	_buffer() *strings.Builder
 	_withNullability() bool
 	_multiline() bool
+	_includePositionalParameterNames() bool
 	PreferTypeAlias() bool
 	is_ElementDisplayStringBuilder()
 }
 type elementDisplayStringBuilderObj struct {
-	self               ElementDisplayStringBuilder
-	f__buffer          *strings.Builder
-	f__withNullability bool
-	f__multiline       bool
-	f_preferTypeAlias  bool
+	self                               ElementDisplayStringBuilder
+	f__buffer                          *strings.Builder
+	f__withNullability                 bool
+	f__multiline                       bool
+	f__includePositionalParameterNames bool
+	f_preferTypeAlias                  bool
 }
 
 func (this *elementDisplayStringBuilderObj) is_ElementDisplayStringBuilder() {}
 func (this *elementDisplayStringBuilderObj) _buffer() *strings.Builder       { return this.f__buffer }
 func (this *elementDisplayStringBuilderObj) _withNullability() bool          { return this.f__withNullability }
 func (this *elementDisplayStringBuilderObj) _multiline() bool                { return this.f__multiline }
-func (this *elementDisplayStringBuilderObj) PreferTypeAlias() bool           { return this.f_preferTypeAlias }
-func init_ElementDisplayStringBuilder(this *elementDisplayStringBuilderObj, self ElementDisplayStringBuilder, multiline bool, preferTypeAlias bool, withNullability bool) {
+func (this *elementDisplayStringBuilderObj) _includePositionalParameterNames() bool {
+	return this.f__includePositionalParameterNames
+}
+func (this *elementDisplayStringBuilderObj) PreferTypeAlias() bool { return this.f_preferTypeAlias }
+func init_ElementDisplayStringBuilder(this *elementDisplayStringBuilderObj, self ElementDisplayStringBuilder, includePositionalParameterNames bool, multiline bool, preferTypeAlias bool, withNullability bool) {
 	this.self = self
 	this.f__buffer = &strings.Builder{}
 	this.f_preferTypeAlias = preferTypeAlias
 	this.f__withNullability = withNullability
 	this.f__multiline = multiline
+	this.f__includePositionalParameterNames = includePositionalParameterNames
 }
 
-func NewElementDisplayStringBuilder(multiline bool, preferTypeAlias bool, withNullability bool) ElementDisplayStringBuilder {
+func NewElementDisplayStringBuilder(includePositionalParameterNames bool, multiline bool, preferTypeAlias bool, withNullability bool) ElementDisplayStringBuilder {
 	o := &elementDisplayStringBuilderObj{}
-	init_ElementDisplayStringBuilder(o, o, multiline, preferTypeAlias, withNullability)
+	init_ElementDisplayStringBuilder(o, o, includePositionalParameterNames, multiline, preferTypeAlias, withNullability)
 	return o
 }
 
@@ -610,7 +616,7 @@ func (this *elementDisplayStringBuilderObj) _writeWithoutDelimiters(element Inte
 		this.self._write("required ")
 	}
 	this.self._writeType(element.Type().(TypeImpl))
-	if forElement || element.IsNamed() {
+	if forElement || element.IsNamed() || this.f__includePositionalParameterNames {
 		{
 			_s25 := element.Name()
 			_ = _s25

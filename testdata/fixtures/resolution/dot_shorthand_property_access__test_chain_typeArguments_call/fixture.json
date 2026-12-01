@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/dot_shorthand_property_access_test.dart",
+ "class": "DotShorthandPropertyAccessResolutionTest",
+ "test": "test_chain_typeArguments_call",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverMethodInvocation",
+   "expected": "ReceiverMethodInvocation\n  receiver: FunctionInstantiation\n    operand: DotShorthandNameExpression\n      period: .\n      name: identity\n      shorthandContext: ValidDotShorthandContextResolution\n        contextType: C\n        lookupType: C\n      resolution: ExecutableTearOffResolution\n        element: <testLibrary>::@class::C::@method::identity\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: C\n          element: <testLibrary>::@class::C\n          type: C\n      rightBracket: >\n    staticType: C Function(C)\n    typeArgumentTypes\n      C\n  operator: .\n  name: call\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      UnqualifiedNameExpression\n        name: value\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::value\n          type: C\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::identity::@formalParameter::value\n          substitution: {T: C}\n        staticType: C\n    rightParenthesis: )\n  resolution: FunctionCallInvocationResolution\n    invokeType: C Function(C)\n    type: C\n  staticType: C\nV1: MethodInvocation\n  target: FunctionReference\n    function: DotShorthandPropertyAccess\n      period: .\n      propertyName: SimpleIdentifier\n        token: identity\n        element: <testLibrary>::@class::C::@method::identity\n        staticType: T Function<T>(T)\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: C\n          element: <testLibrary>::@class::C\n          type: C\n      rightBracket: >\n    staticType: C Function(C)\n    typeArgumentTypes\n      C\n  operator: .\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: C Function(C)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: value\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::C::@method::identity::@formalParameter::value\n          substitution: {T: C}\n        element: <testLibrary>::@function::f::@formalParameter::value\n        staticType: C\n    rightParenthesis: )\n  staticInvokeType: C Function(C)\n  staticType: C\n"
+  }
+ ]
+}

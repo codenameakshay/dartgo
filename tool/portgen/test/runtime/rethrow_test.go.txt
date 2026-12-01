@@ -1,0 +1,9 @@
+package rt
+
+import "testing"
+
+func TestRethrowKeepsException(t *testing.T) {
+    if got := Recurse(3); got != 42 {
+        t.Fatalf("recurse = %d, want 42", got)
+    }
+}

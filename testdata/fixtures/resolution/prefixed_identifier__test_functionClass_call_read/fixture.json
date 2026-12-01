@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePrefixedIdentifier",
-   "expected": "PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Function\n  period: .\n  identifier: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: Function\n  element: <null>\n  staticType: Function\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: Function\n    staticType: Function\n  operator: .\n  name: call\n  resolution: FunctionInterfaceCallTearOffResolution\n    type: Function\n  staticType: Function\nV1: PrefixedIdentifier\n  prefix: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: Function\n  period: .\n  identifier: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: Function\n  element: <null>\n  staticType: Function\n"
   }
  ]
 }

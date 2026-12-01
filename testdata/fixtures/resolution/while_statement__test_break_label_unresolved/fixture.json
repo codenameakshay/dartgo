@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleWhileStatement",
-   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition: BooleanLiteral\n    literal: true\n    staticType: bool\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      BreakStatement\n        breakKeyword: break\n        label: LabelReference\n          name: L\n          element: <null>\n        semicolon: ;\n    rightBracket: }\n"
+   "expected": "WhileStatement\n  whileKeyword: while\n  leftParenthesis: (\n  condition2: BooleanLiteral\n    literal: true\n    staticType: bool\n  rightParenthesis: )\n  body: Block\n    leftBracket: {\n    statements\n      BreakStatement\n        breakKeyword: break\n        label: LabelReference\n          name: L\n          element: <null>\n        semicolon: ;\n    rightBracket: }\n"
   }
  ]
 }

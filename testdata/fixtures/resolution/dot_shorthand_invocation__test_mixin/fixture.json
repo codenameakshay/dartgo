@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandInvocation",
-   "expected": "DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: mixinOne\n    element: <testLibrary>::@mixin::CMixin::@method::mixinOne\n    staticType: CMixin Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  isDotShorthand: true\n  staticInvokeType: CMixin Function()\n  staticType: CMixin\n"
+   "query": "result.findNode.singleDotShorthandMethodInvocation",
+   "expected": "DotShorthandMethodInvocation\n  period: .\n  name: mixinOne\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  shorthandContext: ValidDotShorthandContextResolution\n    contextType: CMixin\n    lookupType: CMixin\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@mixin::CMixin::@method::mixinOne\n    invokeType: CMixin Function()\n    type: CMixin\n  staticType: CMixin\nV1: DotShorthandInvocation\n  period: .\n  memberName: SimpleIdentifier\n    token: mixinOne\n    element: <testLibrary>::@mixin::CMixin::@method::mixinOne\n    staticType: CMixin Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: CMixin Function()\n  staticType: CMixin\n"
   }
  ]
 }

@@ -20,8 +20,8 @@
   "expected": {
    "lib/test.dart": [
     {
-     "offset": 51,
-     "length": 5,
+     "offset": 49,
+     "length": 7,
      "code": "diag.missingRequiredArgument",
      "message": "The named parameter 'a' is required, but there's no corresponding argument."
     }

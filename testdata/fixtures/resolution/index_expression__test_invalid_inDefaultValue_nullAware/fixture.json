@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.index('[0]')",
-   "expected": "IndexExpression\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverIndexExpression('[0]')",
+   "expected": "ReceiverIndexExpression\n  receiver: UnqualifiedNameExpression\n    name: b\n    resolution: InvalidNamedReadResolution\n      recoveryElement: <null>\n    staticType: InvalidType\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  resolution: InvalidIndexReadResolution\n    recoveryElement: <null>\n  staticType: InvalidType\nV1: IndexExpression\n  target: SimpleIdentifier\n    token: b\n    element: <null>\n    staticType: InvalidType\n  question: ?\n  leftBracket: [\n  index: IntegerLiteral\n    literal: 0\n    correspondingParameter: <null>\n    staticType: int\n  rightBracket: ]\n  element: <null>\n  staticType: InvalidType\n"
   }
  ]
 }

@@ -168,6 +168,12 @@ func (this *astRewriterObj) PrefixedIdentifier(nameScope Scope, node PrefixedIde
 	}
 	var prefix ASTSimpleIdentifierImpl = node.Prefix()
 	var prefixElement Element = nameScope.Lookup(prefix.Name()).Getter()
+	if rtIs[DynamicElementImpl](prefixElement) || rtIs[NeverElementImpl](prefixElement) || rtIs[TypeParameterElementImpl](prefixElement) || (rtIs[FunctionReferenceImpl](parent) && rtIs[TypeAliasElement](prefixElement) && !rtIs[InterfaceType](prefixElement.(TypeAliasElement).AliasedType())) {
+		target := NewTypeLiteralImpl(IdentifierImplExtension_toNamedType(prefix, nil, nil))
+		property := NewPropertyAccessImpl(node.Period(), node.Identifier(), target)
+		replaceWith(node, property)
+		return property
+	}
 	if rtIs[ConstantPatternImpl](parent) && rtIs[PrefixElement](prefixElement) {
 		var element Element = prefixElement.(PrefixElement).Scope().Lookup(node.Identifier().Name()).Getter()
 		switch tsv := any(element).(type) {
@@ -205,6 +211,11 @@ func (this *astRewriterObj) PropertyAccess(nameScope Scope, node PropertyAccessI
 		return node
 	}
 	var receiver ASTExpressionImpl = rtAsNil[ASTExpressionImpl](node.Target())
+	if prefix, ok := receiver.(ASTSimpleIdentifierImpl); ok && node.PropertyName().IsSynthetic() && node.Operator() != nil && node.PropertyName().Token().Next != nil && node.PropertyName().Token().Next.Lexeme() == "this" {
+		identifier := NewPrefixedIdentifierImpl(node.PropertyName(), node.Operator(), prefix)
+		replaceWith(node, identifier)
+		return identifier
+	}
 	var receiverIdentifier IdentifierImpl
 	var typeArguments TypeArgumentListImpl
 	if rtIs[PrefixedIdentifierImpl](receiver) {
@@ -236,6 +247,12 @@ func (this *astRewriterObj) PropertyAccess(nameScope Scope, node PropertyAccessI
 		var aliasedType DartType = element.(TypeAliasElement).AliasedType()
 		if rtIs[InterfaceType](aliasedType) {
 			return this.self._toConstructorReference_propertyAccess(aliasedType.(InterfaceType).Element().(InterfaceElement), node, receiverIdentifier, typeArguments)
+		}
+		if typeArguments != nil {
+			typeName := IdentifierImplExtension_toNamedType(receiverIdentifier, nil, typeArguments)
+			constructor := NewConstructorReferenceImpl(NewConstructorNameImpl(node.PropertyName(), node.Operator(), typeName))
+			replaceWith(node, constructor)
+			return constructor
 		}
 	}
 	return node

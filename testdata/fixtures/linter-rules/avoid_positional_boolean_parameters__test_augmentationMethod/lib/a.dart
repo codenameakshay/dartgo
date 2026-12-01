@@ -1,5 +1,5 @@
 part 'test.dart';
 
 class A {
-  void f(bool b) { }
+  void f(bool p1, bool p2) { }
 }

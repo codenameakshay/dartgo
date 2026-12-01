@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singlePropertyAccess",
-   "expected": "PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: S\n    rightParenthesis: )\n    staticType: S\n  operator: .\n  propertyName: SimpleIdentifier\n    token: test\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::Test::@getter::test\n      substitution: {T: S}\n    staticType: S Function(S)\n  staticType: S Function(S)\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: x\n      resolution: VariableReadResolution\n        element: <testLibrary>::@function::f::@formalParameter::x\n        type: S\n      staticType: S\n    rightParenthesis: )\n    staticType: S\n  operator: .\n  name: test\n  resolution: GetterInvocationResolution\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::Test::@getter::test\n      substitution: {T: S}\n    invokeType: S Function(S) Function()\n    type: S Function(S)\n  staticType: S Function(S)\nV1: PropertyAccess\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: x\n      element: <testLibrary>::@function::f::@formalParameter::x\n      staticType: S\n    rightParenthesis: )\n    staticType: S\n  operator: .\n  propertyName: SimpleIdentifier\n    token: test\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::Test::@getter::test\n      substitution: {T: S}\n    staticType: S Function(S)\n  staticType: S Function(S)\n"
   }
  ]
 }

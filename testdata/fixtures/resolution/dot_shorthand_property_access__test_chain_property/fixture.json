@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleDotShorthandPropertyAccess",
-   "expected": "DotShorthandPropertyAccess\n  period: .\n  propertyName: SimpleIdentifier\n    token: member\n    element: <testLibrary>::@class::C::@getter::member\n    staticType: C\n  isDotShorthand: false\n  staticType: C\n"
+   "query": "result.findNode.singleReceiverPropertyExtraction",
+   "expected": "ReceiverPropertyExtraction\n  receiver: DotShorthandNameExpression\n    period: .\n    name: member\n    shorthandContext: ValidDotShorthandContextResolution\n      contextType: C\n      lookupType: C\n    resolution: GetterInvocationResolution\n      element: <testLibrary>::@class::C::@getter::member\n      invokeType: C Function()\n      type: C\n    staticType: C\n  operator: .\n  name: property\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@class::C::@getter::property\n    invokeType: C Function()\n    type: C\n  staticType: C\nV1: PropertyAccess\n  target: DotShorthandPropertyAccess\n    period: .\n    propertyName: SimpleIdentifier\n      token: member\n      element: <testLibrary>::@class::C::@getter::member\n      staticType: C\n    staticType: C\n  operator: .\n  propertyName: SimpleIdentifier\n    token: property\n    element: <testLibrary>::@class::C::@getter::property\n    staticType: C\n  staticType: C\n"
   }
  ]
 }

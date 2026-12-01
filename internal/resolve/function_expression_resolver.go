@@ -177,6 +177,9 @@ func (this *functionExpressionResolverObj) _resolve2(node FunctionExpressionImpl
 			return DynamicTypeImpl_instance
 		}())
 	}
+	if rtIs[LocalFunctionElement](functionElement) && len(functionElement.TypeParameters()) == 0 {
+		node.Body().Accept(&localFunctionReadTypeUpdater{element: functionElement})
+	}
 	recordStaticType(node, functionElement.Type(), this.f__resolver)
 }
 
@@ -186,5 +189,16 @@ func FunctionExpressionResolver__shouldUpdateReturnType(node FunctionExpression)
 		return rtIs[FunctionDeclarationStatement](parent.(FunctionDeclaration).Parent()) && parent.(FunctionDeclaration).ReturnType() == nil
 	} else {
 		return true
+	}
+}
+
+// A recursive call keeps its original invoke type, but its name is a read of
+// the local function whose return type has now been inferred.
+type localFunctionReadTypeUpdater struct{ element ExecutableElementImpl }
+
+func (v *localFunctionReadTypeUpdater) VisitNode(node ASTAstNode) { node.VisitChildren(v) }
+func (v *localFunctionReadTypeUpdater) VisitSimpleIdentifier(node ASTSimpleIdentifierImpl) {
+	if node.Element() == v.element {
+		setPseudoExpressionStaticType(node, v.element.Type())
 	}
 }

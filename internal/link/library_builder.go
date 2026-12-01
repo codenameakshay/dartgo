@@ -135,6 +135,7 @@ type libraryBuilderObj struct {
 	f_reference             LibraryReference
 	f_element               LibraryElementImpl
 	f_units                 []LinkingUnit
+	f_includedFiles         map[*libgraph.File]struct{}
 	f_implicitEnumNodes     map[EnumFragmentImpl]ImplicitEnumNodes
 	f__topFragments         map[LibraryFragmentImpl][]FragmentImpl
 	f__parentChildFragments map[FragmentImpl][]FragmentImpl
@@ -179,6 +180,7 @@ func NewLibraryBuilder_(element LibraryElementImpl, file *libgraph.File, linker 
 		f_linker:                linker,
 		f_reference:             reference,
 		f_units:                 units,
+		f_includedFiles:         map[*libgraph.File]struct{}{file: {}},
 		f_uri:                   uri,
 		f_references:            NewLibraryReferenceBuilder(reference),
 	}
@@ -273,7 +275,7 @@ func (this *libraryBuilderObj) BuildEnumChildren() {
 			}
 			return typeProvider.ObjectType().(InterfaceTypeImpl)
 		}())
-		var valuesType InterfaceTypeImpl = typeProvider.ListType(this.f_element.TypeSystem().(TypeSystemImpl).InstantiateInterfaceToBounds(EnumElementImplExtension_asElement2(enum_.Fragment()), typeProvider.ObjectType().(InterfaceTypeImpl).NullabilitySuffix()).(InterfaceTypeImpl)).(InterfaceTypeImpl)
+		var valuesType InterfaceTypeImpl = typeProvider.ListType(this.f_element.TypeSystem().(TypeSystemImpl).InstantiateInterfaceToBounds(enum_.Fragment().Element().(EnumElementImpl), typeProvider.ObjectType().(InterfaceTypeImpl).NullabilitySuffix()).(InterfaceTypeImpl)).(InterfaceTypeImpl)
 		enum_.ValuesTypeNode().SetType(valuesType)
 		enum_.ValuesFragment().Element().(FieldElementImpl).SetType(valuesType)
 	}
@@ -588,7 +590,10 @@ func (this *libraryBuilderObj) buildPartInclude(containerUnit LibraryFragmentImp
 	var directiveUri DirectiveUri
 	switch u.Kind {
 	case libgraph.WithFile:
-		if part := libgraph.IncludedPart(container, state); part != nil {
+		part := libgraph.IncludedPart(container, state)
+		_, included := this.f_includedFiles[part]
+		if part != nil && !included {
+			this.f_includedFiles[part] = struct{}{}
 			partUnitNode := this.f_linker.f_parse(part)
 			libraryFragment := NewLibraryFragmentImpl(this.f_element, NewLineInfo(partUnitNode.LineInfo().LineStarts), sourceOf(part))
 			partUnitNode.SetDeclaredFragment(libraryFragment)
@@ -644,7 +649,7 @@ func LibraryBuilder_build(libraryFile *libgraph.File, linker *linkerObj) {
 			break
 		}
 	}
-	libraryElement := NewLibraryElementImpl(elementFactory.AnalysisContext(), elementFactory.AnalysisSession(), name, nameOffset, nameLength, featureSet{libraryUnitNode.FeatureSet()})
+	libraryElement := NewLibraryElementImpl(elementFactory.AnalysisContext(), elementFactory.AnalysisSession(), name, nameOffset, nameLength, NewFeatureSetFromSyntax(libraryUnitNode.FeatureSet()))
 	if !libraryFile.Exists {
 		libraryElement.SetIsSynthetic(true)
 	}

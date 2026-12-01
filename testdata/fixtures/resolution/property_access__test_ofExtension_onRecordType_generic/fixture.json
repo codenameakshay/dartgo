@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('foo;')",
-   "expected": "PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::BiRecordExtension::@getter::foo\n      substitution: {T: int, U: String}\n    staticType: Map<int, String>\n  staticType: Map<int, String>\n"
+   "query": "result.findNode.receiverPropertyExtraction('foo;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: UnqualifiedNameExpression\n    name: r\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::r\n      type: (int, String)\n    staticType: (int, String)\n  operator: .\n  name: foo\n  resolution: GetterInvocationResolution\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::BiRecordExtension::@getter::foo\n      substitution: {T: int, U: String}\n    invokeType: Map<int, String> Function()\n    type: Map<int, String>\n  staticType: Map<int, String>\nV1: PropertyAccess\n  target: SimpleIdentifier\n    token: r\n    element: <testLibrary>::@function::f::@formalParameter::r\n    staticType: (int, String)\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: SubstitutedGetterElementImpl\n      baseElement: <testLibrary>::@extension::BiRecordExtension::@getter::foo\n      substitution: {T: int, U: String}\n    staticType: Map<int, String>\n  staticType: Map<int, String>\n"
   }
  ]
 }

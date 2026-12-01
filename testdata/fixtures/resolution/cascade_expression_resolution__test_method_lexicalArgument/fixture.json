@@ -1,0 +1,22 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/cascade_expression_resolution_test.dart",
+ "class": "CascadeExpressionResolutionTest",
+ "test": "test_method_lexicalArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.cascadeMethodInvocation('m(m)')",
+   "expected": "CascadeMethodInvocation\n  name: m\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      UnqualifiedNameExpression\n        name: m\n        resolution: VariableReadResolution\n          element: <testLibrary>::@function::f::@formalParameter::m\n          type: String\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::m::@formalParameter::value\n          substitution: {T: String}\n        staticType: String\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@class::A::@method::m\n    invokeType: String Function(String)\n    type: String\n  staticType: String\n  typeArgumentTypes\n    String\nV1: MethodInvocation\n  operator: ..\n  methodName: SimpleIdentifier\n    token: m\n    element: <testLibrary>::@class::A::@method::m\n    staticType: String Function(String)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: m\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: <testLibrary>::@class::A::@method::m::@formalParameter::value\n          substitution: {T: String}\n        element: <testLibrary>::@function::f::@formalParameter::m\n        staticType: String\n    rightParenthesis: )\n  staticInvokeType: String Function(String)\n  staticType: String\n  typeArgumentTypes\n    String\n"
+  }
+ ]
+}

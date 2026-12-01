@@ -23,7 +23,6 @@ Expression	package:analyzer/src/dart/ast/ast.dart
 ExpressionImpl	package:analyzer/src/dart/ast/ast.dart
 Feature	package:analyzer/dart/analysis/features.dart
 FeatureSet	package:analyzer/dart/analysis/features.dart
-Identifier	package:analyzer/src/dart/ast/ast.dart
 InstanceElementRequirementState	package:analyzer/src/fine/requirements.dart
 InstrumentationService	package:analyzer/instrumentation/service.dart
 JoinedPatternVariableInconsistency	package:_fe_analyzer_shared/src/type_inference/type_analyzer.dart
@@ -40,13 +39,13 @@ PrefixScopeRequirementState	package:analyzer/src/fine/requirements.dart
 RecordingExportNamespace	package:analyzer/src/dart/resolver/scope.dart
 RequirementsManifest	package:analyzer/src/fine/requirements.dart
 SharedInferenceLogWriter	package:_fe_analyzer_shared/src/type_inference/shared_inference_log.dart
-SimpleIdentifier	package:analyzer/src/dart/ast/ast.dart
 Source	package:_fe_analyzer_shared/src/base/source.dart
 SourceFactory	package:analyzer/src/generated/source.dart
 SyntacticEntity	package:_fe_analyzer_shared/src/base/syntactic_entity.dart
 TargetKind	package:meta/meta_meta.dart
 TestAnalysisContext	portsrc:analyzer/test/generated/test_analysis_context.dart
 TestAnalysisOptions	portsrc:analyzer/test/generated/test_analysis_context.dart
+Token	package:_fe_analyzer_shared/src/scanner/token.dart
 TokenType	package:_fe_analyzer_shared/src/scanner/token.dart
 TopLevelInferenceError	package:analyzer/src/error/inference_error.dart
 TypeAnalyzerOperations	package:_fe_analyzer_shared/src/type_inference/type_analyzer_operations.dart
@@ -56,8 +55,10 @@ TypeConstraintGenerator	package:_fe_analyzer_shared/src/type_inference/type_anal
 TypeMatcher	package:test/test.dart
 TypeSystemOperations	package:analyzer/src/dart/resolver/flow_analysis_visitor.dart
 UriCache	package:analyzer/src/utilities/uri_cache.dart
+V1Projection	package:analyzer/src/dart/ast/ast.dart
 Version	package:pub_semver/src/version.dart
 ext:LiterateDiagnosticReporter_report	package:analyzer/src/error/listener.dart
+ext:StringExtension_isPrivateName	package:analyzer/src/utilities/extensions/string.dart
 fn:Anything	package:test/test.dart
 fn:ComputeConstants	package:analyzer/src/dart/constant/compute.dart
 fn:ConsiderCanonicalizeString	package:_fe_analyzer_shared/src/scanner/string_canonicalizer.dart

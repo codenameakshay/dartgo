@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        type: NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n        name: a\n        declaredFragment: isPublic a@47\n          element: isPublic\n            type: String\n        matchedValueType: dynamic\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<dynamic, dynamic>\n"
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key2: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        type: NamedType\n          name: String\n          element: dart:core::@class::String\n          type: String\n        name: a\n        declaredFragment: isPublic a@47\n          element: isPublic\n            type: String\n        matchedValueType: dynamic\n  rightBracket: }\n  matchedValueType: dynamic\n  requiredType: Map<dynamic, dynamic>\n"
   }
  ]
 }

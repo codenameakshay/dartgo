@@ -310,16 +310,16 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkConflictingConstructorAn
 					default:
 						return ConflictingConstructorAndStaticSetter
 					}
-				}().WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
+				}().WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(constructor.Element().(ConstructorElementImpl), this.f__currentUnit.Source())))
 			case rtIs[_ScopeEntryElement](_s288) && rtIs[MethodElementImpl](_s288.(_ScopeEntryElement).Element()):
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingConstructorAndStaticMethod.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingConstructorAndStaticMethod.WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(constructor.Element().(ConstructorElementImpl), this.f__currentUnit.Source())))
 			case rtIs[_ScopeEntryGetterSetterPair](_s288):
 				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, (func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 					if state.(_ScopeEntryGetterSetterPair).Getter().IsOriginVariable() {
 						return ConflictingConstructorAndStaticField
 					}
 					return ConflictingConstructorAndStaticGetter
-				}()).WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(ConstructorElementImplExtension_asElement2(constructor), this.f__currentUnit.Source())))
+				}()).WithArguments()(name).AtSourceRange(Element2Extension_diagnosticRange(constructor.Element().(ConstructorElementImpl), this.f__currentUnit.Source())))
 			case rtIs[_ScopeEntryElement](_s288):
 				var element ElementImpl = _s288.(_ScopeEntryElement).Element()
 				panic("Unexpected type in duplicate map: " + rtStr(rtTypeOf(element)))
@@ -409,7 +409,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnum(node EnumDeclaratio
 		var baseName string = accessor.DisplayName()
 		var inherited InternalExecutableElement = this.self._getInheritedMember(fragment.Element().(EnumElementImpl), baseName)
 		if rtIs[InternalMethodElement](inherited) {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingFieldAndMethod.WithArguments()(firstFragment.DisplayName(), (*inherited.(InternalMethodElement).EnclosingElement().Name()), baseName).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingFieldAndMethod.WithArguments()(firstFragment.DisplayName(), (*inherited.(InternalMethodElement).EnclosingElement().Name()), baseName).AtSourceRange(Element2Extension_diagnosticRange(accessor.Element().(PropertyAccessorElementImpl), this.f__currentUnit.Source())))
 		}
 	}
 	for _, method := range rtConvSlice[MethodFragmentImpl, MethodFragment](fragment.Methods()) {
@@ -422,7 +422,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnum(node EnumDeclaratio
 		var baseName string = method.DisplayName()
 		var inherited InternalExecutableElement = this.self._getInheritedMember(fragment.Element().(EnumElementImpl), baseName)
 		if rtIs[InternalPropertyAccessorElement](inherited) {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingMethodAndField.WithArguments()(firstFragment.DisplayName(), (*inherited.(InternalPropertyAccessorElement).EnclosingElement().Name()), baseName).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingMethodAndField.WithArguments()(firstFragment.DisplayName(), (*inherited.(InternalPropertyAccessorElement).EnclosingElement().Name()), baseName).AtSourceRange(Element2Extension_diagnosticRange(method.Element().(MethodElementImpl), this.f__currentUnit.Source())))
 		}
 	}
 }
@@ -442,7 +442,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnumStatic(node EnumDecl
 		if accessor.IsStatic() {
 			var instance InternalExecutableElement = this.self._getInterfaceMember(fragment.Element().(EnumElementImpl), baseName)
 			if instance != nil && !instance.BaseElement().(ExecutableElementImpl).IsAugmentationWithoutAugmentedDeclaration() && baseName != "values" {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingStaticAndInstance.WithArguments()((*declarationName), (*declarationName), baseName).AtSourceRange(Element2Extension_diagnosticRange(PropertyAccessorElementImplExtension_asElement2(accessor), this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingStaticAndInstance.WithArguments()((*declarationName), (*declarationName), baseName).AtSourceRange(Element2Extension_diagnosticRange(accessor.Element().(PropertyAccessorElementImpl), this.f__currentUnit.Source())))
 			}
 		}
 	}
@@ -454,7 +454,7 @@ func (this *memberDuplicateDefinitionVerifierObj) _checkEnumStatic(node EnumDecl
 		if method.IsStatic() {
 			var instance InternalExecutableElement = this.self._getInterfaceMember(fragment.Element().(EnumElementImpl), baseName)
 			if instance != nil && !instance.BaseElement().(ExecutableElementImpl).IsAugmentationWithoutAugmentedDeclaration() {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingStaticAndInstance.WithArguments()((*declarationName), (*declarationName), baseName).AtSourceRange(Element2Extension_diagnosticRange(MethodElementImplExtension_asElement2(method), this.f__currentUnit.Source())))
+				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ConflictingStaticAndInstance.WithArguments()((*declarationName), (*declarationName), baseName).AtSourceRange(Element2Extension_diagnosticRange(method.Element().(MethodElementImpl), this.f__currentUnit.Source())))
 			}
 		}
 	}

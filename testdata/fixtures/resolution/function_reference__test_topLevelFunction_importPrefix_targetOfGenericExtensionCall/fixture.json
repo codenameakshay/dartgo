@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/function_reference_test.dart",
+ "class": "FunctionReferenceResolutionTest",
+ "test": "test_topLevelFunction_importPrefix_targetOfGenericExtensionCall",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclaration.initializer2!",
+   "expected": "ReceiverMethodInvocation\n  receiver: FunctionInstantiation\n    operand: ImportPrefixedNameExpression\n      importPrefix: ImportPrefixReference\n        name: p\n        period: .\n        element: <testLibraryFragment>::@prefix::p\n      name: identity\n      resolution: ExecutableTearOffResolution\n        element: package:test/a.dart::@function::identity\n        type: T Function<T>(T)\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  operator: .\n  name: transform\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      SimpleStringLiteral\n        literal: 's'\n    rightParenthesis: )\n  resolution: ExecutableInvocationResolution\n    element: <testLibrary>::@extension::E::@method::transform\n    invokeType: String Function(String)\n    type: String\n  staticType: String\n  typeArgumentTypes\n    String\nV1: MethodInvocation\n  target: FunctionReference\n    function: PrefixedIdentifier\n      prefix: SimpleIdentifier\n        token: p\n        element: <testLibraryFragment>::@prefix::p\n        staticType: null\n      period: .\n      identifier: SimpleIdentifier\n        token: identity\n        element: package:test/a.dart::@function::identity\n        staticType: T Function<T>(T)\n      element: package:test/a.dart::@function::identity\n      staticType: T Function<T>(T)\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    staticType: int Function(int)\n    typeArgumentTypes\n      int\n  operator: .\n  methodName: SimpleIdentifier\n    token: transform\n    element: <testLibrary>::@extension::E::@method::transform\n    staticType: T Function<T>(T)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: String\n        element: dart:core::@class::String\n        type: String\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleStringLiteral\n        literal: 's'\n    rightParenthesis: )\n  staticInvokeType: String Function(String)\n  staticType: String\n  typeArgumentTypes\n    String\n"
+  }
+ ]
+}

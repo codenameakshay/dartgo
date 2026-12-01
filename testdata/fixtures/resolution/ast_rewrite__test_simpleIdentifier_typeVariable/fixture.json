@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.implicitCallReference('x;')",
-   "expected": "ImplicitCallReference\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: X\n  element: <testLibrary>::@class::A::@method::call\n  staticType: void Function()\n"
+   "query": "result.findNode.implicitCallTearOff('x;')",
+   "expected": "ImplicitCallTearOff\n  operand: UnqualifiedNameExpression\n    name: x\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::x\n      type: X\n    staticType: X\n  element: <testLibrary>::@class::A::@method::call\n  staticType: void Function()\nV1: ImplicitCallReference\n  expression: SimpleIdentifier\n    token: x\n    element: <testLibrary>::@function::f::@formalParameter::x\n    staticType: X\n  element: <testLibrary>::@class::A::@method::call\n  staticType: void Function()\n"
   }
  ]
 }

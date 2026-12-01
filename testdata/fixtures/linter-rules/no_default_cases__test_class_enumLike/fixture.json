@@ -1,0 +1,30 @@
+{
+ "suite": "linter-rules",
+ "source": "pkg/linter/test/rules/no_default_cases_test.dart",
+ "class": "NoDefaultCasesTest",
+ "test": "test_class_enumLike",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "rule:no_default_cases",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 210,
+     "length": 32,
+     "code": "lint.no_default_cases"
+    }
+   ]
+  }
+ }
+}

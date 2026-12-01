@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('foo<int>;')",
-   "expected": "FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function<T, U>(T, U)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(dynamic, dynamic)\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
+   "query": "result.findNode.functionInstantiation('foo<int>;')",
+   "expected": "FunctionInstantiation\n  operand: UnqualifiedNameExpression\n    name: foo\n    resolution: ExecutableTearOffResolution\n      element: <testLibrary>::@class::A::@method::foo\n      type: void Function<T, U>(T, U)\n    staticType: void Function<T, U>(T, U)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(dynamic, dynamic)\n  typeArgumentTypes\n    dynamic\n    dynamic\nV1: FunctionReference\n  function: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function<T, U>(T, U)\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  staticType: void Function(dynamic, dynamic)\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
   }
  ]
 }

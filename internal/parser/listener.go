@@ -28,6 +28,7 @@ type Listener interface {
 	HandleInvalidTopLevelBlock(token *scanner.Token)
 	BeginCascade(token *scanner.Token)
 	EndCascade()
+	HandleCascadeExpressionEnd(sectionCount int)
 	BeginCaseExpression(caseKeyword *scanner.Token)
 	EndCaseExpression(caseKeyword *scanner.Token, when *scanner.Token, colon *scanner.Token)
 	BeginClassOrMixinOrExtensionBody(kind DeclarationKind, token *scanner.Token)
@@ -57,8 +58,8 @@ type Listener interface {
 	BeginPrimaryConstructor(beginToken *scanner.Token)
 	EndPrimaryConstructor(kind DeclarationKind, beginToken *scanner.Token, endToken *scanner.Token, constKeyword *scanner.Token, hasConstructorName bool)
 	HandleNoPrimaryConstructor(kind DeclarationKind, token *scanner.Token, constKeyword *scanner.Token)
-	BeginPrimaryConstructorBody(token *scanner.Token)
-	EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token)
+	BeginPrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token)
+	EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token)
 	BeginCombinators(token *scanner.Token)
 	EndCombinators(count int)
 	BeginCompilationUnit(token *scanner.Token)
@@ -208,6 +209,8 @@ type Listener interface {
 	HandleExpressionFunctionBody(arrowToken *scanner.Token, endToken *scanner.Token)
 	EndReturnStatement(hasExpression bool, beginToken *scanner.Token, endToken *scanner.Token)
 	HandleSend(beginToken *scanner.Token, endToken *scanner.Token)
+	HandleSendWithoutArguments(beginToken *scanner.Token, endToken *scanner.Token, nextToken *scanner.Token)
+	HandleInvocationWithoutTypeArguments(beginToken *scanner.Token, endToken *scanner.Token)
 	BeginShow(showKeyword *scanner.Token)
 	EndShow(showKeyword *scanner.Token)
 	BeginSwitchStatement(token *scanner.Token)
@@ -442,6 +445,9 @@ func (this *NopListener) EndCascade() {
 	this.LogEvent("Cascade")
 }
 
+func (this *NopListener) HandleCascadeExpressionEnd(sectionCount int) {
+}
+
 func (this *NopListener) BeginCaseExpression(caseKeyword *scanner.Token) {
 }
 
@@ -548,10 +554,10 @@ func (this *NopListener) EndPrimaryConstructor(kind DeclarationKind, beginToken 
 func (this *NopListener) HandleNoPrimaryConstructor(kind DeclarationKind, token *scanner.Token, constKeyword *scanner.Token) {
 }
 
-func (this *NopListener) BeginPrimaryConstructorBody(token *scanner.Token) {
+func (this *NopListener) BeginPrimaryConstructorBody(token *scanner.Token, augmentToken *scanner.Token) {
 }
 
-func (this *NopListener) EndPrimaryConstructorBody(beginToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
+func (this *NopListener) EndPrimaryConstructorBody(beginToken *scanner.Token, thisToken *scanner.Token, beginInitializers *scanner.Token, endToken *scanner.Token) {
 	this.LogEvent("endPrimaryConstructorBody")
 }
 
@@ -1091,6 +1097,14 @@ func (this *NopListener) EndReturnStatement(hasExpression bool, beginToken *scan
 
 func (this *NopListener) HandleSend(beginToken *scanner.Token, endToken *scanner.Token) {
 	this.LogEvent("Send")
+}
+
+func (this *NopListener) HandleSendWithoutArguments(beginToken *scanner.Token, endToken *scanner.Token, nextToken *scanner.Token) {
+	this.LogEvent("SendWithoutArguments")
+}
+
+func (this *NopListener) HandleInvocationWithoutTypeArguments(beginToken *scanner.Token, endToken *scanner.Token) {
+	this.LogEvent("InvocationWithoutTypeArguments")
 }
 
 func (this *NopListener) BeginShow(showKeyword *scanner.Token) {

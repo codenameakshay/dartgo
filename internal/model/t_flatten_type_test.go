@@ -129,7 +129,7 @@ func (this *flattenTypeTestObj) Test_unknownInferredType() any {
 
 func (this *flattenTypeTestObj) _check(T TypeImpl, expected string) {
 	var result TypeImpl = this.f_typeSystem.Flatten(T).(TypeImpl)
-	Expect(result.GetDisplayString(false, true), expected, nil)
+	Expect(result.GetDisplayString(false, false, true), expected, nil)
 }
 
 type FutureTypeTest interface {
@@ -231,7 +231,7 @@ func (this *futureTypeTestObj) _check(T TypeImpl, expected *string) {
 	if result == nil {
 		Expect(expected, IsNull, nil)
 	} else {
-		Expect(result.GetDisplayString(false, true), expected, nil)
+		Expect(result.GetDisplayString(false, false, true), expected, nil)
 	}
 }
 
@@ -281,5 +281,5 @@ func (this *unionFreeTypeTestObj) Test_unknownInferredType() any {
 
 func (this *unionFreeTypeTestObj) _check(T TypeImpl, expected string) {
 	var result TypeImpl = this.f_typeSystem.UnionFreeType(T)
-	Expect(result.GetDisplayString(false, true), expected, nil)
+	Expect(result.GetDisplayString(false, false, true), expected, nil)
 }

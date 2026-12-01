@@ -1,0 +1,37 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/constructor_body_test.dart",
+ "class": "ConstructorBodyTest",
+ "test": "test_extensionType_secondaryConstructor_constFactory_emptyBody_beforeAugmentations",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 78,
+     "length": 5,
+     "code": "diag.constFactory",
+     "message": "Only redirecting factory constructors can be declared to be 'const'."
+    },
+    {
+     "offset": 101,
+     "length": 1,
+     "code": "diag.missingFunctionBody",
+     "message": "A function body must be provided."
+    }
+   ]
+  }
+ }
+}

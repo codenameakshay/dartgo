@@ -1,0 +1,81 @@
+{
+ "suite": "diagnostics",
+ "source": "pkg/analyzer/test/src/diagnostics/referenced_before_declaration_test.dart",
+ "class": "ReferencedBeforeDeclarationTest",
+ "test": "test_inInitializer_incrementOrDecrement",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 23,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'a' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 17,
+       "length": 1,
+       "message": "The declaration of 'a' is here."
+      }
+     ]
+    },
+    {
+     "offset": 38,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'b' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 32,
+       "length": 1,
+       "message": "The declaration of 'b' is here."
+      }
+     ]
+    },
+    {
+     "offset": 51,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'c' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 47,
+       "length": 1,
+       "message": "The declaration of 'c' is here."
+      }
+     ]
+    },
+    {
+     "offset": 66,
+     "length": 1,
+     "code": "diag.referencedBeforeDeclaration",
+     "message": "Local variable 'd' can't be referenced before it is declared.",
+     "contexts": [
+      {
+       "file": "lib/test.dart",
+       "offset": 62,
+       "length": 1,
+       "message": "The declaration of 'd' is here."
+      }
+     ]
+    }
+   ]
+  }
+ }
+}

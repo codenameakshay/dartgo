@@ -10,7 +10,7 @@ import (
 type AstResolver interface {
 	ResolveAnnotation(node ASTAnnotationImpl)
 	ResolveConstructorDeclaration(node ConstructorDeclarationImpl)
-	ResolveExpression(getNode func() ASTExpressionImpl, contextType TypeImpl, inScopePrimaryConstructorParameters []FormalParameterElementImpl)
+	ResolveExpression(getNode func() ASTExpressionImpl, contextType TypeImpl, inScopePrimaryConstructorParameters []FormalParameterElementImpl, isThisAccessible ...bool)
 	ResolvePrimaryConstructor(node PrimaryConstructorDeclarationImpl, body PrimaryConstructorBodyImpl)
 	_prepareEnclosingDeclarations()
 	_linker() Linker
@@ -117,14 +117,22 @@ func (this *astResolverObj) ResolveConstructorDeclaration(node ConstructorDeclar
 	this.f__flowAnalysis.BodyOrInitializer_exit()
 }
 
-func (this *astResolverObj) ResolveExpression(getNode func() ASTExpressionImpl, contextType TypeImpl, inScopePrimaryConstructorParameters []FormalParameterElementImpl) {
+func (this *astResolverObj) ResolveExpression(getNode func() ASTExpressionImpl, contextType TypeImpl, inScopePrimaryConstructorParameters []FormalParameterElementImpl, isThisAccessible ...bool) {
 	var node ASTExpressionImpl = getNode()
 	NewElementBindingVisitor_forPartialResolution(this.f__libraryFragment).BindSubtree(this.f__libraryFragment, node)
 	node.Accept(this.f__resolutionVisitor)
 	node = getNode()
 	this.self._prepareEnclosingDeclarations()
 	this.f__flowAnalysis.BodyOrInitializer_enter(rtAsNil[ASTAstNodeImpl](node.Parent()), inScopePrimaryConstructorParameters, nil)
-	this.f__resolverVisitor.AnalyzeExpression(node, NewSharedTypeSchemaView(contextType), false, false, false)
+	// Summary inference has no active body. Its accessibility comes from the
+	// initializer declaration, not from walking the expression's ancestors.
+	accessible := summaryInitializerThisAccessible(node)
+	if len(isThisAccessible) != 0 {
+		accessible = isThisAccessible[0]
+	}
+	this.f__resolverVisitor.WithThisAccessibility(accessible, func() {
+		this.f__resolverVisitor.AnalyzeExpression(node, NewSharedTypeSchemaView(contextType), false, false, false)
+	})
 	this.f__resolverVisitor.PopRewrite()
 	this.f__resolverVisitor.CheckIdle()
 	this.f__flowAnalysis.BodyOrInitializer_exit()
@@ -152,4 +160,13 @@ func (this *astResolverObj) ResolvePrimaryConstructor(node PrimaryConstructorDec
 func (this *astResolverObj) _prepareEnclosingDeclarations() {
 	this.f__resolutionVisitor.PrepareEnclosingDeclarations(this.f_enclosingClassElement)
 	this.f__resolverVisitor.PrepareEnclosingDeclarations(this.f_enclosingClassElement, this.f_enclosingExecutableElement)
+}
+
+func summaryInitializerThisAccessible(node ASTExpressionImpl) bool {
+	if declaration, ok := node.Parent().(VariableDeclarationImpl); ok && declaration.DeclaredFragment() != nil {
+		if field, ok := declaration.DeclaredFragment().Element().(FieldElement); ok {
+			return !field.IsStatic() && field.IsLate() && !field.IsConst()
+		}
+	}
+	return false
 }

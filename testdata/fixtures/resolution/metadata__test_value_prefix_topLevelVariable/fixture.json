@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleAnnotation",
-   "expected": "Annotation\n  atSign: @\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/a.dart::@getter::foo\n      staticType: null\n    element: package:test/a.dart::@getter::foo\n    staticType: null\n  element: package:test/a.dart::@getter::foo\n"
+   "expected": "Annotation\n  atSign: @\n  expression: ImportPrefixedNameExpression\n    importPrefix: ImportPrefixReference\n      name: prefix\n      period: .\n      element: <testLibraryFragment>::@prefix::prefix\n    name: foo\n    resolution: GetterInvocationResolution\n      element: package:test/a.dart::@getter::foo\n      invokeType: int Function()\n      type: int\n    staticType: int\n  name: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: prefix\n      element: <testLibraryFragment>::@prefix::prefix\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: foo\n      element: package:test/a.dart::@getter::foo\n      staticType: null\n    element: package:test/a.dart::@getter::foo\n    staticType: null\n  element: package:test/a.dart::@getter::foo\n"
   }
  ]
 }

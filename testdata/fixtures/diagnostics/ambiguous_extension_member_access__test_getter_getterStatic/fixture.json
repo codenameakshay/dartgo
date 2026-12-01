@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.propertyAccess('0.a')",
-   "expected": "PropertyAccess\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E1::@getter::a\n    staticType: void\n  staticType: void\n"
+   "query": "result.findNode.receiverPropertyExtraction('0.a')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  name: a\n  resolution: GetterInvocationResolution\n    element: <testLibrary>::@extension::E1::@getter::a\n    invokeType: void Function()\n    type: void\n  staticType: void\nV1: PropertyAccess\n  target: IntegerLiteral\n    literal: 0\n    staticType: int\n  operator: .\n  propertyName: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@extension::E1::@getter::a\n    staticType: void\n  staticType: void\n"
   }
  ]
 }

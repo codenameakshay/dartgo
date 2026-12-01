@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_switchStatement_exhaustive_return",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleSwitchStatement",
+   "expected": "SwitchStatement\n  switchKeyword: switch\n  leftParenthesis: (\n  expression2: UnqualifiedNameExpression\n    name: e\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::e\n      type: E\n    staticType: E\n  expression(v1): SimpleIdentifier\n    token: e\n    element: <testLibrary>::@function::f::@formalParameter::e\n    staticType: E\n  rightParenthesis: )\n  leftBracket: {\n  members\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: ConstantPattern\n          expression2: ReceiverPropertyExtraction\n            receiver: StaticQualifier\n              name: E\n              element: <testLibrary>::@enum::E\n            operator: .\n            name: first\n            resolution: GetterInvocationResolution\n              element: <testLibrary>::@enum::E::@getter::first\n              invokeType: E Function()\n              type: E\n            staticType: E\n          expression(v1): PrefixedIdentifier\n            prefix: SimpleIdentifier\n              token: E\n              element: <testLibrary>::@enum::E\n              staticType: null\n            period: .\n            identifier: SimpleIdentifier\n              token: first\n              element: <testLibrary>::@enum::E::@getter::first\n              staticType: E\n            element: <testLibrary>::@enum::E::@getter::first\n            staticType: E\n          matchedValueType: E\n      colon: :\n      statements\n        ReturnStatement\n          returnKeyword: return\n          expression2: IntegerLiteral\n            literal: 0\n            staticType: int\n          semicolon: ;\n          mayCompleteNormally: false\n    SwitchPatternCase\n      keyword: case\n      guardedPattern: GuardedPattern\n        pattern: ConstantPattern\n          expression2: ReceiverPropertyExtraction\n            receiver: StaticQualifier\n              name: E\n              element: <testLibrary>::@enum::E\n            operator: .\n            name: second\n            resolution: GetterInvocationResolution\n              element: <testLibrary>::@enum::E::@getter::second\n              invokeType: E Function()\n              type: E\n            staticType: E\n          expression(v1): PrefixedIdentifier\n            prefix: SimpleIdentifier\n              token: E\n              element: <testLibrary>::@enum::E\n              staticType: null\n            period: .\n            identifier: SimpleIdentifier\n              token: second\n              element: <testLibrary>::@enum::E::@getter::second\n              staticType: E\n            element: <testLibrary>::@enum::E::@getter::second\n            staticType: E\n          matchedValueType: E\n      colon: :\n      statements\n        ReturnStatement\n          returnKeyword: return\n          expression2: IntegerLiteral\n            literal: 1\n            staticType: int\n          semicolon: ;\n          mayCompleteNormally: false\n  rightBracket: }\n  mayCompleteNormally: false\n"
+  }
+ ]
+}

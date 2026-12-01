@@ -388,6 +388,9 @@ type FlowAnalysis[Node comparable, Statement comparable, Expression comparable, 
 	WhyNotPromotedImplicitThis(staticType SharedTypeView) func() map[SharedTypeView]NonPromotionReason
 	Write(node Node, variable Variable, writtenType SharedTypeView, writtenExpressionInfo ExpressionInfo) ExpressionInfo
 	_dumpState()
+	// IsReachable reports overall reachability after the latest flow operation.
+	// Statement visitors record this as mayCompleteNormally after processing
+	// the whole statement (including its flow-analysis end operation).
 	IsReachable() bool
 	Operations() FlowAnalysisOperations[Variable]
 	PromotedTypeOfThis() *SharedTypeView
@@ -485,15 +488,17 @@ func (this *flowModelObj) ConservativeJoin(helper FlowModelHelper, writtenVariab
 		if info == nil {
 			continue
 		}
+		var newInfo PromotionModel
 		if helper.IsFinal(variableKey) {
-			continue
+			newInfo = info.MarkNotUnassigned()
+		} else {
+			newInfo = info.DiscardPromotionsAndMarkNotUnassigned(func() NonPromotionReason {
+				if _t3 := getNonPromotionReason; _t3 != nil {
+					return _t3(variableKey)
+				}
+				return nil
+			}())
 		}
-		var newInfo PromotionModel = info.DiscardPromotionsAndMarkNotUnassigned(func() NonPromotionReason {
-			if _t3 := getNonPromotionReason; _t3 != nil {
-				return _t3(variableKey)
-			}
-			return nil
-		}())
 		if !(info == newInfo) {
 			result = result.UpdatePromotionInfo(helper, variableKey, newInfo)
 		}
@@ -1056,6 +1061,7 @@ func (this *promotionInfoObj) Get(helper FlowModelHelper, promotionKey int) Prom
 
 type PromotionModel interface {
 	DiscardPromotionsAndMarkNotUnassigned(nonPromotionReason NonPromotionReason) PromotionModel
+	MarkNotUnassigned() PromotionModel
 	String() string
 	Write(helper FlowModelHelper, nonPromotionReason NonPromotionReason, variableKey int, writtenType SharedTypeView, newSsaNode SsaNode, promoteToTypeOfInterest bool, unpromotedType SharedTypeView) PromotionModel
 	WriteCapture() PromotionModel
@@ -1128,6 +1134,13 @@ func NewPromotionModel_fresh(assigned bool, ssaNode SsaNode) PromotionModel {
 
 func (this *promotionModelObj) WriteCaptured() bool {
 	return this.f_ssaNode == nil
+}
+
+func (this *promotionModelObj) MarkNotUnassigned() PromotionModel {
+	if !this.self.Unassigned() {
+		return this.self
+	}
+	return NewPromotionModel(this.self.Assigned(), this.self.NonPromotionHistory(), this.self.PromotedTypes(), this.self.SsaNode(), this.self.Tested(), false)
 }
 
 func (this *promotionModelObj) DiscardPromotionsAndMarkNotUnassigned(nonPromotionReason NonPromotionReason) PromotionModel {
@@ -1325,7 +1338,7 @@ func PromotionModel_inheritTested(model PromotionModel, tested []SharedTypeView)
 
 func PromotionModel_join(helper FlowModelHelper, first PromotionModel, firstPromotionInfo PromotionInfo, second PromotionModel, secondPromotionInfo PromotionInfo, newFlowModel FlowModel, propertySsaNode _PropertySsaNode) Rec_F0_PromotionModel_F1_FlowModel {
 	var typeOperations FlowAnalysisTypeOperations = helper.TypeOperations()
-	var newPromotedTypes []SharedTypeView = PromotionModel_joinPromotedTypes(first.PromotedTypes(), second.PromotedTypes(), typeOperations)
+	var newPromotedTypes []SharedTypeView = PromotionModel_joinPromotedTypes(first.PromotedTypes(), second.PromotedTypes(), typeOperations, helper.TypeAnalyzerOptions().PromotionChainIntersectionJoinEnabled)
 	var newAssigned bool = first.Assigned() && second.Assigned()
 	var newUnassigned bool = first.Unassigned() && second.Unassigned()
 	var newWriteCaptured bool = first.WriteCaptured() || second.WriteCaptured()
@@ -1349,7 +1362,10 @@ func PromotionModel_join(helper FlowModelHelper, first PromotionModel, firstProm
 	return Rec_F0_PromotionModel_F1_FlowModel{F0: newPromotionModel, F1: newFlowModel}
 }
 
-func PromotionModel_joinPromotedTypes(chain1 []SharedTypeView, chain2 []SharedTypeView, typeOperations FlowAnalysisTypeOperations) []SharedTypeView {
+func PromotionModel_joinPromotedTypes(chain1 []SharedTypeView, chain2 []SharedTypeView, typeOperations FlowAnalysisTypeOperations, intersectionJoinEnabled ...bool) []SharedTypeView {
+	if len(intersectionJoinEnabled) != 0 && intersectionJoinEnabled[0] {
+		return promotionModelIntersectionJoin(chain1, chain2, typeOperations)
+	}
 	if len(chain1) == 0 {
 		return chain1
 	}
@@ -2407,6 +2423,7 @@ type _flowAnalysisImplObj[Node comparable, Statement comparable, Expression comp
 	f__debugDeclaredVariables               map[Variable]struct{}
 	f__superSsaNode                         SsaNode
 	f__thisSsaNodes                         []SsaNode
+	f__thisPromotionKeys                    []int
 	f__cascadeTargetStack                   []_Reference
 	f__anonymousBlockContext                _AnonymousBlockContext
 	f__enclosingFunctionExpressionInfoStack []AssignedVariablesNodeInfo
@@ -2506,6 +2523,7 @@ func init__FlowAnalysisImpl[Node comparable, Statement comparable, Expression co
 	this.f__assignedVariables = assignedVariables
 	this.f_typeAnalyzerOptions = typeAnalyzerOptions
 	this.f_promotionKeyStore = assignedVariables.PromotionKeyStore()
+	this.f__thisPromotionKeys = []int{this.f_promotionKeyStore.MakeTemporaryKey()}
 	Init_FlowModelHelper(&this.FlowModelHelperObj, self)
 	this.f__superSsaNode = NewSsaNode(nil)
 	if !this.f__assignedVariables.IsFinished() {
@@ -2534,7 +2552,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Promote
 	return rtLastOrNullPtr(func() []SharedTypeView {
 		if _t38 := func() PromotionModel {
 			if _t39 := this.f__current.PromotionInfo(); _t39 != nil {
-				return _t39.Get(this.self, this.f_promotionKeyStore.ThisPromotionKey())
+				return _t39.Get(this.self, rtLast(this.f__thisPromotionKeys))
 			}
 			return nil
 		}(); _t38 != nil {
@@ -3226,8 +3244,8 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PopProp
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PopSubpattern() {
-	var context _FlowContext = rtRemoveLast(&this.f__stack)
-	_ = context
+	var context *_subpatternContextObj = rtRemoveLast(&this.f__stack).(*_subpatternContextObj)
+	this.f__scrutineeReference = context.previousScrutinee
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PostIncDec(node Node, variable Variable, writtenType SharedTypeView) {
@@ -3380,7 +3398,8 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PushPro
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PushSubpattern(matchedType SharedTypeView) {
-	this.f__stack = append(this.f__stack, new_PatternContext(this.self._makeTemporaryReference(NewSsaNode(nil), matchedType)))
+	this.f__stack = append(this.f__stack, new_SubpatternContext(this.self._makeTemporaryReference(NewSsaNode(nil), matchedType), this.f__scrutineeReference))
+	this.f__scrutineeReference = nil
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SsaNodeForTesting(variable Variable) SsaNode {
@@ -3515,10 +3534,12 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) ThisBin
 		}())
 	}()
 	this.f__thisSsaNodes = append(this.f__thisSsaNodes, ssaNode)
+	this.f__thisPromotionKeys = append(this.f__thisPromotionKeys, this.f_promotionKeyStore.MakeTemporaryKey())
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) ThisBinding_end() {
 	rtRemoveLast(&this.f__thisSsaNodes)
+	rtRemoveLast(&this.f__thisPromotionKeys)
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) ThisOrSuper(staticType SharedTypeView, isSuper bool) ExpressionInfo {
@@ -3684,7 +3705,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) WhyNotP
 	}
 	var currentThisInfo PromotionModel = func() PromotionModel {
 		if _t86 := this.f__current.PromotionInfo(); _t86 != nil {
-			return _t86.Get(this.self, this.f_promotionKeyStore.ThisPromotionKey())
+			return _t86.Get(this.self, rtLast(this.f__thisPromotionKeys))
 		}
 		return nil
 	}()
@@ -4147,7 +4168,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _nullCh
 	} else {
 		var ifNotNull FlowModel = this.f__current.TryMarkNonNullable(this.self, matchedValueReference).IfTrue()
 		var scrutineeReference _Reference = this.f__scrutineeReference
-		if scrutineeReference != nil && (rtIs[_PropertyReference](scrutineeReference) || func() PromotionModel {
+		if scrutineeReference != nil && (rtIs[_PropertyReference](scrutineeReference) || (scrutineeReference.IsThisOrSuper() && this.f_typeAnalyzerOptions.ThisPromotionEnabled) || func() PromotionModel {
 			if _t108 := this.f__current.PromotionInfo(); _t108 != nil {
 				return _t108.Get(this.self, matchedValueReference.PromotionKey())
 			}
@@ -4224,7 +4245,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _thisOr
 		}
 		return this.self._thisSsaNode()
 	}()
-	return NewTrivialVariableReference(true, this.f__current, this.f_promotionKeyStore.ThisPromotionKey(), ssaNode, staticType).RestoreConditionVariableState(ssaNode.ConditionVariableState(), this.self, this.f__current)
+	return NewTrivialVariableReference(true, this.f__current, rtLast(this.f__thisPromotionKeys), ssaNode, staticType).RestoreConditionVariableState(ssaNode.ConditionVariableState(), this.self, this.f__current)
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _variableReference(variableKey int, unpromotedType SharedTypeView) TrivialVariableReference {

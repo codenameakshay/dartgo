@@ -28,7 +28,7 @@
     {
      "offset": 25,
      "length": 8,
-     "code": "diag.undefinedMethod",
+     "code": "diag.undefinedMethodOnTypeLiteral",
      "message": "The method 'toString' isn't defined for the type 'A'."
     }
    ]

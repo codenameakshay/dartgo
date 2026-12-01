@@ -41,7 +41,7 @@ func init() {
 					c.report(codeAvoidCatchingErrorsClass, n)
 					return
 				}
-				c.report(codeAvoidCatchingErrorsSubclass, n, t.GetDisplayString(true, true))
+				c.report(codeAvoidCatchingErrorsSubclass, n, t.GetDisplayString(false, true, true))
 			}
 		}
 	})
@@ -142,7 +142,7 @@ func init() {
 		left, ok1 := n.LeftOperand().(*ast.BinaryExpression)
 		right, ok2 := n.RightOperand().(*ast.IntegerLiteral)
 		if !ok1 || !ok2 || left.Operator().Lexeme() != "%" ||
-			!coreInt(left.StaticType()) || !coreInt(right.StaticType()) || right.Value() == nil {
+			!coreInt(left.StaticType()) || !coreInt(right.StaticType()) || right.Value() == nil || (*right.Value() != 0 && *right.Value() != 1) {
 			return
 		}
 		mod, ok := left.RightOperand().(*ast.IntegerLiteral)

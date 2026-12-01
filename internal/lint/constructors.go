@@ -46,7 +46,9 @@ func init() {
 							return
 						}
 					}
-					c.report(codeUseKeyInWidgetConstructors, n.NamePart().TypeName())
+					if !superLacksKey(e) {
+						c.report(codeUseKeyInWidgetConstructors, n.NamePart().TypeName())
+					}
 				}
 			}
 		})
@@ -133,6 +135,7 @@ func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalPa
 			}
 		}
 	}
+	explicit := false
 	for _, i := range initializers {
 		var target model.ConstructorElement
 		var args *ast.ArgumentList
@@ -144,6 +147,7 @@ func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalPa
 		default:
 			continue
 		}
+		explicit = true
 		if target == nil {
 			continue
 		}
@@ -163,5 +167,26 @@ func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalPa
 			}
 		}
 	}
+	if !explicit && superLacksKey(owner) {
+		return
+	}
 	c.report(codeUseKeyInWidgetConstructors, at)
+}
+
+func superLacksKey(e model.ClassElement) bool {
+	if super := e.Supertype(); super != nil {
+		if owner, ok := super.Element().(model.ClassElement); ok {
+			ctor := owner.UnnamedConstructor()
+			if ctor == nil {
+				return false
+			}
+			for _, p := range ctor.FormalParameters() {
+				if p.Name() != nil && *p.Name() == "key" && implementsInterface(p.Type(), "Key", "") {
+					return false
+				}
+			}
+			return true
+		}
+	}
+	return false
 }

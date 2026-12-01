@@ -207,14 +207,14 @@ func (this *topMergeTestObj) Test_void() any {
 func (this *topMergeTestObj) _check(T TypeImpl, S TypeImpl, expected TypeImpl) {
 	var result TypeImpl = this.f_typeSystem.TopMerge(T, S)
 	if !rtEquals(result, expected) {
-		var expectedStr string = expected.GetDisplayString(false, true)
-		var resultStr string = result.GetDisplayString(false, true)
+		var expectedStr string = expected.GetDisplayString(false, false, true)
+		var resultStr string = result.GetDisplayString(false, false, true)
 		Fail("Expected: " + expectedStr + ", actual: " + resultStr)
 	}
 	result = this.f_typeSystem.TopMerge(S, T)
 	if !rtEquals(result, expected) {
-		var expectedStr string = expected.GetDisplayString(false, true)
-		var resultStr string = result.GetDisplayString(false, true)
+		var expectedStr string = expected.GetDisplayString(false, false, true)
+		var resultStr string = result.GetDisplayString(false, false, true)
 		Fail("Expected: " + expectedStr + ", actual: " + resultStr)
 	}
 }

@@ -22,7 +22,7 @@
     {
      "offset": 34,
      "length": 1,
-     "code": "diag.undefinedMethod",
+     "code": "diag.undefinedMethodOnTypeLiteral",
      "message": "The method 'T' isn't defined for the type 'C'."
     }
    ]
@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('C.T();')",
-   "expected": "MethodInvocation\n  target: SimpleIdentifier\n    token: C\n    element: <testLibrary>::@class::C\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: T\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
+   "query": "result.findNode.receiverMethodInvocation('C.T();')",
+   "expected": "ReceiverMethodInvocation\n  receiver: StaticQualifier\n    name: C\n    element: <testLibrary>::@class::C\n  operator: .\n  name: T\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: InvalidInvocationResolution\n    type: InvalidType\n    recovery: <null>\n  staticType: InvalidType\nV1: MethodInvocation\n  target: SimpleIdentifier\n    token: C\n    element: <testLibrary>::@class::C\n    staticType: null\n  operator: .\n  methodName: SimpleIdentifier\n    token: T\n    element: <null>\n    staticType: InvalidType\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: InvalidType\n  staticType: InvalidType\n"
   }
  ]
 }

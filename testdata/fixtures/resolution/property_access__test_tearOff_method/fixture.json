@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.simple('foo;')",
-   "expected": "SimpleIdentifier\n  token: foo\n  element: <testLibrary>::@class::A::@method::foo\n  staticType: void Function(int)\n"
+   "query": "result.findNode.receiverPropertyExtraction('foo;')",
+   "expected": "ReceiverPropertyExtraction\n  receiver: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  operator: .\n  name: foo\n  resolution: ExecutableTearOffResolution\n    element: <testLibrary>::@class::A::@method::foo\n    type: void Function(int)\n  staticType: void Function(int)\nV1: PropertyAccess\n  target: InstanceCreationExpression\n    constructorName: ConstructorName\n      type: NamedType\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      rightParenthesis: )\n    staticType: A\n  operator: .\n  propertyName: SimpleIdentifier\n    token: foo\n    element: <testLibrary>::@class::A::@method::foo\n    staticType: void Function(int)\n  staticType: void Function(int)\n"
   }
  ]
 }

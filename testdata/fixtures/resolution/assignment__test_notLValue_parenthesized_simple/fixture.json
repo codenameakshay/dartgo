@@ -38,7 +38,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singlePatternAssignment",
-   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      matchedValueType: double\n    rightParenthesis: )\n    matchedValueType: double\n  equals: =\n  expression: SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: double\n  patternTypeSchema: int\n  staticType: double\n"
+   "expected": "PatternAssignment\n  pattern: ParenthesizedPattern\n    leftParenthesis: (\n    pattern: AssignedVariablePattern\n      name: a\n      element: <testLibrary>::@function::f::@formalParameter::a\n      matchedValueType: double\n    rightParenthesis: )\n    matchedValueType: double\n  equals: =\n  expression2: UnqualifiedNameExpression\n    name: b\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::b\n      type: double\n    staticType: double\n  expression(v1): SimpleIdentifier\n    token: b\n    element: <testLibrary>::@function::f::@formalParameter::b\n    staticType: double\n  patternTypeSchema: int\n  staticType: double\n"
   }
  ]
 }

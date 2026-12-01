@@ -1,0 +1,38 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/metadata_test.dart",
+ "class": "MetadataResolutionTest",
+ "test": "test_value_class_unnamedConstructor_nonConstantArgument",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 2,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 50,
+     "length": 1,
+     "code": "diag.constWithNonConstantArgument",
+     "message": "Arguments of a constant creation must be constant expressions."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleAnnotation",
+   "expected": "Annotation\n  atSign: @\n  expression: ConstructorInvocation\n    constructorReference: ConstructorReference2\n      typeReference: ConstructorTypeReference\n        name: A\n        element: <testLibrary>::@class::A\n        type: A\n      element: <testLibrary>::@class::A::@constructor::new\n    argumentList: ArgumentList\n      leftParenthesis: (\n      arguments2\n        UnqualifiedNameExpression\n          name: x\n          resolution: GetterInvocationResolution\n            element: <testLibrary>::@getter::x\n            invokeType: int Function()\n            type: int\n          correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n          staticType: int\n      arguments(v1)\n        SimpleIdentifier\n          token: x\n          correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n          element: <testLibrary>::@getter::x\n          staticType: int\n      rightParenthesis: )\n    staticType: A\n  name: SimpleIdentifier\n    token: A\n    element: <testLibrary>::@class::A\n    staticType: null\n  arguments: ArgumentList\n    leftParenthesis: (\n    arguments\n      SimpleIdentifier\n        token: x\n        correspondingParameter: <testLibrary>::@class::A::@constructor::new::@formalParameter::a\n        element: <testLibrary>::@getter::x\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@class::A::@constructor::new\n"
+  }
+ ]
+}

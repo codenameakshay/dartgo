@@ -1,0 +1,32 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/statement_may_complete_normally_test.dart",
+ "class": "StatementMayCompleteNormallyTest",
+ "test": "test_variableDeclarationStatement_throw",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "printerConfig": {
+  "nodeTextConfiguration.withMayCompleteNormally": true
+ },
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleVariableDeclarationStatement",
+   "expected": "VariableDeclarationStatement\n  variables: VariableDeclarationList\n    type: NamedType\n      name: int\n      element: dart:core::@class::int\n      type: int\n    variables\n      VariableDeclaration\n        name: _\n        equals: =\n        initializer2: ThrowExpression\n          throwKeyword: throw\n          expression2: IntegerLiteral\n            literal: 0\n            staticType: int\n          staticType: Never\n        declaredFragment: isPrivate _@17\n          element: isPrivate\n            type: int\n  semicolon: ;\n  mayCompleteNormally: false\n"
+  }
+ ]
+}

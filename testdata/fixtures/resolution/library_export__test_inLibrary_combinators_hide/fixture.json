@@ -23,7 +23,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleExportDirective",
-   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    HideCombinator\n      keyword: hide\n      hiddenNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
+   "expected": "ExportDirective\n  exportKeyword: export\n  uri: SimpleStringLiteral\n    literal: 'dart:math'\n  combinators\n    HideCombinator\n      keyword: hide\n      names\n        CombinatorName\n          name: Random\n          element: dart:math::@class::Random\n          setterElement: <null>\n      hiddenNames\n        SimpleIdentifier\n          token: Random\n          element: dart:math::@class::Random\n          staticType: null\n  semicolon: ;\n  libraryExport: LibraryExport\n    uri: DirectiveUriWithLibrary\n      uri: dart:math\n"
   }
  ]
 }

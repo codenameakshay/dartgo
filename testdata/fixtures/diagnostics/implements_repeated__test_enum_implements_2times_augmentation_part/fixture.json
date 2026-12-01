@@ -18,15 +18,6 @@
    "lib/a.dart",
    "lib/b.dart"
   ],
-  "expected": {
-   "lib/b.dart": [
-    {
-     "offset": 45,
-     "length": 1,
-     "code": "diag.implementsRepeated",
-     "message": "'A' can only be implemented once."
-    }
-   ]
-  }
+  "expected": {}
  }
 }

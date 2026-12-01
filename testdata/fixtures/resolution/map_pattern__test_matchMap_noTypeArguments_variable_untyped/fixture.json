@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleGuardedPattern.pattern",
-   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@50\n          element: hasImplicitType isPublic\n            type: String\n        matchedValueType: String\n  rightBracket: }\n  matchedValueType: Map<int, String>\n  requiredType: Map<int, String>\n"
+   "expected": "MapPattern\n  leftBracket: {\n  elements\n    MapPatternEntry\n      key2: IntegerLiteral\n        literal: 0\n        staticType: int\n      separator: :\n      value: DeclaredVariablePattern\n        keyword: var\n        name: a\n        declaredFragment: isPublic a@50\n          element: hasImplicitType isPublic\n            type: String\n        matchedValueType: String\n  rightBracket: }\n  matchedValueType: Map<int, String>\n  requiredType: Map<int, String>\n"
   }
  ]
 }

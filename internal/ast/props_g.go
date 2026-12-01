@@ -32,7 +32,6 @@ func Props(node Node) []Prop {
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
 			propBool("isCascaded", n.propIsCascaded()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isNullAware", n.propIsNullAware()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
@@ -212,21 +211,18 @@ func Props(node Node) []Prop {
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
 			propBool("isConst", n.propIsConst()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *DotShorthandInvocation:
 		return []Prop{
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *DotShorthandPropertyAccess:
 		return []Prop{
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *DottedName:
@@ -391,14 +387,12 @@ func Props(node Node) []Prop {
 		return []Prop{
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *FunctionReference:
 		return []Prop{
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *FunctionTypeAlias:
@@ -456,7 +450,6 @@ func Props(node Node) []Prop {
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
 			propBool("isCascaded", n.propIsCascaded()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isNullAware", n.propIsNullAware()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
@@ -553,7 +546,6 @@ func Props(node Node) []Prop {
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
 			propBool("isCascaded", n.propIsCascaded()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isNullAware", n.propIsNullAware()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
@@ -654,7 +646,6 @@ func Props(node Node) []Prop {
 		return []Prop{
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
 	case *PrefixExpression:
@@ -675,6 +666,7 @@ func Props(node Node) []Prop {
 		}
 	case *PrimaryConstructorDeclaration:
 		return []Prop{
+			propBool("isComplete", n.propIsComplete()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 			propBool("isTrivial", n.propIsTrivial()),
 		}
@@ -687,7 +679,6 @@ func Props(node Node) []Prop {
 			propBool("inConstantContext", n.propInConstantContext()),
 			propBool("isAssignable", n.propIsAssignable()),
 			propBool("isCascaded", n.propIsCascaded()),
-			propBool("isDotShorthand", n.propIsDotShorthand()),
 			propBool("isNullAware", n.propIsNullAware()),
 			propBool("isSynthetic", n.propIsSynthetic()),
 		}
@@ -730,6 +721,7 @@ func Props(node Node) []Prop {
 	case *RegularFormalParameter:
 		return []Prop{
 			propBool("isConst", n.propIsConst()),
+			propBool("isDeclaringFieldTypeInferred", n.propIsDeclaringFieldTypeInferred()),
 			propBool("isExplicitlyTyped", n.propIsExplicitlyTyped()),
 			propBool("isFinal", n.propIsFinal()),
 			propBool("isNamed", n.propIsNamed()),
@@ -966,8 +958,6 @@ func (n *AnonymousMethodInvocation) propIsNullAware() bool {
 	return handAnonymousMethodInvocation_isNullAware(n)
 }
 
-func (n *AnonymousMethodInvocation) propIsDotShorthand() bool { return n.isDotShorthand }
-
 func (n *AnonymousMethodInvocation) propIsCascaded() bool {
 	return n.operator.Type == scanner.TokenTypePeriodPeriod || n.operator.Type == scanner.TokenTypeQuestionPeriodPeriod
 }
@@ -1122,21 +1112,17 @@ func (n *DoStatement) propIsSynthetic() bool { return false }
 
 func (n *DotShorthandConstructorInvocation) propIsSynthetic() bool { return false }
 
-func (n *DotShorthandConstructorInvocation) propIsDotShorthand() bool { return n.isDotShorthand }
-
 func (n *DotShorthandConstructorInvocation) propIsConst() bool {
-	return (n.constKeyword != nil && n.constKeyword.Keyword() == scanner.KeywordConst) || n.propInConstantContext()
+	return handDotShorthandConstructorInvocation_isConst(n)
 }
+
+func (n *DotShorthandConstructorInvocation) propIsAssignable() bool { return false }
 
 func (n *DotShorthandConstructorInvocation) propInConstantContext() bool {
 	return handExpression_inConstantContext(n)
 }
 
-func (n *DotShorthandConstructorInvocation) propIsAssignable() bool { return false }
-
 func (n *DotShorthandInvocation) propIsSynthetic() bool { return false }
-
-func (n *DotShorthandInvocation) propIsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *DotShorthandInvocation) propIsAssignable() bool { return false }
 
@@ -1145,8 +1131,6 @@ func (n *DotShorthandInvocation) propInConstantContext() bool {
 }
 
 func (n *DotShorthandPropertyAccess) propIsSynthetic() bool { return false }
-
-func (n *DotShorthandPropertyAccess) propIsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *DotShorthandPropertyAccess) propIsAssignable() bool { return false }
 
@@ -1196,9 +1180,7 @@ func (n *ExpressionFunctionBody) propIsAsynchronous() bool {
 	return (n.keyword != nil && n.keyword.Lexeme() == scanner.KeywordAsync.Lexeme)
 }
 
-func (n *ExpressionStatement) propIsSynthetic() bool {
-	return nodeIsSynthetic(n.expression) && (n.semicolon == nil || n.semicolon.IsSynthetic())
-}
+func (n *ExpressionStatement) propIsSynthetic() bool { return handExpressionStatement_isSynthetic(n) }
 
 func (n *ExtendsClause) propIsSynthetic() bool { return false }
 
@@ -1292,8 +1274,6 @@ func (n *FunctionExpression) propInConstantContext() bool { return handExpressio
 
 func (n *FunctionExpressionInvocation) propIsSynthetic() bool { return false }
 
-func (n *FunctionExpressionInvocation) propIsDotShorthand() bool { return n.isDotShorthand }
-
 func (n *FunctionExpressionInvocation) propIsAssignable() bool { return false }
 
 func (n *FunctionExpressionInvocation) propInConstantContext() bool {
@@ -1301,8 +1281,6 @@ func (n *FunctionExpressionInvocation) propInConstantContext() bool {
 }
 
 func (n *FunctionReference) propIsSynthetic() bool { return false }
-
-func (n *FunctionReference) propIsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *FunctionReference) propIsAssignable() bool { return false }
 
@@ -1342,9 +1320,7 @@ func (n *IndexExpression) propIsSynthetic() bool { return false }
 
 func (n *IndexExpression) propIsNullAware() bool { return handIndexExpression_isNullAware(n) }
 
-func (n *IndexExpression) propIsDotShorthand() bool { return n.isDotShorthand }
-
-func (n *IndexExpression) propIsCascaded() bool { return n.period != nil }
+func (n *IndexExpression) propIsCascaded() bool { return handIndexExpression_isCascaded(n) }
 
 func (n *IndexExpression) propIsAssignable() bool { return true }
 
@@ -1352,7 +1328,9 @@ func (n *IndexExpression) propInConstantContext() bool { return handExpression_i
 
 func (n *InstanceCreationExpression) propIsSynthetic() bool { return false }
 
-func (n *InstanceCreationExpression) propIsImplicit() bool { return n.keyword == nil }
+func (n *InstanceCreationExpression) propIsImplicit() bool {
+	return handInstanceCreationExpression_isImplicit(n)
+}
 
 func (n *InstanceCreationExpression) propIsConst() bool {
 	return handInstanceCreationExpression_isConst(n)
@@ -1438,8 +1416,6 @@ func (n *MethodInvocation) propIsSynthetic() bool { return false }
 
 func (n *MethodInvocation) propIsNullAware() bool { return handMethodInvocation_isNullAware(n) }
 
-func (n *MethodInvocation) propIsDotShorthand() bool { return n.isDotShorthand }
-
 func (n *MethodInvocation) propIsCascaded() bool {
 	return n.operator != nil && (n.operator.Type == scanner.TokenTypePeriodPeriod || n.operator.Type == scanner.TokenTypeQuestionPeriodPeriod)
 }
@@ -1512,8 +1488,6 @@ func (n *PatternVariableDeclarationStatement) propIsSynthetic() bool { return fa
 
 func (n *PostfixExpression) propIsSynthetic() bool { return false }
 
-func (n *PostfixExpression) propIsDotShorthand() bool { return n.isDotShorthand }
-
 func (n *PostfixExpression) propIsAssignable() bool { return false }
 
 func (n *PostfixExpression) propInConstantContext() bool { return handExpression_inConstantContext(n) }
@@ -1538,13 +1512,15 @@ func (n *PrimaryConstructorDeclaration) propIsTrivial() bool {
 
 func (n *PrimaryConstructorDeclaration) propIsSynthetic() bool { return false }
 
+func (n *PrimaryConstructorDeclaration) propIsComplete() bool {
+	return handPrimaryConstructorDeclaration_isComplete(n)
+}
+
 func (n *PrimaryConstructorName) propIsSynthetic() bool { return false }
 
 func (n *PropertyAccess) propIsSynthetic() bool { return false }
 
 func (n *PropertyAccess) propIsNullAware() bool { return handPropertyAccess_isNullAware(n) }
-
-func (n *PropertyAccess) propIsDotShorthand() bool { return n.isDotShorthand }
 
 func (n *PropertyAccess) propIsCascaded() bool {
 	return n.operator.Type == scanner.TokenTypePeriodPeriod || n.operator.Type == scanner.TokenTypeQuestionPeriodPeriod
@@ -1606,6 +1582,10 @@ func (n *RegularFormalParameter) propIsFinal() bool {
 
 func (n *RegularFormalParameter) propIsExplicitlyTyped() bool {
 	return n.type_ != nil || n.functionTypedSuffix != nil
+}
+
+func (n *RegularFormalParameter) propIsDeclaringFieldTypeInferred() bool {
+	return handRegularFormalParameter_isDeclaringFieldTypeInferred(n)
 }
 
 func (n *RegularFormalParameter) propIsConst() bool {

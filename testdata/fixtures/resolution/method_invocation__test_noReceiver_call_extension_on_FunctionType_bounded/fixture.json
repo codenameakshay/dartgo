@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.methodInvocation('call()')",
-   "expected": "MethodInvocation\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: int Function()\n  staticType: int\n"
+   "query": "result.findNode.unqualifiedFunctionInvocation('call()')",
+   "expected": "UnqualifiedFunctionInvocation\n  name: call\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionCallInvocationResolution\n    invokeType: int Function()\n    type: int\n  staticType: int\nV1: MethodInvocation\n  methodName: SimpleIdentifier\n    token: call\n    element: <null>\n    staticType: int Function()\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: int Function()\n  staticType: int\n"
   }
  ]
 }

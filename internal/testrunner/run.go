@@ -57,8 +57,8 @@ type Options struct {
 	Out           io.Writer
 	Err           io.Writer
 
-	Tags           string
-	ExcludeTags    string
+	Tags           []string
+	ExcludeTags    []string
 	FailFast       bool
 	RunSkipped     bool
 	Timeout        string
@@ -505,11 +505,11 @@ func (r *runner) args(events string) []string {
 	if r.opts.Seed != "" {
 		a = append(a, "--test-randomize-ordering-seed="+r.opts.Seed)
 	}
-	if r.opts.Tags != "" {
-		a = append(a, "--tags", r.opts.Tags)
+	for _, tag := range r.opts.Tags {
+		a = append(a, "--tags", tag)
 	}
-	if r.opts.ExcludeTags != "" {
-		a = append(a, "--exclude-tags", r.opts.ExcludeTags)
+	for _, tag := range r.opts.ExcludeTags {
+		a = append(a, "--exclude-tags", tag)
 	}
 	if r.opts.FailFast {
 		a = append(a, "--fail-fast")

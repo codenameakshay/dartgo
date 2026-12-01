@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.prefix('++')",
-   "expected": "PrefixExpression\n  operator: ++\n  operand: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  readElement: package:test/a.dart::@getter::x\n  readType: int\n  writeElement: package:test/a.dart::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
+   "query": "result.findNode.incrementOrDecrement('++')",
+   "expected": "IncrementOrDecrementExpression\n  operator: ++\n  target: ImportPrefixedAssignmentTarget\n    importPrefix: ImportPrefixReference\n      name: p\n      period: .\n      element: <testLibraryFragment>::@prefix::p\n    name: x\n    read: GetterInvocationResolution\n      element: package:test/a.dart::@getter::x\n      invokeType: int Function()\n      type: int\n    write: SetterInvocationResolution\n      element: package:test/a.dart::@setter::x\n      acceptedType: int\n  operation: increment\n  position: prefix\n  element: dart:core::@class::num::@method::+\n  operatorResultType: int\n  staticType: int\nV1: PrefixExpression\n  operator: ++\n  operand: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: p\n      element: <testLibraryFragment>::@prefix::p\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: x\n      element: <null>\n      staticType: null\n    element: <null>\n    staticType: null\n  readElement: package:test/a.dart::@getter::x\n  readType: int\n  writeElement: package:test/a.dart::@setter::x\n  writeType: int\n  element: dart:core::@class::num::@method::+\n  staticType: int\n"
   }
  ]
 }

@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleIsExpression",
-   "expected": "IsExpression\n  expression: SuperExpression\n    superKeyword: super\n    staticType: A<T>\n  isOperator: is\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  staticType: bool\n"
+   "expected": "IsExpression\n  expression2: InvalidSuperExpression\n    superReference: SuperReference\n      superKeyword: super\n    staticType: InvalidType\n  expression(v1): SuperExpression\n    superKeyword: super\n    staticType: A<T>\n  isOperator: is\n  type: NamedType\n    name: T\n    element: #E0 T\n    type: T\n  staticType: bool\n"
   }
  ]
 }

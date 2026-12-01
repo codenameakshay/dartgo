@@ -17,13 +17,22 @@
   "checkedFiles": [
    "lib/test.dart"
   ],
-  "expected": {}
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 74,
+     "length": 5,
+     "code": "diag.disallowedTypeInstantiationExpression",
+     "message": "Only a generic type, generic function, generic instance method, or generic constructor can have type arguments."
+    }
+   ]
+  }
  },
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionReference('Never<core.int>)')",
-   "expected": "FunctionReference\n  function: PrefixedIdentifier\n    prefix: SimpleIdentifier\n      token: core\n      element: <testLibraryFragment>::@prefix::core\n      staticType: null\n    period: .\n    identifier: SimpleIdentifier\n      token: Never\n      element: Never\n      staticType: InvalidType\n    element: Never\n    staticType: InvalidType\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        importPrefix: ImportPrefixReference\n          name: core\n          period: .\n          element: <testLibraryFragment>::@prefix::core\n        name: int\n        element: dart:core::@class::int\n        type: int\n    rightBracket: >\n  correspondingParameter: <testLibrary>::@function::f::@formalParameter::x\n  staticType: InvalidType\n"
+   "query": "result.findNode.typeLiteral('Never<core.int>)')",
+   "expected": "TypeLiteral\n  type: NamedType\n    importPrefix: ImportPrefixReference\n      name: core\n      period: .\n      element: <testLibraryFragment>::@prefix::core\n    name: Never\n    typeArguments: TypeArgumentList\n      leftBracket: <\n      arguments\n        NamedType\n          importPrefix: ImportPrefixReference\n            name: core\n            period: .\n            element: <testLibraryFragment>::@prefix::core\n          name: int\n          element: dart:core::@class::int\n          type: int\n      rightBracket: >\n    element: Never\n    type: Never\n  correspondingParameter: <testLibrary>::@function::f::@formalParameter::x\n  staticType: Type\n"
   }
  ]
 }

@@ -44,7 +44,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleFieldDeclaration",
-   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    lateKeyword: late\n    keyword: final\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer: SimpleIdentifier\n          token: foo\n          element: <null>\n          staticType: InvalidType\n        declaredFragment: <testLibraryFragment> bar@39\n  semicolon: ;\n  declaredFragment: <null>\n"
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    lateKeyword: late\n    keyword: final\n    variables\n      VariableDeclaration\n        name: bar\n        equals: =\n        initializer2: UnqualifiedNameExpression\n          name: foo\n          resolution: InvalidNamedReadResolution\n            recoveryElement: <null>\n          staticType: InvalidType\n        initializer(v1): SimpleIdentifier\n          token: foo\n          element: <null>\n          staticType: InvalidType\n        declaredFragment: <testLibraryFragment> bar@39\n  semicolon: ;\n  declaredFragment: <null>\n"
   }
  ]
 }

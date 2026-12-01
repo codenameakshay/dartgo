@@ -1,0 +1,44 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/method_invocation_test.dart",
+ "class": "MethodInvocationResolutionTest",
+ "test": "test_receiverMethod_parenthesizedExpression_neverAlias",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {
+   "lib/test.dart": [
+    {
+     "offset": 58,
+     "length": 7,
+     "code": "diag.receiverOfTypeNever",
+     "message": "The receiver is of type 'Never', and will never complete with a value."
+    },
+    {
+     "offset": 69,
+     "length": 3,
+     "code": "diag.deadCode",
+     "message": "Dead code."
+    }
+   ]
+  }
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.singleReceiverMethodInvocation",
+   "expected": "ReceiverMethodInvocation\n  receiver: ParenthesizedExpression\n    leftParenthesis: (\n    expression2: UnqualifiedNameExpression\n      name: never\n      resolution: GetterInvocationResolution\n        element: <testLibrary>::@getter::never\n        invokeType: Never Function()\n        type: Never\n          alias: <testLibrary>::@typeAlias::N\n      staticType: Never\n        alias: <testLibrary>::@typeAlias::N\n    rightParenthesis: )\n    staticType: Never\n      alias: <testLibrary>::@typeAlias::N\n  operator: .\n  name: foo\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: <null>\n  staticType: Never\n    alias: <testLibrary>::@typeAlias::N\nV1: MethodInvocation\n  target: ParenthesizedExpression\n    leftParenthesis: (\n    expression: SimpleIdentifier\n      token: never\n      element: <testLibrary>::@getter::never\n      staticType: Never\n        alias: <testLibrary>::@typeAlias::N\n    rightParenthesis: )\n    staticType: Never\n      alias: <testLibrary>::@typeAlias::N\n  operator: .\n  methodName: SimpleIdentifier\n    token: foo\n    element: <null>\n    staticType: dynamic\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  staticInvokeType: dynamic\n  staticType: Never\n    alias: <testLibrary>::@typeAlias::N\n"
+  }
+ ]
+}

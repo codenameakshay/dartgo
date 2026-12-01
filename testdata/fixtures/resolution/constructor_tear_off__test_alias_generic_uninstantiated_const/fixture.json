@@ -1,0 +1,29 @@
+{
+ "suite": "resolution",
+ "source": "pkg/analyzer/test/src/dart/resolution/constructor_tear_off_test.dart",
+ "class": "ConstructorTearOffResolutionTest_TypeArgs",
+ "test": "test_alias_generic_uninstantiated_const",
+ "language": null,
+ "experiments": [
+  "augmentations",
+  "enhanced-parts",
+  "static-extensions",
+  "variance"
+ ],
+ "meta": false,
+ "ignoredAsserts": 0,
+ "diagnostics": {
+  "scope": "all",
+  "checkedFiles": [
+   "lib/test.dart"
+  ],
+  "expected": {}
+ },
+ "nodes": [
+  {
+   "kind": "resolved",
+   "query": "result.findNode.constructorTearOff('TA.foo;')",
+   "expected": "ConstructorTearOff\n  typeReference: ConstructorTypeReference\n    name: TA\n    element: <testLibrary>::@typeAlias::TA\n    type: A<dynamic, dynamic>\n      alias: <testLibrary>::@typeAlias::TA\n        typeArguments\n          dynamic\n          dynamic\n  selector: ConstructorSelector\n    period: .\n    name2: foo\n  element: SubstitutedConstructorElementImpl\n    baseElement: <testLibrary>::@class::A::@constructor::foo\n    substitution: {T: U, U: T}\n  staticType: A<U, T> Function<T, U>()\nV1: ConstructorReference\n  constructorName: ConstructorName\n    type: NamedType\n      name: TA\n      element: <testLibrary>::@typeAlias::TA\n      type: null\n    period: .\n    name: SimpleIdentifier\n      token: foo\n      element: SubstitutedConstructorElementImpl\n        baseElement: <testLibrary>::@class::A::@constructor::foo\n        substitution: {T: U, U: T}\n      staticType: null\n    element: SubstitutedConstructorElementImpl\n      baseElement: <testLibrary>::@class::A::@constructor::foo\n      substitution: {T: U, U: T}\n  staticType: A<U, T> Function<T, U>()\n"
+  }
+ ]
+}

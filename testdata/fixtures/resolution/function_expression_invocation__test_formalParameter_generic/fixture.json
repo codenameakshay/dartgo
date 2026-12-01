@@ -1,7 +1,7 @@
 {
  "suite": "resolution",
  "source": "pkg/analyzer/test/src/dart/resolution/function_expression_invocation_test.dart",
- "class": "FunctionExpressionInvocationTest",
+ "class": "CallInvocationTest",
  "test": "test_formalParameter_generic",
  "language": null,
  "experiments": [
@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.singleFunctionExpressionInvocation",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: g\n    element: <testLibrary>::@function::f::@formalParameter::g\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@23\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
+   "query": "result.findNode.singleCallInvocation",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: g\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::g\n      type: T Function<T>(T)\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@23\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: int Function(int)\n    type: int\n  staticType: int\n  typeArgumentTypes\n    int\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: g\n    element: <testLibrary>::@function::f::@formalParameter::g\n    staticType: T Function<T>(T)\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: SubstitutedFormalParameterElementImpl\n          baseElement: a@23\n          substitution: {T: int}\n        staticType: int\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: int Function(int)\n  staticType: int\n  typeArgumentTypes\n    int\n"
   }
  ]
 }

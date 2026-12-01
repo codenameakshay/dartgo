@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleFieldDeclaration",
-   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer: ThisExpression\n          thisKeyword: this\n          staticType: A\n        declaredFragment: <testLibraryFragment> a@18\n  semicolon: ;\n  declaredFragment: <null>\n"
+   "expected": "FieldDeclaration\n  fields: VariableDeclarationList\n    keyword: final\n    variables\n      VariableDeclaration\n        name: a\n        equals: =\n        initializer2: ThisExpression\n          thisKeyword: this\n          staticType: InvalidType\n        declaredFragment: <testLibraryFragment> a@18\n  semicolon: ;\n  declaredFragment: <null>\n"
   }
  ]
 }

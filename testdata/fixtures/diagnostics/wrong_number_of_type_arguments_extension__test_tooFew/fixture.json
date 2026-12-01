@@ -31,8 +31,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.extensionOverride('E<bool>')",
-   "expected": "ExtensionOverride\n  name: E\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@extension::E\n  extendedType: int\n  staticType: null\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
+   "query": "result.findNode.extensionOverride2('E<bool>')",
+   "expected": "ExtensionOverride2\n  name: E\n  typeArguments: TypeArgumentList\n    leftBracket: <\n    arguments\n      NamedType\n        name: bool\n        element: dart:core::@class::bool\n        type: bool\n    rightBracket: >\n  argumentList: ArgumentList\n    leftParenthesis: (\n    arguments2\n      IntegerLiteral\n        literal: 0\n        correspondingParameter: <null>\n        staticType: int\n    rightParenthesis: )\n  element: <testLibrary>::@extension::E\n  extendedType: int\n  typeArgumentTypes\n    dynamic\n    dynamic\n"
   }
  ]
 }

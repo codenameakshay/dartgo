@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.functionExpressionInvocation('a();')",
-   "expected": "FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: void Function()\n      alias: <testLibrary>::@typeAlias::F\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n    alias: <testLibrary>::@typeAlias::F\n  staticType: void\n"
+   "query": "result.findNode.callInvocation('a();')",
+   "expected": "CallInvocation\n  receiver: UnqualifiedNameExpression\n    name: a\n    resolution: VariableReadResolution\n      element: <testLibrary>::@function::f::@formalParameter::a\n      type: void Function()\n        alias: <testLibrary>::@typeAlias::F\n    staticType: void Function()\n      alias: <testLibrary>::@typeAlias::F\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  resolution: FunctionTypeInvocationResolution\n    invokeType: void Function()\n      alias: <testLibrary>::@typeAlias::F\n    type: void\n  staticType: void\nV1: FunctionExpressionInvocation\n  function: SimpleIdentifier\n    token: a\n    element: <testLibrary>::@function::f::@formalParameter::a\n    staticType: void Function()\n      alias: <testLibrary>::@typeAlias::F\n  argumentList: ArgumentList\n    leftParenthesis: (\n    rightParenthesis: )\n  element: <null>\n  staticInvokeType: void Function()\n    alias: <testLibrary>::@typeAlias::F\n  staticType: void\n"
   }
  ]
 }

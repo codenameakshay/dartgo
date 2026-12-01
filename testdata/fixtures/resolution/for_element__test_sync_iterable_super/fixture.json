@@ -32,7 +32,7 @@
   {
    "kind": "resolved",
    "query": "result.findNode.singleForElement",
-   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithIdentifier\n    identifier: SimpleIdentifier\n      token: v\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::v\n      staticType: dynamic\n    inKeyword: in\n    iterable: SuperExpression\n      superKeyword: super\n      staticType: A\n  rightParenthesis: )\n  body: IntegerLiteral\n    literal: 0\n    staticType: int\n"
+   "expected": "ForElement\n  forKeyword: for\n  leftParenthesis: (\n  forLoopParts: ForEachPartsWithIdentifier\n    identifier2: v\n    identifier(v1): SimpleIdentifier\n      token: v\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::v\n      staticType: dynamic\n    inKeyword: in\n    iterable2: InvalidSuperExpression\n      superReference: SuperReference\n        superKeyword: super\n      staticType: InvalidType\n    iterable(v1): SuperExpression\n      superKeyword: super\n      staticType: A\n    write: VariableWriteResolution\n      element: <testLibrary>::@class::A::@method::f::@formalParameter::v\n      acceptedType: dynamic\n  rightParenthesis: )\n  body2: IntegerLiteral\n    literal: 0\n    staticType: int\n"
   }
  ]
 }

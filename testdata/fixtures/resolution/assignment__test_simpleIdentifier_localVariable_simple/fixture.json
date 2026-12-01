@@ -22,8 +22,8 @@
  "nodes": [
   {
    "kind": "resolved",
-   "query": "result.findNode.assignment('x = 2')",
-   "expected": "AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: x@51\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: x@51\n  writeType: num\n  element: <null>\n  staticType: int\n"
+   "query": "result.findNode.directAssignment('x = 2')",
+   "expected": "DirectAssignment\n  target: UnqualifiedNameAssignmentTarget\n    name: x\n    read: <null>\n    write: VariableWriteResolution\n      element: x@51\n      acceptedType: num\n  operator: =\n  value: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  staticType: int\nV1: AssignmentExpression\n  leftHandSide: SimpleIdentifier\n    token: x\n    element: x@51\n    staticType: null\n  operator: =\n  rightHandSide: IntegerLiteral\n    literal: 2\n    correspondingParameter: <null>\n    staticType: int\n  readElement: <null>\n  readType: null\n  writeElement: x@51\n  writeType: num\n  element: <null>\n  staticType: int\n"
   }
  ]
 }
