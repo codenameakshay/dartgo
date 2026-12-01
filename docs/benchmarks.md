@@ -89,6 +89,9 @@ Each repository was cloned with `--depth 1`, then the full exact SHA was fetched
 | flutter_svg | 5.830 [5.83–5.83] | 4.280 [3.29–4.72] | 3.300 [3.12–3.48] | 1.77× | 1.30× | native | 1343.6 |
 | samples | 8.120 [8.12–8.12] | 7.420 [6.99–7.97] | 4.750 [4.38–5.08] | 1.71× | 1.56× | native | 2156.6 |
 
+Cold Flutter is one run per project. Gallery got four more cold runs (below): their
+median with this one is 15.71 s, which the README uses; against it dartgo is 1.01×.
+
 ## Test (run 1 and runs 2–3 separately)
 
 | Project | Stock run 1 seconds | dartgo run 1 seconds | Speed-up run 1 | Stock runs 2–3 seconds | dartgo runs 2–3 seconds | Speed-up warm | Path | dartgo peak MiB, run 1 / warm |

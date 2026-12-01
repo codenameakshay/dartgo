@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 )
 
 func TestDocImportInPartFile314(t *testing.T) {
@@ -40,6 +42,10 @@ func TestAnalyzePartDocumentationScope314(t *testing.T) {
 	sdk := dartSDK("")
 	if sdk == "" {
 		t.Skip("no Dart SDK")
+	}
+	// The analyzer only takes its fast path on the pinned SDK.
+	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); strings.TrimSpace(string(v)) != formatcli.DartSDKVersion {
+		t.Skipf("Dart SDK %s is not pinned version %s", strings.TrimSpace(string(v)), formatcli.DartSDKVersion)
 	}
 	mockAnalyzeFlutter(t, nil)
 	mockSDK := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "cache", "dart-sdk")
