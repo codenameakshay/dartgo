@@ -3,6 +3,8 @@
 package link
 
 import (
+	"sync"
+
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
@@ -10,7 +12,13 @@ import (
 // Link builds the elements of one library cycle. The libraries of the cycles it
 // depends on must have been linked into the same factory.
 func Link(elementFactory ElementFactory, inputLibraries []*libgraph.File, parse ParseFunc) Linker {
+	return linkWith(elementFactory, inputLibraries, parse, nil)
+}
+
+// linkWith is Link that runs the per-library steps with parallel (see linkerObj.parallel).
+func linkWith(elementFactory ElementFactory, inputLibraries []*libgraph.File, parse ParseFunc, parallel func(n int, f func(i int))) Linker {
 	linker := NewLinker(elementFactory, parse)
+	linker.(*linkerObj).parallel = parallel
 	linker.Link(inputLibraries)
 	return linker
 }
@@ -71,6 +79,33 @@ type linkerObj struct {
 	f__fragmentNodes            map[FragmentImpl]ASTAstNode
 	f_declaringFormalParameters map[FormalParameterImpl]DeclaringFormalParameterInfo
 	f_inheritance               InheritanceManager3
+
+	// parallel runs f(0..n-1), on more cores when some are idle; nil runs them in
+	// order. Steps given to it touch only their own library, apart from the maps
+	// under nodesMu.
+	parallel func(n int, f func(i int))
+	nodesMu  sync.RWMutex // f__fragmentNodes and f_declaringFormalParameters
+}
+
+// forEachLibrary runs f for each library of the cycle, in parallel when it can.
+func (this *linkerObj) forEachLibrary(f func(LibBuilder)) {
+	this.parallelIndex(len(this.f_builderList), func(i int) { f(this.f_builderList[i]) })
+}
+
+func (this *linkerObj) parallelIndex(n int, f func(i int)) {
+	if this.parallel == nil || n < 2 {
+		for i := range n {
+			f(i)
+		}
+		return
+	}
+	this.parallel(n, f)
+}
+
+func (this *linkerObj) declareFormal(node FormalParameterImpl, info DeclaringFormalParameterInfo) {
+	this.nodesMu.Lock()
+	this.f_declaringFormalParameters[node] = info
+	this.nodesMu.Unlock()
 }
 
 func (this *linkerObj) is_Linker()                       {}
@@ -117,6 +152,8 @@ func (this *linkerObj) isLinkingDartCore() bool {
 }
 
 func (this *linkerObj) GetLinkingNode(fragment FragmentImpl) ASTAstNode {
+	this.nodesMu.RLock()
+	defer this.nodesMu.RUnlock()
 	return this.f__fragmentNodes[fragment]
 }
 
@@ -136,7 +173,9 @@ func (this *linkerObj) Link(inputLibraries []*libgraph.File) {
 }
 
 func (this *linkerObj) SetFragmentNode(fragment FragmentImpl, node ASTAstNode) {
+	this.nodesMu.Lock()
 	this.f__fragmentNodes[fragment] = node
+	this.nodesMu.Unlock()
 }
 
 func (this *linkerObj) buildOutlines() {
@@ -296,9 +335,7 @@ func (this *linkerObj) computeHasNonFinalField() {
 }
 
 func (this *linkerObj) computeLibraryScopes() {
-	for _, library := range this.f_builderList {
-		library.BuildElements()
-	}
+	this.forEachLibrary(LibBuilder.BuildElements)
 	this.buildExportScopes()
 }
 
@@ -308,9 +345,15 @@ func (this *linkerObj) createTypeSystem() {
 }
 
 func (this *linkerObj) resolveTypes() {
+	perLibrary := make([]NodesToBuildType, len(this.f_builderList))
+	this.parallelIndex(len(perLibrary), func(i int) {
+		perLibrary[i] = NewNodesToBuildType()
+		this.f_builderList[i].ResolveTypes(perLibrary[i])
+	})
 	nodesToBuildType := NewNodesToBuildType()
-	for _, library := range this.f_builderList {
-		library.ResolveTypes(nodesToBuildType)
+	for _, n := range perLibrary { // in library order, as one pass over them gives
+		nodesToBuildType.SetDeclarations(append(nodesToBuildType.Declarations(), n.Declarations()...))
+		nodesToBuildType.SetTypeBuilders(append(nodesToBuildType.TypeBuilders(), n.TypeBuilders()...))
 	}
 	NewVarianceBuilder(this.self).Perform()
 	ComputeSimplyBounded(this.self)

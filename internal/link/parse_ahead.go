@@ -56,9 +56,8 @@ func (u *aheadUnit) parse(parse ParseFunc, f *libgraph.File) (ran bool) {
 	return ran
 }
 
-// startParseAhead queues the library and part files of cycles, highest rank first,
-// and starts one worker per slot.
-func startParseAhead(parse ParseFunc, cycles []*libgraph.Cycle, rank map[*libgraph.Cycle]int, sem *linkSlots, workers int) *parseAhead {
+// newParseAhead queues the library and part files of cycles, highest rank first.
+func newParseAhead(parse ParseFunc, cycles []*libgraph.Cycle, rank map[*libgraph.Cycle]int) *parseAhead {
 	p := &parseAhead{parse: parse, units: map[*libgraph.File]*aheadUnit{}}
 	p.freed.L = &p.mu
 	cycles = slices.Clone(cycles)
@@ -77,6 +76,11 @@ func startParseAhead(parse ParseFunc, cycles []*libgraph.Cycle, rank map[*libgra
 			}
 		}
 	}
+	return p
+}
+
+// start starts the workers, one per slot.
+func (p *parseAhead) start(sem *linkSlots, workers int) {
 	for range workers {
 		p.wg.Add(1)
 		go func() {
@@ -97,7 +101,7 @@ func startParseAhead(parse ParseFunc, cycles []*libgraph.Cycle, rank map[*libgra
 					continue
 				}
 				sem.acquire(-1) // after every cycle that is ready to link
-				if !p.stop.Load() && !u.taken.Load() && u.parse(parse, f) {
+				if !p.stop.Load() && !u.taken.Load() && u.parse(p.parse, f) {
 					p.mu.Lock()
 					if !u.released {
 						u.counted = true
@@ -105,11 +109,10 @@ func startParseAhead(parse ParseFunc, cycles []*libgraph.Cycle, rank map[*libgra
 					}
 					p.mu.Unlock()
 				}
-				sem.release()
+				sem.release(-1)
 			}
 		}()
 	}
-	return p
 }
 
 // get is the ParseFunc the linker uses.

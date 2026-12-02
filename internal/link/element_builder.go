@@ -1888,7 +1888,7 @@ func (this *fragmentBuilderObj) VisitPrimaryConstructorDeclaration(node PrimaryC
 			}
 			var formalFragment FieldFormalParameterFragmentImpl = NewFieldFormalParameterFragmentImpl(nil, formalParameterName, nil, modelParameterKind(formalParameter.(RegularFormalParameterImpl).Kind()), formalParameterPrivateName)
 			formalFragment.SetIsDeclaring(true)
-			this.self._linker().DeclaringFormalParameters()[formalParameter.(RegularFormalParameterImpl)] = NewDeclaringFormalParameterInfo(fieldFragment, formalFragment, formalParameter.(RegularFormalParameterImpl))
+			this.self._linker().(*linkerObj).declareFormal(formalParameter.(RegularFormalParameterImpl), NewDeclaringFormalParameterInfo(fieldFragment, formalFragment, formalParameter.(RegularFormalParameterImpl)))
 		}
 	}
 	this.self._buildExecutableElementChildren(node.FormalParameters(), fragment, nil)
@@ -2151,5 +2151,8 @@ func (this *_enclosingContextObj) AddTypeParameter(fragment TypeParameterFragmen
 }
 
 func _LinkerExtension_getDeclaringFormalInfo(this Linker, node FormalParameterImpl) DeclaringFormalParameterInfo {
-	return this.DeclaringFormalParameters()[node]
+	l := this.(*linkerObj)
+	l.nodesMu.RLock()
+	defer l.nodesMu.RUnlock()
+	return l.f_declaringFormalParameters[node]
 }
