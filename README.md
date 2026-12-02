@@ -23,31 +23,30 @@ same diagnostics and test results and exited with the same code as the stock com
 
 | Project | flutter test (first run) | dartgo test (first run) | flutter analyze (cold) | dartgo analyze | dart format | dartgo format |
 | --- | --- | --- | --- | --- | --- | --- |
-| [provider](https://github.com/rrousselGit/provider) | 28.0 s | **18.4 s** | 14.6 s | **7.5 s** | 0.21 s | hands off |
-| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 40.5 s | **19.0 s** | 12.3 s | **7.3 s** | 0.20 s | hands off |
-| [flutter_bloc](https://github.com/felangel/bloc) | 17.4 s | **11.6 s** | **6.7 s** | 8.0 s | 0.15 s | hands off |
-| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 56.0 s | **34.0 s** | 13.8 s | **8.2 s** | 0.73 s | **0.34 s** |
-| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests | | 14.8 s | **9.0 s** | 0.57 s | **0.24 s** |
-| [flutter/gallery](https://github.com/flutter/gallery) | 37.6 s* | **31.8 s*** | **22.4 s†** | 27.1 s | 3.42 s | hands off |
-| [lottie](https://github.com/xvrh/lottie-flutter) | 78.7 s | **77.2 s** | 15.9 s | **8.4 s** | 0.47 s | **0.23 s** |
-| [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | 19.7 s | **16.9 s** | 8.3 s | **4.6 s** | 0.16 s | **0.10 s** |
-| [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | 16.5 s | **16.0 s** | 11.7 s | **6.7 s** | 0.15 s | **0.08 s** |
+| [provider](https://github.com/rrousselGit/provider) | 26.2 s | **17.5 s** | 15.7 s | **7.1 s** | 0.21 s | hands off |
+| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 39.9 s | **19.8 s** | 12.2 s | **6.8 s** | 0.20 s | hands off |
+| [flutter_bloc](https://github.com/felangel/bloc) | 17.0 s | **12.2 s** | **7.2 s** | 7.9 s | 0.13 s | hands off |
+| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 55.8 s | **35.0 s** | 13.2 s | **7.8 s** | 0.72 s | **0.33 s** |
+| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests |  | 15.1 s | **9.0 s** | 0.57 s | **0.25 s** |
+| [flutter/gallery](https://github.com/flutter/gallery) | 39.7 s* | **33.6 s*** | **23.0 s†** | 26.6 s | 3.43 s | hands off |
+| [lottie](https://github.com/xvrh/lottie-flutter) | 80.9 s | **79.9 s** | 16.6 s | **9.0 s** | 0.50 s | **0.24 s** |
+| [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | 20.9 s | **18.4 s** | 8.2 s | **4.6 s** | 0.16 s | **0.09 s** |
+| [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | 17.5 s | **16.6 s** | 11.5 s | **6.8 s** | 0.12 s | **0.05 s** |
 
 - **Test:** dartgo is faster on every project with tests. On the first run in a fresh
-  checkout, which is what a CI job sees, it is 1.02x to 2.1x faster than `flutter test`.
+  checkout, which is what a CI job sees, it is 1.01x to 2.0x faster than `flutter test`.
   On later runs, when dartgo's compiled test programs are already cached, it is 1.1x to
-  4.4x faster (gallery: 19.6x). It needs 0.6 to 1.1 GiB of memory on the first run.
-- **Analyze:** 1.6x to 2.0x faster than a cold `flutter analyze` on seven of the nine
-  projects; flutter_bloc (0.84x) and gallery (0.83x) are slower. Cold is what a CI job sees
+  4.8x faster (gallery: 21x). It needs 0.6 to 1.0 GiB of memory on the first run.
+- **Analyze:** 1.7x to 2.2x faster than a cold `flutter analyze` on seven of the nine
+  projects; flutter_bloc (0.91x) and gallery (0.86x) are slower. Cold is what a CI job sees
   without a cached `~/.dartServer`. dartgo keeps no cache, so once the analysis server's
   cache is warm, as on a developer machine, `flutter analyze` is faster on most of these
-  projects. dartgo needs 1.3 to 4.2 GiB of memory here.
-- **Format:** 1.6x to 2.4x faster on code in the current style. Code in the pre-3.7 short
-  style is handed to `dart format`, which costs about 0.05 s (0.17 s on gallery).
+  projects. dartgo needs 1.3 to 4.1 GiB of memory here.
+- **Format:** 1.8x to 2.4x faster on code in the current style. Code in the pre-3.7 short
+  style is handed to `dart format`, which adds about 0.07 s on the small packages.
 - † Cold `flutter analyze` is one run per project, except gallery: the median of five.
 - \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
-  Both report the same results; dartgo's console output is shorter (see
-  [docs/test.md](docs/test.md#known-differences-from-stock)).
+  Both tools report the same compile errors and results, and exit 1.
 
 [docs/benchmarks.md](docs/benchmarks.md) has the method, all the measurements and how to
 reproduce them.
