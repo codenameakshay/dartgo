@@ -7411,6 +7411,8 @@ type LibraryElementImpl interface {
 type libraryElementImplObj struct {
 	elementImplObj
 	self                             LibraryElementImpl
+	exportIdx                        atomic.Pointer[exportIndex]
+	exportMetadataCached             atomic.Bool
 	f__context                       AnalysisContext
 	f_reference                      LibraryReference
 	f__metadata                      MetadataImpl
