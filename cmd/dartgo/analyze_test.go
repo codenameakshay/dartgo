@@ -517,8 +517,7 @@ func TestAnalyzeFixDataNative(t *testing.T) {
 			!strings.Contains(stdout.String(), "No issues found!") {
 			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 		}
-		// With analysis_options.yaml, targeting lib/fix_data.yaml directly analyzes it,
-		// while targeting lib/main.dart does not.
+		// With analysis_options.yaml, targeting lib/fix_data.yaml directly analyzes it.
 		if err := os.WriteFile("analysis_options.yaml", nil, 0644); err != nil {
 			t.Fatal(err)
 		}
@@ -529,6 +528,52 @@ func TestAnalyzeFixDataNative(t *testing.T) {
 			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 		}
 	})
+}
+
+func TestAnalyzeFixDataReportedForFileTargets(t *testing.T) {
+	for _, target := range []string{"lib/main.dart", "lib/fix_data.yaml"} {
+		args := []string{"--no-pub", "--no-preamble", target}
+		mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+		t.Chdir(writeDiagsFixture(t, map[string]string{
+			"pubspec.yaml":          "name: sample\n",
+			"analysis_options.yaml": "",
+			"lib/main.dart":         "void main() {}\n",
+			"lib/fix_data.yaml":     "version: 2\ntransforms: []\n",
+			"lib/fix_data/sub.yaml": "version: 1\ntransforms: []\nextra: true\n",
+		}))
+		orig := analyzeContext
+		t.Cleanup(func() { analyzeContext = orig })
+		analyzeContext = func(_ *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+			files := map[string]*diagsFile{}
+			for _, path := range dr.analyzed {
+				files[path] = &diagsFile{}
+			}
+			return files, nil
+		}
+		var stdout, stderr bytes.Buffer
+		if code := runAnalyze(args, &stdout, &stderr); code != 1 ||
+			!strings.Contains(stdout.String(), "lib/fix_data.yaml:1:10 • unsupported_version") ||
+			!strings.Contains(stdout.String(), "lib/fix_data/sub.yaml:3:1 • unsupported_key") {
+			t.Errorf("%s: exit %d, stdout %q, stderr %q", target, code, stdout.String(), stderr.String())
+		}
+	}
+}
+
+func TestCollectFixDataFilesScansSiblingSymlinks(t *testing.T) {
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":           "name: sample\n",
+		"shared/bad.yaml":        "version: 2\n",
+		"lib/fix_data/keep.yaml": "version: 1\n",
+	})
+	for _, name := range []string{"a", "b"} {
+		if err := os.Symlink(filepath.Join(root, "shared"), filepath.Join(root, "lib", "fix_data", name)); err != nil {
+			t.Fatal(err)
+		}
+	}
+	got := collectFixDataFiles(root)
+	if len(got) != 3 {
+		t.Fatalf("got %v, want keep.yaml plus bad.yaml via both symlinks", got)
+	}
 }
 
 func TestAnalyzeNoCurrentPackageNothingToAnalyze(t *testing.T) {

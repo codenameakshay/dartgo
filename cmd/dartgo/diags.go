@@ -184,6 +184,14 @@ func locateDiags(root, onlyPath, sdk string, declared map[string]string, final b
 	roots := project.Locate(root)
 	contexts := libgraph.NewContexts(roots, sdk, declared)
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
+	// The server analyzes fix_data for every context root, so an explicit file
+	// target still reports the fix_data of the (deepest) root that holds it.
+	holder := ""
+	for _, cr := range roots {
+		if onlyPath != "" && strings.HasPrefix(onlyPath, cr.Root+"/") && len(cr.Root) > len(holder) {
+			holder = cr.Root
+		}
+	}
 	for _, cr := range roots {
 		ctx := contexts[cr]
 		var analyzed, yaml, fixData []string
@@ -206,10 +214,8 @@ func locateDiags(root, onlyPath, sdk string, declared map[string]string, final b
 			}
 		}
 		if final {
-			if onlyPath == "" {
+			if onlyPath == "" || (cr.Root == holder && (cr.OptionsFile != "" || cr.PackagesFile != "")) {
 				fixData = collectFixDataFiles(cr.Root)
-			} else if (cr.OptionsFile != "" || cr.PackagesFile != "") && slices.Contains(collectFixDataFiles(cr.Root), onlyPath) {
-				fixData = []string{onlyPath}
 			}
 		}
 		if final || len(analyzed) > 0 {
@@ -238,6 +244,7 @@ func collectFixDataFiles(root string) []string {
 			return
 		}
 		seen[canonical] = true
+		defer delete(seen, canonical) // only ancestors form a cycle; siblings are scanned
 		folders, dirFiles, err := project.Children(dir)
 		if err != nil {
 			return
