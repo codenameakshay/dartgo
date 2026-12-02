@@ -13,7 +13,7 @@ const (
 	// Analysis is a short batch job whose live heap grows until the end, so most
 	// collections at the default 100 find little garbage. A high percent with the
 	// soft limit below spends far less CPU in the collector.
-	analysisGCPercent = 800
+	analysisGCPercent = 400
 )
 
 // setAnalysisMemoryLimit tunes the collector for analysis. It leaves room in the RSS
