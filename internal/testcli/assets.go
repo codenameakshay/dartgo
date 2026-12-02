@@ -25,7 +25,30 @@ const (
 	assetsManifest = "AssetManifest.bin"
 )
 
-var variantRE = regexp.MustCompile(`^\d+(\.\d*)?x$`)
+var variantRE = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) // asset.dart _assetVariantDirectoryRegExp (unanchored)
+
+// assetsBuilderVersion is bumped when the native builder's output changes, so
+// bundles written by an older builder are rebuilt.
+const assetsBuilderVersion = "2"
+
+// assetsStampValue is what the stamp file holds: the SDK key, the builder
+// version and AssetManifest.bin's size and mtime. A stock `flutter test` from
+// another SDK that rewrites the bundle changes the last part.
+func assetsStampValue(root, versionKey string) string {
+	st, err := os.Stat(filepath.Join(root, "build", assetsDirName, assetsManifest))
+	if err != nil {
+		return ""
+	}
+	return fmt.Sprintf("%s\nbuilder=%s manifest=%d:%d", versionKey, assetsBuilderVersion, st.Size(), st.ModTime().UnixNano())
+}
+
+func writeAssetsStamp(root, versionKey string) error {
+	v := assetsStampValue(root, versionKey)
+	if v == "" {
+		return fmt.Errorf("no %s to stamp", assetsManifest)
+	}
+	return os.WriteFile(filepath.Join(root, "build", assetsStamp), []byte(v), 0o644)
+}
 
 // pubspecAssetPaths lists the files and directories a pubspec names under
 // flutter: assets, fonts, shaders, deferred-components, and licenses, relative
@@ -89,7 +112,7 @@ func parsePubspecAssetSpecs(pubspec string) (allPaths, shaderPaths []string, ok 
 // shaderIncludesChanged walks recursive `#include` directives from srcPath
 // (ignoring `<flutter/...>` engine includes pinned by versionKey) and reports
 // whether any included file is missing or newer than t.
-func shaderIncludesChanged(srcPath string, t time.Time) bool {
+func shaderIncludesChanged(root, srcPath string, t time.Time) bool {
 	visited := map[string]bool{filepath.Clean(srcPath): true}
 	var walk func(filePath string) bool
 	walk = func(filePath string) bool {
@@ -97,14 +120,16 @@ func shaderIncludesChanged(srcPath string, t time.Time) bool {
 		if err != nil {
 			return true
 		}
-		dir := filepath.Dir(filePath)
 		for _, m := range shaderIncludeRE.FindAllSubmatch(b, -1) {
 			delim := string(m[1])
 			inc := string(m[2])
 			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
 				continue
 			}
-			incPath := filepath.Clean(filepath.Join(dir, filepath.FromSlash(inc)))
+			incPath, found := resolveShaderInclude(root, srcPath, filePath, inc)
+			if !found {
+				return true
+			}
 			if visited[incPath] {
 				continue
 			}
@@ -333,7 +358,7 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		return false
 	}
 	stamp, err := os.ReadFile(filepath.Join(root, "build", assetsStamp))
-	if err != nil || string(stamp) != versionKey {
+	if err != nil || string(stamp) != assetsStampValue(root, versionKey) {
 		return false
 	}
 	if _, err := os.Stat(filepath.Join(root, "build", "test_cache", "flavor.txt")); !errors.Is(err, os.ErrNotExist) {
@@ -415,7 +440,7 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 			if assetChanged(target, t) {
 				return false
 			}
-			if shaderSet[rel] && shaderIncludesChanged(target, t) {
+			if shaderSet[rel] && shaderIncludesChanged(root, target, t) {
 				return false
 			}
 		}
@@ -502,5 +527,5 @@ func buildAssetsProbe(ctx context.Context, flutter, root, versionKey string, std
 		_, _ = stderr.Write(out.Bytes())
 		return fmt.Errorf("flutter test did not build %s (%v)", filepath.Dir(manifest), runErr)
 	}
-	return os.WriteFile(stamp, []byte(versionKey), 0o644)
+	return writeAssetsStamp(root, versionKey)
 }

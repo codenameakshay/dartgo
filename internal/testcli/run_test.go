@@ -248,7 +248,7 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 		yaml string
 		want testConfigDefaults
 	}{
-		{"tags:\n  golden:\n  platforms:\n    timeout: 2x\ntimeout: 2x\n", testConfigDefaults{}},
+		{"tags:\n  golden:\n  platforms:\n    timeout: 2x\ntimeout: 2x\n", testConfigDefaults{TimeoutSet: true}},
 		{"'reporter': github\n", testConfigDefaults{Reporter: "github"}},
 		{"concurrency: 3\n", testConfigDefaults{Concurrency: 3}},
 		{"---\n{file_reporters: {json: report.json}}\n", testConfigDefaults{FileReporter: "report.json"}},
@@ -397,5 +397,37 @@ func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
 				t.Fatalf("arguments: %q", got)
 			}
 		})
+	}
+}
+
+func TestConfigTimeoutDisablesDefaultWatchdog(t *testing.T) {
+	if got := idleTimeout(Config{ConfigTimeout: true}); got != 0 {
+		t.Errorf("config timeout: got %v, want 0", got)
+	}
+	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
+	for name, yaml := range map[string]string{
+		"top":   "timeout: none\n",
+		"on_os": "on_os:\n  " + currentDartTestOS() + ":\n    timeout: none\n",
+	} {
+		os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(yaml), 0o644)
+		if got, reason := loadTestConfig(root); reason != "" || !got.TimeoutSet {
+			t.Errorf("%s: got %+v, %q; want TimeoutSet", name, got, reason)
+		}
+	}
+	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("reporter: expanded\n"), 0o644)
+	if got, _ := loadTestConfig(root); got.TimeoutSet {
+		t.Error("TimeoutSet without a timeout key")
+	}
+}
+
+func TestTopLevelRunnerKeysBeatOnOS(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
+	yaml := "reporter: compact\non_os:\n  " + currentDartTestOS() + ":\n    reporter: expanded\n    concurrency: 3\n"
+	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(yaml), 0o644)
+	got, reason := loadTestConfig(root)
+	if reason != "" || got.Reporter != "compact" || got.Concurrency != 3 {
+		t.Fatalf("got %+v, %q; want reporter compact, concurrency 3", got, reason)
 	}
 }

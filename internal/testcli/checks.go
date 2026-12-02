@@ -92,6 +92,9 @@ type testConfigDefaults struct {
 	Reporter     string
 	FileReporter string
 	Concurrency  int
+	// TimeoutSet reports that a loaded config sets `timeout`, which package:test
+	// honours itself, so dartgo's default idle watchdog must not kill the run.
+	TimeoutSet bool
 }
 
 func (d *testConfigDefaults) merge(other testConfigDefaults) {
@@ -104,6 +107,7 @@ func (d *testConfigDefaults) merge(other testConfigDefaults) {
 	if other.Concurrency > 0 {
 		d.Concurrency = other.Concurrency
 	}
+	d.TimeoutSet = d.TimeoutSet || other.TimeoutSet
 }
 
 var globalDisallowedTestConfigKeys = map[string]bool{
@@ -232,6 +236,14 @@ func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited
 		defaults.merge(incDefaults)
 	}
 
+	if val := node.ValueAt("on_os"); val != nil && !val.IsNullScalar() {
+		osDefaults, reason := parseOnOS(val, baseDir, global, visited)
+		if reason != "" {
+			return defaults, reason
+		}
+		defaults.merge(osDefaults)
+	}
+
 	for i, k := range node.Keys {
 		key, _ := k.String()
 		val := node.Vals[i]
@@ -291,34 +303,9 @@ func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited
 				return defaults, "dart_test.yaml sets add_presets"
 			}
 		case "on_os":
-			if val.Kind != project.MapNode {
-				return defaults, "invalid dart_test.yaml"
-			}
-			curOS := currentDartTestOS()
-			for j, okNode := range val.Keys {
-				osName, ok := okNode.String()
-				if !ok {
-					return defaults, "invalid dart_test.yaml"
-				}
-				if !isSimpleDartTestOS(osName) {
-					return defaults, "dart_test.yaml sets on_os selector"
-				}
-				osVal := val.Vals[j]
-				if osVal == nil || osVal.IsNullScalar() {
-					continue
-				}
-				if osVal.Kind != project.MapNode {
-					return defaults, "invalid dart_test.yaml"
-				}
-				if osName != curOS {
-					continue
-				}
-				osDefaults, reason := parseTestConfigMap(osVal, baseDir, global, visited)
-				if reason != "" {
-					return defaults, reason
-				}
-				defaults.merge(osDefaults)
-			}
+			// Handled above.
+		case "timeout":
+			defaults.TimeoutSet = true
 		case "on_platform":
 			if val.Kind != project.MapNode {
 				return defaults, "invalid dart_test.yaml"
@@ -377,6 +364,41 @@ func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited
 				}
 			}
 		}
+	}
+	return defaults, ""
+}
+
+// parseOnOS returns the settings of the current OS's on_os block. package:test
+// merges it with the file's test config, before the file's own runner keys.
+func parseOnOS(val *project.Node, baseDir string, global bool, visited map[string]bool) (testConfigDefaults, string) {
+	var defaults testConfigDefaults
+	if val.Kind != project.MapNode {
+		return defaults, "invalid dart_test.yaml"
+	}
+	curOS := currentDartTestOS()
+	for j, okNode := range val.Keys {
+		osName, ok := okNode.String()
+		if !ok {
+			return defaults, "invalid dart_test.yaml"
+		}
+		if !isSimpleDartTestOS(osName) {
+			return defaults, "dart_test.yaml sets on_os selector"
+		}
+		osVal := val.Vals[j]
+		if osVal == nil || osVal.IsNullScalar() {
+			continue
+		}
+		if osVal.Kind != project.MapNode {
+			return defaults, "invalid dart_test.yaml"
+		}
+		if osName != curOS {
+			continue
+		}
+		osDefaults, reason := parseTestConfigMap(osVal, baseDir, global, visited)
+		if reason != "" {
+			return defaults, reason
+		}
+		defaults.merge(osDefaults)
 	}
 	return defaults, ""
 }

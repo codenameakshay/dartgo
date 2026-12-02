@@ -59,31 +59,43 @@ func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 
 func TestParseNewSupportedFlags(t *testing.T) {
 	cfg, why := Parse([]string{
-		"--suppress-analytics", "--machine", "--platform=tester",
+		"--suppress-analytics", "--platform=tester",
 		"--track-widget-creation", "--no-dds", "--no-color",
 		"--total-shards=1", "--shard-index=0", "test/a_test.dart",
 	}, t.TempDir())
 	if why != "" || cfg.ParseErr != "" {
 		t.Fatalf("unexpected handoff=%q parseErr=%q", why, cfg.ParseErr)
 	}
-	if cfg.Reporter != "json" || !cfg.ColorSet || cfg.Color {
-		t.Fatalf("got %+v", cfg)
+}
+
+func TestParseMachineHandsOff(t *testing.T) {
+	// flutter's --machine also installs an EventPrinter on stdout.
+	if _, why := Parse([]string{"--machine", "test/a_test.dart"}, t.TempDir()); why == "" {
+		t.Fatal("--machine was not handed off")
 	}
-	// --machine overrides -r
-	cfg, why = Parse([]string{"-r", "expanded", "--machine", "--dds", "--color"}, t.TempDir())
-	if why != "" || cfg.Reporter != "json" || !cfg.ColorSet || !cfg.Color {
-		t.Fatalf("got %+v, %q", cfg, why)
+}
+
+func TestParseColorFlagsDoNotForceReporterColor(t *testing.T) {
+	base, _ := Parse([]string{"test/a_test.dart"}, t.TempDir())
+	for _, f := range []string{"--color", "--no-color"} {
+		cfg, why := Parse([]string{f, "test/a_test.dart"}, t.TempDir())
+		if why != "" {
+			t.Fatalf("%s handed off: %s", f, why)
+		}
+		cfg.Flutter = base.Flutter
+		if !reflect.DeepEqual(cfg, base) {
+			t.Errorf("%s changed the config: %+v vs %+v", f, cfg, base)
+		}
 	}
 }
 
 func TestParsePathQuerySelectors(t *testing.T) {
-	cfg, why := Parse([]string{"test/a_test.dart?name=foo&plain-name=a+b&full-name=x.y"}, t.TempDir())
+	cfg, why := Parse([]string{"test/a_test.dart?name=foo&name=bar"}, t.TempDir())
 	if why != "" {
 		t.Fatalf("handed off: %s", why)
 	}
 	if !reflect.DeepEqual(cfg.Paths, []string{"test/a_test.dart"}) ||
-		!reflect.DeepEqual(cfg.Names, []string{"foo", `^x\.y$`}) ||
-		!reflect.DeepEqual(cfg.PlainNames, []string{"a b"}) {
+		!reflect.DeepEqual(cfg.Names, []string{"foo", "bar"}) {
 		t.Fatalf("got %+v", cfg)
 	}
 	// Multiple paths sharing identical query are translated.
@@ -99,6 +111,9 @@ func TestParsePathQuerySelectors(t *testing.T) {
 		{"test/?name=a"},
 		{"test/a_test.dart?line=12&col=3"},
 		{"test/a_test.dart?unknown=1"},
+		{"test/a_test.dart?plain-name=x"},
+		{"test/a_test.dart?name=x&full-name=y"},
+		{"test/a_test.dart?full-name=x&full-name=y"},
 	} {
 		if _, why := Parse(args, t.TempDir()); why == "" {
 			t.Errorf("%v should have handed off", args)
@@ -437,7 +452,9 @@ func TestAssetsFresh(t *testing.T) {
 	put(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"x","rootUri":"../","packageUri":"lib/"}]}`, -100)
 	put("assets/a.txt", "a", -100)
 	put("build/unit_test_assets/AssetManifest.bin", "m", -10)
-	put("build/unit_test_assets.dartgo", "key", -10)
+	if err := writeAssetsStamp(root, "key"); err != nil {
+		t.Fatal(err)
+	}
 	cache, sdk := filepath.Join(root, "cache"), filepath.Join(root, "sdk")
 	if !assetsFresh(root, "key", cache, sdk) {
 		t.Fatal("up to date assets were rebuilt")

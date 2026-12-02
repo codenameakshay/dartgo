@@ -96,7 +96,7 @@ exit 79
 	if b, err := os.ReadFile(manifest); err != nil || string(b) != "fresh" {
 		t.Fatalf("successful probe did not create the manifest: %q, %v", b, err)
 	}
-	if b, err := os.ReadFile(stamp); err != nil || string(b) != "same sdk" {
+	if b, err := os.ReadFile(stamp); err != nil || string(b) != assetsStampValue(root, "same sdk") {
 		t.Fatalf("successful probe did not stamp the SDK key: %q, %v", b, err)
 	}
 }
@@ -144,7 +144,9 @@ func TestTransitivePackagesIgnoresUnrelatedWorkspaceHook(t *testing.T) {
 	put("objective_c/pubspec.yaml", "name: objective_c\n", -100)
 	put("objective_c/hook/build.dart", "void main() {}\n", -100)
 	put("app_a/build/unit_test_assets/AssetManifest.bin", "m", -10)
-	put("app_a/build/unit_test_assets.dartgo", "key", -10)
+	if err := writeAssetsStamp(filepath.Join(ws, "app_a"), "key"); err != nil {
+		t.Fatal(err)
+	}
 
 	configPath := filepath.Join(ws, ".dart_tool", "package_config.json")
 	allPkgs := packageRoots(configPath)
@@ -389,7 +391,7 @@ flutter:
 	}
 
 	// Verify stamp and assetsFresh == true.
-	if b, err := os.ReadFile(filepath.Join(root, "build", assetsStamp)); err != nil || string(b) != "vkey" {
+	if b, err := os.ReadFile(filepath.Join(root, "build", assetsStamp)); err != nil || string(b) != assetsStampValue(root, "vkey") {
 		t.Fatalf("stamp = %q, %v", b, err)
 	}
 	// Backdate input files slightly so mtime comparison against newly written manifest is unambiguous.
@@ -502,7 +504,9 @@ func TestAssetsBuildEdgeCases(t *testing.T) {
 	put("shaders/common.glsl", "float f() { return 1.0; }\n", -10)
 	put("shaders/main.frag", "#include \"common.glsl\"\nvoid main() {}\n", -10)
 	put("build/unit_test_assets/AssetManifest.bin", "bin", 0)
-	put("build/unit_test_assets.dartgo", "vkey", 0)
+	if err := writeAssetsStamp(root, "vkey"); err != nil {
+		t.Fatal(err)
+	}
 
 	cache := filepath.Join(t.TempDir(), "cache")
 	sdk := filepath.Join(t.TempDir(), "sdk")
@@ -512,5 +516,211 @@ func TestAssetsBuildEdgeCases(t *testing.T) {
 	put("shaders/common.glsl", "float f() { return 2.0; }\n", 10)
 	if assetsFresh(root, "vkey", cache, sdk) {
 		t.Fatal("expected assetsFresh to return false after editing #include'd .glsl file")
+	}
+}
+
+func writeTestFiles(t *testing.T, base string, files map[string]string) {
+	t.Helper()
+	for rel, body := range files {
+		p := filepath.Join(base, filepath.FromSlash(rel))
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
+
+// nativeBuildApp writes tmp/app/.dart_tool/package_config.json for the app and
+// the named sibling packages, then runs buildAssetsNative on tmp/app.
+func nativeBuildApp(t *testing.T, tmp string, deps ...string) (string, error) {
+	t.Helper()
+	root := filepath.Join(tmp, "app")
+	pkgs := `{"name":"app","rootUri":"../","packageUri":"lib/"}`
+	for _, d := range deps {
+		pkgs += `,{"name":"` + d + `","rootUri":"../../` + d + `","packageUri":"lib/"}`
+	}
+	writeTestFiles(t, root, map[string]string{".dart_tool/package_config.json": `{"configVersion":2,"packages":[` + pkgs + `]}`})
+	config := filepath.Join(root, ".dart_tool", "package_config.json")
+	all := packageRoots(config)
+	closure, ok := transitivePackages(root, "app", config, all)
+	if !ok {
+		t.Fatal("transitivePackages failed")
+	}
+	env := testrunner.Env{FlutterRoot: filepath.Join(tmp, "sdk"), Version: map[string]any{"engineRevision": "r"}}
+	return root, buildAssetsNative(context.Background(), env, root, "app", all, closure, "vkey")
+}
+
+func TestNativeAssetsDartUriEncodingVariantsAndOrder(t *testing.T) {
+	tmp := t.TempDir()
+	writeTestFiles(t, filepath.Join(tmp, "app"), map[string]string{
+		"pubspec.yaml": `name: app
+flutter:
+  assets:
+    - assets/logo (1).png
+    - assets/a.png
+    - assets/é.png
+    - assets/z.png
+  fonts:
+    - family: Open
+      fonts:
+        - asset: fonts/Open Sans/OpenSans-Regular.ttf
+`,
+		"assets/logo (1).png":                  "L",
+		"assets/a.png":                         "A",
+		"assets/img@2x/a.png":                  "A2",
+		"assets/é.png":                         "E",
+		"assets/z.png":                         "Z",
+		"fonts/Open Sans/OpenSans-Regular.ttf": "F",
+	})
+	root, err := nativeBuildApp(t, tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	bundle := filepath.Join(root, "build", assetsDirName)
+	for _, rel := range []string{"assets/logo%20(1).png", "assets/img@2x/a.png", "assets/%C3%A9.png", "fonts/Open%20Sans/OpenSans-Regular.ttf"} {
+		if _, err := os.Stat(filepath.Join(bundle, rel)); err != nil {
+			t.Errorf("missing bundle file %s: %v", rel, err)
+		}
+	}
+	fonts, _ := os.ReadFile(filepath.Join(bundle, fontManifestFile))
+	if !strings.Contains(string(fonts), `"asset":"fonts/Open%20Sans/OpenSans-Regular.ttf"`) {
+		t.Errorf("FontManifest.json asset not URI-encoded: %s", fonts)
+	}
+	if dpr, ok := parseAssetScale("assets/img@2x/a.png"); !ok || dpr != 2 {
+		t.Errorf("img@2x dpr = %v, %v", dpr, ok)
+	}
+	bin, _ := os.ReadFile(filepath.Join(bundle, assetsManifest))
+	if !strings.Contains(string(bin), "img@2x/a.png") || !strings.Contains(string(bin), "dpr") {
+		t.Error("AssetManifest.bin lacks the img@2x variant with a dpr")
+	}
+	// Sorted by encoded path: "%C3%A9" sorts before "z".
+	enc := encodeAssetManifestBin(map[string][]string{"assets/z.png": {"assets/z.png"}, "assets/é.png": {"assets/é.png"}})
+	if i, j := strings.Index(string(enc), "é.png"), strings.Index(string(enc), "z.png"); i < 0 || j < 0 || i > j {
+		t.Errorf("é.png must precede z.png (idx %d, %d)", i, j)
+	}
+	if got := escapeURIPath("a b!'()*~é"); got != "a%20b!'()*~%C3%A9" {
+		t.Errorf("escapeURIPath = %q", got)
+	}
+}
+
+func TestNativeAssetsFallbackOnUriNormalizationAndConflicts(t *testing.T) {
+	for _, entry := range []string{"assets/100%.png", "assets/a#b.png", "assets/../assets/a.png", "./assets/a.png"} {
+		tmp := t.TempDir()
+		writeTestFiles(t, filepath.Join(tmp, "app"), map[string]string{
+			"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - \"" + entry + "\"\n",
+			"assets/a.png": "A",
+		})
+		if _, err := nativeBuildApp(t, tmp); !errors.Is(err, errFallbackToProbe) {
+			t.Errorf("%q: want errFallbackToProbe, got %v", entry, err)
+		}
+	}
+
+	// Root claims packages/dep/assets/a.png (dep/lib/assets/a.png) while dep
+	// bundles its own assets/a.png under the same entry path.
+	tmp := t.TempDir()
+	writeTestFiles(t, tmp, map[string]string{
+		"app/pubspec.yaml":     "name: app\ndependencies:\n  dep: any\nflutter:\n  assets:\n    - packages/dep/assets/a.png\n",
+		"dep/pubspec.yaml":     "name: dep\nflutter:\n  assets:\n    - assets/a.png\n",
+		"dep/assets/a.png":     "ROOT_OF_DEP",
+		"dep/lib/assets/a.png": "LIB_OF_DEP",
+	})
+	if _, err := nativeBuildApp(t, tmp, "dep"); !errors.Is(err, errFallbackToProbe) {
+		t.Fatalf("conflicting entry path: want errFallbackToProbe, got %v", err)
+	}
+}
+
+func TestParseFlutterManifestFallsBackOnInvalidFontsAndKeys(t *testing.T) {
+	font := func(extra string) string {
+		return "name: p\nflutter:\n  fonts:\n    - family: F\n      fonts:\n        - asset: f.ttf\n" + extra
+	}
+	for name, src := range map[string]string{
+		"weight":      font("          weight: 450\n"),
+		"style":       font("          style: oblique\n"),
+		"unknown key": "name: p\nflutter:\n  asets:\n    - a.png\n",
+	} {
+		if _, err := parseFlutterManifest(src); !errors.Is(err, errFallbackToProbe) {
+			t.Errorf("%s: want errFallbackToProbe, got %v", name, err)
+		}
+	}
+	if _, err := parseFlutterManifest(font("          weight: 700\n          style: italic\n")); err != nil {
+		t.Errorf("valid font rejected: %v", err)
+	}
+
+	tmp := t.TempDir()
+	writeTestFiles(t, tmp, map[string]string{
+		"app/pubspec.yaml": "name: app\ndependencies:\n  dep: any\n",
+		"dep/pubspec.yaml": "name: dep\nflutter:\n  fonts:\n    - family: F\n      fonts:\n        - asset: f.ttf\n          weight: 450\n",
+		"dep/f.ttf":        "F",
+	})
+	if _, err := nativeBuildApp(t, tmp, "dep"); !errors.Is(err, errFallbackToProbe) {
+		t.Fatalf("dependency font weight 450: want errFallbackToProbe, got %v", err)
+	}
+}
+
+func TestAssetsFreshDetectsForeignBundleRewrite(t *testing.T) {
+	tmp := t.TempDir()
+	writeTestFiles(t, filepath.Join(tmp, "app"), map[string]string{
+		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - assets/a.png\n",
+		"assets/a.png": "A",
+	})
+	root, err := nativeBuildApp(t, tmp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	old := fileTime(-60)
+	for _, rel := range []string{"pubspec.yaml", "assets/a.png", "assets", ".dart_tool/package_config.json"} {
+		_ = os.Chtimes(filepath.Join(root, rel), old, old)
+	}
+	cache, sdk := filepath.Join(tmp, "cache"), filepath.Join(tmp, "sdk")
+	if !assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("fresh native bundle reported stale")
+	}
+	stamp := filepath.Join(root, "build", assetsStamp)
+	if err := os.WriteFile(stamp, []byte("vkey"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("a stamp from the pre-versioned builder must rebuild")
+	}
+	if err := writeAssetsStamp(root, "vkey"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "build", assetsDirName, assetsManifest), []byte("rewritten by another SDK"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("a rewritten AssetManifest.bin must invalidate the stamp")
+	}
+}
+
+func TestShaderIncludesResolveLikeImpellerc(t *testing.T) {
+	root := t.TempDir()
+	put := func(rel, body string, offsetSec int) {
+		writeTestFiles(t, root, map[string]string{rel: body})
+		ts := fileTime(offsetSec)
+		_ = os.Chtimes(filepath.Join(root, rel), ts, ts)
+		_ = os.Chtimes(filepath.Dir(filepath.Join(root, rel)), ts, ts)
+	}
+	put("pubspec.yaml", "name: sh\nflutter:\n  shaders:\n    - shaders/main.frag\n", -10)
+	put(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"sh","rootUri":"../","packageUri":"lib/"}]}`, -10)
+	put("shaders/main.frag", "#include \"lib/a.glsl\"\nvoid main() {}\n", -10)
+	put("shaders/lib/a.glsl", "#include \"lib/b.glsl\"\n", -10)
+	put("shaders/lib/b.glsl", "float f() { return 1.0; }\n", -10)
+	put("build/unit_test_assets/AssetManifest.bin", "bin", 0)
+	if err := writeAssetsStamp(root, "vkey"); err != nil {
+		t.Fatal(err)
+	}
+	cache, sdk := filepath.Join(t.TempDir(), "cache"), filepath.Join(t.TempDir(), "sdk")
+	if !assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("nested include layout must be fresh when untouched")
+	}
+	if _, ok := computeShaderCacheKey(root, filepath.Join(root, "shaders/main.frag"), nil); !ok {
+		t.Fatal("nested include layout must be cacheable")
+	}
+	put("shaders/lib/b.glsl", "float f() { return 2.0; }\n", 10)
+	if assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("editing shaders/lib/b.glsl must make the bundle stale")
 	}
 }

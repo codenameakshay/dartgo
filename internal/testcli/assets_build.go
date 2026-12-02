@@ -40,7 +40,7 @@ const (
 )
 
 var (
-	assetVariantDirRE = regexp.MustCompile(`^(\d+(\.\d*)?)x$`)
+	assetVariantDirRE = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) // asset.dart _assetVariantDirectoryRegExp (unanchored)
 	pixelRatioKeyRE   = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`)
 	shaderIncludeRE   = regexp.MustCompile(`(?m)^\s*#\s*include\s+([<"])([^>"]+)[>"]`)
 	licenseSeparator  = "\n" + strings.Repeat("-", 80) + "\n"
@@ -113,9 +113,33 @@ func (a resolvedAsset) symbolicPrefix() string {
 	return ""
 }
 
+// escapeURIPath percent-encodes like Dart's Uri path: unreserved characters and
+// !$&'()*+,;=:@/ stay as they are, every other UTF-8 byte becomes %XX.
 func escapeURIPath(slashPath string) string {
-	u := &url.URL{Path: slashPath}
-	return u.EscapedPath()
+	var b strings.Builder
+	for i := 0; i < len(slashPath); i++ {
+		c := slashPath[i]
+		if c >= 'a' && c <= 'z' || c >= 'A' && c <= 'Z' || c >= '0' && c <= '9' || strings.IndexByte("-._~!$&'()*+,;=:@/", c) >= 0 {
+			b.WriteByte(c)
+		} else {
+			fmt.Fprintf(&b, "%%%02X", c)
+		}
+	}
+	return b.String()
+}
+
+// checkManifestURI falls back for pubspec entries that Dart's Uri.parse would
+// normalize in ways escapeURIPath does not replicate.
+func checkManifestURI(p string) error {
+	if strings.ContainsAny(p, "%#?") {
+		return fmt.Errorf("%w: asset uri %q needs Uri.parse normalization", errFallbackToProbe, p)
+	}
+	for _, seg := range strings.Split(p, "/") {
+		if seg == "." || seg == ".." {
+			return fmt.Errorf("%w: asset uri %q has a dot segment", errFallbackToProbe, p)
+		}
+	}
+	return nil
 }
 
 func decodeURIPath(escaped string) string {
@@ -154,6 +178,14 @@ func parseFlutterManifest(src string) (parsedFlutterManifest, error) {
 	}
 	if fl.Kind != project.MapNode {
 		return m, fmt.Errorf("%w: flutter section is not a map", errFallbackToProbe)
+	}
+	for _, k := range mapKeys(fl) { // flutter_manifest.dart _validateFlutter
+		switch k {
+		case "uses-material-design", "assets", "shaders", "fonts", "licenses", "module", "plugin",
+			"generate", "config", "deferred-components", "default-flavor":
+		default:
+			return m, fmt.Errorf("%w: unexpected flutter key %q", errFallbackToProbe, k)
+		}
 	}
 	if umd := fl.ValueAt("uses-material-design"); umd != nil && !umd.IsNullScalar() {
 		b, ok := umd.Bool()
@@ -328,12 +360,18 @@ func parseManifestFonts(node *project.Node) ([]manifestFont, error) {
 				if !ok {
 					return nil, fmt.Errorf("%w: font weight is not an int", errFallbackToProbe)
 				}
+				if w < 100 || w > 900 || w%100 != 0 { // flutter_manifest.dart _validateFonts
+					return nil, fmt.Errorf("%w: invalid font weight %d", errFallbackToProbe, w)
+				}
 				fa.Weight = &w
 			}
 			if sn := f.ValueAt("style"); sn != nil && !sn.IsNullScalar() {
 				s, ok := sn.String()
 				if !ok {
 					return nil, fmt.Errorf("%w: font style is not a string", errFallbackToProbe)
+				}
+				if s != "normal" && s != "italic" {
+					return nil, fmt.Errorf("%w: invalid font style %q", errFallbackToProbe, s)
 				}
 				fa.Style = s
 			}
@@ -425,6 +463,9 @@ func newAssetVariantMap() *assetVariantMap {
 
 func (m *assetVariantMap) set(main resolvedAsset, variants []resolvedAsset) error {
 	if prev, ok := m.byKey[main.EntryPath]; ok {
+		if err := sameSource(prev.main, main); err != nil {
+			return err
+		}
 		if !sameStringSet(prev.main.Flavors, main.Flavors) {
 			return fmt.Errorf("%w: flavor conflict on %s", errFallbackToProbe, main.EntryPath)
 		}
@@ -434,6 +475,15 @@ func (m *assetVariantMap) set(main resolvedAsset, variants []resolvedAsset) erro
 	}
 	m.order = append(m.order, main.EntryPath)
 	m.byKey[main.EntryPath] = &assetVariantEntry{main: main, variants: variants}
+	return nil
+}
+
+// sameSource falls back when one entry path is claimed by two different files
+// (or a shader and a plain file): Flutter keeps the first or fails there.
+func sameSource(a, b resolvedAsset) error {
+	if filepath.Clean(a.lookupFile()) != filepath.Clean(b.lookupFile()) || (a.Kind == assetKindShader) != (b.Kind == assetKindShader) {
+		return fmt.Errorf("%w: conflicting sources for %s", errFallbackToProbe, b.EntryPath)
+	}
 	return nil
 }
 
@@ -462,14 +512,17 @@ func (m *assetVariantMap) filterUnflavored() {
 	m.order = kept
 }
 
-func (m *assetVariantMap) merge(other *assetVariantMap) {
+func (m *assetVariantMap) merge(other *assetVariantMap) error {
 	for _, k := range other.order {
 		e := other.byKey[k]
-		if _, exists := m.byKey[k]; !exists {
+		if prev, exists := m.byKey[k]; !exists {
 			m.order = append(m.order, k)
+		} else if err := sameSource(prev.main, e.main); err != nil {
+			return err
 		}
 		m.byKey[k] = e
 	}
+	return nil
 }
 
 type pkgLookup map[string]packageEntry
@@ -641,6 +694,9 @@ func parsePackageAssets(pkgs pkgLookup, fm parsedFlutterManifest, baseDir, pkgNa
 			if e.HasTransformers {
 				return fmt.Errorf("%w: asset %s uses transformers", errFallbackToProbe, e.Path)
 			}
+			if err := checkManifestURI(e.Path); err != nil {
+				return err
+			}
 			if strings.HasSuffix(e.Path, "/") {
 				if err := addFolder(e); err != nil {
 					return err
@@ -660,6 +716,9 @@ func parsePackageAssets(pkgs pkgLookup, fm parsedFlutterManifest, baseDir, pkgNa
 	for _, se := range fm.Shaders {
 		if se.HasTransformers {
 			return nil, fmt.Errorf("%w: shader %s uses transformers", errFallbackToProbe, se.Path)
+		}
+		if err := checkManifestURI(se.Path); err != nil {
+			return nil, err
 		}
 		for _, ae := range fm.Assets {
 			if ae.Path == se.Path || (strings.HasSuffix(ae.Path, "/") && strings.HasPrefix(se.Path, ae.Path)) {
@@ -685,6 +744,9 @@ func parsePackageAssets(pkgs pkgLookup, fm parsedFlutterManifest, baseDir, pkgNa
 	// Add font files declared in flutter.fonts (after flavor filtering, matching asset.dart:1160).
 	for _, font := range fm.Fonts {
 		for _, fa := range font.Fonts {
+			if err := checkManifestURI(fa.Asset); err != nil {
+				return nil, err
+			}
 			baseAsset, err := resolveSingleAsset(pkgs, baseDir, fa.Asset, pkgName, fa.Asset, assetKindFont, nil)
 			if err != nil {
 				return nil, err
@@ -745,7 +807,7 @@ func collectFontManifest(fm parsedFlutterManifest, pkgs pkgLookup, pkgName strin
 			assets = append(assets, fontManifestAsset{
 				Weight: fa.Weight,
 				Style:  fa.Style,
-				Asset:  assetPath,
+				Asset:  escapeURIPath(assetPath),
 			})
 		}
 		out = append(out, fontManifestFamily{Family: famName, Fonts: assets})
@@ -839,7 +901,9 @@ func buildAssetsNative(
 		if err != nil {
 			return err
 		}
-		assetVariants.merge(depAssets)
+		if err := assetVariants.merge(depAssets); err != nil {
+			return err
+		}
 		fonts = append(fonts, collectFontManifest(depManifest, pkgs, dep.Name, false)...)
 	}
 
@@ -1027,7 +1091,7 @@ func buildAssetsNative(
 					return
 				}
 				if j.kind == assetKindShader {
-					if err := compileOrCopyShader(ctx, impellerc, shaderCacheDir, j.srcPath, dst); err != nil {
+					if err := compileOrCopyShader(ctx, root, impellerc, shaderCacheDir, j.srcPath, dst); err != nil {
 						setErr(err)
 						return
 					}
@@ -1079,7 +1143,7 @@ func buildAssetsNative(
 	// Clear any stale flavor.txt from an earlier flavored stock run.
 	_ = os.Remove(filepath.Join(buildDir, "test_cache", "flavor.txt"))
 
-	return os.WriteFile(stamp, []byte(versionKey), 0o644)
+	return writeAssetsStamp(root, versionKey)
 }
 
 func impellercPath(flutterRoot string) string {
@@ -1099,7 +1163,20 @@ func shaderGlobalCacheDir(engineRev string) string {
 	return filepath.Join(base, "dartgo", "shaders", engineRev)
 }
 
-func computeShaderCacheKey(srcPath string, flags []string) (string, bool) {
+// resolveShaderInclude finds an #include the way impellerc does: against its
+// working directory (the project root), then the top-level shader's directory
+// (--include), and as a last resort the including file's directory.
+func resolveShaderInclude(root, top, includer, inc string) (string, bool) {
+	for _, base := range []string{root, filepath.Dir(top), filepath.Dir(includer)} {
+		p := filepath.Clean(filepath.Join(base, filepath.FromSlash(inc)))
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			return p, true
+		}
+	}
+	return "", false
+}
+
+func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) {
 	b, err := os.ReadFile(srcPath)
 	if err != nil {
 		return "", false
@@ -1113,8 +1190,8 @@ func computeShaderCacheKey(srcPath string, flags []string) (string, bool) {
 	h.Write([]byte{0})
 
 	visited := map[string]bool{srcPath: true}
-	var hashIncludes func(dir string, src []byte) bool
-	hashIncludes = func(dir string, src []byte) bool {
+	var hashIncludes func(includer string, src []byte) bool
+	hashIncludes = func(includer string, src []byte) bool {
 		matches := shaderIncludeRE.FindAllSubmatch(src, -1)
 		for _, m := range matches {
 			delim := string(m[1])
@@ -1123,7 +1200,10 @@ func computeShaderCacheKey(srcPath string, flags []string) (string, bool) {
 			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
 				continue
 			}
-			incPath := filepath.Clean(filepath.Join(dir, filepath.FromSlash(inc)))
+			incPath, found := resolveShaderInclude(root, srcPath, includer, inc)
+			if !found {
+				return false
+			}
 			if visited[incPath] {
 				continue
 			}
@@ -1136,23 +1216,23 @@ func computeShaderCacheKey(srcPath string, flags []string) (string, bool) {
 			h.Write([]byte{0})
 			h.Write(ib)
 			h.Write([]byte{0})
-			if !hashIncludes(filepath.Dir(incPath), ib) {
+			if !hashIncludes(incPath, ib) {
 				return false
 			}
 		}
 		return true
 	}
-	if !hashIncludes(filepath.Dir(srcPath), b) {
+	if !hashIncludes(srcPath, b) {
 		return "", false
 	}
 	return hex.EncodeToString(h.Sum(nil)), true
 }
 
-func compileOrCopyShader(ctx context.Context, impellerc, cacheDir, srcPath, dstPath string) error {
+func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath, dstPath string) error {
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
 	var cacheFile string
 	if cacheDir != "" {
-		if key, ok := computeShaderCacheKey(srcPath, targetFlags); ok {
+		if key, ok := computeShaderCacheKey(root, srcPath, targetFlags); ok {
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil
@@ -1162,17 +1242,24 @@ func compileOrCopyShader(ctx context.Context, impellerc, cacheDir, srcPath, dstP
 
 	shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
 	runImpellerc := func(targets []string) error {
+		abs := func(p string) string { // cmd.Dir changes, so pass absolute paths
+			if a, err := filepath.Abs(p); err == nil {
+				return a
+			}
+			return p
+		}
 		args := append([]string{}, targets...)
 		args = append(args,
 			"--iplr",
-			"--sl="+dstPath,
-			"--spirv="+dstPath+".spirv",
-			"--input="+srcPath,
+			"--sl="+abs(dstPath),
+			"--spirv="+abs(dstPath)+".spirv",
+			"--input="+abs(srcPath),
 			"--input-type=frag",
-			"--include="+filepath.Dir(srcPath),
-			"--include="+shaderLibPath,
+			"--include="+abs(filepath.Dir(srcPath)),
+			"--include="+abs(shaderLibPath),
 		)
 		cmd := prepCommand(ctx, impellerc, args...)
+		cmd.Dir = root // includes resolve against the working directory first
 		var out bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &out
 		return runPrep(cmd)
@@ -1336,11 +1423,12 @@ func buildNoticesZ(allPkgs []packageEntry, additionalLicenseFiles []string) ([]b
 // encodeAssetManifestBin encodes the asset manifest map using Flutter's
 // StandardMessageCodec binary format.
 func encodeAssetManifestBin(manifest map[string][]string) []byte {
+	// Flutter sorts by the encoded entry path (asset.dart:939), not the decoded key.
 	keys := make([]string, 0, len(manifest))
 	for k := range manifest {
 		keys = append(keys, k)
 	}
-	sort.Strings(keys)
+	sort.Slice(keys, func(i, j int) bool { return escapeURIPath(keys[i]) < escapeURIPath(keys[j]) })
 
 	var w stdCodecWriter
 	w.writeMapHeader(len(keys))

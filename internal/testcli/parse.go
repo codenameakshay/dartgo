@@ -34,6 +34,7 @@ type Config struct {
 	FailFast       bool
 	RunSkipped     bool
 	Timeout        string
+	ConfigTimeout  bool // a loaded dart_test.yaml sets timeout
 	IgnoreTimeouts bool
 	Seed           string
 	Reporter       string
@@ -42,8 +43,6 @@ type Config struct {
 	Pub            bool
 	TestAssets     bool
 	Verbose        bool
-	Color          bool
-	ColorSet       bool
 
 	Results        string
 	IdleTimeout    time.Duration
@@ -311,9 +310,8 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	if v, ok := flags["pub"]; ok {
 		cfg.Pub = v
 	}
-	if v, ok := flags["color"]; ok {
-		cfg.Color, cfg.ColorSet = v, true
-	}
+	// --color/--no-color are accepted but ignored: flutter only passes --no-color
+	// to package:test when the terminal lacks color support (test/runner.dart).
 	if v, ok := flags["track-widget-creation"]; ok && !v {
 		return cfg, "--no-track-widget-creation is not reproduced"
 	}
@@ -346,8 +344,10 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		}
 	}
 	if flags["machine"] {
-		cfg.Reporter = "json"
-	} else if v, ok := last("reporter"); ok {
+		// flutter's --machine also installs an EventPrinter on stdout (commands/test.dart).
+		return cfg, "--machine is not reproduced"
+	}
+	if v, ok := last("reporter"); ok {
 		switch {
 		case v == "failures-only":
 			return cfg, "reporter " + v + " is not reproduced"
@@ -407,7 +407,7 @@ func validateShards(totalVals, indexVals []string) string {
 	return "sharded runs (--total-shards > 1) are not reproduced"
 }
 
-// applyPathQueries translates ?name=, ?plain-name=, and ?full-name= selectors
+// applyPathQueries translates ?name= and ?full-name= selectors
 // on .dart test paths into cfg.Names / cfg.PlainNames when all paths share the
 // same selector (including the common single-file IDE invocation).
 func applyPathQueries(cfg *Config) string {
@@ -437,10 +437,13 @@ func applyPathQueries(cfg *Config) string {
 		if err != nil || len(vals) == 0 {
 			return "test path with a query, glob or line selector"
 		}
+		if len(vals["name"]) > 0 && len(vals["full-name"]) > 0 {
+			return "test path with a query, glob or line selector"
+		}
 		for k, vs := range vals {
 			switch k {
-			case "name", "plain-name", "full-name":
-				if len(vs) == 0 {
+			case "name", "full-name":
+				if len(vs) == 0 || (k == "full-name" && len(vs) > 1) {
 					return "test path with a query, glob or line selector"
 				}
 			default:
@@ -464,7 +467,6 @@ func applyPathQueries(cfg *Config) string {
 	}
 	cfg.Paths = stripped
 	cfg.Names = append(cfg.Names, commonQuery["name"]...)
-	cfg.PlainNames = append(cfg.PlainNames, commonQuery["plain-name"]...)
 	for _, fn := range commonQuery["full-name"] {
 		cfg.Names = append(cfg.Names, "^"+regexp.QuoteMeta(fn)+"$")
 	}

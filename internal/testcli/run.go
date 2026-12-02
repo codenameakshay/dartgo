@@ -108,6 +108,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if key != "" {
 		return handOff(cfg, key, stderr)
 	}
+	cfg.ConfigTimeout = defaults.TimeoutSet
 	if cfg.Reporter == "" && defaults.Reporter != "" {
 		cfg.Reporter = defaults.Reporter
 	}
@@ -180,10 +181,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
 		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, Reporter: cfg.Reporter,
 	}
-	if cfg.ColorSet {
-		c := cfg.Color
-		opts.Color = &c
-	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 30
 	}
@@ -240,7 +237,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 }
 
 func idleTimeout(cfg Config) time.Duration {
-	if cfg.IdleTimeoutSet || cfg.IgnoreTimeouts || cfg.Timeout != "" {
+	if cfg.IdleTimeoutSet || cfg.IgnoreTimeouts || cfg.Timeout != "" || cfg.ConfigTimeout {
 		return cfg.IdleTimeout
 	}
 	return 2 * time.Minute
