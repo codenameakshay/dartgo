@@ -87,7 +87,7 @@ func TestVersionFromFilesFlutterWrapper(t *testing.T) {
 			write(t, filepath.Join(root, "bin", "cache", "flutter_tools.stamp"), "other:\n")
 		},
 		"tool args": func() { t.Setenv("FLUTTER_TOOL_ARGS", "--profile") },
-		"snapshot": func() { os.Remove(filepath.Join(root, "bin", "cache", "flutter_tools.snapshot")) },
+		"snapshot":  func() { os.Remove(filepath.Join(root, "bin", "cache", "flutter_tools.snapshot")) },
 		"pubspec": func() {
 			future := time.Now().Add(time.Hour)
 			os.Chtimes(filepath.Join(root, "packages", "flutter_tools", "pubspec.yaml"), future, future)
