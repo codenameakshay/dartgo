@@ -66,7 +66,11 @@ exits with the exit code of `dart format`. Nothing is written before the hand-of
 The run is handed off when:
 
 - The Dart SDK is not the pinned one. dartgo runs `dart --version` so wrappers and
-  shims report the SDK they select. It uses `$DARTGO_DART` if set. Otherwise it looks
+  shims report the SDK they select. Starting a process is skipped when the answer is
+  on disk: for a `dart` executable in an SDK's `bin/` it reads the SDK's `version` file,
+  and for Flutter's `bin/dart` wrapper it reads the cached SDK's `version` file when the
+  wrapper would not update that SDK first (the tool stamp matches the checkout's `HEAD`).
+  It uses `$DARTGO_DART` if set. Otherwise it looks
   for the Dart executable under `$FLUTTER_ROOT/bin/cache/dart-sdk`, in `PATH`, and in
   `~/fvm/default/bin/dart`, in that order. If `dart` exists but its version cannot be
   read, the run is handed off. If `dart` resolves back to dartgo, the hand-off stops

@@ -72,8 +72,13 @@ func dartCommand(dart string, args ...string) (*exec.Cmd, error) {
 }
 
 // sdkVersion queries the executable because wrappers can select a different SDK
-// from the one a nearby version file describes.
+// from the one a nearby version file describes. Starting Flutter's bin/dart wrapper
+// costs about 50 ms, so the version file is read instead when it provably names the
+// SDK the executable would run (see versionFromFiles).
 func sdkVersion(dart string) string {
+	if v := versionFromFiles(dart); v != "" {
+		return v
+	}
 	cmd, err := dartCommand(dart, "--version")
 	if err != nil {
 		return ""
