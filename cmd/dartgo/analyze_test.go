@@ -149,16 +149,40 @@ func TestAnalyzePreambleUsesUTF16Width(t *testing.T) {
 	}
 }
 
-func TestAnalyzeHandsOffBeforeRequiredPubGet(t *testing.T) {
+func TestAnalyzeRunsPubGetInlineAndForwardsExitCode(t *testing.T) {
 	mockAnalyzeFlutter(t, []string{"analyze"})
 	t.Chdir(t.TempDir())
 	if err := os.WriteFile("pubspec.yaml", []byte("name: sample\n"), 0644); err != nil {
 		t.Fatal(err)
 	}
 	var stdout, stderr bytes.Buffer
-	if code := runAnalyze(nil, &stdout, &stderr); code != 77 || stdout.Len() != 0 ||
-		stderr.String() != "dartgo analyze: handing off to flutter analyze: Flutter needs to run pub get\n" {
+	// mockAnalyzeFlutter's bin/flutter prints "standalone pub ran\n" and exits 42.
+	if code := runAnalyze(nil, &stdout, &stderr); code != 42 ||
+		stdout.String() != "standalone pub ran\n" || stderr.Len() != 0 {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeRunsPubGetInlineAndContinuesNatively(t *testing.T) {
+	mockAnalyzeFlutter(t, []string{"analyze"})
+	root := t.TempDir()
+	t.Chdir(root)
+	if err := os.WriteFile("pubspec.yaml", []byte("name: sample\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	origPub := runAnalyzePubGet
+	t.Cleanup(func() { runAnalyzePubGet = origPub })
+	var gotSuppress bool
+	runAnalyzePubGet = func(flutter, dir string, suppressAnalytics bool, stdout, stderr io.Writer) error {
+		gotSuppress = suppressAnalytics
+		io.WriteString(stdout, "Resolving dependencies...\nGot dependencies!\n")
+		return nil
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze([]string{"--suppress-analytics", "--no-preamble"}, &stdout, &stderr); code != 0 ||
+		!gotSuppress || stderr.Len() != 0 ||
+		!strings.HasPrefix(stdout.String(), "Resolving dependencies...\nGot dependencies!\nNo issues found!") {
+		t.Fatalf("exit %d, suppress=%v, stdout %q, stderr %q", code, gotSuppress, stdout.String(), stderr.String())
 	}
 }
 
@@ -171,7 +195,7 @@ func TestAnalyzeHandsOffFlutterManifestValidation(t *testing.T) {
 		{"pubspec.yaml", "flutter: {assets: [null]}\n"},
 		{"pubspec.yaml", "flutter: {fonts: [{fonts: [{weight: 123}]}]}\n"},
 		{"pubspec.yaml", "flutter: {plugin: {platforms: {ios: {pluginClass: false}}}}\n"},
-		{"pubspec.yaml", "workspace: [packages/*]\n"},
+		{"pubspec.yaml", "workspace: ['packages/[']\n"},
 		{"example/pubspec.yaml", "flutter: 1\n"},
 		{"../pubspec.yaml", "not a map\n"},
 	} {
@@ -399,15 +423,24 @@ func TestAnalyzeYAMLOnlyOutputAndFatalFlags(t *testing.T) {
 }
 
 func TestParseAnalyze(t *testing.T) {
-	c, reason := parseAnalyze([]string{"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble", "lib"})
-	if reason != "" || c.pub || c.fatalInfos || !c.fatalWarnings || c.preamble || !c.congratulate || len(c.paths) != 1 {
+	c, reason := parseAnalyze([]string{
+		"--no-pub", "--no-fatal-infos", "--fatal-warnings", "--no-preamble",
+		"--suppress-analytics", "--no-plugins", "--write=out.txt", "lib", "test",
+	})
+	if reason != "" || c.pub || c.fatalInfos || !c.fatalWarnings || c.preamble || !c.congratulate ||
+		!c.suppressAnalytics || c.plugins || !c.hasWrite || c.writePath != "out.txt" ||
+		len(c.paths) != 2 || c.paths[0] != "lib" || c.paths[1] != "test" {
+		t.Fatalf("got %+v %q", c, reason)
+	}
+	if c, reason := parseAnalyze([]string{"--write", "file.txt", "--no-current-package"}); reason != "" ||
+		!c.hasWrite || c.writePath != "file.txt" || c.currentPackage {
 		t.Fatalf("got %+v %q", c, reason)
 	}
 	if c, _ := parseAnalyze([]string{"--", "--watch"}); len(c.paths) != 1 || c.paths[0] != "--watch" {
 		t.Fatalf("a path after -- is not an option: %+v", c)
 	}
-	for _, args := range [][]string{{"--watch"}, {"--write=x"}, {"--machine"}, {"-v"}, {"--no-watch"}, {"--pub=false"},
-		{"--no-preamble=true"}, {"--no-pream"}, {"-h"}, {"--help"}, {"a", "b"}, {"--no-current-package"}} {
+	for _, args := range [][]string{{"--watch"}, {"--write"}, {"--machine"}, {"-v"}, {"--no-watch"}, {"--pub=false"},
+		{"--no-preamble=true"}, {"--no-pream"}, {"--no-suppress-analytics"}, {"-h"}, {"--help"}} {
 		if _, reason := parseAnalyze(args); reason == "" {
 			t.Errorf("%v must hand off", args)
 		}
@@ -432,31 +465,165 @@ func TestUnsupportedOptions(t *testing.T) {
 			t.Errorf("%s: got %q", want, r)
 		}
 	}
+	// --no-plugins bypasses analyzer plugin handoff.
+	if r := unsupportedOptionsWithPlugins(&project.Options{Plugins: []project.PluginConfig{{}}}, false); r != "" {
+		t.Errorf("expected empty reason with usePlugins=false, got %q", r)
+	}
 }
 
-func TestAnalyzeFixDataHandoff(t *testing.T) {
-	for _, tc := range []struct {
-		file string
-		want bool
-	}{
-		{"lib/fix_data.yaml", true},
-		{"lib/fix_data/nested/fix.yaml", true},
-		{"lib/fix_data/nested/notes.txt", false},
-		{"test/fix_data.yaml", false},
-	} {
-		t.Run(tc.file, func(t *testing.T) {
-			root := t.TempDir()
-			file := filepath.Join(root, tc.file)
-			if err := os.MkdirAll(filepath.Dir(file), 0755); err != nil {
-				t.Fatal(err)
-			}
-			if err := os.WriteFile(file, nil, 0644); err != nil {
-				t.Fatal(err)
-			}
-			if got := hasFixData(root); got != tc.want {
-				t.Errorf("hasFixData = %v, want %v", got, tc.want)
-			}
-		})
+func TestAnalyzeFixDataNative(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+
+	t.Run("valid fix_data runs natively with 0 issues", func(t *testing.T) {
+		t.Chdir(writeDiagsFixture(t, map[string]string{
+			"pubspec.yaml":             "name: sample\n",
+			"lib/fix_data.yaml":        "version: 1\ntransforms: []\n",
+			"lib/fix_data/nested.yaml": "version: 1\ntransforms: []\n",
+		}))
+		var stdout, stderr bytes.Buffer
+		if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+			!strings.Contains(stdout.String(), "No issues found!") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+
+	t.Run("invalid fix_data reports diagnostics and bypasses exclude", func(t *testing.T) {
+		t.Chdir(writeDiagsFixture(t, map[string]string{
+			"pubspec.yaml":          "name: sample\n",
+			"analysis_options.yaml": "analyzer:\n  exclude: [lib/fix_data.yaml, lib/fix_data/**]\n",
+			"lib/fix_data.yaml":     "version: 2\ntransforms: []\n",
+			"lib/fix_data/sub.yaml": "version: 1\ntransforms: []\nextra: true\n",
+		}))
+		var stdout, stderr bytes.Buffer
+		if code := runAnalyze(args, &stdout, &stderr); code != 1 ||
+			!strings.Contains(stdout.String(), "  error • Only version '1' is supported at this time • lib/fix_data.yaml:1:10 • unsupported_version") ||
+			!strings.Contains(stdout.String(), "  error • The key 'extra' isn't supported • lib/fix_data/sub.yaml:3:1 • unsupported_key") ||
+			!strings.HasPrefix(stderr.String(), "2 issues found.") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+
+	t.Run("single file target does not analyze unrelated fix_data", func(t *testing.T) {
+		singleArgs := []string{"--no-pub", "--no-preamble", "lib/fix_data.yaml"}
+		mockAnalyzeFlutter(t, append([]string{"analyze"}, singleArgs...))
+		// Without analysis_options.yaml or package_config.json, ContextLocator roots at lib/.
+		t.Chdir(writeDiagsFixture(t, map[string]string{
+			"pubspec.yaml":      "name: sample\n",
+			"lib/fix_data.yaml": "version: 2\ntransforms: []\n",
+		}))
+		var stdout, stderr bytes.Buffer
+		if code := runAnalyze(singleArgs, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+			!strings.Contains(stdout.String(), "No issues found!") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+		// With analysis_options.yaml, targeting lib/fix_data.yaml directly analyzes it,
+		// while targeting lib/main.dart does not.
+		if err := os.WriteFile("analysis_options.yaml", nil, 0644); err != nil {
+			t.Fatal(err)
+		}
+		stdout.Reset()
+		stderr.Reset()
+		if code := runAnalyze(singleArgs, &stdout, &stderr); code != 1 ||
+			!strings.Contains(stdout.String(), "lib/fix_data.yaml:1:10 • unsupported_version") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+}
+
+func TestAnalyzeNoCurrentPackageNothingToAnalyze(t *testing.T) {
+	args := []string{"--no-pub", "--no-current-package"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{"pubspec.yaml": "name: sample\n"}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stdout.Len() != 0 ||
+		stderr.String() != "Nothing to analyze.\n" {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+	}
+}
+
+func TestAnalyzeMultiPathDeduplicatesAndFormatsPreamble(t *testing.T) {
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":            "name: sample\n",
+		"a/analysis_options.yaml": "formatter: {page_width: 0}\n",
+		"b/analysis_options.yaml": "formatter: {page_width: 0}\n",
+	})
+	t.Chdir(root)
+
+	t.Run("two distinct paths show 2 items", func(t *testing.T) {
+		args := []string{"--no-pub", "a", "b"}
+		mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+		var stdout, stderr bytes.Buffer
+		code := runAnalyze(args, &stdout, &stderr)
+		if code != 1 || !strings.HasPrefix(stdout.String(), "Analyzing 2 items...") ||
+			!strings.Contains(stdout.String(), " • a/analysis_options.yaml:1:25 • ") ||
+			!strings.Contains(stdout.String(), " • b/analysis_options.yaml:1:25 • ") ||
+			!strings.HasPrefix(stderr.String(), "2 issues found.") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+
+	t.Run("duplicate path deduplicates to single item", func(t *testing.T) {
+		args := []string{"--no-pub", "a", "a"}
+		mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+		var stdout, stderr bytes.Buffer
+		code := runAnalyze(args, &stdout, &stderr)
+		if code != 1 || !strings.HasPrefix(stdout.String(), "Analyzing a...") ||
+			!strings.HasPrefix(stderr.String(), "1 issue found.") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+
+	t.Run("overlapping paths deduplicate diagnostics", func(t *testing.T) {
+		args := []string{"--no-pub", ".", "a"}
+		mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+		var stdout, stderr bytes.Buffer
+		code := runAnalyze(args, &stdout, &stderr)
+		if code != 1 || !strings.HasPrefix(stdout.String(), "Analyzing 2 items...") ||
+			strings.Count(stdout.String(), "a/analysis_options.yaml") != 1 ||
+			!strings.HasPrefix(stderr.String(), "2 issues found.") {
+			t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
+		}
+	})
+}
+
+func TestAnalyzeWriteFile(t *testing.T) {
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml": "name: sample\nauthor: a\n",
+	})
+	t.Chdir(root)
+	realRoot, err := filepath.EvalSymlinks(root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	outPath := filepath.Join(t.TempDir(), "results.txt")
+	args := []string{"--no-pub", "--no-preamble", "--write=" + outPath}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	var stdout, stderr bytes.Buffer
+	code := runAnalyze(args, &stdout, &stderr)
+	data, err := os.ReadFile(outPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	want := "[warning] The 'author' field is no longer used and can be removed. Try removing the field (" + filepath.Join(realRoot, "pubspec.yaml") + ":2:1)"
+	if code != 1 || string(data) != want {
+		t.Fatalf("exit %d, written %q, want %q", code, string(data), want)
+	}
+}
+
+func TestAnalyzeNoPluginsAndGlobWorkspace(t *testing.T) {
+	args := []string{"--no-pub", "--no-plugins", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	t.Chdir(writeDiagsFixture(t, map[string]string{
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[{"name":"sample","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"},{"name":"member","rootUri":"../packages/member","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"pubspec.yaml":                   "name: sample\nworkspace: [packages/*]\n",
+		"analysis_options.yaml":          "plugins:\n  my_plugin: ^1.0.0\n",
+		"packages/member/pubspec.yaml":   "name: member\nresolution: workspace\n",
+	}))
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 ||
+		!strings.Contains(stdout.String(), "No issues found!") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, stdout.String(), stderr.String())
 	}
 }
 

@@ -8,8 +8,10 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/fixdata"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/pubspec"
 )
@@ -86,6 +88,23 @@ func yamlFinalItems(dr diagsRoot, rel func(string) string) []finalItem {
 			if len(r.diagnostics) != 0 {
 				r.lineStarts = project.YAMLLineStarts(strings.TrimPrefix(content, "\ufeff"))
 			}
+		}
+		out = append(out, finalItems(r, rel(path))...)
+	}
+	pkgName := filepath.Base(dr.cr.Root)
+	for _, path := range dr.fixData {
+		data, err := os.ReadFile(path)
+		if err != nil || !utf8.Valid(data) {
+			continue
+		}
+		content := string(data)
+		r := &diagsFile{
+			path:        path,
+			options:     dr.ctx.OptionsFor(path),
+			diagnostics: fixdata.Validate(content, pkgName),
+		}
+		if len(r.diagnostics) != 0 {
+			r.lineStarts = project.YAMLLineStarts(strings.TrimPrefix(content, "\ufeff"))
 		}
 		out = append(out, finalItems(r, rel(path))...)
 	}

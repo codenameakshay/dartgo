@@ -175,6 +175,7 @@ type diagsRoot struct {
 	ctx      *libgraph.Context
 	analyzed []string
 	yaml     []string
+	fixData  []string
 }
 
 // locateDiags lists contexts in the order the oracle visits them.
@@ -185,7 +186,7 @@ func locateDiags(root, onlyPath, sdk string, declared map[string]string, final b
 	slices.SortFunc(roots, func(a, b *project.ContextRoot) int { return project.CompareDartStrings(a.Root, b.Root) })
 	for _, cr := range roots {
 		ctx := contexts[cr]
-		var analyzed, yaml []string
+		var analyzed, yaml, fixData []string
 		for _, path := range cr.AnalyzedFiles() {
 			if onlyPath != "" && path != onlyPath {
 				continue
@@ -204,12 +205,55 @@ func locateDiags(root, onlyPath, sdk string, declared map[string]string, final b
 				analyzed = append(analyzed, path)
 			}
 		}
+		if final {
+			if onlyPath == "" {
+				fixData = collectFixDataFiles(cr.Root)
+			} else if (cr.OptionsFile != "" || cr.PackagesFile != "") && slices.Contains(collectFixDataFiles(cr.Root), onlyPath) {
+				fixData = []string{onlyPath}
+			}
+		}
 		if final || len(analyzed) > 0 {
 			slices.SortFunc(analyzed, project.CompareDartStrings)
-			out = append(out, diagsRoot{cr, ctx, analyzed, yaml})
+			out = append(out, diagsRoot{cr, ctx, analyzed, yaml, fixData})
 		}
 	}
 	return out
+}
+
+// collectFixDataFiles mirrors ContextManagerImpl._analyzeFixDataYaml discovery:
+// root/lib/fix_data.yaml and all *.yaml files recursively under root/lib/fix_data,
+// following directory symlinks with a cycle guard, bypassing analysis_options exclude.
+func collectFixDataFiles(root string) []string {
+	var files []string
+	lib := filepath.Join(root, "lib")
+	single := filepath.Join(lib, "fix_data.yaml")
+	if project.IsFile(single) {
+		files = append(files, single)
+	}
+	seen := map[string]bool{}
+	var walk func(string)
+	walk = func(dir string) {
+		canonical, err := filepath.EvalSymlinks(dir)
+		if err != nil || seen[canonical] {
+			return
+		}
+		seen[canonical] = true
+		folders, dirFiles, err := project.Children(dir)
+		if err != nil {
+			return
+		}
+		for _, f := range dirFiles {
+			if strings.HasSuffix(f, ".yaml") {
+				files = append(files, f)
+			}
+		}
+		for _, folder := range folders {
+			walk(folder)
+		}
+	}
+	walk(filepath.Join(lib, "fix_data"))
+	slices.SortFunc(files, project.CompareDartStrings)
+	return files
 }
 
 func diagsQuote(s string) string {

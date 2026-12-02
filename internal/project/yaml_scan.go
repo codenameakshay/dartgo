@@ -78,6 +78,15 @@ func (e *yamlSyntaxError) Error() string {
 	return fmt.Sprintf("line %d, column %d: %s", e.start.line+1, e.start.col+1, e.msg)
 }
 
+// YAMLSyntaxError unpacks a YAML syntax error produced by ParseYAMLNode.
+func YAMLSyntaxError(err error) (offset, length int, msg string, ok bool) {
+	var ye *yamlSyntaxError
+	if errors.As(err, &ye) {
+		return ye.start.offset, ye.end - ye.start.offset, ye.msg, true
+	}
+	return 0, 0, "", false
+}
+
 func (p yposition) fail(msg string) {
 	p.failThrough(p.offset, msg)
 }

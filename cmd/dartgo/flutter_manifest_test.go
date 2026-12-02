@@ -47,7 +47,8 @@ func TestQuietFlutterManifest(t *testing.T) {
 		{"non-string key", "1: a\n", false},
 		{"name not string", "name: 1\n", false},
 		{"workspace member without pubspec", "workspace: [a]\n", true},
-		{"workspace glob", "workspace: [packages/*]\n", false},
+		{"workspace glob", "workspace: [packages/*]\n", true},
+		{"workspace invalid glob", "workspace: ['packages/[']\n", false},
 		{"workspace not a list", "workspace: a\n", false},
 		{"flutter not map", "flutter: 1\n", false},
 		{"unknown key", "flutter: {foo: 1}\n", false},
@@ -162,6 +163,48 @@ func TestFlutterWorkspaceManifestPaths(t *testing.T) {
 				"member/pubspec.yaml": "flutter: {unknown: true}\n",
 			},
 			link: "config/root.yaml",
+		},
+		{
+			name: "glob expands valid workspace members and skips hidden and build dirs",
+			files: map[string]string{
+				"pubspec.yaml":                  "name: root\nworkspace: [packages/*]\n",
+				"packages/good/pubspec.yaml":    "name: good\nresolution: workspace\n",
+				"packages/.hidden/pubspec.yaml": "flutter: {unknown: true}\n",
+				"packages/build/pubspec.yaml":   "flutter: {unknown: true}\n",
+			},
+			quiet: true,
+		},
+		{
+			name: "glob rejects invalid workspace member manifest",
+			files: map[string]string{
+				"pubspec.yaml":              "name: root\nworkspace: [packages/*]\n",
+				"packages/bad/pubspec.yaml": "flutter: {unknown: true}\n",
+			},
+		},
+		{
+			name: "glob rejects invalid workspace member example manifest",
+			files: map[string]string{
+				"pubspec.yaml":                        "name: root\nworkspace: [packages/*]\n",
+				"packages/good/pubspec.yaml":          "name: good\nresolution: workspace\n",
+				"packages/good/example/pubspec.yaml":  "flutter: {unknown: true}\n",
+			},
+		},
+		{
+			name: "recursive glob skips hidden and build dirs",
+			files: map[string]string{
+				"pubspec.yaml":                        "name: root\nworkspace: [packages/**]\n",
+				"packages/a/b/pubspec.yaml":           "name: b\nresolution: workspace\n",
+				"packages/.cache/bad/pubspec.yaml":    "flutter: {unknown: true}\n",
+				"packages/build/bad/pubspec.yaml":     "flutter: {unknown: true}\n",
+			},
+			quiet: true,
+		},
+		{
+			name: "recursive glob rejects invalid nested member",
+			files: map[string]string{
+				"pubspec.yaml":              "name: root\nworkspace: [packages/**]\n",
+				"packages/a/b/pubspec.yaml": "flutter: {unknown: true}\n",
+			},
 		},
 	} {
 		t.Run(tc.name, func(t *testing.T) {

@@ -49,33 +49,119 @@ func readQuietManifest(path string) (*project.Node, bool) {
 }
 
 // quietWorkspace checks the members FlutterProject._setManifest reads for a
-// workspace: each literal member's pubspec and its example's. Globs are left to
-// Flutter's expansion.
+// workspace: each member's pubspec and its example's, expanding globs matching
+// Flutter 3.50.1's FlutterProject._resolveWorkspacePattern (skipping hidden
+// directories and build/ directories).
 func quietWorkspace(root string, ws *project.Node, active map[string]bool) bool {
 	if ws.Kind != project.ListNode {
 		return false
 	}
 	for _, entry := range ws.List {
-		name, ok := entry.String()
-		if !ok || !filepath.IsLocal(name) || strings.ContainsAny(name, `*?[]{}\`) {
+		pattern, ok := entry.String()
+		if !ok {
 			return false
 		}
-		member := filepath.Join(root, name)
-		manifest := filepath.Join(member, "pubspec.yaml")
-		if !project.IsFile(manifest) {
-			continue
-		}
-		example := filepath.Join(member, "example", "pubspec.yaml")
-		if !quietManifest(manifest, active) {
+		members, ok := resolveWorkspacePattern(root, pattern)
+		if !ok {
 			return false
 		}
-		if project.IsFile(example) {
-			if _, ok := readQuietManifest(example); !ok {
+		for _, member := range members {
+			manifest := filepath.Join(member, "pubspec.yaml")
+			if !project.IsFile(manifest) {
+				continue
+			}
+			if !quietManifest(manifest, active) {
 				return false
+			}
+			example := filepath.Join(member, "example", "pubspec.yaml")
+			if project.IsFile(example) {
+				if _, ok := readQuietManifest(example); !ok {
+					return false
+				}
 			}
 		}
 	}
 	return true
+}
+
+// resolveWorkspacePattern mirrors FlutterProject._resolveWorkspacePattern
+// (flutter_tools/lib/src/project.dart). Returns (nil, false) if any segment
+// fails glob parsing so the caller hands off to Flutter.
+func resolveWorkspacePattern(root, pattern string) ([]string, bool) {
+	raw := strings.Split(strings.ReplaceAll(pattern, `\`, "/"), "/")
+	var segments []string
+	for _, s := range raw {
+		if s != "" {
+			segments = append(segments, s)
+		}
+	}
+	if len(segments) == 0 {
+		return nil, true
+	}
+	current := []string{root}
+	for _, segment := range segments {
+		if segment == "**" {
+			var next []string
+			visited := map[string]bool{}
+			for _, dir := range current {
+				if !project.IsDir(dir) {
+					continue
+				}
+				if !visited[dir] {
+					visited[dir] = true
+					next = append(next, dir)
+					collectWorkspaceSubdirs(dir, &next, visited)
+				}
+			}
+			current = next
+			continue
+		}
+		g, err := project.ParseGlob(segment)
+		if err != nil {
+			return nil, false
+		}
+		var next []string
+		for _, dir := range current {
+			entries, err := os.ReadDir(dir)
+			if err != nil {
+				continue
+			}
+			for _, e := range entries {
+				if !e.IsDir() {
+					continue
+				}
+				name := e.Name()
+				if strings.HasPrefix(name, ".") || name == "build" || !g.Matches(name) {
+					continue
+				}
+				next = append(next, filepath.Join(dir, name))
+			}
+		}
+		current = next
+	}
+	return current, true
+}
+
+func collectWorkspaceSubdirs(dir string, results *[]string, visited map[string]bool) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		if !e.IsDir() {
+			continue
+		}
+		name := e.Name()
+		if strings.HasPrefix(name, ".") || name == "build" {
+			continue
+		}
+		sub := filepath.Join(dir, name)
+		if !visited[sub] {
+			visited[sub] = true
+			*results = append(*results, sub)
+			collectWorkspaceSubdirs(sub, results, visited)
+		}
+	}
 }
 
 // Mirrors _validate. A workspace's members are checked by quietWorkspace.
