@@ -1919,6 +1919,9 @@ func (l *LineStarts) At(index int) int { return l.array[index] }
 
 func (l *LineStarts) Last() int { return l.array[len(l.array)-1] }
 
+// Slice is the line starts; the scanner no longer adds to them once it is done.
+func (l *LineStarts) Slice() []int { return l.array }
+
 // ScannerConfiguration contains information for configuring which tokens the
 // scanner produces based upon the Dart language level.
 type ScannerConfiguration struct {

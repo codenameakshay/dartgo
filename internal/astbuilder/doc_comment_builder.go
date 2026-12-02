@@ -695,7 +695,7 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 		EnableTripleShift:   parser.ExperimentalFlagTripleShift.IsEnabledByDefault(),
 		EnableAugmentations: parser.ExperimentalFlagAugmentations.IsEnabledByDefault(),
 	}
-	result := scanner.Scan([]byte(fromUnits(source)), cfg, false, nil, false)
+	result := scanner.ScanString(fromUnits(source), cfg, false, nil, false)
 	if result.HasErrors {
 		return nil
 	}
