@@ -11,6 +11,7 @@ import (
 	"path/filepath"
 	"slices"
 	"strings"
+	"sync"
 	"syscall"
 	"time"
 
@@ -152,6 +153,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if name := nativeAssetHook(closure); name != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+name+" builds native assets and --no-test-assets is set", stderr)
 	}
+	// The asset build runs while the tests compile: testrunner.Run waits for
+	// it before it prints anything or starts a tester. assetsErr is the
+	// build's result, and waiting again after Run returns makes sure the
+	// build is over before this process exits or hands off.
+	assetsReady := func() error { return nil }
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -163,13 +169,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			if cfg.Verbose { // stock flutter test prints no such line
 				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
 			}
-			err := buildAssets(ctx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
-			if ctx.Err() != nil {
-				return interrupted()
-			}
-			if err != nil {
-				return handOff(cfg, err.Error(), stderr)
-			}
+			done := make(chan error, 1)
+			go func() {
+				done <- buildAssets(ctx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
+			}()
+			assetsReady = sync.OnceValue(func() error { return <-done })
 		}
 	}
 
@@ -180,6 +184,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
 		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, Reporter: cfg.Reporter,
+		AssetsReady: assetsReady,
 	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 30
@@ -212,8 +217,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		opts.JSON = append(opts.JSON, f)
 	}
 	rep, err := testrunner.Run(ctx, opts)
+	assetsErr := assetsReady()
 	if ctx.Err() != nil {
 		return interrupted()
+	}
+	if assetsErr != nil {
+		return handOff(cfg, assetsErr.Error(), stderr)
 	}
 	if err != nil {
 		var pre *testrunner.PreflightError

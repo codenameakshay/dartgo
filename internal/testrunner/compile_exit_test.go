@@ -896,3 +896,33 @@ func TestCompileExitEdgeStatesAndPathForms(t *testing.T) {
 		}
 	})
 }
+
+func TestAssetsFailureAfterCompileStartIsPreflightWithoutOutput(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	var out, errOut bytes.Buffer
+	_, err := Run(context.Background(), Options{
+		Root:     fx.root,
+		Paths:    []string{"test/a_test.dart"},
+		Jobs:     1,
+		Reporter: "expanded",
+		Out:      &out,
+		Err:      &errOut,
+		AssetsReady: func() error {
+			// The chunk compile starts before Run waits for the assets.
+			for range 500 {
+				if fx.compileCalls(t) > 0 {
+					return errors.New("asset build failed")
+				}
+				time.Sleep(10 * time.Millisecond)
+			}
+			return errors.New("chunk compile never started")
+		},
+	})
+	var pre *PreflightError
+	if !errors.As(err, &pre) || pre.Error() != "asset build failed" {
+		t.Fatalf("err = %v, want PreflightError(asset build failed)", err)
+	}
+	if out.Len() != 0 || errOut.Len() != 0 {
+		t.Fatalf("output before hand-off: stdout %q stderr %q", out.String(), errOut.String())
+	}
+}

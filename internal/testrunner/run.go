@@ -72,6 +72,11 @@ type Options struct {
 	Reporter       string
 	Color          *bool
 
+	// AssetsReady, when set, blocks until build/unit_test_assets is built.
+	// Run compiles meanwhile and calls it before any output or tester start;
+	// an error ends the run as a PreflightError.
+	AssetsReady func() error
+
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
 }
@@ -319,11 +324,19 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, &PreflightError{err}
 	}
 	r.env = env
-	if !opts.NoAssets {
-		r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
-		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
-			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
+	waitAssets := func() error {
+		if opts.AssetsReady != nil {
+			if err := opts.AssetsReady(); err != nil {
+				return err
+			}
 		}
+		if !opts.NoAssets {
+			r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
+			if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
+				return fmt.Errorf("%s does not exist", r.assets)
+			}
+		}
+		return nil
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)
 	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
@@ -356,6 +369,11 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}()
 
 	if opts.CompileOnly {
+		if err := waitAssets(); err != nil {
+			rootCancel()
+			<-rootDone
+			return nil, &PreflightError{err}
+		}
 		var compileFatal error
 		for idx := range chunks {
 			if r.stopped.Load() {
@@ -414,6 +432,44 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
 		}
 		return &r.report, nil
+	}
+
+	// Pipelined compilation & execution: the single resident frontend_server
+	// compiles the uncached chunks in the background, starting now so it
+	// overlaps the asset build, and each chunk runs as soon as it is ready.
+	var compiledCh chan chunkCompileResult
+	var compileDur time.Duration
+	compileDone := make(chan struct{})
+	if len(prep.uncachedIdxs) == 0 {
+		close(compileDone)
+	} else {
+		compiledCh = make(chan chunkCompileResult, len(prep.uncachedIdxs))
+		go func() {
+			defer close(compileDone)
+			defer close(compiledCh)
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
+			defer rc.close()
+			for _, idx := range prep.uncachedIdxs {
+				if ctx.Err() != nil {
+					break
+				}
+				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
+				compiledCh <- res
+				if res.fatalError != nil {
+					break
+				}
+			}
+			compileDur = time.Since(compileStart)
+		}()
+	}
+	if err := waitAssets(); err != nil {
+		r.cancel()
+		<-compileDone
+		<-rootDone
+		if perr := parent.Err(); perr != nil {
+			return nil, perr
+		}
+		return nil, &PreflightError{err}
 	}
 
 	if opts.Seed != "" && opts.Reporter != "json" {
@@ -523,30 +579,6 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			<-rootDone
 		}
 	} else {
-		// Pipelined compilation & execution: start running each chunk as soon
-		// as it finishes compiling while the single resident frontend_server
-		// continues compiling remaining chunks in the background.
-		compiledCh := make(chan chunkCompileResult, len(prep.uncachedIdxs))
-		var compileDur time.Duration
-		compileDone := make(chan struct{})
-		go func() {
-			defer close(compileDone)
-			defer close(compiledCh)
-			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
-			defer rc.close()
-			for _, idx := range prep.uncachedIdxs {
-				if ctx.Err() != nil {
-					break
-				}
-				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
-				compiledCh <- res
-				if res.fatalError != nil {
-					break
-				}
-			}
-			compileDur = time.Since(compileStart)
-		}()
-
 		normalQ := newJobPriorityQueue()
 		go func() {
 			<-ctx.Done()
