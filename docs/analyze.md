@@ -76,8 +76,10 @@ does not print their diagnostics either.
 - The time in `(ran in Xs)` differs.
 - Interrupting a run with Ctrl-C exits with a different code than Flutter.
 - dartgo keeps the whole program in memory while it analyzes, so on a large app it uses
-  more memory than the analysis server (see the numbers in the README). Set `GOMEMLIMIT`
-  to lower the soft limit (default 4,600 MiB).
+  more memory than the analysis server (see the numbers in the README). It runs the Go
+  garbage collector less often than Go's default (`GOGC=400`) under a soft memory limit
+  of 4,600 MiB, or 60% of the machine's or container's memory on Linux if that is less.
+  Set `GOGC` or `GOMEMLIMIT` to override either one.
 
 ## Checks
 
