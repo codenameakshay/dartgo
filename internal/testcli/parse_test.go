@@ -43,15 +43,83 @@ func TestParseDefaultsAndLongForms(t *testing.T) {
 
 func TestParseHandsOffWhatItCannotReproduce(t *testing.T) {
 	for _, args := range [][]string{
-		{"--preset", "ci"}, {"-P", "ci"}, {"--no-deprecated-js-interop"}, {"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"}, {"--machine"},
-		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"},
+		{"--preset", "ci"}, {"-P", "ci"}, {"--no-deprecated-js-interop"}, {"--coverage"}, {"--start-paused", "test/a_test.dart"}, {"--platform=chrome"},
+		{"--no-track-widget-creation"},
+		{"-d", "linux"}, {"--wasm"}, {"-h"}, {"--help"}, {"--flavor=x"}, {"--total-shards=2"}, {"--total-shards=2", "--shard-index=0"}, {"--shard-index=0"},
 		{"-r", "failures-only"}, {"--reporter=nope"}, {"--file-reporter", "expanded:out.txt"}, {"--file-reporter=json:"},
 		{"-j", "0"}, {"-j", "x"}, {"--concurrency="}, {"--tags="}, {"--test-randomize-ordering-seed=x"},
-		{"test/a_test.dart?name=x"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
+		{"test/a_test.dart?line=10"}, {"test/a_test.dart?name=x", "test/b_test.dart"}, {"--pub=false"}, {"-v"}, {"--verbose"}, {"-vj4"}, {"--name"}, {"-N", "x"}, {"--bogus"},
 		{"--dart-define-from-file=missing.json"},
 	} {
 		if _, why := Parse(args, t.TempDir()); why == "" {
 			t.Errorf("%v was not handed off", args)
+		}
+	}
+}
+
+func TestParseNewSupportedFlags(t *testing.T) {
+	cfg, why := Parse([]string{
+		"--suppress-analytics", "--machine", "--platform=tester",
+		"--track-widget-creation", "--no-dds", "--no-color",
+		"--total-shards=1", "--shard-index=0", "test/a_test.dart",
+	}, t.TempDir())
+	if why != "" || cfg.ParseErr != "" {
+		t.Fatalf("unexpected handoff=%q parseErr=%q", why, cfg.ParseErr)
+	}
+	if cfg.Reporter != "json" || !cfg.ColorSet || cfg.Color {
+		t.Fatalf("got %+v", cfg)
+	}
+	// --machine overrides -r
+	cfg, why = Parse([]string{"-r", "expanded", "--machine", "--dds", "--color"}, t.TempDir())
+	if why != "" || cfg.Reporter != "json" || !cfg.ColorSet || !cfg.Color {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+}
+
+func TestParsePathQuerySelectors(t *testing.T) {
+	cfg, why := Parse([]string{"test/a_test.dart?name=foo&plain-name=a+b&full-name=x.y"}, t.TempDir())
+	if why != "" {
+		t.Fatalf("handed off: %s", why)
+	}
+	if !reflect.DeepEqual(cfg.Paths, []string{"test/a_test.dart"}) ||
+		!reflect.DeepEqual(cfg.Names, []string{"foo", `^x\.y$`}) ||
+		!reflect.DeepEqual(cfg.PlainNames, []string{"a b"}) {
+		t.Fatalf("got %+v", cfg)
+	}
+	// Multiple paths sharing identical query are translated.
+	cfg, why = Parse([]string{"test/a_test.dart?name=ok", "test/b_test.dart?name=ok"}, t.TempDir())
+	if why != "" || !reflect.DeepEqual(cfg.Paths, []string{"test/a_test.dart", "test/b_test.dart"}) ||
+		!reflect.DeepEqual(cfg.Names, []string{"ok"}) {
+		t.Fatalf("got %+v, %q", cfg, why)
+	}
+	// Differing queries, directory query, line/col, or unknown query keys hand off.
+	for _, args := range [][]string{
+		{"test/a_test.dart?name=a", "test/b_test.dart?name=b"},
+		{"test/a_test.dart", "test/b_test.dart?name=b"},
+		{"test/?name=a"},
+		{"test/a_test.dart?line=12&col=3"},
+		{"test/a_test.dart?unknown=1"},
+	} {
+		if _, why := Parse(args, t.TempDir()); why == "" {
+			t.Errorf("%v should have handed off", args)
+		}
+	}
+}
+
+func TestParseDartgoFlagErrorsDoNotHandOff(t *testing.T) {
+	for _, args := range [][]string{
+		{"--dartgo-batch=abc"},
+		{"--dartgo-batch=-1"},
+		{"--dartgo-batch"},
+		{"--dartgo-chunk=nope"},
+		{"--dartgo-idle-timeout=nope"},
+		{"--dartgo-tester-concurrency=-1"},
+		{"--dartgo-verbose=true"},
+		{"--dartgo-results"},
+	} {
+		cfg, why := Parse(args, t.TempDir())
+		if cfg.ParseErr == "" || why != "" {
+			t.Errorf("%v: want ParseErr and no handoff, got ParseErr=%q why=%q", args, cfg.ParseErr, why)
 		}
 	}
 }
@@ -127,12 +195,21 @@ func TestDartDefineFromFile(t *testing.T) {
 	if want := []string{"B=override", "A=true", "N=3", "A=cli"}; !reflect.DeepEqual(cfg.Defines, want) {
 		t.Fatalf("defines %v, want %v", cfg.Defines, want)
 	}
-	write("env.env", "A=1\n")
-	write("frac.json", `{"F": 1.5}`)
+	write("env.env", "# comment\nA=1 # trailing\nQUOTED=\"hello # world\"\nSINGLE='a=b'\nBACK=`tick`\nEMPTY=\n")
+	write("frac.json", `{"F": 1.5, "Z": 0.0, "E": 1e5}`)
+	cfg, why = Parse([]string{"--dart-define-from-file=env.env", "--dart-define-from-file=frac.json"}, dir)
+	if why != "" {
+		t.Fatalf(".env + float JSON handed off: %s", why)
+	}
+	if want := []string{"A=1", "QUOTED=hello # world", "SINGLE=a=b", "BACK=tick", "EMPTY=", "F=1.5", "Z=0.0", "E=100000.0"}; !reflect.DeepEqual(cfg.Defines, want) {
+		t.Fatalf("defines %v, want %v", cfg.Defines, want)
+	}
+	write("multiline.env", "A=\"\"\"multi\n")
+	write("bad.env", "not a valid line\n")
 	write("nest.json", `{"M": {"a": 1}}`)
 	write("trailing.json", `{"A": true} junk`)
 	write("overflow.json", `{"A": 9223372036854775808}`)
-	for _, f := range []string{"env.env", "frac.json", "nest.json", "trailing.json", "overflow.json"} {
+	for _, f := range []string{"multiline.env", "bad.env", "nest.json", "trailing.json", "overflow.json"} {
 		if _, why := Parse([]string{"--dart-define-from-file", f}, dir); why == "" {
 			t.Errorf("%s was not handed off", f)
 		}
@@ -392,8 +469,17 @@ func TestAssetsFresh(t *testing.T) {
 		"name: x\nflutter:\n  assets: [\n    assets/a.txt,\n  ]\n",
 	} {
 		put("pubspec.yaml", manifest, -100)
+		if !assetsFresh(root, "key", cache, sdk) {
+			t.Fatalf("YAML parser should handle flow asset declaration: %q", manifest)
+		}
+	}
+	for _, manifest := range []string{
+		"name: x\nflutter: [invalid\n",
+		"name: x\nflutter:\n  assets:\n    - path: assets/a.txt\n      transformers:\n        - package: foo\n",
+	} {
+		put("pubspec.yaml", manifest, -100)
 		if assetsFresh(root, "key", cache, sdk) {
-			t.Fatalf("an asset declaration we cannot parse must be checked by Flutter: %q", manifest)
+			t.Fatalf("invalid or transformer asset declaration must not be marked fresh: %q", manifest)
 		}
 	}
 	put("pubspec.yaml", "name: x\nflutter:\n  assets:\n    - assets/\n", -100)

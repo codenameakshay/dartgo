@@ -66,11 +66,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 2
 	}
 	cfg, reason := Parse(args, root)
+	if cfg.ParseErr != "" {
+		fmt.Fprintln(stderr, "dartgo test:", cfg.ParseErr)
+		return 2
+	}
 	if reason != "" {
 		return handOff(cfg, reason, stderr)
-	}
-	if cfg.Reporter == "" {
-		cfg.Reporter = testrunner.DefaultReporter(stdout)
 	}
 	pubspec, err := os.ReadFile("pubspec.yaml")
 	if err != nil {
@@ -103,8 +104,32 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "the Dart SDK is not "+formatcli.DartSDKVersion, stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
-	if key := unsupportedTestConfig(root); key != "" {
+	defaults, key := loadTestConfig(root)
+	if key != "" {
 		return handOff(cfg, key, stderr)
+	}
+	if cfg.ColorSet && !cfg.Color {
+		prev, had := os.LookupEnv("NO_COLOR")
+		_ = os.Setenv("NO_COLOR", "1")
+		defer func() {
+			if had {
+				_ = os.Setenv("NO_COLOR", prev)
+			} else {
+				_ = os.Unsetenv("NO_COLOR")
+			}
+		}()
+	}
+	if cfg.Reporter == "" && defaults.Reporter != "" {
+		cfg.Reporter = defaults.Reporter
+	}
+	if cfg.FileReporter == "" && defaults.FileReporter != "" {
+		cfg.FileReporter = defaults.FileReporter
+	}
+	if cfg.Jobs == 0 && defaults.Concurrency > 0 {
+		cfg.Jobs = defaults.Concurrency
+	}
+	if cfg.Reporter == "" {
+		cfg.Reporter = testrunner.DefaultReporter(stdout)
 	}
 	if cfg.Pub {
 		version, _ := env.Version["frameworkVersion"].(string)
@@ -133,21 +158,22 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if !slices.ContainsFunc(pkgs, func(p packageEntry) bool { return p.Name == "test_api" }) {
 		return handOff(cfg, "package configuration does not contain test_api", stderr)
 	}
-	if name := nativeAssetHook(pkgs); name != "" && !cfg.TestAssets {
+	closure, _ := transitivePackages(root, appName, config, pkgs)
+	if name := nativeAssetHook(closure); name != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+name+" builds native assets and --no-test-assets is set", stderr)
 	}
 	if cfg.TestAssets {
-		key := versionKey(env)
+		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
 		if pubCache == "" {
 			home, _ := os.UserHomeDir()
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
-		if !assetsFresh(root, key, pubCache, env.FlutterRoot) {
+		if !assetsFresh(root, vkey, pubCache, env.FlutterRoot) {
 			if cfg.Verbose { // stock flutter test prints no such line
 				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
 			}
-			err := buildAssets(ctx, flutter, root, key, stderr)
+			err := buildAssets(ctx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
 			if ctx.Err() != nil {
 				return interrupted()
 			}

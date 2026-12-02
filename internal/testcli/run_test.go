@@ -205,6 +205,19 @@ func TestManifestSettingsMatchFlutterRuntimeInputs(t *testing.T) {
 	if _, _, err := manifestSettings("name: x\nflutter: {default-flavor: dev}\n", nil); err == nil {
 		t.Fatal("default flavor did not hand off")
 	}
+	if name, _, err := manifestSettings("# default-flavor: dev\nname: x\n", nil); err != nil || name != "x" {
+		t.Fatalf("commented default-flavor should not hand off: name=%q err=%v", name, err)
+	}
+}
+
+func TestRunDartgoFlagErrorExitsWithoutHandOff(t *testing.T) {
+	calls := fakeFlutter(t)
+	inDir(t, t.TempDir())
+	var out, errOut bytes.Buffer
+	code := Run([]string{"--dartgo-batch=abc"}, &out, &errOut)
+	if code != 2 || len(*calls) != 0 || !strings.Contains(errOut.String(), "unparsable --dartgo-batch") {
+		t.Fatalf("code=%d calls=%v stderr=%q", code, *calls, errOut.String())
+	}
 }
 
 func TestExplicitTimeoutDoesNotUseDefaultWatchdog(t *testing.T) {
@@ -229,20 +242,49 @@ func TestExplicitTimeoutDoesNotUseDefaultWatchdog(t *testing.T) {
 func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	root := t.TempDir()
 	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
-	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\nplatforms: [vm, chrome]\n"), 0o644)
-	if got := unsupportedTestConfig(root); got != "dart_test.yaml sets platforms" {
-		t.Fatalf("got %q", got)
+
+	// Supported dart_test.yaml features (including flow maps, nested tags/presets, single VM platform).
+	for _, tc := range []struct {
+		yaml string
+		want testConfigDefaults
+	}{
+		{"tags:\n  golden:\n  platforms:\n    timeout: 2x\ntimeout: 2x\n", testConfigDefaults{}},
+		{"'reporter': github\n", testConfigDefaults{Reporter: "github"}},
+		{"concurrency: 3\n", testConfigDefaults{Concurrency: 3}},
+		{"---\n{file_reporters: {json: report.json}}\n", testConfigDefaults{FileReporter: "report.json"}},
+		{"--- {reporter: silent}\n", testConfigDefaults{Reporter: "silent"}},
+		{"platforms: [vm]\n", testConfigDefaults{}},
+		{"presets:\n  ci:\n    platforms: [chrome]\n    reporter: failures-only\n", testConfigDefaults{}},
+	} {
+		if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(tc.yaml), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		got, reason := loadTestConfig(root)
+		if reason != "" || got != tc.want {
+			t.Errorf("config %q: got (%+v, %q), want (%+v, \"\")", tc.yaml, got, reason, tc.want)
+		}
 	}
-	os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("tags:\n  golden:\ntimeout: 2x\n"), 0o644)
-	if got := unsupportedTestConfig(root); got != "" {
-		t.Fatalf("tags and timeout are passed through, got %q", got)
+
+	// Recursive include: child overrides included file.
+	if err := os.WriteFile(filepath.Join(root, "base_test.yaml"), []byte("reporter: expanded\nconcurrency: 4\n"), 0o644); err != nil {
+		t.Fatal(err)
 	}
+	if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte("include: base_test.yaml\nreporter: github\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, reason := loadTestConfig(root); reason != "" || got != (testConfigDefaults{Reporter: "github", Concurrency: 4}) {
+		t.Fatalf("include config: got (%+v, %q)", got, reason)
+	}
+
+	// Unsupported dart_test.yaml constructs still hand off.
 	for _, tc := range []struct{ yaml, reason string }{
-		{"'reporter': github\n", "dart_test.yaml sets reporter"},
-		{"concurrency: 1\n", "dart_test.yaml sets concurrency"},
-		{"---\n{file_reporters: {json: report.json}}\n", "dart_test.yaml flow mapping"},
-		{"--- {reporter: silent}\n", "dart_test.yaml flow mapping"},
-		{"? reporter\n: silent\n", "dart_test.yaml uses an explicit mapping key"},
+		{"tags:\n  golden:\nplatforms: [vm, chrome]\n", "dart_test.yaml sets platforms"},
+		{"reporter: failures-only\n", "dart_test.yaml sets reporter"},
+		{"concurrency: 0\n", "dart_test.yaml sets concurrency"},
+		{"file_reporters:\n  expanded: out.txt\n", "dart_test.yaml sets file_reporters"},
+		{"define_platforms:\n  my_vm:\n    name: MyVM\n", "dart_test.yaml sets define_platforms"},
+		{"override_platforms:\n  vm:\n    settings: {}\n", "dart_test.yaml sets override_platforms"},
+		{"include: missing.yaml\n", "unreadable test configuration"},
 	} {
 		if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(tc.yaml), 0o644); err != nil {
 			t.Fatal(err)
@@ -251,14 +293,30 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 			t.Errorf("config %q: got %q, want %q", tc.yaml, got, tc.reason)
 		}
 	}
+	_ = os.Remove(filepath.Join(root, "dart_test.yaml"))
+
+	// Global config: supported keys (or empty file) accepted; local-only or unsupported keys hand off.
 	global := filepath.Join(root, "global_test.yaml")
-	if err := os.WriteFile(global, []byte("reporter: github\n"), 0o644); err != nil {
+	if err := os.WriteFile(global, []byte(""), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	t.Setenv("DART_TEST_CONFIG", global)
-	if got := unsupportedTestConfig(root); got != "global test configuration" {
-		t.Fatalf("global config was ignored: %q", got)
+	if got, reason := loadTestConfig(root); reason != "" || got != (testConfigDefaults{}) {
+		t.Fatalf("empty global config should not hand off: (%+v, %q)", got, reason)
 	}
+	if err := os.WriteFile(global, []byte("reporter: github\nconcurrency: 2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got, reason := loadTestConfig(root); reason != "" || got != (testConfigDefaults{Reporter: "github", Concurrency: 2}) {
+		t.Fatalf("supported global config: (%+v, %q)", got, reason)
+	}
+	if err := os.WriteFile(global, []byte("tags:\n  slow:\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := unsupportedTestConfig(root); got == "" {
+		t.Fatal("global config with local-only key tags must hand off")
+	}
+
 	pkg := filepath.Join(root, "p")
 	os.MkdirAll(filepath.Join(pkg, "hook"), 0o755)
 	os.WriteFile(filepath.Join(pkg, "hook", "build.dart"), nil, 0o644)
@@ -267,11 +325,22 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	}
 }
 
-func TestReporterEnvironmentHandsOff(t *testing.T) {
-	for _, reporter := range []string{"github", "direct", "unknown", ""} {
-		t.Run(reporter, func(t *testing.T) {
+func TestReporterEnvironment(t *testing.T) {
+	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
+	for _, reporter := range []string{"compact", "expanded", "github", "json", "silent"} {
+		t.Run("supported/"+reporter, func(t *testing.T) {
 			t.Setenv("DART_TEST_REPORTER", reporter)
-			if got := unsupportedTestConfig(t.TempDir()); got != "DART_TEST_REPORTER environment configuration" {
+			got, reason := loadTestConfig(root)
+			if reason != "" || got.Reporter != reporter {
+				t.Fatalf("got (%+v, %q), want reporter %q", got, reason, reporter)
+			}
+		})
+	}
+	for _, reporter := range []string{"failures-only", "direct", "unknown", ""} {
+		t.Run("unsupported/"+reporter, func(t *testing.T) {
+			t.Setenv("DART_TEST_REPORTER", reporter)
+			if got := unsupportedTestConfig(root); got != "DART_TEST_REPORTER environment configuration" {
 				t.Fatalf("got %q", got)
 			}
 		})
