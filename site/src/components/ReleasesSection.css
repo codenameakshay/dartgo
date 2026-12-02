@@ -92,7 +92,7 @@
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--ink-secondary);
-  max-width: 58ch;
+  max-width: var(--measure-prose);
 }
 
 .dg-update-card__highlights li {
@@ -385,6 +385,11 @@
   color: var(--ink-primary);
 }
 
+.dg-release-card__notes-toggle {
+  align-self: flex-start;
+  margin-left: calc(var(--space-3) * -1);
+}
+
 /* Markdown-lite release notes renderer */
 .dg-md {
   display: flex;
@@ -399,14 +404,14 @@
   font-size: var(--text-base);
   font-weight: 700;
   color: var(--ink-primary);
-  max-width: 58ch;
+  max-width: var(--measure-prose);
 }
 
 .dg-md__para {
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--ink-secondary);
-  max-width: 58ch;
+  max-width: var(--measure-prose);
 }
 
 .dg-md__list {
@@ -416,7 +421,7 @@
   font-size: var(--text-sm);
   line-height: var(--leading-normal);
   color: var(--ink-secondary);
-  max-width: 58ch;
+  max-width: var(--measure-prose);
 }
 
 .dg-md__list li {

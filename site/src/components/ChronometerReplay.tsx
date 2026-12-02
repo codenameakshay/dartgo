@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { BenchmarkDataset, CommandName, ExecutionPath } from '../types/data';
 import { CheckCircleIcon, PlayIcon, RotateCcwIcon } from './Icons';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
@@ -204,8 +204,11 @@ export function ChronometerReplay({
 }) {
   const [command, setCommand] = useState<ChronometerCommand>('analyze_cold');
   const [project, setProject] = useState<FeaturedProject>('provider');
-  const [isPlaying, setIsPlaying] = useState(false);
+  // Starts primed (bars at zero, "Timing…") so the result never flashes before the first run.
+  const [isPlaying, setIsPlaying] = useState(() => !getPreferredReducedMotion());
 
+  const rootRef = useRef<HTMLDivElement | null>(null);
+  const dartgoRowRef = useRef<HTMLDivElement | null>(null);
   const stockFillRef = useRef<HTMLDivElement | null>(null);
   const dartgoFillRef = useRef<HTMLDivElement | null>(null);
   const stockTimeRef = useRef<HTMLSpanElement | null>(null);
@@ -254,78 +257,149 @@ export function ChronometerReplay({
       if (dartgoTimeRef.current) {
         dartgoTimeRef.current.textContent = `${m.dartgoSeconds.toFixed(2)}s`;
       }
+      if (m.status === 'measured') {
+        dartgoRowRef.current?.setAttribute('data-finished', 'true');
+      } else {
+        dartgoRowRef.current?.removeAttribute('data-finished');
+      }
     },
     [],
   );
 
-  useEffect(() => {
-    stopAnimation();
-    setIsPlaying(false);
-    applyRestingState(measurement, maxSeconds);
-    return stopAnimation;
-  }, [measurement, maxSeconds, stopAnimation, applyRestingState]);
+  // Becomes true after the first automatic run or manual selection; from then on
+  // every command/project switch replays the race instead of snapping to the result.
+  const hasPlayedRef = useRef(false);
+  const [landed, setLanded] = useState(false);
+  const measurementRef = useRef(measurement);
+  const maxSecondsRef = useRef(maxSeconds);
 
-  function handleReplay() {
-    if (measurement.status !== 'measured') return;
+  const primeZeroState = useCallback(() => {
+    dartgoRowRef.current?.removeAttribute('data-finished');
+    if (stockFillRef.current) stockFillRef.current.style.transform = 'scaleX(0)';
+    if (dartgoFillRef.current) dartgoFillRef.current.style.transform = 'scaleX(0)';
+    if (stockTimeRef.current) stockTimeRef.current.textContent = '0.00s';
+    if (dartgoTimeRef.current) dartgoTimeRef.current.textContent = '0.00s';
+  }, []);
 
-    stopAnimation();
+  const play = useCallback(
+    (m: ResolvedMeasurement, maxVal: number) => {
+      stopAnimation();
 
-    if (getPreferredReducedMotion()) {
+      if (m.status !== 'measured' || getPreferredReducedMotion()) {
+        setLanded(false);
+        setIsPlaying(false);
+        applyRestingState(m, maxVal);
+        return;
+      }
+
+      hasPlayedRef.current = true;
+      setLanded(false);
+      primeZeroState();
+      // Real ratio, compressed: the stock run always takes the same wall time on
+      // screen, so the dartgo bar finishes at its true fraction of it.
+      const playbackDurationMs = maxVal > 1.5 ? 1600 : 1000;
+      // Clock starts on the first frame: a rAF timestamp can predate performance.now().
+      let startTime: number | null = null;
+      setIsPlaying(true);
+
+      const step = (now: number) => {
+        startTime ??= now;
+        const progress = Math.min(1, Math.max(0, (now - startTime) / playbackDurationMs));
+        const simulatedSeconds = progress * maxVal;
+        const currentStock = Math.min(m.stockSeconds, simulatedSeconds);
+        const currentDartgo = Math.min(m.dartgoSeconds, simulatedSeconds);
+
+        if (stockFillRef.current) {
+          stockFillRef.current.style.transform = `scaleX(${currentStock / maxVal})`;
+        }
+        if (dartgoFillRef.current) {
+          dartgoFillRef.current.style.transform = `scaleX(${currentDartgo / maxVal})`;
+        }
+        if (stockTimeRef.current) {
+          stockTimeRef.current.textContent = `${currentStock.toFixed(2)}s`;
+        }
+        if (dartgoTimeRef.current) {
+          dartgoTimeRef.current.textContent = `${currentDartgo.toFixed(2)}s`;
+        }
+        if (currentDartgo >= m.dartgoSeconds) {
+          dartgoRowRef.current?.setAttribute('data-finished', 'true');
+        }
+
+        if (progress < 1) {
+          rafIdRef.current = window.requestAnimationFrame(step);
+        } else {
+          rafIdRef.current = null;
+          setIsPlaying(false);
+          setLanded(true);
+        }
+      };
+
+      rafIdRef.current = window.requestAnimationFrame(step);
+    },
+    [stopAnimation, applyRestingState, primeZeroState],
+  );
+
+  useLayoutEffect(() => {
+    measurementRef.current = measurement;
+    maxSecondsRef.current = maxSeconds;
+
+    if (hasPlayedRef.current) {
+      play(measurement, maxSeconds);
+    } else if (measurement.status === 'measured' && !getPreferredReducedMotion()) {
+      setLanded(false);
+      setIsPlaying(true);
+      primeZeroState();
+    } else {
+      setLanded(false);
       setIsPlaying(false);
       applyRestingState(measurement, maxSeconds);
+    }
+    return stopAnimation;
+  }, [measurement, maxSeconds, play, stopAnimation, applyRestingState, primeZeroState]);
+
+  // First run starts on its own when the instrument is on screen.
+  useEffect(() => {
+    const node = rootRef.current;
+    if (!node) return;
+    if (typeof IntersectionObserver === 'undefined') {
+      if (!hasPlayedRef.current) {
+        hasPlayedRef.current = true;
+        play(measurementRef.current, maxSecondsRef.current);
+      }
       return;
     }
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        const viewportHeight = entry.rootBounds?.height || window.innerHeight;
+        const visibleEnough =
+          entry.intersectionRatio >= 0.6 ||
+          (viewportHeight > 0 && entry.intersectionRect.height >= viewportHeight * 0.6);
+        if (!visibleEnough) return;
+        observer.disconnect();
+        if (!hasPlayedRef.current) {
+          hasPlayedRef.current = true;
+          play(measurementRef.current, maxSecondsRef.current);
+        }
+      },
+      { threshold: [0.05, 0.08, 0.12, 0.18, 0.27, 0.4, 0.6] },
+    );
+    observer.observe(node);
+    return () => observer.disconnect();
+  }, [play]);
 
-    const playbackDurationMs = maxSeconds > 1.5 ? 1500 : 900;
-    const startTime = performance.now();
-    setIsPlaying(true);
+  function handleCommandChange(next: ChronometerCommand) {
+    hasPlayedRef.current = true;
+    setCommand(next);
+  }
 
-    if (stockFillRef.current) {
-      stockFillRef.current.style.transform = 'scaleX(0)';
-    }
-    if (dartgoFillRef.current) {
-      dartgoFillRef.current.style.transform = 'scaleX(0)';
-    }
-    if (stockTimeRef.current) {
-      stockTimeRef.current.textContent = '0.00s';
-    }
-    if (dartgoTimeRef.current) {
-      dartgoTimeRef.current.textContent = '0.00s';
-    }
+  function handleProjectChange(next: FeaturedProject) {
+    hasPlayedRef.current = true;
+    setProject(next);
+  }
 
-    const step = (now: number) => {
-      const elapsedMs = now - startTime;
-      const progress = Math.min(1, elapsedMs / playbackDurationMs);
-      const simulatedSeconds = progress * maxSeconds;
-
-      const currentStock = Math.min(measurement.stockSeconds, simulatedSeconds);
-      const currentDartgo = Math.min(
-        measurement.dartgoSeconds,
-        simulatedSeconds,
-      );
-
-      if (stockFillRef.current) {
-        stockFillRef.current.style.transform = `scaleX(${currentStock / maxSeconds})`;
-      }
-      if (dartgoFillRef.current) {
-        dartgoFillRef.current.style.transform = `scaleX(${currentDartgo / maxSeconds})`;
-      }
-      if (stockTimeRef.current) {
-        stockTimeRef.current.textContent = `${currentStock.toFixed(2)}s`;
-      }
-      if (dartgoTimeRef.current) {
-        dartgoTimeRef.current.textContent = `${currentDartgo.toFixed(2)}s`;
-      }
-
-      if (progress < 1) {
-        rafIdRef.current = window.requestAnimationFrame(step);
-      } else {
-        rafIdRef.current = null;
-        setIsPlaying(false);
-      }
-    };
-
-    rafIdRef.current = window.requestAnimationFrame(step);
+  function handleReplay() {
+    play(measurement, maxSeconds);
   }
 
   const outcome = getOutcomeBadge(measurement);
@@ -334,6 +408,7 @@ export function ChronometerReplay({
 
   return (
     <div
+      ref={rootRef}
       className="sheet--elevated dg-chrono"
       aria-label="Interactive benchmark wall-clock chronometer"
     >
@@ -363,7 +438,7 @@ export function ChronometerReplay({
           ariaLabel="Select benchmark command"
           options={COMMAND_OPTIONS}
           value={command}
-          onChange={setCommand}
+          onChange={handleCommandChange}
           size="sm"
           fullWidth
         />
@@ -371,7 +446,7 @@ export function ChronometerReplay({
           ariaLabel="Select benchmark project"
           options={projectOptions}
           value={project}
-          onChange={setProject}
+          onChange={handleProjectChange}
           size="sm"
           fullWidth
         />
@@ -383,7 +458,12 @@ export function ChronometerReplay({
             {measurement.cliInvocation}{' '}
             <span className="dg-chrono__cmd-sub">· {project}</span>
           </span>
-          <span className={`badge badge--${badgeTone}`}>{badgeLabel}</span>
+          <span
+            className={`badge badge--${badgeTone}${landed ? ' dg-chrono__badge--landed' : ''}`}
+            aria-live="polite"
+          >
+            {badgeLabel}
+          </span>
         </div>
 
         {measurement.status === 'measured' ? (
@@ -412,7 +492,7 @@ export function ChronometerReplay({
                 </div>
               </div>
 
-              <div className="dg-chrono__row">
+              <div className="dg-chrono__row" ref={dartgoRowRef}>
                 <div className="dg-chrono__row-meta">
                   <span className="dg-chrono__tool">
                     <span>dartgo {measurement.command}</span>

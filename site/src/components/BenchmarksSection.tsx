@@ -112,7 +112,7 @@ export function BenchmarksSection({
             <h2 id="benchmarks-heading" className="section-title">
               Benchmarks across public Flutter projects
             </h2>
-            <p className="section-lead" style={{ marginTop: 'var(--space-3)' }}>
+            <p className="section-lead">
               Sequential paired runs on a 4-vCPU Linux VM from{' '}
               <code className="mono">{dataset.sourceFile}</code>{' '}
               — showing every win, memory cost, warm-server trade-off, and safe hand-off.

@@ -1062,3 +1062,32 @@
     transition-duration: 120ms;
   }
 }
+
+/* First reveal: bars race out from zero, top row first. Reduced motion skips it. */
+@media screen and (prefers-reduced-motion: no-preference) {
+  .bm-rows[data-reveal='hidden'] .bm-bar__fill {
+    transform: scaleX(0) !important;
+  }
+
+  .bm-rows[data-reveal='hidden'] .bm-whisker {
+    opacity: 0;
+  }
+
+  .bm-rows[data-reveal='revealing'] .bm-bar__fill {
+    transition-duration: 820ms;
+    transition-timing-function: cubic-bezier(0.16, 1, 0.3, 1);
+    transition-delay: calc(var(--i, 0) * 55ms);
+  }
+
+  .bm-rows[data-reveal='revealing'] .bm-bar-line + .bm-bar-line .bm-bar__fill {
+    transition-delay: calc(var(--i, 0) * 55ms + 90ms);
+  }
+
+  .bm-rows .bm-whisker {
+    transition: opacity 240ms ease;
+  }
+
+  .bm-rows[data-reveal='revealing'] .bm-whisker {
+    transition-delay: calc(var(--i, 0) * 55ms + 620ms);
+  }
+}

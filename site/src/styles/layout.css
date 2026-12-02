@@ -61,6 +61,12 @@
   min-width: 0;
 }
 
+.section-header > div:has(> .section-title) {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-3);
+}
+
 .section-header--split {
   gap: var(--space-5);
 }
@@ -516,6 +522,32 @@
   z-index: var(--z-sticky);
   background-color: var(--bg-primary);
   border-bottom: 1px solid var(--border-subtle);
+}
+
+/* Frosted bar once content scrolls under it: charts and code stay legible as they pass. */
+@supports (backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px)) {
+  .dg-header {
+    background-color: color-mix(in oklab, var(--bg-primary) 84%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.4);
+    backdrop-filter: blur(14px) saturate(1.4);
+  }
+}
+
+@supports (animation-timeline: scroll()) {
+  .dg-header {
+    animation: dg-header-lift linear both;
+    animation-timeline: scroll(root);
+    animation-range: 0 96px;
+  }
+}
+
+@keyframes dg-header-lift {
+  from {
+    box-shadow: 0 0 0 rgba(20, 23, 28, 0);
+  }
+  to {
+    box-shadow: 0 6px 20px rgba(20, 23, 28, 0.06);
+  }
 }
 
 .dg-header__bar {

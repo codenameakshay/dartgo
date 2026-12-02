@@ -514,3 +514,36 @@
     will-change: auto;
   }
 }
+
+/* Chronometer finish: dartgo's time locks in cobalt the frame its bar stops,
+   then the verdict badge lands once both runs are done. */
+.dg-chrono__row .dg-chrono__time {
+  transition: color 180ms ease;
+}
+
+.dg-chrono__row[data-finished='true'] .dg-chrono__time {
+  color: var(--cobalt);
+}
+
+.dg-chrono__badge--landed {
+  animation: dg-badge-land 420ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dg-badge-land {
+  from {
+    opacity: 0;
+    transform: scale(0.9);
+    filter: blur(3px);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+    filter: blur(0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-chrono__badge--landed {
+    animation: dg-fade-only 160ms ease both;
+  }
+}

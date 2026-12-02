@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react';
 import type {
   BenchmarkDataset,
   BenchmarkProjectMeta,
@@ -241,6 +241,46 @@ export function BenchmarkChart({
     formatTick(f * maxScaleSeconds, maxScaleSeconds),
   );
 
+  // Bars grow from zero the first time the chart scrolls into view, staggered
+  // down the list; afterwards they only tween between data sets.
+  const rowsRef = useRef<HTMLDivElement | null>(null);
+  const [reveal, setReveal] = useState<'hidden' | 'revealing' | 'shown'>('hidden');
+  useEffect(() => {
+    const node = rowsRef.current;
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      Boolean(window.matchMedia?.('(prefers-reduced-motion: reduce)').matches);
+    if (!node || prefersReducedMotion || typeof IntersectionObserver === 'undefined') {
+      setReveal('shown');
+      return;
+    }
+    let timer: number | undefined;
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        if (!entry?.isIntersecting) return;
+        const viewportHeight = entry.rootBounds?.height || window.innerHeight;
+        const visibleEnough =
+          entry.intersectionRatio >= 0.15 ||
+          entry.boundingClientRect.height === 0 ||
+          (viewportHeight > 0 && entry.intersectionRect.height >= viewportHeight * 0.15);
+        if (!visibleEnough) return;
+        observer.disconnect();
+        setReveal('revealing');
+        timer = window.setTimeout(() => setReveal('shown'), 1500);
+      },
+      { threshold: [0, 0.01, 0.03, 0.07, 0.15] },
+    );
+    observer.observe(node);
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(timer);
+    };
+  }, []);
+
+  useEffect(() => {
+    setReveal((prev) => (prev === 'revealing' ? 'shown' : prev));
+  }, [command, dataset.id, analyzeMode, testMode, formatFilter, sortBy]);
+
   return (
     <div className="sheet bm-chart-sheet">
       <div className="bm-chart-header">
@@ -273,8 +313,8 @@ export function BenchmarkChart({
         </div>
       </div>
 
-      <div className="bm-rows">
-        {rows.map((row) => {
+      <div className="bm-rows" ref={rowsRef} data-reveal={reveal}>
+        {rows.map((row, rowIndex) => {
           const rowKey = `${dataset.id}:${command}:${row.project}`;
           const isExpanded = Boolean(expanded[rowKey]);
           const detailId = `${baseId}-detail-${row.project}`;
@@ -328,7 +368,11 @@ export function BenchmarkChart({
           );
 
           return (
-            <div className="bm-row" key={rowKey}>
+            <div
+              className="bm-row"
+              key={rowKey}
+              style={{ '--i': Math.min(rowIndex, 9) } as CSSProperties}
+            >
               <button
                 type="button"
                 className="bm-row__trigger"

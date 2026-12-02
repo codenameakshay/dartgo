@@ -1,4 +1,4 @@
-import { useMemo, useState, type ReactNode } from 'react';
+import { useId, useMemo, useState, type ReactNode } from 'react';
 import type {
   GeneratedSiteData,
   ReleaseAsset,
@@ -186,11 +186,19 @@ function parseMarkdownBlocks(body: string): MarkdownBlock[] {
   return blocks;
 }
 
-function MarkdownNotes({ body, idPrefix }: { body: string; idPrefix: string }) {
+function MarkdownNotes({
+  id,
+  body,
+  idPrefix,
+}: {
+  id?: string;
+  body: string;
+  idPrefix: string;
+}) {
   const blocks = useMemo(() => parseMarkdownBlocks(body), [body]);
 
   return (
-    <div className="dg-md">
+    <div id={id} className="dg-md">
       {blocks.map((block, index) => {
         const key = `${idPrefix}-blk-${index}`;
         if (block.type === 'heading') {
@@ -320,8 +328,12 @@ function UpdateCard({
           <GitCommitIcon size={15} strokeWidth={1.75} />
           <span className="tabular-nums">
             {commitsOpen
-              ? `Hide ${update.commits.length} commits`
-              : `Inspect ${update.commits.length} commits on main`}
+              ? `Hide ${update.commits.length} ${
+                  update.commits.length === 1 ? 'commit' : 'commits'
+                }`
+              : `Inspect ${update.commits.length} ${
+                  update.commits.length === 1 ? 'commit' : 'commits'
+                } on main`}
           </span>
           <ChevronDownIcon
             size={14}
@@ -385,8 +397,14 @@ function ReleaseCard({
   release: ReleaseEntry;
   defaultExpanded: boolean;
 }) {
+  const notesId = useId();
   const [assetsOpen, setAssetsOpen] = useState(defaultExpanded);
+  const [notesOpen, setNotesOpen] = useState(defaultExpanded);
   const sortedAssets = useMemo(() => sortAssets(release.assets), [release.assets]);
+  const hasHighlights = release.highlights.length > 0;
+  const hasBody = release.body.trim().length > 0;
+  const canToggleNotes = !defaultExpanded && hasHighlights && hasBody;
+  const showFullNotes = hasBody && (defaultExpanded || !hasHighlights || notesOpen);
 
   return (
     <article
@@ -433,7 +451,34 @@ function ReleaseCard({
 
       <h3 className="dg-release-card__headline">{release.headline}</h3>
 
-      <MarkdownNotes body={release.body} idPrefix={release.tag} />
+      {showFullNotes ? (
+        <MarkdownNotes id={notesId} body={release.body} idPrefix={release.tag} />
+      ) : hasHighlights ? (
+        <ul id={notesId} className="dg-md__list">
+          {release.highlights.map((item, idx) => (
+            <li key={`${release.tag}-hl-${idx}`}>
+              {renderInlineMarkdown(item, `${release.tag}-hl-${idx}`)}
+            </li>
+          ))}
+        </ul>
+      ) : null}
+
+      {canToggleNotes && (
+        <button
+          type="button"
+          className="btn btn--ghost btn--sm dg-release-card__notes-toggle pressable"
+          aria-expanded={notesOpen}
+          aria-controls={notesId}
+          onClick={() => setNotesOpen((prev) => !prev)}
+        >
+          <span>{notesOpen ? 'Show summary' : 'Read full release notes'}</span>
+          <ChevronDownIcon
+            size={14}
+            strokeWidth={1.75}
+            className={notesOpen ? 'dg-chevron dg-chevron--open' : 'dg-chevron'}
+          />
+        </button>
+      )}
 
       <div className="dg-release-card__footer">
         <div className="dg-release-actions">
