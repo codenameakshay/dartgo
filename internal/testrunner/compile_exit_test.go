@@ -352,15 +352,11 @@ set -eu
 if [ -n "${DARTGO_TEST_TESTER_EXIT:-}" ]; then
   exit "$DARTGO_TEST_TESTER_EXIT"
 fi
-if [ -n "${DARTGO_PRESTART+x}" ]; then
-  # Prestarted: wait for the go line; end of input means no work.
-  read -r _ || exit 0
-fi
 events="${DARTGO_TEST_SPEC%.spec.json}.events.jsonl"
 : > "$events"
 sid=0
 tid=1
-for p in $(tr ',"[]{}' '\n' < "$DARTGO_TEST_SPEC" | grep '\.dart$' | grep -v '/child[0-9]*\.dart$'); do
+for p in $(tr ',"[]{}' '\n' < "$DARTGO_TEST_SPEC" | grep '\.dart$'); do
   gid=$((tid + 1))
   test_id=$((tid + 2))
   printf '{"suite":{"id":%d,"platform":"vm","path":"%s"},"type":"suite","time":1}\n' "$sid" "$p" >> "$events"
@@ -899,34 +895,4 @@ func TestCompileExitEdgeStatesAndPathForms(t *testing.T) {
 			t.Fatalf("CheckSelection did not stay sorted: %v", err)
 		}
 	})
-}
-
-func TestAssetsFailureAfterCompileStartIsPreflightWithoutOutput(t *testing.T) {
-	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
-	var out, errOut bytes.Buffer
-	_, err := Run(context.Background(), Options{
-		Root:     fx.root,
-		Paths:    []string{"test/a_test.dart"},
-		Jobs:     1,
-		Reporter: "expanded",
-		Out:      &out,
-		Err:      &errOut,
-		AssetsReady: func() error {
-			// The chunk compile starts before Run waits for the assets.
-			for range 500 {
-				if fx.compileCalls(t) > 0 {
-					return errors.New("asset build failed")
-				}
-				time.Sleep(10 * time.Millisecond)
-			}
-			return errors.New("chunk compile never started")
-		},
-	})
-	var pre *PreflightError
-	if !errors.As(err, &pre) || pre.Error() != "asset build failed" {
-		t.Fatalf("err = %v, want PreflightError(asset build failed)", err)
-	}
-	if out.Len() != 0 || errOut.Len() != 0 {
-		t.Fatalf("output before hand-off: stdout %q stderr %q", out.String(), errOut.String())
-	}
 }

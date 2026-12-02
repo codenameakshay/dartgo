@@ -174,7 +174,7 @@ func GenerateRoot() string {
 	return generatedLanguageVersion + `import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show ContentType, File, HttpClient, HttpClientRequest, HttpClientResponse, HttpRequest, HttpServer, HttpStatus, InternetAddress, Platform, WebSocket, WebSocketTransformer, exit, exitCode, stdin;
+import 'dart:io' show ContentType, File, HttpClient, HttpClientRequest, HttpClientResponse, HttpRequest, HttpServer, HttpStatus, InternetAddress, Platform, WebSocket, WebSocketTransformer, exit, exitCode;
 import 'dart:isolate';
 import 'dart:ui';
 
@@ -183,7 +183,6 @@ import 'package:stream_channel/isolate_channel.dart';
 import 'package:stream_channel/stream_channel.dart';
 import 'package:test_core/src/executable.dart' as test; // ignore: implementation_imports
 import 'package:test_core/src/platform.dart'; // ignore: implementation_imports
-import 'package:test_core/src/runner/parse_metadata.dart'; // ignore: implementation_imports
 
 @Native<Handle Function(Pointer<Utf8>)>(symbol: 'LoadLibraryFromKernel')
 external Object _loadLibraryFromKernel(Pointer<Utf8> path);
@@ -211,28 +210,6 @@ Future<void> runSoloHost(String ctrlBase) async {
 late final Isolate rootTestIsolate;
 late final SendPort commandPort;
 bool readyToRun = false;
-
-// A prestarted tester (DARTGO_PRESTART set) boots while the tests compile:
-// it warms up test_core's metadata parser on the named test file, then waits
-// for a byte on stdin. Its spec file, written before that byte, also names
-// the child dill and URI. End of input means it got no work. The byte is read
-// in a helper isolate so the root isolate never listens on stdin, which tests
-// may read themselves.
-Future<bool> awaitGo() async {
-  final String? warm = Platform.environment['DARTGO_PRESTART'];
-  if (warm == null) {
-    return true;
-  }
-  if (warm.isNotEmpty) {
-    try {
-      parseMetadata(warm, File(warm).readAsStringSync(), <String>{});
-    } catch (_) {}
-  }
-  return await Isolate.run(() => stdin.readByteSync()) != -1;
-}
-
-Map<String, dynamic> readSpec() =>
-    jsonDecode(File(Platform.environment['DARTGO_TEST_SPEC']!).readAsStringSync()) as Map<String, dynamic>;
 final Completer<void> readyToRunSignal = Completer<void>();
 
 Future<void> spawn({required SendPort port, String entrypoint = 'main', String route = '/'}) async {
@@ -246,10 +223,7 @@ Future<void> spawn({required SendPort port, String entrypoint = 'main', String r
 void main() async {
   final String route = PlatformDispatcher.instance.defaultRouteName;
   if (route == '/') {
-    if (!await awaitGo()) {
-      exit(0);
-    }
-    final Map<String, dynamic> spec = readSpec();
+    final spec = jsonDecode(File(Platform.environment['DARTGO_TEST_SPEC']!).readAsStringSync()) as Map<String, dynamic>;
     packageTestArgs = (spec['args'] as List<dynamic>).cast<String>();
     testPaths = (spec['paths'] as List<dynamic>).cast<String>();
     final String? soloCtrl = Platform.environment['DARTGO_SOLO_CTRL'];
@@ -265,8 +239,7 @@ void main() async {
       readyToRunSignal.complete();
     });
     rootTestIsolate = await Isolate.spawn(
-      _loadLibraryFromKernel(((Platform.environment['DARTGO_CHILD_DILL'] ?? spec['dill']) as String).toNativeUtf8())
-          as void Function(SendPort),
+      _loadLibraryFromKernel(Platform.environment['DARTGO_CHILD_DILL']!.toNativeUtf8()) as void Function(SendPort),
       port.sendPort,
     );
     await readyToRunSignal.future;
@@ -274,8 +247,7 @@ void main() async {
     await registerPluginAndRun();
     exit(exitCode);
   } else {
-    final String uri = Platform.environment['DARTGO_CHILD_URI'] ?? readSpec()['uri'] as String;
-    (_lookupEntryPoint(uri.toNativeUtf8(), 'testMain'.toNativeUtf8()) as void Function())();
+    (_lookupEntryPoint(Platform.environment['DARTGO_CHILD_URI']!.toNativeUtf8(), 'testMain'.toNativeUtf8()) as void Function())();
   }
 }
 

@@ -72,11 +72,6 @@ type Options struct {
 	Reporter       string
 	Color          *bool
 
-	// AssetsReady, when set, blocks until build/unit_test_assets is built.
-	// Run compiles meanwhile and calls it before any output or tester start;
-	// an error ends the run as a PreflightError.
-	AssetsReady func() error
-
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
 }
@@ -174,10 +169,6 @@ type runner struct {
 	stockReady   bool
 	firstLoad    *compileLoad
 	pendingExits int
-
-	// pre holds idle prestarted testers; see prestart.go.
-	pre       []*prestarted
-	preClosed bool
 
 	cancel    context.CancelFunc
 	stopped   atomic.Bool
@@ -328,19 +319,11 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, &PreflightError{err}
 	}
 	r.env = env
-	waitAssets := func() error {
-		if opts.AssetsReady != nil {
-			if err := opts.AssetsReady(); err != nil {
-				return err
-			}
+	if !opts.NoAssets {
+		r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
+		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
+			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
 		}
-		if !opts.NoAssets {
-			r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
-			if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
-				return fmt.Errorf("%s does not exist", r.assets)
-			}
-		}
-		return nil
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)
 	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
@@ -373,11 +356,6 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}()
 
 	if opts.CompileOnly {
-		if err := waitAssets(); err != nil {
-			rootCancel()
-			<-rootDone
-			return nil, &PreflightError{err}
-		}
 		var compileFatal error
 		for idx := range chunks {
 			if r.stopped.Load() {
@@ -436,44 +414,6 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
 		}
 		return &r.report, nil
-	}
-
-	// Pipelined compilation & execution: the single resident frontend_server
-	// compiles the uncached chunks in the background, starting now so it
-	// overlaps the asset build, and each chunk runs as soon as it is ready.
-	var compiledCh chan chunkCompileResult
-	var compileDur time.Duration
-	compileDone := make(chan struct{})
-	if len(prep.uncachedIdxs) == 0 {
-		close(compileDone)
-	} else {
-		compiledCh = make(chan chunkCompileResult, len(prep.uncachedIdxs))
-		go func() {
-			defer close(compileDone)
-			defer close(compiledCh)
-			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
-			defer rc.close()
-			for _, idx := range prep.uncachedIdxs {
-				if ctx.Err() != nil {
-					break
-				}
-				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
-				compiledCh <- res
-				if res.fatalError != nil {
-					break
-				}
-			}
-			compileDur = time.Since(compileStart)
-		}()
-	}
-	if err := waitAssets(); err != nil {
-		r.cancel()
-		<-compileDone
-		<-rootDone
-		if perr := parent.Err(); perr != nil {
-			return nil, perr
-		}
-		return nil, &PreflightError{err}
 	}
 
 	if opts.Seed != "" && opts.Reporter != "json" {
@@ -583,31 +523,34 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			<-rootDone
 		}
 	} else {
+		// Pipelined compilation & execution: start running each chunk as soon
+		// as it finishes compiling while the single resident frontend_server
+		// continues compiling remaining chunks in the background.
+		compiledCh := make(chan chunkCompileResult, len(prep.uncachedIdxs))
+		var compileDur time.Duration
+		compileDone := make(chan struct{})
+		go func() {
+			defer close(compileDone)
+			defer close(compiledCh)
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
+			defer rc.close()
+			for _, idx := range prep.uncachedIdxs {
+				if ctx.Err() != nil {
+					break
+				}
+				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
+				compiledCh <- res
+				if res.fatalError != nil {
+					break
+				}
+			}
+			compileDur = time.Since(compileStart)
+		}()
+
 		normalQ := newJobPriorityQueue()
 		go func() {
 			<-ctx.Done()
 			normalQ.close()
-		}()
-
-		// Boot the testers while the tests compile.
-		preDone := make(chan struct{})
-		go func() {
-			defer close(preDone)
-			var normal []string
-			for _, f := range runnable {
-				if !f.Fonts {
-					normal = append(normal, f.Path)
-				}
-			}
-			<-rootDone
-			select {
-			case <-compileDone:
-				return
-			default:
-			}
-			if rootErr == nil && len(normal) > 0 {
-				r.prestart(ctx, min(max(1, r.opts.Jobs), len(normal)), normal[0])
-			}
 		}()
 
 		var execWG sync.WaitGroup
@@ -713,8 +656,6 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			rootCancel()
 			<-rootDone
 		}
-		<-preDone
-		r.closePrestarted()
 		if opts.Verbose {
 			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
 		}
@@ -1282,34 +1223,63 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		out.exitErr = err
 		return out
 	}
-	childSrc := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", j.Chunk))
-	childURI := (&url.URL{Scheme: "file", Path: childSrc}).String()
-	var cmd *exec.Cmd
-	var waitCh chan error
-	if p := r.goPrestarted(func(events string) any {
-		return map[string]any{"args": r.args(events), "paths": j.Files, "dill": r.dills[j.Chunk], "uri": childURI}
-	}); p != nil {
-		cmd, waitCh, out.logPath, events = p.cmd, p.waitCh, p.logPath, p.events
-	} else {
-		b, _ := json.Marshal(map[string]any{"args": r.args(events), "paths": j.Files})
-		if err := os.WriteFile(spec, b, 0o644); err != nil {
-			out.exitErr = err
-			return out
-		}
-		logf, err := os.Create(logPath)
-		if err != nil {
-			out.exitErr = err
-			return out
-		}
-		defer logf.Close()
-		cmd = r.testerCmd(logf, "DARTGO_TEST_SPEC="+spec, "DARTGO_CHILD_DILL="+r.dills[j.Chunk], "DARTGO_CHILD_URI="+childURI)
-		if err := cmd.Start(); err != nil {
-			out.exitErr = err
-			return out
-		}
-		waitCh = make(chan error, 1)
-		go func() { waitCh <- cmd.Wait() }()
+	b, _ := json.Marshal(map[string]any{"args": r.args(events), "paths": j.Files})
+	if err := os.WriteFile(spec, b, 0o644); err != nil {
+		out.exitErr = err
+		return out
 	}
+	logf, err := os.Create(logPath)
+	if err != nil {
+		out.exitErr = err
+		return out
+	}
+	defer logf.Close()
+
+	cmdArgs := []string{
+		"--disable-vm-service",
+		"--enable-checked-mode",
+		"--verify-entry-points",
+		"--enable-software-rendering",
+		"--skia-deterministic-rendering",
+		"--non-interactive",
+		"--use-test-fonts",
+		"--disable-asset-fonts",
+		"--packages=" + r.pc,
+	}
+	if r.assets != "" {
+		cmdArgs = append(cmdArgs, "--flutter-assets-dir="+r.assets)
+	}
+	if r.env.ICUData != "" {
+		cmdArgs = append([]string{"--icu-data-file-path=" + r.env.ICUData}, cmdArgs...)
+	}
+	cmdArgs = append(cmdArgs, r.rootDillPath())
+	childSrc := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", j.Chunk))
+	cmd := exec.Command(r.env.Tester, cmdArgs...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Dir = r.opts.Root
+	cmd.Stdout, cmd.Stderr = logf, logf
+	flutterTest := "true"
+	if v, ok := os.LookupEnv("FLUTTER_TEST"); ok {
+		flutterTest = v
+	}
+	cmd.Env = append(os.Environ(),
+		"FLUTTER_TEST="+flutterTest,
+		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
+		"APP_NAME="+r.opts.AppName,
+		"DARTGO_TEST_SPEC="+spec,
+		"DARTGO_CHILD_DILL="+r.dills[j.Chunk],
+		"DARTGO_CHILD_URI="+(&url.URL{Scheme: "file", Path: childSrc}).String(),
+	)
+	if r.assets != "" {
+		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
+	}
+	if err := cmd.Start(); err != nil {
+		out.exitErr = err
+		return out
+	}
+
+	waitCh := make(chan error, 1)
+	go func() { waitCh <- cmd.Wait() }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
 	defer tail.close()
 	if r.merger != nil {
@@ -1349,47 +1319,6 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 			}
 		}
 	}
-}
-
-// testerCmd builds a flutter_tester command for root.dill with its output
-// going to logf and env added to the runner's environment.
-func (r *runner) testerCmd(logf *os.File, env ...string) *exec.Cmd {
-	cmdArgs := []string{
-		"--disable-vm-service",
-		"--enable-checked-mode",
-		"--verify-entry-points",
-		"--enable-software-rendering",
-		"--skia-deterministic-rendering",
-		"--non-interactive",
-		"--use-test-fonts",
-		"--disable-asset-fonts",
-		"--packages=" + r.pc,
-	}
-	if r.assets != "" {
-		cmdArgs = append(cmdArgs, "--flutter-assets-dir="+r.assets)
-	}
-	if r.env.ICUData != "" {
-		cmdArgs = append([]string{"--icu-data-file-path=" + r.env.ICUData}, cmdArgs...)
-	}
-	cmdArgs = append(cmdArgs, r.rootDillPath())
-	cmd := exec.Command(r.env.Tester, cmdArgs...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
-	cmd.Dir = r.opts.Root
-	cmd.Stdout, cmd.Stderr = logf, logf
-	flutterTest := "true"
-	if v, ok := os.LookupEnv("FLUTTER_TEST"); ok {
-		flutterTest = v
-	}
-	cmd.Env = append(os.Environ(),
-		"FLUTTER_TEST="+flutterTest,
-		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
-		"APP_NAME="+r.opts.AppName,
-	)
-	cmd.Env = append(cmd.Env, env...)
-	if r.assets != "" {
-		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
-	}
-	return cmd
 }
 
 func processExitCode(err error) int {

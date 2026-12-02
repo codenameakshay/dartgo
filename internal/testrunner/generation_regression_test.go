@@ -385,19 +385,6 @@ func TestFontScanReusesSharedSourceWithinDiscovery(t *testing.T) {
 	}
 }
 
-// A listener on stdin in the root isolate would take input meant for the tests.
-func TestGenerateRootDoesNotListenOnStdin(t *testing.T) {
-	src := GenerateRoot()
-	for _, bad := range []string{"stdin.first", "stdin.listen"} {
-		if strings.Contains(src, bad) {
-			t.Errorf("generated root contains %q", bad)
-		}
-	}
-	if !strings.Contains(src, "stdin.readByteSync()") {
-		t.Error("generated root does not read stdin with readByteSync")
-	}
-}
-
 // The generated files sit in the package and would get its language version; a package
 // that allows Dart 2.x cannot compile them without the marker.
 func TestGeneratedFilesPinLanguageVersion(t *testing.T) {
