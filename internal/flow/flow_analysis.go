@@ -3920,8 +3920,12 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _getNon
 			var ssaNode _PropertySsaNode = (reference.(_PropertyReference).SsaNode().(_PropertySsaNode)).PreviousSsaNode()
 			var allPreviouslyPromotedTypes [][]SharedTypeView
 			for ssaNode != nil {
-				var previousPromotionInfo PromotionModel = this.f__current.InfoFor(this.self, ssaNode.PromotionKey(), ssaNode)
-				var promotedTypes []SharedTypeView = previousPromotionInfo.PromotedTypes()
+				var promotedTypes []SharedTypeView
+				if info := this.f__current.PromotionInfo(); info != nil {
+					if previousPromotionInfo := info.Get(this.self, ssaNode.PromotionKey()); previousPromotionInfo != nil {
+						promotedTypes = previousPromotionInfo.PromotedTypes()
+					}
+				}
 				if len(promotedTypes) > 0 {
 					allPreviouslyPromotedTypes = append(allPreviouslyPromotedTypes, promotedTypes)
 				}
