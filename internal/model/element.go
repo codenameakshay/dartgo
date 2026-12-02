@@ -6483,7 +6483,11 @@ func (this *interfaceElementImplObj) AddConstructor(element ConstructorElementIm
 }
 
 func (this *interfaceElementImplObj) GetInheritedConcreteMember(name Name) ExecutableElement {
-	return rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.self.InheritedConcreteMembers()).Get(name)
+	// Look up the member directly; converting the whole map twice per call dominated analyze allocations.
+	if m := this.self.InheritanceManager().GetInheritedConcreteMap(this.self).Get(name); m != nil {
+		return m
+	}
+	return nil
 }
 
 func (this *interfaceElementImplObj) GetInheritedMember(name Name) ExecutableElement {
