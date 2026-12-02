@@ -1,6 +1,7 @@
 package link
 
 import (
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -53,4 +54,32 @@ func TestLinkSlotsCycleTakesOverParseSlot(t *testing.T) {
 	if s.parsing != 1 {
 		t.Fatalf("parsing=%d after handing the slot to parse-ahead, want 1", s.parsing)
 	}
+}
+
+func TestLinkSlotsParallelRunsEachIndexOnceAndRaisesPanics(t *testing.T) {
+	s := &linkSlots{free: 3}
+	s.acquire(1) // the cycle's own slot
+	var seen [50]atomic.Int32
+	s.parallel(1, len(seen), func(i int) { seen[i].Add(1) })
+	for i := range seen {
+		if n := seen[i].Load(); n != 1 {
+			t.Fatalf("index %d ran %d times, want 1", i, n)
+		}
+	}
+	if s.free != 2 || len(s.waits) != 0 {
+		t.Fatalf("free=%d waits=%d after parallel, want 2 and 0", s.free, len(s.waits))
+	}
+	defer func() {
+		if r := recover(); r != "boom" {
+			t.Fatalf("recovered %v, want boom", r)
+		}
+		if s.free != 2 || len(s.waits) != 0 {
+			t.Fatalf("free=%d waits=%d after a panic, want 2 and 0", s.free, len(s.waits))
+		}
+	}()
+	s.parallel(1, 8, func(i int) {
+		if i == 5 {
+			panic("boom")
+		}
+	})
 }
