@@ -206,15 +206,32 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if !filepath.IsAbs(path) {
 			path = filepath.Join(root, path)
 		}
-		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
-			return handOff(cfg, err.Error(), stderr)
-		}
-		f, err := os.Create(path)
-		if err != nil {
-			return handOff(cfg, err.Error(), stderr)
-		}
-		defer f.Close()
-		opts.JSON = append(opts.JSON, f)
+		// The report file is created after the asset build, as stock flutter test does.
+		build := assetsReady
+		var f *os.File
+		defer func() {
+			if f != nil {
+				f.Close()
+			}
+		}()
+		assetsReady = sync.OnceValue(func() error {
+			if err := build(); err != nil || ctx.Err() != nil {
+				return err
+			}
+			if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+				return err
+			}
+			var err error
+			f, err = os.Create(path)
+			return err
+		})
+		opts.AssetsReady = assetsReady
+		opts.JSON = append(opts.JSON, writerFunc(func(p []byte) (int, error) {
+			if f == nil {
+				return 0, errors.New("report file is not open")
+			}
+			return f.Write(p)
+		}))
 	}
 	rep, err := testrunner.Run(ctx, opts)
 	assetsErr := assetsReady()
@@ -244,6 +261,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	return 0
 }
+
+type writerFunc func([]byte) (int, error)
+
+func (w writerFunc) Write(p []byte) (int, error) { return w(p) }
 
 func idleTimeout(cfg Config) time.Duration {
 	if cfg.IdleTimeoutSet || cfg.IgnoreTimeouts || cfg.Timeout != "" || cfg.ConfigTimeout {
