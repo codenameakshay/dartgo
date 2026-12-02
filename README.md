@@ -122,12 +122,12 @@ dartgo analyze
 - `dartgo format` formats files on all cores.
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
-promise the same result. For example `flutter test --coverage`, a package that ships
-`fix_data` YAML, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0.
+promise the same result. For example `flutter test --coverage`, new-style analyzer
+plugins, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0.
 You see one line on stderr, such as:
 
 ```
-dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet
+dartgo test: handing the run to flutter test: unsupported option --coverage
 ```
 
 The run then behaves exactly as the stock command, with its output and exit code. The
