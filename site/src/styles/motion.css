@@ -1,0 +1,131 @@
+/* ==========================================================================
+   Motion System — Tokens, GPU-Composited Transitions & Reduced-Motion Rules
+   Rules:
+   - ZERO `transition: all`
+   - ZERO `scale(0)` entrances
+   - ZERO `ease-in` on UI
+   - ZERO animating `width`, `height`, `top`, `left`, `margin`, `padding`
+   - Hover transforms gated inside `@media (hover: hover) and (pointer: fine)`
+   ========================================================================== */
+
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --ease-icon: cubic-bezier(0.2, 0, 0, 1);
+
+  --duration-press: 140ms;
+  --duration-fast: 160ms;
+  --duration-ui: 220ms;
+  --duration-icon: 260ms;
+  --duration-panel: 260ms;
+}
+
+/* Tactile button press feedback (scale 0.96, opt-out via data-static="true") */
+.pressable {
+  transition-property: transform, background-color, color, border-color, box-shadow, opacity;
+  transition-duration: var(--duration-press), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast), var(--duration-fast);
+  transition-timing-function: var(--ease-out), ease, ease, ease, ease, ease;
+}
+
+.pressable:active:not(:disabled):not([data-static='true']) {
+  transform: scale(0.96);
+}
+
+/* Subtle hover lift strictly for fine-pointer devices */
+@media (hover: hover) and (pointer: fine) {
+  .hover-lift {
+    transition-property: transform, box-shadow, border-color;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-out);
+  }
+
+  .hover-lift:hover {
+    transform: translateY(-1px);
+  }
+}
+
+/* Contextual icon crossfade (Copy -> Check) */
+.icon-swap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1em;
+  height: 1em;
+}
+
+.icon-swap__layer {
+  position: absolute;
+  inset: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition-property: opacity, transform, filter;
+  transition-duration: var(--duration-icon);
+  transition-timing-function: var(--ease-icon);
+}
+
+.icon-swap__layer[data-active='true'] {
+  opacity: 1;
+  transform: scale(1);
+  filter: blur(0px);
+}
+
+.icon-swap__layer[data-active='false'] {
+  opacity: 0;
+  transform: scale(0.25);
+  filter: blur(4px);
+  pointer-events: none;
+}
+
+/* Subtle non-zero entrance for asynchronously revealed detail panels */
+@keyframes dg-panel-enter {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.panel-enter {
+  animation: dg-panel-enter var(--duration-panel) var(--ease-out) both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pressable,
+  .hover-lift,
+  .icon-swap__layer,
+  .dg-seg__indicator,
+  .dg-header__mobile-drawer {
+    transition-duration: 120ms !important;
+  }
+
+  .pressable:active:not(:disabled):not([data-static='true']) {
+    transform: none;
+  }
+
+  .hover-lift:hover {
+    transform: none;
+  }
+
+  .icon-swap__layer[data-active='false'] {
+    transform: none;
+    filter: none;
+  }
+
+  .panel-enter {
+    animation: dg-fade-only 140ms var(--ease-out) both;
+  }
+}
+
+@keyframes dg-fade-only {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

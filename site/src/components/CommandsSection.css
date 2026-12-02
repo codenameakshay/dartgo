@@ -1,0 +1,618 @@
+/* ==========================================================================
+   CommandsSection — Asymmetric Architecture Explorer & SDK Pin Matrix
+   ========================================================================== */
+
+.dg-cmd-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-5);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .dg-cmd-grid {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 0.82fr);
+    gap: var(--space-6);
+  }
+}
+
+.dg-cmd-main,
+.dg-cmd-side {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-5);
+  min-width: 0;
+}
+
+/* Overview Panel */
+.dg-cmd-overview {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dg-cmd-overview__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dg-cmd-overview__titles {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dg-cmd-overview__cmd {
+  font-size: var(--text-xl);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink-primary);
+}
+
+.dg-cmd-overview__tagline {
+  font-size: var(--text-base);
+  font-weight: 500;
+  color: var(--ink-primary);
+  line-height: var(--leading-snug);
+  max-width: 56ch;
+}
+
+.dg-cmd-overview__why {
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  line-height: var(--leading-normal);
+  max-width: 58ch;
+}
+
+.dg-cmd-sdk-note {
+  display: flex;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--cobalt-wash);
+  color: var(--ink-primary);
+  font-size: var(--text-xs);
+  line-height: var(--leading-snug);
+}
+
+.dg-cmd-sdk-note svg {
+  color: var(--cobalt);
+  margin-top: 1px;
+}
+
+/* Shared Panel Headers */
+.dg-cmd-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dg-cmd-panel-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-primary);
+}
+
+.dg-cmd-panel-title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+/* Geometric Architecture Diagram */
+.dg-cmd-diagram-card {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dg-arch-legend {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.dg-arch-legend__item {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+}
+
+.dg-arch-legend__swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  border: 1.5px solid var(--border-strong);
+}
+
+.dg-arch-legend__swatch--stock {
+  background-color: var(--bg-primary);
+  border-color: var(--stock-slate);
+}
+
+.dg-arch-legend__swatch--cobalt {
+  background-color: var(--cobalt-wash);
+  border-color: var(--cobalt);
+}
+
+.dg-arch-legend__swatch--handoff {
+  background-color: var(--handoff-tint);
+  border-color: var(--handoff);
+}
+
+.dg-arch-figure {
+  margin: 0;
+  width: 100%;
+  overflow-x: auto;
+}
+
+.dg-arch-svg {
+  width: 100%;
+  min-width: 600px;
+  height: auto;
+}
+
+.dg-arch-svg__track-label {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  fill: var(--ink-tertiary);
+}
+
+.dg-arch-svg__track-label--cobalt {
+  fill: var(--cobalt);
+}
+
+.dg-arch-svg__track-note {
+  font-family: var(--font-sans);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink-tertiary);
+}
+
+.dg-arch-svg__track-note--faster {
+  fill: var(--faster-ink);
+}
+
+.dg-arch-svg__divider {
+  stroke: var(--border-subtle);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.dg-arch-svg__box {
+  stroke-width: 1.25;
+}
+
+.dg-arch-svg__box--stock {
+  fill: var(--bg-primary);
+  stroke: var(--stock-track);
+}
+
+.dg-arch-svg__box--cobalt {
+  fill: var(--cobalt-wash);
+  stroke: var(--cobalt);
+}
+
+.dg-arch-svg__box--faster {
+  fill: var(--faster-tint);
+  stroke: var(--faster);
+}
+
+.dg-arch-svg__box--handoff {
+  fill: var(--handoff-tint);
+  stroke: var(--handoff);
+  stroke-dasharray: 4 3;
+}
+
+.dg-arch-svg__title {
+  font-family: var(--font-sans);
+  font-size: 13px;
+  font-weight: 600;
+  fill: var(--ink-primary);
+}
+
+.dg-arch-svg__sub {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  fill: var(--ink-secondary);
+}
+
+.dg-arch-svg__handoff-text {
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 500;
+  fill: var(--ink-primary);
+}
+
+.dg-arch-svg__edge {
+  stroke-width: 1.5;
+}
+
+.dg-arch-svg__edge--stock {
+  stroke: var(--stock-slate);
+}
+
+.dg-arch-svg__edge--cobalt {
+  stroke: var(--cobalt);
+}
+
+.dg-arch-svg__edge--handoff {
+  stroke: var(--handoff);
+  stroke-dasharray: 4 3;
+}
+
+/* Dark Ink Examples Band */
+.dg-cmd-examples__title {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-on-dark-primary);
+}
+
+.dg-cmd-examples__badge {
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--ink-on-dark-secondary);
+}
+
+.dg-cmd-examples__list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dg-cmd-examples__row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background-color: var(--bg-ink-elevated);
+  border: 1px solid var(--border-on-dark);
+}
+
+.dg-cmd-examples__code {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--ink-on-dark-primary);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+.dg-cmd-examples__prompt {
+  color: #6EE7B7;
+  user-select: none;
+}
+
+/* Supported Flags Table */
+.dg-cmd-flags {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dg-chevron {
+  transition-property: transform;
+  transition-duration: var(--duration-fast);
+  transition-timing-function: var(--ease-out);
+}
+
+.dg-chevron--open {
+  transform: rotate(180deg);
+}
+
+.dg-table-wrap {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: auto;
+}
+
+.dg-flags-table {
+  font-size: var(--text-xs);
+}
+
+.dg-flags-table th {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+  border-bottom: 1px solid var(--border-strong);
+}
+
+.dg-flags-table td {
+  padding: var(--space-3);
+  vertical-align: top;
+  border-bottom: 1px solid var(--border-subtle);
+  line-height: var(--leading-snug);
+}
+
+.dg-flags-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dg-flags-table__flag {
+  width: 36%;
+  min-width: 170px;
+}
+
+.dg-flags-table__flag code {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--cobalt);
+}
+
+.dg-flags-table__notes {
+  color: var(--ink-secondary);
+}
+
+/* Right Column: Highlights, Verification, Hand-offs, Differences */
+.dg-cmd-highlights,
+.dg-cmd-verify,
+.dg-cmd-handoff,
+.dg-cmd-diffs {
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dg-highlights-grid {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dg-highlights-grid__cell {
+  padding: var(--space-3) var(--space-3) var(--space-3) 0;
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dg-highlights-grid__cell:nth-child(even) {
+  padding-left: var(--space-4);
+  padding-right: 0;
+  border-left: 1px solid var(--border-subtle);
+}
+
+.dg-highlights-grid__cell:nth-last-child(-n + 2) {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+
+.dg-highlights-grid__cell dt {
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+}
+
+.dg-highlights-grid__cell dd {
+  margin: 0;
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-primary);
+  line-height: var(--leading-snug);
+}
+
+.dg-verify-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.dg-verify-list__item {
+  padding-bottom: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.dg-verify-list__item:last-child {
+  padding-bottom: 0;
+  border-bottom: 0;
+}
+
+.dg-verify-list__top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+}
+
+.dg-verify-list__top strong {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.dg-verify-list__cmd {
+  font-size: 0.6875rem;
+  padding: 0.125rem 0.45rem;
+  border-radius: var(--radius-xs);
+  background-color: var(--bg-well);
+  color: var(--ink-secondary);
+}
+
+.dg-verify-list__item p {
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+  line-height: var(--leading-normal);
+}
+
+/* Verbatim Stderr Handoff Box */
+.dg-handoff-stderr {
+  border-radius: var(--radius-md);
+  background-color: var(--bg-ink);
+  color: var(--ink-on-dark-primary);
+  overflow: hidden;
+}
+
+.dg-handoff-stderr__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-bottom: 1px solid var(--border-on-dark);
+}
+
+.dg-handoff-stderr__label {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-on-dark-tertiary);
+}
+
+.dg-handoff-stderr__pre {
+  padding: var(--space-3);
+  overflow-x: auto;
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: #FCD34D;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+/* Bullet Lists */
+.dg-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  line-height: var(--leading-normal);
+  color: var(--ink-primary);
+}
+
+.dg-bullet-list li {
+  position: relative;
+  padding-left: var(--space-4);
+}
+
+.dg-bullet-list li::before {
+  content: '';
+  position: absolute;
+  left: 2px;
+  top: 0.55em;
+  width: 5px;
+  height: 5px;
+  border-radius: var(--radius-pill);
+  background-color: var(--cobalt);
+}
+
+.dg-bullet-list--muted {
+  color: var(--ink-secondary);
+}
+
+.dg-bullet-list--muted li::before {
+  background-color: var(--stock-slate);
+}
+
+/* SDK Version Pin Matrix */
+.dg-sdk-matrix {
+  margin-top: var(--space-6);
+  padding: var(--space-5);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  min-width: 0;
+}
+
+.dg-sdk-matrix__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: var(--space-4);
+}
+
+.dg-sdk-matrix__title {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-weight: 700;
+  color: var(--ink-primary);
+}
+
+.dg-sdk-matrix__sub {
+  margin-top: var(--space-1);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+  max-width: 58ch;
+}
+
+.dg-sdk-matrix__platforms {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.dg-sdk-table {
+  font-size: var(--text-xs);
+}
+
+.dg-sdk-table th {
+  padding: var(--space-2) var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--ink-tertiary);
+  border-bottom: 1px solid var(--border-strong);
+  white-space: nowrap;
+}
+
+.dg-sdk-table td {
+  padding: var(--space-3);
+  border-bottom: 1px solid var(--border-subtle);
+  color: var(--ink-secondary);
+  line-height: var(--leading-snug);
+}
+
+.dg-sdk-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.dg-sdk-table code {
+  font-size: var(--text-xs);
+  color: var(--ink-primary);
+}
+
+.dg-sdk-table__link {
+  text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-chevron {
+    transition-duration: 120ms;
+  }
+}

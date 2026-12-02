@@ -1,0 +1,516 @@
+/* ==========================================================================
+   Hero Section, Wall-Clock Chronometer & Anodized-Slate Install Panel
+   ========================================================================== */
+
+.dg-hero__grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: start;
+}
+
+@media (min-width: 960px) {
+  .dg-hero__grid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr);
+    gap: var(--space-10);
+  }
+}
+
+/* Left Column: Thesis, CTAs, Verified Ledger Facts */
+.dg-hero__thesis {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  min-width: 0;
+  padding-top: var(--space-1);
+}
+
+.dg-hero__title {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.8vw, 3.125rem);
+  font-weight: 800;
+  line-height: 1.08;
+  letter-spacing: var(--tracking-display);
+  color: var(--ink-primary);
+  text-wrap: balance;
+  overflow-wrap: break-word;
+  max-width: 100%;
+}
+
+.dg-hero__lead {
+  margin-top: var(--space-4);
+  font-size: clamp(1rem, 1.4vw, 1.125rem);
+  line-height: var(--leading-normal);
+  color: var(--ink-secondary);
+}
+
+.dg-hero__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-top: var(--space-6);
+}
+
+.dg-hero__cta {
+  min-height: 44px;
+  padding-inline: var(--space-5);
+}
+
+.dg-hero__facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+  width: 100%;
+  margin-top: var(--space-8);
+  padding-top: var(--space-5);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dg-hero__fact {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  color: var(--ink-secondary);
+}
+
+.dg-hero__fact-icon {
+  color: var(--faster);
+  flex-shrink: 0;
+}
+
+.dg-hero__fact-icon--neutral {
+  color: var(--ink-tertiary);
+}
+
+.dg-hero__fact-mono {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+/* ==========================================================================
+   Right Column: Interactive Wall-Clock Chronometer Replay
+   ========================================================================== */
+
+.dg-chrono {
+  padding: var(--space-4);
+  min-width: 0;
+}
+
+@media (min-width: 640px) {
+  .dg-chrono {
+    padding: var(--space-5);
+  }
+}
+
+.dg-chrono__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.dg-chrono__title-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dg-chrono__title {
+  font-family: var(--font-display);
+  font-size: var(--text-base);
+  font-weight: 700;
+  letter-spacing: var(--tracking-heading);
+  color: var(--ink-primary);
+}
+
+.dg-chrono__replay-btn {
+  flex-shrink: 0;
+}
+
+.dg-chrono__controls {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.dg-chrono__stage {
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dg-chrono__stage-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  margin-bottom: var(--space-4);
+}
+
+.dg-chrono__cmd-label {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--ink-primary);
+  letter-spacing: var(--tracking-mono);
+}
+
+.dg-chrono__cmd-sub {
+  color: var(--ink-tertiary);
+  font-weight: 400;
+}
+
+.dg-chrono__tracks {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.dg-chrono__row {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.dg-chrono__row-meta {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.dg-chrono__tool {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+}
+
+.dg-chrono__tool--stock {
+  color: var(--ink-secondary);
+  font-weight: 500;
+}
+
+.dg-chrono__path-tag {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  padding: 0.125rem 0.4375rem;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-well);
+  color: var(--ink-tertiary-well);
+}
+
+.dg-chrono__path-tag--handoff {
+  background-color: var(--handoff-tint);
+  color: var(--handoff);
+}
+
+.dg-chrono__time {
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-primary);
+  font-variant-numeric: tabular-nums;
+  min-width: 6.5ch;
+  text-align: right;
+}
+
+.dg-chrono__time--stock {
+  color: var(--ink-secondary);
+}
+
+.dg-chrono__track {
+  position: relative;
+  width: 100%;
+  height: 12px;
+  border-radius: var(--radius-pill);
+  background-color: var(--bg-well);
+  overflow: hidden;
+}
+
+.dg-chrono__fill {
+  width: 100%;
+  height: 100%;
+  border-radius: var(--radius-pill);
+  transform-origin: left center;
+  will-change: transform;
+}
+
+.dg-chrono__fill--stock {
+  background-color: var(--stock-slate);
+}
+
+.dg-chrono__fill--dartgo {
+  background-color: var(--cobalt);
+}
+
+.dg-chrono__fill--handoff {
+  background-color: var(--handoff);
+}
+
+.dg-chrono__scale {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-top: var(--space-3);
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--ink-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-chrono__not-run {
+  padding: var(--space-4) var(--space-3);
+  background-color: var(--bg-well);
+  border-radius: var(--radius-sm);
+  font-size: var(--text-sm);
+  line-height: var(--leading-normal);
+  color: var(--ink-secondary);
+}
+
+.dg-chrono__not-run-title {
+  display: block;
+  font-weight: 600;
+  color: var(--ink-primary);
+  margin-bottom: var(--space-1);
+}
+
+.dg-chrono__footer {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin-top: var(--space-4);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.dg-chrono__parity-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-secondary);
+}
+
+.dg-chrono__parity-check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  color: var(--ink-primary);
+  font-weight: 500;
+}
+
+.dg-chrono__parity-icon {
+  color: var(--faster);
+  flex-shrink: 0;
+}
+
+.dg-chrono__rss {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-chrono__handoff-note {
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--ink-secondary);
+  background-color: var(--bg-well);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-sm);
+  overflow-wrap: anywhere;
+}
+
+/* ==========================================================================
+   Install Panel (Anodized Slate .ink-band with Concentric Terminal Well)
+   ========================================================================== */
+
+.dg-install {
+  margin-top: var(--space-8);
+}
+
+.dg-install__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-4);
+  border-bottom: 1px solid var(--border-on-dark);
+}
+
+.dg-install__label-group {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dg-install__icon {
+  color: var(--ink-on-dark-secondary);
+}
+
+.dg-install__title {
+  font-family: var(--font-display);
+  font-size: var(--text-sm);
+  font-weight: 700;
+  color: var(--ink-on-dark-primary);
+  letter-spacing: var(--tracking-ui);
+}
+
+.dg-install__tag {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--radius-pill);
+  background-color: rgba(255, 255, 255, 0.08);
+  color: var(--ink-on-dark-secondary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-install__body {
+  padding: var(--space-2);
+}
+
+/* Concentric radius: outer .ink-band = 16px, padding = 8px, inner well = 8px */
+.dg-install__well {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  background-color: var(--bg-ink-elevated);
+  border: 1px solid var(--border-on-dark);
+  border-radius: var(--radius-md);
+}
+
+@media (min-width: 640px) {
+  .dg-install__well {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: var(--space-4);
+  }
+}
+
+.dg-install__pre {
+  margin: 0;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+  color: var(--ink-on-dark-primary);
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-on-dark-strong) transparent;
+}
+
+.dg-install__copy {
+  align-self: flex-end;
+  flex-shrink: 0;
+}
+
+@media (min-width: 640px) {
+  .dg-install__copy {
+    align-self: flex-start;
+  }
+}
+
+.dg-install__footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2) var(--space-4);
+  padding: var(--space-2) var(--space-3) var(--space-2);
+  font-size: var(--text-xs);
+  color: var(--ink-on-dark-secondary);
+}
+
+.dg-install__support {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.dg-install__support-icon {
+  color: #6EE7B7;
+  flex-shrink: 0;
+}
+
+.dg-install__pin {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--ink-on-dark-tertiary);
+  font-variant-numeric: tabular-nums;
+}
+
+.dg-install__pin code {
+  color: var(--ink-on-dark-primary);
+  background-color: rgba(255, 255, 255, 0.07);
+  padding: 0.125rem 0.375rem;
+  border-radius: var(--radius-xs);
+}
+
+/* Dark theme modifier for SegmentedControl inside .ink-band */
+.dg-seg.dg-seg--dark {
+  background-color: rgba(255, 255, 255, 0.05);
+  border-color: var(--border-on-dark);
+}
+
+.dg-seg--dark .dg-seg__indicator {
+  background-color: var(--bg-ink-elevated);
+  box-shadow:
+    0 1px 2px rgba(0, 0, 0, 0.35),
+    0 0 0 1px var(--border-on-dark-strong);
+}
+
+.dg-seg--dark .dg-seg__btn {
+  color: var(--ink-on-dark-secondary);
+}
+
+.dg-seg--dark .dg-seg__btn[aria-selected='true'] {
+  color: var(--ink-on-dark-primary);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-seg--dark .dg-seg__btn:hover:not(:disabled):not([aria-selected='true']) {
+    color: var(--ink-on-dark-primary);
+  }
+}
+
+/* ==========================================================================
+   Motion & Reduced-Motion Overrides
+   ========================================================================== */
+
+@media (hover: hover) and (pointer: fine) {
+  .dg-chrono__replay-btn:hover:not(:disabled) {
+    transform: translateY(-1px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dg-chrono__replay-btn:hover:not(:disabled) {
+    transform: none;
+  }
+
+  .dg-chrono__fill {
+    will-change: auto;
+  }
+}

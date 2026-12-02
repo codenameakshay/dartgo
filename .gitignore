@@ -7,3 +7,5 @@ pubspec_overrides.yaml
 oracle/pubspec.lock
 tool/astgen/pubspec.lock
 /dist/
+site/node_modules/
+site/dist/

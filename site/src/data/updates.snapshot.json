@@ -1,0 +1,151 @@
+[
+  {
+    "prNumber": 8,
+    "title": "Match stock compile-failure output; v0.3.0 benchmarks",
+    "url": "https://github.com/codenameakshay/dartgo/pull/8",
+    "mergedAt": "2026-12-02T16:33:16Z",
+    "scope": "dartgo test, benchmarks & docs (shipped in v0.3.0)",
+    "highlights": [
+      "Replays stock frontend_server compiler output on stderr and prints 'Error: The Dart compiler exited unexpectedly.' with matching flutter_tools stack trace for failing test files (gallery's 5,892 stderr lines now match byte for byte).",
+      "Normalizes compile-only / aliasing discovery edge cases so stock and dartgo emit identical failing test file order and exit codes.",
+      "Published full 241-record Linux benchmark sweep (docs/benchmarks/v0.3.0-linux.jsonl) with 1.01×–2.02× faster cold CI test runs and 1.09×–4.82× warm test runs (gallery 20.92×)."
+    ],
+    "benchmarkHighlights": [
+      {
+        "project": "Test suite (all 8 testable projects, Linux 4-vCPU)",
+        "detail": "First run: 1.01×–2.02× faster than flutter test (0.6–1.0 GiB RSS); warm repeat runs: 1.09×–4.82× faster (gallery: 20.92×)."
+      },
+      {
+        "project": "go_router (analyze)",
+        "detail": "Now runs natively in 7.80s vs 13.22s cold stock (1.69× faster) with 0 hand-offs."
+      },
+      {
+        "project": "gallery (test)",
+        "detail": "Runs natively with 0 hand-offs: 33.61s vs 39.71s on run 1 (1.18×) and 1.12s vs 23.43s on warm runs (20.92×), matching 5,892 lines of stderr."
+      }
+    ],
+    "commits": [
+      {
+        "sha": "1409cd4",
+        "headline": "Benchmark v0.3.0 with the compile-failure fix",
+        "date": "2026-12-02T16:11:53Z"
+      },
+      {
+        "sha": "04e89c8",
+        "headline": "Fix compile-exit diagnostics handoff, stock order, compile-only and aliasing",
+        "date": "2026-12-02T15:24:56Z"
+      },
+      {
+        "sha": "f72e475",
+        "headline": "Print stock's compiler output for files that fail to compile",
+        "date": "2026-12-02T15:00:43Z"
+      },
+      {
+        "sha": "6dd8d11",
+        "headline": "Update benchmarks for v0.3.0",
+        "date": "2026-12-02T14:48:08Z"
+      }
+    ]
+  },
+  {
+    "prNumber": 7,
+    "title": "Eliminate non-short-style handoffs and accelerate cold/warm dartgo test",
+    "url": "https://github.com/codenameakshay/dartgo/pull/7",
+    "mergedAt": "2026-12-02T13:44:45Z",
+    "scope": "dartgo format, dartgo analyze, dartgo test (shipped in v0.3.0)",
+    "highlights": [
+      "dartgo format: mixed tall (>=3.7) and short (<3.7) runs now format tall files natively in parallel while delegating only short-style files to batched dart format --output=json; eliminated the double-read pre-scan on tall-only runs and hands off cleanly if no dart binary is found.",
+      "dartgo analyze: ported Dart SDK 3.14.0 fix_data YAML validation (23 diagnostic codes), eliminating the go_router hand-off; added inline flutter pub get, multi-path analysis, --suppress-analytics, --write=<file>, --no-plugins, --no-current-package, pub workspace glob expansion, and file-target fix_data diagnostics.",
+      "dartgo test: native Go build/unit_test_assets builder (byte-for-byte parity across all 8 repos, cutting cold asset build from 3.5–7.2s to 0.04–0.2s), scoped nativeAssetHook closure, global root.dill cache, ctime-guarded .deps.json zero-compile warm cache, single resident frontend_server with pipelined chunk execution, per-file compile-error isolation (eliminating gallery hand-off), and host-side solo-tester WebSocket driver for font-loading tests."
+    ],
+    "benchmarkHighlights": [
+      {
+        "project": "All 8 testable benchmark repos (Apple M5 Pro, -j 2 --no-pub)",
+        "detail": "8/8 faster on True-Cold (1.16×–2.38×), Bench-Run1, and Warm (1.49×–6.05×) with 0 handoffs and 2,808/2,808 exact dartgo test-normalize records."
+      },
+      {
+        "project": "go_router (analyze)",
+        "detail": "Runs natively with 0 handoffs in 2.18–2.35s vs 5.88s cold / 3.13–4.85s warm stock flutter analyze."
+      },
+      {
+        "project": "gallery (test)",
+        "detail": "Runs with 0 handoffs in 10.93s cold / 1.32s warm vs 12.92–13.94s cold / 7.47–8.65s warm stock flutter test."
+      },
+      {
+        "project": "lottie (test, 40 solo font-loading files)",
+        "detail": "30.56s cold / 20.34s warm vs 38.67s cold / 35.87s warm stock flutter test."
+      }
+    ],
+    "commits": [
+      {
+        "sha": "4ff82fe",
+        "headline": "Hand off a mixed format run when no dart is found",
+        "date": "2026-12-02T13:21:39Z"
+      },
+      {
+        "sha": "4293919",
+        "headline": "Report fix_data diagnostics for file targets in analyze",
+        "date": "2026-12-02T13:21:39Z"
+      },
+      {
+        "sha": "718e402",
+        "headline": "Hand off test flags and asset layouts dartgo got wrong",
+        "date": "2026-12-02T13:21:39Z"
+      },
+      {
+        "sha": "e9f04e0",
+        "headline": "Stop the test caches from trusting stale or crashed compiles",
+        "date": "2026-12-02T13:21:38Z"
+      },
+      {
+        "sha": "3aabd8e",
+        "headline": "docs: update README hand-off example after porting fix_data",
+        "date": "2026-12-02T13:21:38Z"
+      },
+      {
+        "sha": "b8931ac",
+        "headline": "fix: resolve P0/P1/P2 review findings across testrunner, testcli, analyze, formatcli, and docs",
+        "date": "2026-12-02T12:12:41Z"
+      },
+      {
+        "sha": "9fea48e",
+        "headline": "Optimize testrunner: global root cache, zero-compile dep cache, resident compiler, error isolation, solo host",
+        "date": "2026-12-02T08:40:10Z"
+      },
+      {
+        "sha": "b4ea2c3",
+        "headline": "Port fix_data validation and eliminate dartgo analyze handoffs",
+        "date": "2026-12-02T08:38:07Z"
+      },
+      {
+        "sha": "7abc6e6",
+        "headline": "testcli: native Go asset builder, transitive hook closure, and handoff fixes",
+        "date": "2026-12-02T08:33:44Z"
+      },
+      {
+        "sha": "bcefabc",
+        "headline": "fix(formatcli): handle mixed tall/short runs natively and eliminate double-read pre-scan",
+        "date": "2026-12-02T08:31:21Z"
+      }
+    ]
+  },
+  {
+    "prNumber": 6,
+    "title": "Skip SDK-checkout tests on a non-pinned SDK; fix two doc numbers",
+    "url": "https://github.com/codenameakshay/dartgo/pull/6",
+    "mergedAt": "2026-12-01T05:44:29Z",
+    "scope": "Tests and docs only (binary unchanged)",
+    "highlights": [
+      "TestAnalyzePartDocumentationScope314, TestListenerArgumentParity, and TestPostParseTokenStreamParity now skip when the Dart SDK checkout is not the pinned 3.14.0.",
+      "Updated docs/analyze.md to note 252 of the linter's 255 live rules are ported (only three SDK-internal rules are unported).",
+      "Aligned README.md and docs/benchmarks.md to note gallery's 15.7s cold analyze figure is the 5-run cold median."
+    ],
+    "commits": [
+      {
+        "sha": "b926a1b",
+        "headline": "Skip SDK-checkout tests on a non-pinned SDK; fix two doc numbers",
+        "date": "2026-12-01T05:36:54Z"
+      }
+    ]
+  }
+]

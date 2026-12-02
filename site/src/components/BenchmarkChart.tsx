@@ -1,0 +1,725 @@
+import { useId, useMemo, useState } from 'react';
+import type {
+  BenchmarkDataset,
+  BenchmarkProjectMeta,
+  CommandName,
+  ExecutionPath,
+  GalleryPhaseRun,
+  MetricStats,
+  TestPhaseComparison,
+} from '../types/data';
+import {
+  AlertTriangleIcon,
+  ChevronRightIcon,
+  ExternalLinkIcon,
+  GitCommitIcon,
+  TerminalIcon,
+} from './Icons';
+
+export type AnalyzeMode = 'cold' | 'warm';
+export type TestMode = 'run1' | 'warm';
+export type FormatFilter = 'all' | 'native';
+export type SortOption = 'speedup-desc' | 'project-asc' | 'stock-desc' | 'rss-desc';
+
+export interface BenchmarkChartProps {
+  command: CommandName;
+  dataset: BenchmarkDataset;
+  analyzeMode: AnalyzeMode;
+  testMode: TestMode;
+  formatFilter: FormatFilter;
+  sortBy: SortOption;
+}
+
+interface NormalizedChartRow {
+  project: string;
+  path: ExecutionPath;
+  stock: MetricStats | null;
+  dartgo: MetricStats | null;
+  speedup: number | null;
+  note?: string;
+  coldNote?: string;
+  coldStockSingle?: MetricStats;
+  vsColdSingleSpeedup?: number;
+  allRunsSummary?: TestPhaseComparison | null;
+}
+
+function formatSeconds(sec: number): string {
+  return `${sec.toFixed(2)}s`;
+}
+
+function formatRange(stats: MetricStats): string {
+  if (stats.count <= 1) {
+    return '(1 run)';
+  }
+  return `[${stats.min.toFixed(2)}–${stats.max.toFixed(2)}s]`;
+}
+
+function formatRss(mb: number): string {
+  if (mb >= 1024) {
+    return `${(mb / 1024).toFixed(2)} GiB (${Math.round(mb).toLocaleString('en-US')} MiB)`;
+  }
+  return `${mb.toFixed(1)} MiB`;
+}
+
+function formatRssCompact(mb: number): string {
+  if (mb >= 1000) {
+    return `${Math.round(mb).toLocaleString('en-US')} MiB`;
+  }
+  return `${mb.toFixed(1)} MiB`;
+}
+
+function parseWallSeconds(raw: string): number {
+  const trimmed = raw.trim();
+  if (trimmed.endsWith('ms')) {
+    return parseFloat(trimmed.slice(0, -2)) / 1000;
+  }
+  if (trimmed.endsWith('s')) {
+    return parseFloat(trimmed.slice(0, -1));
+  }
+  const parsed = parseFloat(trimmed);
+  return Number.isFinite(parsed) ? parsed : 0;
+}
+
+function buildPhaseSegments(run: GalleryPhaseRun) {
+  const load = parseWallSeconds(run.loadWall);
+  const link = parseWallSeconds(run.linkWall);
+  const analysis = parseWallSeconds(run.analysisWall);
+  const total = Math.max(0.001, load + link + analysis);
+  return {
+    loadPct: (load / total) * 100,
+    linkPct: (link / total) * 100,
+    analysisPct: (analysis / total) * 100,
+  };
+}
+
+function formatTick(value: number, max: number): string {
+  if (value === 0) return '0s';
+  if (max < 1) return `${value.toFixed(2)}s`;
+  if (max < 10) return `${value.toFixed(1)}s`;
+  return `${Math.round(value)}s`;
+}
+
+function getSpeedupBadge(row: NormalizedChartRow): {
+  label: string;
+  className: string;
+} {
+  if (row.path === 'not run' || row.speedup === null) {
+    return { label: 'not run', className: 'badge badge--neutral' };
+  }
+  const ratio = `${row.speedup.toFixed(2)}×`;
+  if (row.path === 'hand-off') {
+    return { label: `hand-off · ${ratio}`, className: 'badge badge--handoff' };
+  }
+  if (row.speedup >= 1) {
+    return { label: `${ratio} faster`, className: 'badge badge--faster' };
+  }
+  return { label: `${ratio} slower`, className: 'badge badge--slower' };
+}
+
+function getPathTag(path: ExecutionPath): { label: string; className: string } {
+  if (path === 'native') {
+    return { label: 'native', className: 'bm-path-tag bm-path-tag--native' };
+  }
+  if (path === 'hand-off') {
+    return { label: 'hand-off', className: 'bm-path-tag bm-path-tag--handoff' };
+  }
+  return { label: 'not run', className: 'bm-path-tag bm-path-tag--notrun' };
+}
+
+export function BenchmarkChart({
+  command,
+  dataset,
+  analyzeMode,
+  testMode,
+  formatFilter,
+  sortBy,
+}: BenchmarkChartProps) {
+  const baseId = useId();
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
+
+  const projectMap = useMemo(() => {
+    const map = new Map<string, BenchmarkProjectMeta>();
+    for (const p of dataset.projects) {
+      map.set(p.name, p);
+    }
+    return map;
+  }, [dataset.projects]);
+
+  const rows = useMemo<NormalizedChartRow[]>(() => {
+    let list: NormalizedChartRow[] = [];
+
+    if (command === 'format') {
+      list = dataset.format
+        .filter((r) => (formatFilter === 'native' ? r.path === 'native' : true))
+        .map((r) => ({
+          project: r.project,
+          path: r.path,
+          stock: r.stock,
+          dartgo: r.dartgo,
+          speedup: r.speedup,
+        }));
+    } else if (command === 'analyze') {
+      list = dataset.analyze.map((r) => {
+        const isCold = analyzeMode === 'cold';
+        return {
+          project: r.project,
+          path: r.path,
+          stock: isCold ? r.coldStock : r.warmStock,
+          dartgo: r.dartgo,
+          speedup: isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
+          coldNote: isCold ? r.coldNote : undefined,
+          coldStockSingle: isCold ? r.coldStockSingle : undefined,
+          vsColdSingleSpeedup: isCold ? r.vsColdSingleSpeedup : undefined,
+        };
+      });
+    } else {
+      list = dataset.test.map((r) => {
+        const phase = testMode === 'run1' ? r.run1 : r.warmRuns;
+        return {
+          project: r.project,
+          path: r.path,
+          stock: phase ? phase.stock : null,
+          dartgo: phase ? phase.dartgo : null,
+          speedup: phase ? phase.speedup : null,
+          note: r.note,
+          allRunsSummary: r.allRuns,
+        };
+      });
+    }
+
+    const sorted = [...list].sort((a, b) => {
+      if (sortBy === 'project-asc') {
+        return a.project.localeCompare(b.project);
+      }
+
+      const aNotRun = a.path === 'not run' || a.speedup === null;
+      const bNotRun = b.path === 'not run' || b.speedup === null;
+      if (aNotRun !== bNotRun) {
+        return aNotRun ? 1 : -1;
+      }
+
+      if (sortBy === 'speedup-desc') {
+        const diff = (b.speedup ?? -1) - (a.speedup ?? -1);
+        return diff !== 0 ? diff : a.project.localeCompare(b.project);
+      }
+      if (sortBy === 'stock-desc') {
+        const diff = (b.stock?.median ?? -1) - (a.stock?.median ?? -1);
+        return diff !== 0 ? diff : a.project.localeCompare(b.project);
+      }
+      // rss-desc
+      const diff = (b.dartgo?.peakMb ?? -1) - (a.dartgo?.peakMb ?? -1);
+      return diff !== 0 ? diff : a.project.localeCompare(b.project);
+    });
+
+    return sorted;
+  }, [command, dataset, analyzeMode, testMode, formatFilter, sortBy]);
+
+  const maxScaleSeconds = useMemo(() => {
+    let maxVal = 0;
+    for (const row of rows) {
+      if (row.stock) {
+        maxVal = Math.max(maxVal, row.stock.max, row.stock.median);
+      }
+      if (row.dartgo) {
+        maxVal = Math.max(maxVal, row.dartgo.max, row.dartgo.median);
+      }
+    }
+    if (maxVal <= 0) return 1;
+    // Add 5% headroom so max whiskers never clip the right edge
+    return maxVal * 1.05;
+  }, [rows]);
+
+  const stockLabel =
+    command === 'format' ? 'dart' : 'flutter';
+
+  function toggleRow(project: string) {
+    const key = `${dataset.id}:${command}:${project}`;
+    setExpanded((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
+
+  const ticks = [0, 0.25, 0.5, 0.75, 1].map((f) =>
+    formatTick(f * maxScaleSeconds, maxScaleSeconds),
+  );
+
+  return (
+    <div className="sheet bm-chart-sheet">
+      <div className="bm-chart-header">
+        <div className="bm-legend" aria-label="Chart legend">
+          <span className="bm-legend__item">
+            <span className="bm-swatch bm-swatch--stock" aria-hidden="true" />
+            <span>Stock ({stockLabel})</span>
+          </span>
+          <span className="bm-legend__item">
+            <span className="bm-swatch bm-swatch--dartgo" aria-hidden="true" />
+            <span>dartgo (native)</span>
+          </span>
+          <span className="bm-legend__item">
+            <span className="bm-swatch bm-swatch--handoff" aria-hidden="true" />
+            <span>dartgo (hand-off)</span>
+          </span>
+          <span className="bm-legend__item">
+            <span className="bm-swatch bm-swatch--whisker" aria-hidden="true" />
+            <span>Min–max range</span>
+          </span>
+        </div>
+        <div className="bm-scale-ticks" aria-hidden="true">
+          <span>Scale:</span>
+          {ticks.map((t, i) => (
+            <span key={i}>
+              {t}
+              {i < ticks.length - 1 ? ' ·' : ''}
+            </span>
+          ))}
+        </div>
+      </div>
+
+      <div className="bm-rows">
+        {rows.map((row) => {
+          const rowKey = `${dataset.id}:${command}:${row.project}`;
+          const isExpanded = Boolean(expanded[rowKey]);
+          const detailId = `${baseId}-detail-${row.project}`;
+          const meta = projectMap.get(row.project);
+          const badge = getSpeedupBadge(row);
+          const pathTag = getPathTag(row.path);
+          const handoffLogs = dataset.handoffs.filter(
+            (h) => h.project === row.project && h.command === command,
+          );
+          const showGalleryDiag =
+            command === 'analyze' &&
+            row.project === 'gallery' &&
+            Boolean(dataset.galleryDiagnostics);
+
+          const stockScale =
+            row.stock && maxScaleSeconds > 0
+              ? Math.min(1, Math.max(0.012, row.stock.median / maxScaleSeconds))
+              : 0;
+          const dartgoScale =
+            row.dartgo && maxScaleSeconds > 0
+              ? Math.min(1, Math.max(0.012, row.dartgo.median / maxScaleSeconds))
+              : 0;
+
+          const stockWhiskerLeft =
+            row.stock && maxScaleSeconds > 0
+              ? (row.stock.min / maxScaleSeconds) * 100
+              : 0;
+          const stockWhiskerWidth =
+            row.stock && maxScaleSeconds > 0
+              ? Math.max(
+                  0.6,
+                  ((row.stock.max - row.stock.min) / maxScaleSeconds) * 100,
+                )
+              : 0;
+
+          const dartgoWhiskerLeft =
+            row.dartgo && maxScaleSeconds > 0
+              ? (row.dartgo.min / maxScaleSeconds) * 100
+              : 0;
+          const dartgoWhiskerWidth =
+            row.dartgo && maxScaleSeconds > 0
+              ? Math.max(
+                  0.6,
+                  ((row.dartgo.max - row.dartgo.min) / maxScaleSeconds) * 100,
+                )
+              : 0;
+
+          const sampleCount = Math.max(
+            row.stock?.samples.length ?? 0,
+            row.dartgo?.samples.length ?? 0,
+          );
+
+          return (
+            <div className="bm-row" key={rowKey}>
+              <button
+                type="button"
+                className="bm-row__trigger"
+                aria-expanded={isExpanded}
+                aria-controls={detailId}
+                onClick={() => toggleRow(row.project)}
+              >
+                <div className="bm-row__project">
+                  <ChevronRightIcon
+                    size={16}
+                    strokeWidth={2}
+                    className="bm-row__chevron"
+                  />
+                  <div className="bm-row__title-group">
+                    <div className="bm-row__name-line">
+                      <span className="bm-row__name">{row.project}</span>
+                      <span className={pathTag.className}>{pathTag.label}</span>
+                    </div>
+                    <span className="bm-row__sub">
+                      {row.dartgo
+                        ? `Peak RSS: ${formatRssCompact(row.dartgo.peakMb)}`
+                        : 'Skipped by harness'}
+                    </span>
+                  </div>
+                </div>
+
+                <div className="bm-bars">
+                  {row.stock && row.dartgo ? (
+                    <>
+                      <div className="bm-bar-line">
+                        <span className="bm-bar-line__who">{stockLabel}</span>
+                        <div className="bm-bar__track">
+                          <div
+                            className="bm-bar__fill bm-bar__fill--stock"
+                            style={{ transform: `scaleX(${stockScale})` }}
+                          />
+                          {row.stock.count > 1 && row.stock.max > row.stock.min && (
+                            <span
+                              className="bm-whisker"
+                              style={{
+                                left: `${stockWhiskerLeft}%`,
+                                width: `${stockWhiskerWidth}%`,
+                              }}
+                              aria-hidden="true"
+                            >
+                              <span className="bm-whisker__cap bm-whisker__cap--min" />
+                              <span className="bm-whisker__cap bm-whisker__cap--max" />
+                            </span>
+                          )}
+                        </div>
+                        <span className="bm-bar-line__val">
+                          <span className="bm-bar-line__sec">
+                            {formatSeconds(row.stock.median)}
+                          </span>
+                          <span className="bm-bar-line__range">
+                            {formatRange(row.stock)}
+                          </span>
+                        </span>
+                      </div>
+
+                      <div className="bm-bar-line">
+                        <span className="bm-bar-line__who bm-bar-line__who--dartgo">
+                          dartgo
+                        </span>
+                        <div className="bm-bar__track">
+                          <div
+                            className={
+                              row.path === 'hand-off'
+                                ? 'bm-bar__fill bm-bar__fill--handoff'
+                                : 'bm-bar__fill bm-bar__fill--dartgo'
+                            }
+                            style={{ transform: `scaleX(${dartgoScale})` }}
+                          />
+                          {row.dartgo.count > 1 &&
+                            row.dartgo.max > row.dartgo.min && (
+                              <span
+                                className="bm-whisker"
+                                style={{
+                                  left: `${dartgoWhiskerLeft}%`,
+                                  width: `${dartgoWhiskerWidth}%`,
+                                }}
+                                aria-hidden="true"
+                              >
+                                <span className="bm-whisker__cap bm-whisker__cap--min" />
+                                <span className="bm-whisker__cap bm-whisker__cap--max" />
+                              </span>
+                            )}
+                        </div>
+                        <span className="bm-bar-line__val">
+                          <span className="bm-bar-line__sec">
+                            {formatSeconds(row.dartgo.median)}
+                          </span>
+                          <span className="bm-bar-line__range">
+                            {formatRange(row.dartgo)}
+                          </span>
+                        </span>
+                      </div>
+                    </>
+                  ) : (
+                    <div className="bm-notrun-note">
+                      {row.note ??
+                        'Not run in this command sweep.'}
+                    </div>
+                  )}
+                </div>
+
+                <div className="bm-row__outcome">
+                  <span className={badge.className}>{badge.label}</span>
+                  {row.stock && row.dartgo && (
+                    <span className="bm-row__rss-delta">
+                      stock {formatRssCompact(row.stock.peakMb)}
+                    </span>
+                  )}
+                </div>
+              </button>
+
+              {isExpanded && (
+                <div
+                  id={detailId}
+                  className="bm-row__detail panel-enter"
+                >
+                  {meta && (
+                    <div className="bm-detail-meta">
+                      <a
+                        href={meta.repoUrl}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bm-detail-link"
+                      >
+                        <span>{meta.repo}</span>
+                        <ExternalLinkIcon size={13} strokeWidth={1.75} />
+                      </a>
+                      <a
+                        href={`https://github.com/${meta.repo}/commit/${meta.sha}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="bm-detail-link mono"
+                      >
+                        <GitCommitIcon size={14} strokeWidth={1.75} />
+                        <span>{meta.sha.slice(0, 8)}</span>
+                      </a>
+                      <span className="bm-detail-chip">
+                        path: {meta.packagePath}
+                      </span>
+                      {meta.dartFilesLib !== undefined && (
+                        <span className="bm-detail-chip">
+                          lib: {meta.dartFilesLib} files
+                        </span>
+                      )}
+                      {meta.dartFilesTest !== undefined && (
+                        <span className="bm-detail-chip">
+                          test: {meta.dartFilesTest} files
+                        </span>
+                      )}
+                      {row.dartgo && row.stock && (
+                        <span className="bm-detail-chip">
+                          Peak RSS: dartgo {formatRss(row.dartgo.peakMb)} vs stock{' '}
+                          {formatRss(row.stock.peakMb)}
+                        </span>
+                      )}
+                    </div>
+                  )}
+
+                  {(meta?.suiteNote || row.note) && (
+                    <div className="bm-detail-note">
+                      {row.note ?? meta?.suiteNote}
+                    </div>
+                  )}
+
+                  {row.coldNote && (
+                    <div className="bm-notice bm-notice--info" style={{ marginBottom: 0 }}>
+                      <AlertTriangleIcon
+                        size={16}
+                        strokeWidth={1.75}
+                        className="bm-notice__icon"
+                      />
+                      <div>
+                        <div className="bm-notice__title">
+                          5-run cold verification note
+                        </div>
+                        <p>{row.coldNote}</p>
+                        {row.coldStockSingle && row.vsColdSingleSpeedup !== undefined && (
+                          <p style={{ marginTop: 4 }}>
+                            Single initial cold run:{' '}
+                            <strong className="mono tabular">
+                              {formatSeconds(row.coldStockSingle.median)}
+                            </strong>{' '}
+                            ({row.vsColdSingleSpeedup.toFixed(2)}× vs dartgo{' '}
+                            <span className="mono tabular">
+                              {row.dartgo ? formatSeconds(row.dartgo.median) : '—'}
+                            </span>
+                            ).
+                          </p>
+                        )}
+                      </div>
+                    </div>
+                  )}
+
+                  {command === 'test' && row.allRunsSummary && (
+                    <div className="bm-detail-note">
+                      All test runs (1–3) combined median: dartgo{' '}
+                      <strong className="mono tabular">
+                        {formatSeconds(row.allRunsSummary.dartgo.median)}
+                      </strong>{' '}
+                      vs stock{' '}
+                      <strong className="mono tabular">
+                        {formatSeconds(row.allRunsSummary.stock.median)}
+                      </strong>{' '}
+                      (<span className="mono tabular">{row.allRunsSummary.speedup.toFixed(2)}×</span>).
+                    </div>
+                  )}
+
+                  {sampleCount > 0 && row.stock && row.dartgo && (
+                    <div className="bm-table-wrap">
+                      <table className="bm-table">
+                        <thead>
+                          <tr>
+                            <th scope="col">Run</th>
+                            <th scope="col" className="bm-table__num">
+                              Stock (s)
+                            </th>
+                            <th scope="col" className="bm-table__num">
+                              dartgo (s)
+                            </th>
+                            <th scope="col" className="bm-table__num">
+                              Peak MiB (stock / dartgo)
+                            </th>
+                            <th scope="col" className="bm-table__num">
+                              Exit (stock / dartgo)
+                            </th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {Array.from({ length: sampleCount }, (_, idx) => {
+                            const sSample = row.stock?.samples[idx];
+                            const dSample = row.dartgo?.samples[idx];
+                            const runLabel =
+                              sSample && dSample && sSample.run === dSample.run
+                                ? `#${sSample.run}`
+                                : `${sSample?.run ?? '—'} / ${dSample?.run ?? '—'}`;
+                            return (
+                              <tr key={idx}>
+                                <td className="mono">{runLabel}</td>
+                                <td className="bm-table__num">
+                                  {sSample ? formatSeconds(sSample.seconds) : '—'}
+                                </td>
+                                <td className="bm-table__num">
+                                  {dSample ? formatSeconds(dSample.seconds) : '—'}
+                                </td>
+                                <td className="bm-table__num">
+                                  {sSample ? sSample.peakMb.toFixed(1) : '—'} /{' '}
+                                  {dSample ? dSample.peakMb.toFixed(1) : '—'}
+                                </td>
+                                <td className="bm-table__num">
+                                  {sSample ? sSample.exit : '—'} /{' '}
+                                  {dSample ? dSample.exit : '—'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  )}
+
+                  {handoffLogs.length > 0 && (
+                    <div className="bm-stderr-list">
+                      {handoffLogs.map((log, i) => (
+                        <div className="bm-stderr-item" key={i}>
+                          <div className="bm-stderr-item__head">
+                            <span style={{ display: 'inline-flex', alignItems: 'center', gap: 6 }}>
+                              <TerminalIcon size={13} strokeWidth={1.75} />
+                              <span>
+                                Verbatim hand-off stderr ({log.occurrences} runs)
+                              </span>
+                            </span>
+                            <span>{log.files.join(', ')}</span>
+                          </div>
+                          <code className="bm-stderr-item__line">
+                            {log.stderrLine}
+                          </code>
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  {showGalleryDiag && dataset.galleryDiagnostics && (
+                    <div className="bm-gallery-diag">
+                      <h3 className="bm-gallery-diag__title">
+                        Gallery analyze diagnostics &amp; CPU profile
+                      </h3>
+                      <p className="bm-gallery-diag__copy">
+                        {dataset.galleryDiagnostics.conclusion}
+                      </p>
+
+                      <div className="bm-phase-runs">
+                        {dataset.galleryDiagnostics.phaseRuns.map((pr, idx) => {
+                          const seg = buildPhaseSegments(pr);
+                          return (
+                            <div className="bm-phase-card" key={idx}>
+                              <div className="bm-phase-card__head">
+                                <span>{pr.label}</span>
+                                <span className="mono tabular">
+                                  {pr.reportedWall} ({pr.gnuTimeWallSeconds.toFixed(2)}s GNU time)
+                                </span>
+                              </div>
+                              <div
+                                className="bm-phase-bar"
+                                role="img"
+                                aria-label={`Load ${pr.loadWall}, Link ${pr.linkWall}, Analysis ${pr.analysisWall}`}
+                              >
+                                <div
+                                  className="bm-phase-bar__seg--load"
+                                  style={{ width: `${seg.loadPct}%` }}
+                                  title={`Load: ${pr.loadWall}`}
+                                />
+                                <div
+                                  className="bm-phase-bar__seg--link"
+                                  style={{ width: `${seg.linkPct}%` }}
+                                  title={`Link: ${pr.linkWall}`}
+                                />
+                                <div
+                                  className="bm-phase-bar__seg--analysis"
+                                  style={{ width: `${seg.analysisPct}%` }}
+                                  title={`Analysis: ${pr.analysisWall}`}
+                                />
+                              </div>
+                              <div className="bm-phase-stats">
+                                <span>load: {pr.loadWall}</span>
+                                <span>link: {pr.linkWall}</span>
+                                <span>analysis: {pr.analysisWall}</span>
+                                <span>
+                                  peak: {(pr.gnuTimePeakKiB / 1024).toFixed(0)} MiB
+                                </span>
+                                <span>issues: {pr.issuesFound}</span>
+                              </div>
+                            </div>
+                          );
+                        })}
+                      </div>
+
+                      <div className="bm-cpu-summary">
+                        <p className="bm-gallery-diag__copy">
+                          <strong>CPU profile ({dataset.galleryDiagnostics.cpuProfileMeta.duration},{' '}
+                          {dataset.galleryDiagnostics.cpuProfileMeta.totalSamples}):</strong>{' '}
+                          {dataset.galleryDiagnostics.cpuProfileMeta.interpretation}{' '}
+                          <span className="mono">
+                            {dataset.galleryDiagnostics.cpuProfileMeta.droppedNote}
+                          </span>
+                        </p>
+                        <div className="bm-table-wrap">
+                          <table className="bm-table">
+                            <thead>
+                              <tr>
+                                <th scope="col">Symbol</th>
+                                <th scope="col" className="bm-table__num">
+                                  Flat
+                                </th>
+                                <th scope="col" className="bm-table__num">
+                                  Flat %
+                                </th>
+                                <th scope="col" className="bm-table__num">
+                                  Cum
+                                </th>
+                                <th scope="col" className="bm-table__num">
+                                  Cum %
+                                </th>
+                              </tr>
+                            </thead>
+                            <tbody>
+                              {dataset.galleryDiagnostics.cpuProfileTop.slice(0, 9).map((node) => (
+                                <tr key={node.symbol}>
+                                  <td className="mono">{node.symbol}</td>
+                                  <td className="bm-table__num">{node.flat}</td>
+                                  <td className="bm-table__num">{node.flatPercent}</td>
+                                  <td className="bm-table__num">{node.cum}</td>
+                                  <td className="bm-table__num">{node.cumPercent}</td>
+                                </tr>
+                              ))}
+                            </tbody>
+                          </table>
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
