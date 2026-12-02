@@ -27,19 +27,6 @@ const (
 
 var variantRE = regexp.MustCompile(`^\d+(\.\d*)?x$`)
 
-func yamlScalar(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) > 0 && (s[0] == '"' || s[0] == '\'') {
-		if end := strings.IndexByte(s[1:], s[0]); end >= 0 {
-			return s[1 : 1+end]
-		}
-	}
-	if i := strings.Index(s, " #"); i >= 0 {
-		s = s[:i]
-	}
-	return strings.TrimSpace(s)
-}
-
 // pubspecAssetPaths lists the files and directories a pubspec names under
 // flutter: assets, fonts, shaders, deferred-components, and licenses, relative
 // to the package.
@@ -51,38 +38,88 @@ func pubspecAssetPaths(pubspec string) []string {
 // parsePubspecAssetPaths returns declared asset paths and reports whether the
 // pubspec was valid and free of asset transformers.
 func parsePubspecAssetPaths(pubspec string) ([]string, bool) {
-	fm, err := parseFlutterManifest(pubspec)
-	if err != nil {
+	assets, shaders, ok := parsePubspecAssetSpecs(pubspec)
+	if !ok {
 		return nil, false
 	}
-	var out []string
+	// Preserve original order: assets, fonts, shaders, deferred, licenses
+	// (parsePubspecAssetSpecs returns all paths in `assets` and shader paths in `shaders`).
+	_ = shaders
+	return assets, true
+}
+
+// parsePubspecAssetSpecs returns all declared asset paths (including shaders)
+// and the subset of shader paths separately so callers can also track
+// `#include`d shader dependencies.
+func parsePubspecAssetSpecs(pubspec string) (allPaths, shaderPaths []string, ok bool) {
+	fm, err := parseFlutterManifest(pubspec)
+	if err != nil {
+		return nil, nil, false
+	}
 	for _, a := range fm.Assets {
 		if a.HasTransformers {
-			return nil, false
+			return nil, nil, false
 		}
-		out = append(out, a.Path)
+		allPaths = append(allPaths, a.Path)
 	}
 	for _, f := range fm.Fonts {
 		for _, fa := range f.Fonts {
-			out = append(out, fa.Asset)
+			allPaths = append(allPaths, fa.Asset)
 		}
 	}
 	for _, s := range fm.Shaders {
 		if s.HasTransformers {
-			return nil, false
+			return nil, nil, false
 		}
-		out = append(out, s.Path)
+		allPaths = append(allPaths, s.Path)
+		shaderPaths = append(shaderPaths, s.Path)
 	}
 	for _, dc := range fm.DeferredComponents {
 		for _, a := range dc.Assets {
 			if a.HasTransformers {
-				return nil, false
+				return nil, nil, false
 			}
-			out = append(out, a.Path)
+			allPaths = append(allPaths, a.Path)
 		}
 	}
-	out = append(out, fm.AdditionalLicenses...)
-	return out, true
+	allPaths = append(allPaths, fm.AdditionalLicenses...)
+	return allPaths, shaderPaths, true
+}
+
+// shaderIncludesChanged walks recursive `#include` directives from srcPath
+// (ignoring `<flutter/...>` engine includes pinned by versionKey) and reports
+// whether any included file is missing or newer than t.
+func shaderIncludesChanged(srcPath string, t time.Time) bool {
+	visited := map[string]bool{filepath.Clean(srcPath): true}
+	var walk func(filePath string) bool
+	walk = func(filePath string) bool {
+		b, err := os.ReadFile(filePath)
+		if err != nil {
+			return true
+		}
+		dir := filepath.Dir(filePath)
+		for _, m := range shaderIncludeRE.FindAllSubmatch(b, -1) {
+			delim := string(m[1])
+			inc := string(m[2])
+			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
+				continue
+			}
+			incPath := filepath.Clean(filepath.Join(dir, filepath.FromSlash(inc)))
+			if visited[incPath] {
+				continue
+			}
+			visited[incPath] = true
+			st, err := os.Stat(incPath)
+			if err != nil || st.IsDir() || st.ModTime().After(t) {
+				return true
+			}
+			if walk(incPath) {
+				return true
+			}
+		}
+		return false
+	}
+	return walk(srcPath)
 }
 
 type packageGraphFile struct {
@@ -350,9 +387,13 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		if err != nil {
 			continue
 		}
-		rels, ok := parsePubspecAssetPaths(string(b))
+		rels, shaders, ok := parsePubspecAssetSpecs(string(b))
 		if !ok {
 			return false
+		}
+		shaderSet := make(map[string]bool, len(shaders))
+		for _, s := range shaders {
+			shaderSet[s] = true
 		}
 		for _, rel := range rels {
 			target := filepath.Join(p.RootURI, filepath.FromSlash(rel))
@@ -372,6 +413,9 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 				}
 			}
 			if assetChanged(target, t) {
+				return false
+			}
+			if shaderSet[rel] && shaderIncludesChanged(target, t) {
 				return false
 			}
 		}

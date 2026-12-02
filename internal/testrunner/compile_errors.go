@@ -22,7 +22,7 @@ type chunkCompileResult struct {
 	fatalError error
 }
 
-var diagFilePathRE = regexp.MustCompile(`(?m)^([^\s:]+\.dart):\d+:\d+:\s*Error:`)
+var diagFilePathRE = regexp.MustCompile(`(?m)^(.+?\.dart):\d+:\d+:\s*Error:`)
 
 // implicatedTestFiles returns the subset of members whose paths appear directly
 // on an "Error:" line in compiler diagnostics.
@@ -33,11 +33,14 @@ func implicatedTestFiles(root string, members []TestFile, diag string) []TestFil
 	}
 	errPaths := make(map[string]bool, len(matches))
 	for _, m := range matches {
-		p := m[1]
+		p := strings.TrimSpace(m[1])
 		if strings.HasPrefix(p, "file:") {
 			if fp, ok := fileURIToPath(p); ok {
 				errPaths[fp] = true
 			}
+			continue
+		}
+		if strings.Contains(p, "://") || strings.HasPrefix(p, "package:") || strings.HasPrefix(p, "dart:") {
 			continue
 		}
 		if !filepath.IsAbs(p) && root != "" {
@@ -66,13 +69,15 @@ func extractDiagPaths(root, diag string) []string {
 	seen := map[string]bool{}
 	var out []string
 	for _, m := range matches {
-		p := m[1]
+		p := strings.TrimSpace(m[1])
 		if strings.HasPrefix(p, "file:") {
 			if fp, ok := fileURIToPath(p); ok {
 				p = fp
 			} else {
 				continue
 			}
+		} else if strings.Contains(p, "://") || strings.HasPrefix(p, "package:") || strings.HasPrefix(p, "dart:") {
+			continue
 		} else if !filepath.IsAbs(p) {
 			p = filepath.Join(cleanRoot, p)
 		}
@@ -109,7 +114,7 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 	if ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
 		return chunkCompileResult{}, false
 	}
-	if packageDartSnapshot(r.opts.Root, ec.ExtraPaths) != ec.PkgSnapshot {
+	if packageDartSnapshot(r.opts.Root, r.localDepRoots, ec.ExtraPaths) != ec.PkgSnapshot {
 		return chunkCompileResult{}, false
 	}
 	itemByPath := make(map[string]Item, len(chunkItems))
@@ -168,7 +173,7 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	ec := errorPartitionCache{
 		Key:            keyHex,
 		EntrypointHash: origEntryHash,
-		PkgSnapshot:    packageDartSnapshot(r.opts.Root, extra),
+		PkgSnapshot:    packageDartSnapshot(r.opts.Root, r.localDepRoots, extra),
 		ExtraPaths:     extra,
 		GoodPaths:      goodPaths,
 		Failures:       failures,
@@ -198,6 +203,7 @@ func (r *runner) isolateChunkCompileErrors(
 	probeSeq := 0
 	var probeFiles []string
 	sharedSeed := rc.lastGoodDill
+	publishingSeed := false
 	sharedSeedPath := filepath.Join(r.dir, fmt.Sprintf("iso-%d-seed.dill", chunkIdx))
 	defer func() {
 		mu.Lock()
@@ -219,18 +225,19 @@ func (r *runner) isolateChunkCompileErrors(
 			return
 		}
 		mu.Lock()
-		if sharedSeed != "" {
+		if sharedSeed != "" || publishingSeed {
 			mu.Unlock()
 			return
 		}
+		publishingSeed = true
 		mu.Unlock()
-		if saveCachedDillAtomic(src, sharedSeedPath) == nil {
-			mu.Lock()
-			if sharedSeed == "" {
-				sharedSeed = sharedSeedPath
-			}
-			mu.Unlock()
+		err := saveCachedDillAtomic(src, sharedSeedPath)
+		mu.Lock()
+		publishingSeed = false
+		if err == nil && sharedSeed == "" {
+			sharedSeed = sharedSeedPath
 		}
+		mu.Unlock()
 	}
 
 	nextProbePath := func() string {

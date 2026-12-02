@@ -372,28 +372,80 @@ var analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile,
 	return s.analyze(dr, os.Stderr)
 }
 
+// mergeDiagsRoots merges overlapping diagsRoots that share the same context
+// root so each context builds its libgraph once with the union of analyzed
+// files (preserving cross-directory `part of <name>;` discovery).
+func mergeDiagsRoots(roots []diagsRoot) []diagsRoot {
+	byRoot := make(map[string]int, len(roots))
+	var merged []diagsRoot
+	for _, dr := range roots {
+		if idx, ok := byRoot[dr.cr.Root]; ok {
+			m := &merged[idx]
+			m.analyzed = appendUniqueStrings(m.analyzed, dr.analyzed)
+			m.yaml = appendUniqueStrings(m.yaml, dr.yaml)
+			m.fixData = appendUniqueStrings(m.fixData, dr.fixData)
+		} else {
+			byRoot[dr.cr.Root] = len(merged)
+			merged = append(merged, diagsRoot{
+				cr:       dr.cr,
+				ctx:      dr.ctx,
+				analyzed: slices.Clone(dr.analyzed),
+				yaml:     slices.Clone(dr.yaml),
+				fixData:  slices.Clone(dr.fixData),
+			})
+		}
+	}
+	for i := range merged {
+		slices.SortFunc(merged[i].analyzed, project.CompareDartStrings)
+	}
+	return merged
+}
+
+func appendUniqueStrings(dst, src []string) []string {
+	if len(src) == 0 {
+		return dst
+	}
+	seen := make(map[string]bool, len(dst)+len(src))
+	for _, s := range dst {
+		seen[s] = true
+	}
+	for _, s := range src {
+		if !seen[s] {
+			seen[s] = true
+			dst = append(dst, s)
+		}
+	}
+	return dst
+}
+
 // analyzeRoots keeps absolute paths so callers can sort before relativizing.
-// Overlapping roots (e.g. `dartgo analyze . lib`) deduplicate diagnostics per file.
+// Overlapping roots (e.g. `dartgo analyze lib/foo.dart .`) are merged by
+// context root before analysis so `part of <name>;` discovery stays intact, and
+// emitted diagnostics are deduplicated per file.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
+	merged := mergeDiagsRoots(roots)
 	var items []finalItem
 	session := newDiagsSession()
 	seenYAML := map[string]bool{}
 	seenFixData := map[string]bool{}
 	seenDart := map[string]bool{}
-	for _, dr := range roots {
-		filtered := dr
-		filtered.yaml = filterUnseen(dr.yaml, seenYAML)
-		filtered.fixData = filterUnseen(dr.fixData, seenFixData)
-		filtered.analyzed = filterUnseen(dr.analyzed, seenDart)
-		items = append(items, yamlFinalItems(filtered, func(path string) string { return path })...)
-		if len(filtered.analyzed) == 0 {
+	for _, dr := range merged {
+		yamlDR := dr
+		yamlDR.yaml = filterUnseen(dr.yaml, seenYAML)
+		yamlDR.fixData = filterUnseen(dr.fixData, seenFixData)
+		items = append(items, yamlFinalItems(yamlDR, func(path string) string { return path })...)
+		if len(dr.analyzed) == 0 {
 			continue
 		}
-		results, err := analyzeContext(session, filtered)
+		results, err := analyzeContext(session, dr)
 		if err != nil {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}
-		for _, path := range filtered.analyzed {
+		for _, path := range dr.analyzed {
+			if seenDart[path] {
+				continue
+			}
+			seenDart[path] = true
 			r := results[path]
 			if r == nil {
 				return nil, fmt.Errorf("no analysis result for %s", path)

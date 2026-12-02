@@ -14,6 +14,7 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync/atomic"
 )
 
 type depFile struct {
@@ -238,6 +239,8 @@ func linkOrCopy(src, dst string) error {
 	return copyFileAtomic(src, dst)
 }
 
+var saveTempSeq atomic.Uint64
+
 // saveCachedDillAtomic publishes src into cachedPath atomically so concurrent
 // readers never observe a partial dill file.
 func saveCachedDillAtomic(src, cachedPath string) error {
@@ -245,7 +248,7 @@ func saveCachedDillAtomic(src, cachedPath string) error {
 	if err := os.MkdirAll(dir, 0o755); err != nil {
 		return err
 	}
-	tmp := fmt.Sprintf("%s.tmp.%d", cachedPath, os.Getpid())
+	tmp := fmt.Sprintf("%s.tmp.%d.%d", cachedPath, os.Getpid(), saveTempSeq.Add(1))
 	_ = os.Remove(tmp)
 	if err := os.Link(src, tmp); err == nil {
 		if err := os.Rename(tmp, cachedPath); err == nil {
@@ -301,42 +304,135 @@ type errorPartitionCache struct {
 	Failures       []cachedCompileFailure `json:"failures"`
 }
 
-func packageDartSnapshot(root string, extraPaths []string) string {
+func isUnderDir(p, dir string) bool {
+	if dir == "" {
+		return false
+	}
+	cleanDir := filepath.Clean(dir)
+	cleanP := filepath.Clean(p)
+	if cleanP == cleanDir {
+		return true
+	}
+	return strings.HasPrefix(cleanP, cleanDir+string(filepath.Separator))
+}
+
+// localPathDepRoots returns the filesystem roots of local path dependencies
+// from package_config.json (excluding the project root itself, Flutter SDK
+// packages, and pub-cache packages) so errorPartitionCache invalidates when
+// a local path dependency is edited.
+func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
+	if projectConfig == "" {
+		return nil
+	}
+	pkgs, err := readPackages(projectConfig)
+	if err != nil {
+		return nil
+	}
+	var skipDirs []string
+	addSkip := func(d string) {
+		if d == "" {
+			return
+		}
+		skipDirs = append(skipDirs, d)
+		if resolved, err := filepath.EvalSymlinks(d); err == nil && resolved != d {
+			skipDirs = append(skipDirs, resolved)
+		}
+	}
+	addSkip(root)
+	addSkip(flutterRoot)
+	addSkip(os.Getenv("PUB_CACHE"))
+	if home, err := os.UserHomeDir(); err == nil && home != "" {
+		addSkip(filepath.Join(home, ".pub-cache"))
+	}
+	sep := string(filepath.Separator)
+	seen := make(map[string]struct{})
+	var roots []string
+	for _, pkg := range pkgs {
+		raw, ok := pkg["rootUri"].(string)
+		if !ok {
+			continue
+		}
+		p, ok := fileURIToPath(raw)
+		if !ok {
+			continue
+		}
+		if resolved, err := filepath.EvalSymlinks(p); err == nil {
+			p = resolved
+		}
+		p = filepath.Clean(p)
+		if strings.Contains(p, sep+".pub-cache"+sep) || strings.Contains(p, sep+"pub-cache"+sep) || strings.Contains(p, sep+"hosted"+sep) {
+			continue
+		}
+		skip := false
+		for _, sd := range skipDirs {
+			if isUnderDir(p, sd) {
+				skip = true
+				break
+			}
+		}
+		if skip {
+			continue
+		}
+		if _, dup := seen[p]; dup {
+			continue
+		}
+		st, err := os.Stat(p)
+		if err != nil || !st.IsDir() {
+			continue
+		}
+		seen[p] = struct{}{}
+		roots = append(roots, p)
+	}
+	sort.Strings(roots)
+	return roots
+}
+
+func packageDartSnapshot(root string, extraRoots, extraPaths []string) string {
 	type entry struct {
 		key     string
 		size    int64
 		mtimeNs int64
 	}
 	var entries []entry
-	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
-		if err != nil {
-			return nil
-		}
-		name := d.Name()
-		if d.IsDir() {
-			if p != root && (strings.HasPrefix(name, ".") || name == "build" || name == "Pods" || name == "node_modules") {
-				return filepath.SkipDir
+	walkRoot := func(dir, prefix string) {
+		_ = filepath.WalkDir(dir, func(p string, d fs.DirEntry, err error) error {
+			if err != nil {
+				return nil
 			}
+			name := d.Name()
+			if d.IsDir() {
+				if p != dir && (strings.HasPrefix(name, ".") || name == "build" || name == "Pods" || name == "node_modules") {
+					return filepath.SkipDir
+				}
+				return nil
+			}
+			if !strings.HasSuffix(name, ".dart") && name != "pubspec.yaml" {
+				return nil
+			}
+			info, err := d.Info()
+			if err != nil {
+				return nil
+			}
+			key := p
+			if prefix == "" {
+				if rel, err := filepath.Rel(dir, p); err == nil {
+					key = rel
+				}
+			} else {
+				key = prefix + p
+			}
+			entries = append(entries, entry{
+				key:     key,
+				size:    info.Size(),
+				mtimeNs: info.ModTime().UnixNano(),
+			})
 			return nil
-		}
-		if !strings.HasSuffix(name, ".dart") && name != "pubspec.yaml" {
-			return nil
-		}
-		info, err := d.Info()
-		if err != nil {
-			return nil
-		}
-		rel, err := filepath.Rel(root, p)
-		if err != nil {
-			rel = p
-		}
-		entries = append(entries, entry{
-			key:     rel,
-			size:    info.Size(),
-			mtimeNs: info.ModTime().UnixNano(),
 		})
-		return nil
-	})
+	}
+	walkRoot(root, "")
+	for _, depRoot := range extraRoots {
+		walkRoot(depRoot, "dep:")
+	}
 	seenExtra := make(map[string]struct{}, len(extraPaths))
 	for _, p := range extraPaths {
 		clean := filepath.Clean(p)

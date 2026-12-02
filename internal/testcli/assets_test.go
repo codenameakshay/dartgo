@@ -434,3 +434,83 @@ flutter:
 		t.Fatal("flow map pubspecAssetPaths mismatch")
 	}
 }
+
+func TestAssetsBuildEdgeCases(t *testing.T) {
+	// symbolicPrefix must match the trailing RelativeURI even when it appears in the package name.
+	a := resolvedAsset{
+		RelativeURI: "img/icon.png",
+		EntryPath:   "packages/img/icon.png/img/icon.png",
+	}
+	if got := a.symbolicPrefix(); got != "packages/img/icon.png/" {
+		t.Fatalf("symbolicPrefix = %q, want %q", got, "packages/img/icon.png/")
+	}
+	b := resolvedAsset{
+		RelativeURI: "foo",
+		EntryPath:   "packages/foo/foo",
+	}
+	if got := b.symbolicPrefix(); got != "packages/foo/" {
+		t.Fatalf("symbolicPrefix = %q, want %q", got, "packages/foo/")
+	}
+
+	// buildNoticesZ must not escape above pkg.RootURI when PackageURI is "." or "./".
+	outer := t.TempDir()
+	if err := os.WriteFile(filepath.Join(outer, "LICENSE"), []byte("OUTER SECRET LICENSE"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pkgDir := filepath.Join(outer, "my_pkg")
+	if err := os.MkdirAll(pkgDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(pkgDir, "LICENSE"), []byte("PKG LICENSE"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	for _, pkgURI := range []string{".", "./"} {
+		gzBytes, err := buildNoticesZ([]packageEntry{{Name: "my_pkg", RootURI: pkgDir, PackageURI: pkgURI}}, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		gr, err := gzip.NewReader(bytes.NewReader(gzBytes))
+		if err != nil {
+			t.Fatal(err)
+		}
+		text, err := io.ReadAll(gr)
+		_ = gr.Close()
+		if err != nil {
+			t.Fatal(err)
+		}
+		if strings.Contains(string(text), "OUTER SECRET LICENSE") || !strings.Contains(string(text), "PKG LICENSE") {
+			t.Fatalf("PackageURI=%q escaped root: %q", pkgURI, string(text))
+		}
+	}
+
+	// assetsFresh must detect edits to #include'd .glsl files not listed in pubspec.yaml.
+	root := t.TempDir()
+	put := func(rel, content string, offsetSec int) {
+		p := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(content), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		ts := fileTime(offsetSec)
+		_ = os.Chtimes(p, ts, ts)
+		_ = os.Chtimes(filepath.Dir(p), ts, ts)
+	}
+	put("pubspec.yaml", "name: shader_app\nflutter:\n  shaders:\n    - shaders/main.frag\n", -10)
+	put(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"shader_app","rootUri":"../","packageUri":"lib/"}]}`, -10)
+	put("shaders/common.glsl", "float f() { return 1.0; }\n", -10)
+	put("shaders/main.frag", "#include \"common.glsl\"\nvoid main() {}\n", -10)
+	put("build/unit_test_assets/AssetManifest.bin", "bin", 0)
+	put("build/unit_test_assets.dartgo", "vkey", 0)
+
+	cache := filepath.Join(t.TempDir(), "cache")
+	sdk := filepath.Join(t.TempDir(), "sdk")
+	if !assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("expected shader bundle to be fresh before include edit")
+	}
+	put("shaders/common.glsl", "float f() { return 2.0; }\n", 10)
+	if assetsFresh(root, "vkey", cache, sdk) {
+		t.Fatal("expected assetsFresh to return false after editing #include'd .glsl file")
+	}
+}

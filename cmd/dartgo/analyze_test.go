@@ -677,3 +677,37 @@ func TestLintRestRulesDoNotTriggerHandoff(t *testing.T) {
 		t.Fatal(reason)
 	}
 }
+
+func TestAnalyzeMultiPathMergesSameContextRootPreservingPartOf(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root := writeDiagsFixture(t, map[string]string{
+		"pubspec.yaml":      "name: part_pkg\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"lib/foo.dart":      "library foo;\npart 'sub/part.dart';\nint x = 1;\n",
+		"lib/sub/part.dart": "part of foo;\nint y = x;\n",
+	})
+	calls := 0
+	var seenLists [][]string
+	orig := analyzeContext
+	t.Cleanup(func() { analyzeContext = orig })
+	analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+		calls++
+		seenLists = append(seenLists, append([]string(nil), dr.analyzed...))
+		return orig(s, dr)
+	}
+	items, err := collectAnalyze([]string{filepath.Join(root, "lib", "foo.dart"), root}, sdk, true)
+	if err != nil {
+		t.Fatalf("collectAnalyze failed: %v", err)
+	}
+	if calls != 1 {
+		t.Fatalf("analyzeContext called %d times, want 1 (merged root); lists=%v", calls, seenLists)
+	}
+	if len(seenLists[0]) != 2 {
+		t.Fatalf("merged analyzed list = %v, want both lib/foo.dart and lib/sub/part.dart", seenLists[0])
+	}
+	if len(items) != 0 {
+		t.Fatalf("expected 0 diagnostics (part of foo resolved), got %+v", items)
+	}
+}

@@ -70,6 +70,7 @@ type Options struct {
 	ChunkSize      int
 	CompileOnly    bool
 	Reporter       string
+	Color          *bool
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
@@ -137,15 +138,16 @@ func (r *Report) CrashedWithoutResults() bool {
 }
 
 type runner struct {
-	opts        Options
-	env         Env
-	dir         string
-	assets      string
-	pc          string
-	rootDill    string
-	dills       []string
-	fileByPath  map[string]TestFile
-	pathToChunk map[string]int
+	opts          Options
+	env           Env
+	dir           string
+	assets        string
+	pc            string
+	localDepRoots []string
+	rootDill      string
+	dills         []string
+	fileByPath    map[string]TestFile
+	pathToChunk   map[string]int
 
 	start       time.Time
 	mu          sync.Mutex
@@ -391,7 +393,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	r.startedAt = start
 	stop := func() {}
 	if opts.Reporter == "" || opts.Reporter == "compact" || opts.Reporter == "expanded" || opts.Reporter == "github" {
-		r.live = newLiveReporter(opts.Out, opts.Reporter, len(files) > 1, env.dartBinary())
+		r.live = newLiveReporter(opts.Out, opts.Reporter, len(files) > 1, env.dartBinary(), opts.Color)
 		defer r.live.stop()
 	} else if opts.Reporter != "silent" {
 		stop = r.progress(len(runnable), start)
@@ -597,6 +599,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			if res, cached := prep.readyChunks[idx]; cached {
 				if !dispatchChunk(res) {
 					ok = false
+					r.cancel()
 					break
 				}
 			}
@@ -607,6 +610,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			}
 			if !dispatchChunk(res) {
 				ok = false
+				r.cancel()
 			}
 		}
 		normalQ.close()
@@ -692,6 +696,7 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 	if err := mergeChildPackageConfig(projectConfig, toolsConfig, r.pc); err != nil {
 		return nil, err
 	}
+	r.localDepRoots = localPathDepRoots(projectConfig, r.opts.Root, r.env.FlutterRoot)
 	rootSrc := filepath.Join(r.dir, "root.dart")
 	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
 		return nil, err
@@ -813,76 +818,6 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 		return res
 	}
 	return chunkCompileResult{chunkIdx: idx, fatalError: err}
-}
-
-func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock string, compile func() error) error {
-	graph := filepath.Join(filepath.Dir(tools), "package_graph.json")
-	key := r.env.FlutterRoot + "\n" + fmt.Sprintln(r.env.Version) + fileSum(project) + fileSum(tools) + fileSum(graph) + fileSum(lock)
-	marker := filepath.Join(r.dir, cacheName, "project-packages")
-	// Try flutter_tools' newer copies of test_core's packages first, then the project's own
-	// copies, then all of test_core's closure from flutter_tools: mixing coupled packages
-	// such as analyzer and _fe_analyzer_shared from both configs does not compile. The mode
-	// that worked last time for the same inputs goes first.
-	modes := []mergeMode{mergeNewer, mergeMissing, mergeAll}
-	if known, _ := os.ReadFile(marker); strings.HasPrefix(string(known), key) {
-		remembered := mergeMode(strings.TrimPrefix(string(known), key))
-		if i := slices.Index(modes, remembered); i > 0 {
-			modes = append([]mergeMode{remembered}, slices.Delete(modes, i, i+1)...)
-		}
-	}
-	// The packages whose copy differs between the modes. A compile error that names none
-	// of them (an error in the project's own code, or in an unrelated dependency) fails the
-	// same way in every mode, so it is handed off at once.
-	differing, err := mergePackageConfig(project, tools, r.pc, mergeAll)
-	if err != nil {
-		return err
-	}
-	var tried []string
-	for i, mode := range modes {
-		replaced, mergeErr := mergePackageConfig(project, tools, r.pc, mode)
-		if mergeErr != nil {
-			if i == 0 {
-				return mergeErr
-			}
-			return err
-		}
-		written, _ := os.ReadFile(r.pc)
-		if slices.Contains(tried, string(written)) {
-			continue // the same config as an earlier attempt fails the same way
-		}
-		tried = append(tried, string(written))
-		if i > 0 && r.opts.Verbose {
-			fmt.Fprintln(r.opts.Err, "compile failed; retrying with another package config")
-		}
-		if r.opts.Verbose && len(replaced) > 0 {
-			fmt.Fprintf(r.opts.Err, "using flutter_tools' copy of %v for test_core\n", replaced)
-		}
-		err = compile()
-		var failed *CompileError
-		if err == nil {
-			if mode == mergeNewer {
-				_ = os.Remove(marker)
-			} else if os.MkdirAll(filepath.Dir(marker), 0o755) == nil {
-				_ = os.WriteFile(marker, []byte(key+string(mode)), 0o644)
-			}
-			return nil
-		}
-		if !errors.As(err, &failed) || ctx.Err() != nil || !mentionsPackage(failed.Diagnostics, differing) {
-			return err
-		}
-	}
-	return err
-}
-
-// mentionsPackage reports whether compiler output refers to one of the named packages, by
-// package: URI or by its pub cache directory (name-version).
-func mentionsPackage(diagnostics string, names []string) bool {
-	for _, name := range names {
-		if strings.Contains(diagnostics, "package:"+name+"/") || strings.Contains(diagnostics, "/"+name+"-") {
-			return true
-		}
-	}
-	return false
 }
 
 // GeneratedDir is where a run writes its generated sources, dills and caches.
@@ -1345,7 +1280,7 @@ func processExitCode(err error) int {
 }
 
 func killProcessGroup(cmd *exec.Cmd) {
-	if cmd.Process == nil {
+	if cmd == nil || cmd.Process == nil {
 		return
 	}
 	_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)

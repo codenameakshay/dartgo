@@ -111,8 +111,8 @@ void _runSolo(String path, Function testMain, String wsUrl) {
 	b.WriteString(`    return testMain;
   });
   WebSocket.connect(wsUrl).then((WebSocket socket) {
-    socket.map((dynamic message) => json.decode(message as String)).pipe(channel.sink);
-    socket.addStream(channel.stream.map(json.encode));
+    unawaited(socket.map((dynamic message) => json.decode(message as String)).pipe(channel.sink).catchError((Object _) {}));
+    unawaited(socket.addStream(channel.stream.map(json.encode)).catchError((Object _) {}));
   }).catchError((Object _) {
     exit(1);
   });
@@ -354,13 +354,15 @@ class SoloWebSocketPlugin extends PlatformPlugin {
       WebSocket? ws;
       bool sinkClosed = false;
       bool started = false;
-      unawaited(controller.local.sink.done.whenComplete(() {
+      unawaited(controller.local.sink.done.catchError((Object _) {}).whenComplete(() {
         sinkClosed = true;
       }));
       try {
         await _postJson('/start', <String, dynamic>{'token': token, 'path': path, 'wsUrl': wsUrl});
         started = true;
-        final Future<Map<String, dynamic>> exitFuture = _getJson('/wait?token=$token');
+        final Future<Map<String, dynamic>?> exitFuture = _getJson('/wait?token=$token')
+            .then<Map<String, dynamic>?>((Map<String, dynamic> info) => info)
+            .catchError((Object _) => null);
 
         bool exitedEarly = false;
         int earlyCode = -1;
@@ -368,10 +370,10 @@ class SoloWebSocketPlugin extends PlatformPlugin {
           wsCompleter.future.then((WebSocket s) {
             ws = s;
           }),
-          exitFuture.then((Map<String, dynamic> info) {
+          exitFuture.then((Map<String, dynamic>? info) {
             if (ws == null) {
               exitedEarly = true;
-              earlyCode = (info['exitCode'] as int?) ?? -1;
+              earlyCode = (info?['exitCode'] as int?) ?? -1;
             }
           }),
         ]);
@@ -406,7 +408,24 @@ class SoloWebSocketPlugin extends PlatformPlugin {
             }
             finish();
           },
-          onDone: finish,
+          onDone: () {
+            if (harnessDone) {
+              finish();
+              return;
+            }
+            unawaited(exitFuture
+                .timeout(const Duration(seconds: 2), onTimeout: () => null)
+                .then((Map<String, dynamic>? info) {
+              if (info != null) {
+                final bool stopped = (info['stopped'] as bool?) ?? false;
+                if (!stopped && !harnessDone) {
+                  unexpectedExit = true;
+                  unexpectedCode = (info['exitCode'] as int?) ?? -1;
+                }
+              }
+              finish();
+            }));
+          },
         );
         final StreamSubscription<dynamic> outSub = controller.local.stream.listen(
           (dynamic msg) {
@@ -416,11 +435,14 @@ class SoloWebSocketPlugin extends PlatformPlugin {
           },
           onDone: () {
             harnessDone = true;
-            socket.close();
+            unawaited(socket.close().catchError((Object _) {}));
             finish();
           },
         );
-        unawaited(exitFuture.then((Map<String, dynamic> info) {
+        unawaited(exitFuture.then((Map<String, dynamic>? info) {
+          if (info == null) {
+            return;
+          }
           final bool stopped = (info['stopped'] as bool?) ?? false;
           if (!stopped && !harnessDone) {
             unexpectedExit = true;
@@ -431,7 +453,9 @@ class SoloWebSocketPlugin extends PlatformPlugin {
         await done.future;
         await wsSub.cancel();
         await outSub.cancel();
-        await socket.close();
+        try {
+          await socket.close();
+        } catch (_) {}
         if (unexpectedExit && !sinkClosed) {
           controller.local.sink.addError('Shell subprocess exited with exit code $unexpectedCode before completing test.');
         }

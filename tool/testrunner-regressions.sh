@@ -137,9 +137,11 @@ DART
   cp test/b_test.dart test/b.good
   printf 'void main() { invalid syntax; }\n' > test/b_test.dart
   cache_run 2 >"$work/bad-chunk.out" 2>"$work/bad-chunk.err"
-  if [[ $? -ne 1 ]] || ! grep -q 'handing the run to flutter test: compile' "$work/bad-chunk.err" ||
-    grep -q 'running [0-9]* test files on' "$work/bad-chunk.err"; then
-    bad "bad second chunk did not hand off before any accelerated tester ran"
+  if [[ $? -ne 1 ]] || grep -q 'handing the run to flutter test' "$work/bad-chunk.err" ||
+    ! grep -q 'Failed to load' "$work/bad-chunk.out" ||
+    ! grep -q 'Error:' "$work/bad-chunk.out" ||
+    ! grep -q 'edited suite name' "$work/bad-chunk.out"; then
+    bad "bad second chunk did not isolate compile error natively while running the good chunk"
   fi
   mv test/b.good test/b_test.dart
   cache_run 2 >"$work/repaired-chunk.out" 2>"$work/repaired-chunk.err" || bad "repair still used the bad chunk"
@@ -761,10 +763,11 @@ stock_code=$?
 "$dg" test --no-pub -j "$JOBS" test/compile_error_test.dart >"$work/compile.runner.out" 2>"$work/compile.runner.err"
 runner_code=$?
 if [[ $stock_code -ne 1 || $runner_code -ne $stock_code ]] ||
-    ! grep -q 'handing the run to flutter test' "$work/compile.runner.err" ||
+    grep -q 'handing the run to flutter test' "$work/compile.runner.err" ||
+    ! grep -q 'Failed to load' "$work/compile.runner.out" ||
     ! grep -q 'Error:.*nonexistent.dart' "$work/compile.runner.out" ||
     grep -q 'running [0-9]* test files' "$work/compile.runner.err" || tester_alive; then
-  bad "compile error: stock=$stock_code runner=$runner_code, expected exit 1 before testers start"
+  bad "compile error: stock=$stock_code runner=$runner_code, expected native exit 1 with Failed to load and error before testers start"
 fi
 
 if [[ $fail -eq 0 ]]; then echo "REGRESSION PASS"; else echo "REGRESSION FAILED"; fi

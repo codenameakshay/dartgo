@@ -254,7 +254,9 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 		{"---\n{file_reporters: {json: report.json}}\n", testConfigDefaults{FileReporter: "report.json"}},
 		{"--- {reporter: silent}\n", testConfigDefaults{Reporter: "silent"}},
 		{"platforms: [vm]\n", testConfigDefaults{}},
-		{"presets:\n  ci:\n    platforms: [chrome]\n    reporter: failures-only\n", testConfigDefaults{}},
+		{"presets:\n  ci:\n    timeout: 2x\n", testConfigDefaults{}},
+		{"on_platform:\n  vm:\n    timeout: 2x\n", testConfigDefaults{}},
+		{"pause_after_load: false\n", testConfigDefaults{}},
 	} {
 		if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(tc.yaml), 0o644); err != nil {
 			t.Fatal(err)
@@ -285,6 +287,13 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 		{"define_platforms:\n  my_vm:\n    name: MyVM\n", "dart_test.yaml sets define_platforms"},
 		{"override_platforms:\n  vm:\n    settings: {}\n", "dart_test.yaml sets override_platforms"},
 		{"include: missing.yaml\n", "unreadable test configuration"},
+		{"paths:\n  - test/unit\n", "dart_test.yaml sets paths"},
+		{"filename: '*_spec.dart'\n", "dart_test.yaml sets filename"},
+		{"pause_after_load: 'yes'\n", "dart_test.yaml sets pause_after_load"},
+		{"presets:\n  ci:\n    platforms: [chrome]\n    reporter: failures-only\n", "dart_test.yaml sets platforms"},
+		{"on_platform:\n  vm:\n    reporter: expanded\n", "dart_test.yaml sets reporter"},
+		{"on_os:\n  'mac-os || linux':\n    reporter: expanded\n", "dart_test.yaml sets on_os selector"},
+		{"on_os:\n  '!windows':\n    reporter: expanded\n", "dart_test.yaml sets on_os selector"},
 	} {
 		if err := os.WriteFile(filepath.Join(root, "dart_test.yaml"), []byte(tc.yaml), 0o644); err != nil {
 			t.Fatal(err)
@@ -315,6 +324,16 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 	}
 	if got := unsupportedTestConfig(root); got == "" {
 		t.Fatal("global config with local-only key tags must hand off")
+	}
+	incLocal := filepath.Join(root, "global_inc.yaml")
+	if err := os.WriteFile(incLocal, []byte("tags:\n  slow:\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(global, []byte("include: global_inc.yaml\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := unsupportedTestConfig(root); got != "global test configuration sets tags" {
+		t.Fatalf("global include with local-only key tags: got %q, want global disallowed error", got)
 	}
 
 	pkg := filepath.Join(root, "p")

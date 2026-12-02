@@ -505,7 +505,7 @@ func (r *runner) formatStdin(stdin io.Reader, name string, named bool, selection
 		return
 	}
 	out, err := FormatSourceNamed(source, name, fo)
-	if errors.Is(err, format.ErrShortStyle) {
+	if errors.Is(err, format.ErrShortStyle) || (err != nil && format.ShortStyle(effectiveVersion(src, fo.LanguageVersion))) {
 		if r.o.output == "json" || selection != nil {
 			replay("the selection of short style code is tracked by dart format")
 			return

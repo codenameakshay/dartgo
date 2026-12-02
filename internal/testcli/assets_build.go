@@ -107,11 +107,10 @@ func (a resolvedAsset) symbolicPrefix() string {
 	if a.EntryPath == escapedRel {
 		return ""
 	}
-	idx := strings.Index(a.EntryPath, escapedRel)
-	if idx < 0 {
-		return ""
+	if prefix, ok := strings.CutSuffix(a.EntryPath, escapedRel); ok {
+		return prefix
 	}
-	return a.EntryPath[:idx]
+	return ""
 }
 
 func escapeURIPath(slashPath string) string {
@@ -801,11 +800,10 @@ func buildAssetsNative(
 	fonts := collectFontManifest(rootManifest, pkgs, "", true)
 
 	// Collect assets, fonts, and additional licenses from transitive dependencies.
-	type pkgLicenses struct {
-		pkg   string
-		files []string
-	}
-	var additionalLicenses []pkgLicenses
+	// Flutter's LicenseCollector.obtainLicenses appends additional license files
+	// verbatim (without prepending a package-name header) after the deduplicated
+	// package NOTICES/LICENSE entries.
+	var additionalLicenseFiles []string
 
 	for _, dep := range closure {
 		pkgPubspecPath := filepath.Join(dep.RootURI, "pubspec.yaml")
@@ -819,7 +817,6 @@ func buildAssetsNative(
 		}
 		isApp := depManifest.AppName == appName || dep.Name == appName
 		if len(depManifest.AdditionalLicenses) > 0 {
-			var licFiles []string
 			var pkgRootAbs string
 			if !isApp {
 				pkgRootAbs, _ = filepath.Abs(dep.RootURI)
@@ -832,9 +829,8 @@ func buildAssetsNative(
 						return fmt.Errorf("%w: license escapes package %s", errFallbackToProbe, dep.Name)
 					}
 				}
-				licFiles = append(licFiles, absPath)
+				additionalLicenseFiles = append(additionalLicenseFiles, absPath)
 			}
-			additionalLicenses = append(additionalLicenses, pkgLicenses{pkg: depManifest.AppName, files: licFiles})
 		}
 		if isApp {
 			continue
@@ -975,11 +971,7 @@ func buildAssetsNative(
 	metaWG.Add(1)
 	go func() {
 		defer metaWG.Done()
-		var extraFiles []string
-		for _, pl := range additionalLicenses {
-			extraFiles = append(extraFiles, pl.files...)
-		}
-		noticesZ, noticesErr = buildNoticesZ(allPkgs, extraFiles)
+		noticesZ, noticesErr = buildNoticesZ(allPkgs, additionalLicenseFiles)
 	}()
 
 	// Execute copy and shader compile jobs in parallel.
@@ -1252,9 +1244,16 @@ func buildNoticesZ(allPkgs []packageEntry, additionalLicenseFiles []string) ([]b
 		sem <- struct{}{}
 		go func(idx int, pkg packageEntry) {
 			defer func() { <-sem; wg.Done() }()
-			base := pkg.RootURI
+			rootClean := filepath.Clean(pkg.RootURI)
+			base := rootClean
 			if pkg.PackageURI != "" {
-				base = filepath.Clean(filepath.Join(pkg.RootURI, filepath.FromSlash(pkg.PackageURI), ".."))
+				pkgDir := filepath.Clean(filepath.Join(rootClean, filepath.FromSlash(pkg.PackageURI)))
+				if pkgDir != rootClean {
+					cand := filepath.Clean(filepath.Join(pkgDir, ".."))
+					if cand == rootClean || isUnder(rootClean, cand) {
+						base = cand
+					}
+				}
 			}
 			for _, candidate := range []string{"NOTICES", "LICENSE"} {
 				b, err := os.ReadFile(filepath.Join(base, candidate))

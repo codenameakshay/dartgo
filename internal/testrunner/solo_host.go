@@ -26,16 +26,17 @@ type soloChild struct {
 }
 
 type soloControlServer struct {
-	runner      *runner
-	ctx         context.Context
-	pathToDill  map[string]string
-	sem         chan struct{}
-	srv         *http.Server
-	baseURL     string
+	runner     *runner
+	ctx        context.Context
+	pathToDill map[string]string
+	sem        chan struct{}
+	srv        *http.Server
+	baseURL    string
 
 	mu       sync.Mutex
 	children map[string]*soloChild
 	closed   bool
+	startWG  sync.WaitGroup
 }
 
 func newSoloControlServer(ctx context.Context, r *runner, pathToDill map[string]string, sem chan struct{}) (*soloControlServer, error) {
@@ -66,8 +67,9 @@ func (sc *soloControlServer) close() {
 	sc.mu.Lock()
 	sc.closed = true
 	children := make([]*soloChild, 0, len(sc.children))
-	for _, ch := range sc.children {
+	for tok, ch := range sc.children {
 		children = append(children, ch)
+		delete(sc.children, tok)
 	}
 	sc.mu.Unlock()
 
@@ -80,6 +82,7 @@ func (sc *soloControlServer) close() {
 	for _, ch := range children {
 		<-ch.waitCh
 	}
+	sc.startWG.Wait()
 	_ = sc.srv.Close()
 }
 
@@ -144,7 +147,9 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 		http.Error(w, "shutting down", http.StatusServiceUnavailable)
 		return
 	}
+	sc.startWG.Add(1)
 	sc.mu.Unlock()
+	defer sc.startWG.Done()
 
 	r := sc.runner
 	r.mu.Lock()
@@ -214,6 +219,20 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 		waitCh: make(chan struct{}),
 	}
 	sc.mu.Lock()
+	if sc.closed {
+		sc.mu.Unlock()
+		ch.mu.Lock()
+		ch.stopped = true
+		ch.mu.Unlock()
+		killProcessGroup(cmd)
+		_ = cmd.Wait()
+		_ = logf.Close()
+		if sc.sem != nil {
+			<-sc.sem
+		}
+		http.Error(w, "shutting down", http.StatusServiceUnavailable)
+		return
+	}
 	sc.children[body.Token] = ch
 	sc.mu.Unlock()
 

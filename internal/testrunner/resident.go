@@ -59,7 +59,6 @@ type residentCompiler struct {
 	stderr       lockedBuffer
 	waitCh       chan error
 	started      bool
-	dirty        bool
 	lastGoodDill string
 	sources      map[string]struct{}
 	seq          int
@@ -105,35 +104,36 @@ func (c *residentCompiler) start(initFrom string) error {
 	c.waitCh = make(chan error, 1)
 	go func() { c.waitCh <- cmd.Wait() }()
 	c.started = false
-	c.dirty = false
 	c.sources = make(map[string]struct{})
 	return nil
+}
+
+// isDartDiagnosticError reports whether err is a CompileError carrying real
+// Dart frontend diagnostics (syntax/type errors) rather than a compiler crash
+// or empty failure.
+func isDartDiagnosticError(err error) bool {
+	var ce *CompileError
+	if !errors.As(err, &ce) {
+		return false
+	}
+	return strings.Contains(ce.Diagnostics, "Error:")
 }
 
 // compile compiles scriptPath and places the resulting standalone dill at
 // outDill (if non-empty). When initFrom is non-empty and the resident has not
 // yet started, it seeds the resident from initFrom and retries once cold if
-// that initial warm compile fails.
+// that initial warm compile crashes or fails without Dart diagnostics.
 func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, initFrom string) ([]string, error) {
 	if outDill != "" {
 		if err := os.Remove(outDill); err != nil && !errors.Is(err, os.ErrNotExist) {
 			return nil, fmt.Errorf("remove stale compile output %s: %w", outDill, err)
 		}
-		// After a rejected compile, frontend_server's IncrementalSerializer
-		// can crash with "Missing canonical name" when serializing a dill.
-		// Restart a clean resident (seeded from lastGoodDill if available)
-		// before producing a final output dill.
-		if c.dirty {
-			c.kill()
-			if initFrom == "" {
-				initFrom = c.lastGoodDill
-			}
-		}
 	}
 	wasRunning := c.cmd != nil
 	freshWithSeed := !wasRunning && initFrom != ""
 	deps, crashed, err := c.compileOnce(ctx, scriptPath, outDill, initFrom)
-	if err != nil && ctx.Err() == nil && (freshWithSeed || (wasRunning && crashed)) {
+	shouldRetry := (wasRunning && crashed) || (freshWithSeed && (crashed || !isDartDiagnosticError(err)))
+	if err != nil && ctx.Err() == nil && shouldRetry {
 		c.kill()
 		if outDill != "" {
 			if removeErr := os.Remove(outDill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
@@ -162,12 +162,13 @@ func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill,
 		}
 	}
 
+	cmd := c.cmd
 	done := make(chan struct{})
 	defer close(done)
 	go func() {
 		select {
 		case <-ctx.Done():
-			killProcessGroup(c.cmd)
+			killProcessGroup(cmd)
 		case <-done:
 		}
 	}()
@@ -311,31 +312,6 @@ func (c *residentCompiler) readCompileResponse() (diag, actualDill string, errCo
 			return strings.TrimSpace(strings.Join(rawLines, "\n")), "", 0, false
 		}
 	}
-}
-
-func (c *residentCompiler) rejectAndReset() error {
-	if _, err := io.WriteString(c.stdin, "reject\n"); err != nil {
-		return err
-	}
-	key := ""
-	for {
-		line, err := c.stdout.ReadString('\n')
-		if len(line) > 0 {
-			l := strings.TrimRight(line, "\r\n")
-			if key == "" && strings.HasPrefix(l, "result ") {
-				key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
-				continue
-			}
-			if key != "" && strings.HasPrefix(l, key) {
-				break
-			}
-		}
-		if err != nil {
-			return err
-		}
-	}
-	_, err := io.WriteString(c.stdin, "reset\n")
-	return err
 }
 
 func (c *residentCompiler) kill() {

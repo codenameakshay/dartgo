@@ -184,18 +184,18 @@ func TestFlutterWorkspaceManifestPaths(t *testing.T) {
 		{
 			name: "glob rejects invalid workspace member example manifest",
 			files: map[string]string{
-				"pubspec.yaml":                        "name: root\nworkspace: [packages/*]\n",
-				"packages/good/pubspec.yaml":          "name: good\nresolution: workspace\n",
-				"packages/good/example/pubspec.yaml":  "flutter: {unknown: true}\n",
+				"pubspec.yaml":                       "name: root\nworkspace: [packages/*]\n",
+				"packages/good/pubspec.yaml":         "name: good\nresolution: workspace\n",
+				"packages/good/example/pubspec.yaml": "flutter: {unknown: true}\n",
 			},
 		},
 		{
 			name: "recursive glob skips hidden and build dirs",
 			files: map[string]string{
-				"pubspec.yaml":                        "name: root\nworkspace: [packages/**]\n",
-				"packages/a/b/pubspec.yaml":           "name: b\nresolution: workspace\n",
-				"packages/.cache/bad/pubspec.yaml":    "flutter: {unknown: true}\n",
-				"packages/build/bad/pubspec.yaml":     "flutter: {unknown: true}\n",
+				"pubspec.yaml":                     "name: root\nworkspace: [packages/**]\n",
+				"packages/a/b/pubspec.yaml":        "name: b\nresolution: workspace\n",
+				"packages/.cache/bad/pubspec.yaml": "flutter: {unknown: true}\n",
+				"packages/build/bad/pubspec.yaml":  "flutter: {unknown: true}\n",
 			},
 			quiet: true,
 		},

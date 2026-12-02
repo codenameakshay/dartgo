@@ -110,7 +110,7 @@ func Format(src string, o format.Options) (string, error) { return FormatNamed(s
 // "" for none).
 func FormatNamed(src, name string, o format.Options) (string, error) {
 	out, err := FormatNative(src, o)
-	if errors.Is(err, format.ErrShortStyle) {
+	if errors.Is(err, format.ErrShortStyle) || (err != nil && format.ShortStyle(effectiveVersion(src, o.LanguageVersion))) {
 		return formatWithDart(src, name, o)
 	}
 	nameSyntaxError(err, name)

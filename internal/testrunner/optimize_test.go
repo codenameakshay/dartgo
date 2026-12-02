@@ -309,7 +309,7 @@ func TestImplicatedTestFilesAndEmitCompileFailure(t *testing.T) {
 		opts:      Options{Root: root, Out: &liveOut, Err: &bytes.Buffer{}, Reporter: "expanded"},
 		startedAt: time.Now(),
 		merger:    NewJSONMerger(&jsonOut),
-		live:      newLiveReporter(&liveOut, "expanded", true, ""),
+		live:      newLiveReporter(&liveOut, "expanded", true, "", nil),
 		timing:    map[string]float64{},
 	}
 	r.emitCompileFailure(cachedCompileFailure{
@@ -390,5 +390,121 @@ func TestSoloControlServerStartWaitStopAndSemaphore(t *testing.T) {
 	}
 	if r.report.Testers != 1 {
 		t.Fatalf("report.Testers = %d, want 1", r.report.Testers)
+	}
+}
+
+func TestImplicatedTestFilesMatchesFileURIAndSpaces(t *testing.T) {
+	root := "/my app"
+	members := []TestFile{
+		{Path: "/my app/test/good_test.dart"},
+		{Path: "/my app/test/with space_test.dart"},
+		{Path: "/my app/test/uri_test.dart"},
+	}
+	diag := "test/with space_test.dart:4:3: Error: Undefined name 'x'.\n" +
+		"file:///my%20app/test/uri_test.dart:9:1: Error: Expected ';'.\n" +
+		"package:foo/bar.dart:1:1: Error: Ignored.\n"
+	got := implicatedTestFiles(root, members, diag)
+	want := []TestFile{members[1], members[2]}
+	if !reflect.DeepEqual(got, want) {
+		t.Fatalf("implicatedTestFiles = %+v, want %+v", got, want)
+	}
+	ext := extractDiagPaths(root, "file:///other%20pkg/lib/a.dart:2:1: Error: boom.\n")
+	if !reflect.DeepEqual(ext, []string{"/other pkg/lib/a.dart"}) {
+		t.Fatalf("extractDiagPaths = %+v, want [/other pkg/lib/a.dart]", ext)
+	}
+}
+
+func TestPackageDartSnapshotTracksLocalPathDeps(t *testing.T) {
+	base := t.TempDir()
+	appDir := filepath.Join(base, "app")
+	depDir := filepath.Join(base, "shared_dep")
+	pubCacheDir := filepath.Join(base, ".pub-cache", "hosted", "pub.dev", "pkg-1.0.0")
+	for _, d := range []string{filepath.Join(appDir, ".dart_tool"), filepath.Join(depDir, "lib"), filepath.Join(pubCacheDir, "lib")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pcPath := filepath.Join(appDir, ".dart_tool", "package_config.json")
+	pc := fmt.Sprintf(`{"configVersion":2,"packages":[
+		{"name":"app","rootUri":"../","packageUri":"lib/"},
+		{"name":"shared_dep","rootUri":"../../shared_dep","packageUri":"lib/"},
+		{"name":"hosted_pkg","rootUri":%q,"packageUri":"lib/"}
+	]}`, (&url.URL{Scheme: "file", Path: pubCacheDir}).String())
+	if err := os.WriteFile(pcPath, []byte(pc), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	depFile := filepath.Join(depDir, "lib", "shared.dart")
+	if err := os.WriteFile(depFile, []byte("int x = 1;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	depRoots := localPathDepRoots(pcPath, appDir, "")
+	if len(depRoots) != 1 || filepath.Base(depRoots[0]) != "shared_dep" {
+		t.Fatalf("localPathDepRoots = %v, want [shared_dep]", depRoots)
+	}
+	snap1 := packageDartSnapshot(appDir, depRoots, nil)
+	if err := os.WriteFile(depFile, []byte("int x = 222;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	snap2 := packageDartSnapshot(appDir, depRoots, nil)
+	if snap1 == snap2 {
+		t.Fatal("packageDartSnapshot did not invalidate after editing local path dependency")
+	}
+}
+
+func TestResidentCompilerDoesNotRetryGenuineDartDiagWithSeed(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("fake resident uses a POSIX shell")
+	}
+	root := t.TempDir()
+	startLog := filepath.Join(root, "starts.log")
+	seed := filepath.Join(root, "seed.dill")
+	if err := os.WriteFile(seed, []byte("seed"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	fakeResident := filepath.Join(root, "fake-resident")
+	script := fmt.Sprintf(`#!/bin/sh
+set -eu
+dill=
+while [ "$#" -gt 0 ]; do
+  arg=$1; shift
+  case "$arg" in
+    --output-dill) dill=$1; shift ;;
+  esac
+done
+printf 'start\n' >> %q
+while IFS= read -r line; do
+  case "$line" in
+    compile\ *)
+      printf 'result b1\ntest/bad_test.dart:1:1: Error: Undefined name.\nb1\nb1 %%s 1\n' "$dill"
+      ;;
+    quit)
+      exit 0
+      ;;
+  esac
+done
+`, startLog)
+	if err := os.WriteFile(fakeResident, []byte(script), 0o700); err != nil {
+		t.Fatal(err)
+	}
+	pc := filepath.Join(root, "package_config.json")
+	if err := os.WriteFile(pc, []byte(`{"configVersion":2,"packages":[]}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	src := filepath.Join(root, "bad.dart")
+	if err := os.WriteFile(src, []byte("void main() { nope; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	env := Env{DartAOT: fakeResident, Frontend: "fs.snap", PlatformDir: root, Version: map[string]any{}}
+	rc := newResidentCompiler(env, root, pc, filepath.Join(root, "resident.dill"), nil, true)
+	defer rc.close()
+	if _, err := rc.compile(context.Background(), src, "", seed); err == nil {
+		t.Fatal("expected compile error")
+	}
+	starts, err := os.ReadFile(startLog)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if n := len(strings.Split(strings.TrimSpace(string(starts)), "\n")); n != 1 {
+		t.Fatalf("expected 1 start (no cold retry on genuine Dart Error: diagnostic), got %d", n)
 	}
 }

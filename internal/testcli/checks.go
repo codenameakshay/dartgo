@@ -198,10 +198,10 @@ func loadTestConfigFile(filePath string, global bool, visited map[string]bool) (
 	if node.Kind != project.MapNode {
 		return testConfigDefaults{}, "invalid dart_test.yaml"
 	}
-	return parseTestConfigMap(node, filepath.Dir(filePath), global, true, visited)
+	return parseTestConfigMap(node, filepath.Dir(filePath), global, visited)
 }
 
-func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig bool, visited map[string]bool) (testConfigDefaults, string) {
+func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited map[string]bool) (testConfigDefaults, string) {
 	var defaults testConfigDefaults
 
 	// Validate all keys are strings and check global-only restrictions.
@@ -217,9 +217,6 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 
 	// Process include first so the current file overrides included settings.
 	if inc := node.ValueAt("include"); inc != nil && !inc.IsNullScalar() {
-		if !runnerConfig {
-			return defaults, "dart_test.yaml sets include"
-		}
 		incPath, ok := inc.String()
 		if !ok || incPath == "" {
 			return defaults, "dart_test.yaml sets include"
@@ -228,7 +225,7 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 		if !filepath.IsAbs(target) {
 			target = filepath.Join(baseDir, target)
 		}
-		incDefaults, reason := loadTestConfigFile(target, false, visited)
+		incDefaults, reason := loadTestConfigFile(target, global, visited)
 		if reason != "" {
 			return defaults, reason
 		}
@@ -245,27 +242,18 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 		case "include":
 			// Handled above.
 		case "reporter":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets reporter"
-			}
 			s, ok := val.String()
 			if !ok || !supportedReporters[s] {
 				return defaults, "dart_test.yaml sets reporter"
 			}
 			defaults.Reporter = s
 		case "concurrency":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets concurrency"
-			}
 			n, ok := val.Value.(int)
 			if !ok || n <= 0 {
 				return defaults, "dart_test.yaml sets concurrency"
 			}
 			defaults.Concurrency = n
 		case "file_reporters":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets file_reporters"
-			}
 			if val.Kind != project.MapNode {
 				return defaults, "dart_test.yaml sets file_reporters"
 			}
@@ -282,9 +270,6 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 			}
 			defaults.FileReporter = rv
 		case "platforms":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets platforms"
-			}
 			if val.Kind != project.ListNode || len(val.List) == 0 {
 				return defaults, "dart_test.yaml sets platforms"
 			}
@@ -294,19 +279,14 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 					return defaults, "dart_test.yaml sets platforms"
 				}
 			}
-		case "define_platforms", "override_platforms":
+		case "define_platforms", "override_platforms", "paths", "filename":
 			return defaults, "dart_test.yaml sets " + key
 		case "pause_after_load":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets pause_after_load"
-			}
-			if b, ok := val.Bool(); ok && b {
+			b, ok := val.Bool()
+			if !ok || b {
 				return defaults, "dart_test.yaml sets pause_after_load"
 			}
 		case "add_presets":
-			if !runnerConfig {
-				return defaults, "dart_test.yaml sets add_presets"
-			}
 			if val.Kind != project.ListNode || len(val.List) > 0 {
 				return defaults, "dart_test.yaml sets add_presets"
 			}
@@ -320,8 +300,8 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 				if !ok {
 					return defaults, "invalid dart_test.yaml"
 				}
-				if osName != curOS {
-					continue
+				if !isSimpleDartTestOS(osName) {
+					return defaults, "dart_test.yaml sets on_os selector"
 				}
 				osVal := val.Vals[j]
 				if osVal == nil || osVal.IsNullScalar() {
@@ -330,15 +310,133 @@ func parseTestConfigMap(node *project.Node, baseDir string, global, runnerConfig
 				if osVal.Kind != project.MapNode {
 					return defaults, "invalid dart_test.yaml"
 				}
-				osDefaults, reason := parseTestConfigMap(osVal, baseDir, global, runnerConfig, visited)
+				if osName != curOS {
+					continue
+				}
+				osDefaults, reason := parseTestConfigMap(osVal, baseDir, global, visited)
 				if reason != "" {
 					return defaults, reason
 				}
 				defaults.merge(osDefaults)
 			}
+		case "on_platform":
+			if val.Kind != project.MapNode {
+				return defaults, "invalid dart_test.yaml"
+			}
+			for j, pkNode := range val.Keys {
+				if _, ok := pkNode.String(); !ok {
+					return defaults, "invalid dart_test.yaml"
+				}
+				pv := val.Vals[j]
+				if pv == nil || pv.IsNullScalar() {
+					continue
+				}
+				if pv.Kind != project.MapNode {
+					return defaults, "invalid dart_test.yaml"
+				}
+				if reason := validateSuiteConfigMap(pv, global); reason != "" {
+					return defaults, reason
+				}
+			}
+		case "presets":
+			if val.Kind != project.MapNode {
+				return defaults, "invalid dart_test.yaml"
+			}
+			for j, pkNode := range val.Keys {
+				if _, ok := pkNode.String(); !ok {
+					return defaults, "invalid dart_test.yaml"
+				}
+				pv := val.Vals[j]
+				if pv == nil || pv.IsNullScalar() {
+					continue
+				}
+				if pv.Kind != project.MapNode {
+					return defaults, "invalid dart_test.yaml"
+				}
+				if _, reason := parseTestConfigMap(pv, baseDir, global, visited); reason != "" {
+					return defaults, reason
+				}
+			}
+		case "tags":
+			if val.Kind != project.MapNode {
+				return defaults, "invalid dart_test.yaml"
+			}
+			for j, tkNode := range val.Keys {
+				if _, ok := tkNode.String(); !ok {
+					return defaults, "invalid dart_test.yaml"
+				}
+				tv := val.Vals[j]
+				if tv == nil || tv.IsNullScalar() {
+					continue
+				}
+				if tv.Kind != project.MapNode {
+					return defaults, "invalid dart_test.yaml"
+				}
+				if reason := validateSuiteConfigMap(tv, global); reason != "" {
+					return defaults, reason
+				}
+			}
 		}
 	}
 	return defaults, ""
+}
+
+// validateSuiteConfigMap checks suite-only nested maps (on_platform, tags) for
+// runner-level or unsupported keys so dartgo hands off rather than silently
+// ignoring invalid or unsupported nested configuration.
+func validateSuiteConfigMap(node *project.Node, global bool) string {
+	for i, k := range node.Keys {
+		key, ok := k.String()
+		if !ok {
+			return "invalid dart_test.yaml"
+		}
+		if global && globalDisallowedTestConfigKeys[key] {
+			return "global test configuration sets " + key
+		}
+		val := node.Vals[i]
+		if val == nil || val.IsNullScalar() {
+			continue
+		}
+		switch key {
+		case "include", "reporter", "concurrency", "file_reporters", "platforms",
+			"define_platforms", "override_platforms", "pause_after_load", "add_presets",
+			"paths", "filename":
+			return "dart_test.yaml sets " + key
+		case "on_platform", "on_os", "tags":
+			if val.Kind != project.MapNode {
+				return "invalid dart_test.yaml"
+			}
+			for j, subK := range val.Keys {
+				sk, ok := subK.String()
+				if !ok {
+					return "invalid dart_test.yaml"
+				}
+				if key == "on_os" && !isSimpleDartTestOS(sk) {
+					return "dart_test.yaml sets on_os selector"
+				}
+				subV := val.Vals[j]
+				if subV == nil || subV.IsNullScalar() {
+					continue
+				}
+				if subV.Kind != project.MapNode {
+					return "invalid dart_test.yaml"
+				}
+				if reason := validateSuiteConfigMap(subV, global); reason != "" {
+					return reason
+				}
+			}
+		}
+	}
+	return ""
+}
+
+func isSimpleDartTestOS(name string) bool {
+	switch name {
+	case "windows", "mac-os", "linux", "android", "ios", "fuchsia":
+		return true
+	default:
+		return false
+	}
 }
 
 func currentDartTestOS() string {
@@ -392,19 +490,6 @@ func nativeAssetHook(pkgs []packageEntry) string {
 			if st, err := os.Stat(filepath.Join(p.RootURI, "hook", hook)); err == nil && st.Mode().IsRegular() {
 				return p.Name
 			}
-		}
-	}
-	return ""
-}
-
-var dartPluginClassRE = regexp.MustCompile(`(?m)^\s*dartPluginClass\s*:`)
-
-// dartPluginPackage returns a package with a Dart-only plugin implementation.
-func dartPluginPackage(pkgs []packageEntry) string {
-	for _, p := range pkgs {
-		b, err := os.ReadFile(filepath.Join(p.RootURI, "pubspec.yaml"))
-		if err == nil && dartPluginClassRE.Match(b) {
-			return p.Name
 		}
 	}
 	return ""
