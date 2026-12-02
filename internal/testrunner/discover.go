@@ -56,6 +56,15 @@ func Discover(root string, args []string) ([]TestFile, error) {
 }
 
 func discoverPaths(root string, args []string) ([]string, map[string]bool, error) {
+	paths, missing, err := stockPaths(root, args)
+	sort.Strings(paths)
+	return paths, missing, err
+}
+
+// stockPaths lists the selected files in the order flutter_tools hands them
+// to package:test: arguments as given, and directories in raw readdir order
+// (Directory.listSync), unsorted.
+func stockPaths(root string, args []string) ([]string, map[string]bool, error) {
 	defaultSelection := len(args) == 0
 	if defaultSelection {
 		args = []string{"test"}
@@ -99,7 +108,6 @@ func discoverPaths(root string, args []string) ([]string, map[string]bool, error
 			return nil, nil, err
 		}
 	}
-	sort.Strings(paths)
 	return paths, missing, nil
 }
 
@@ -136,9 +144,15 @@ func CheckSelection(root string, args []string) error {
 	return nil
 }
 
-// walkTestFiles follows an explicit symlink root, but not symlink directories beneath it.
+// walkTestFiles follows an explicit symlink root, but not symlink directories
+// beneath it. It adds files in readdir order, depth first, as listSync does.
 func walkTestFiles(root string, add func(string)) error {
-	entries, err := os.ReadDir(root)
+	dir, err := os.Open(root)
+	if err != nil {
+		return err
+	}
+	entries, err := dir.ReadDir(-1)
+	dir.Close()
 	if err != nil {
 		return err
 	}

@@ -618,8 +618,124 @@ func (r *runner) emitCompileFailure(f cachedCompileFailure) {
 	r.compileFailures += len(results)
 	r.mu.Unlock()
 	r.addResults(results)
+	r.noteCompilerExit(f, compileLoad{id: id, path: f.Path, st: st, stream: stream})
 	if r.opts.FailFast {
 		r.stopRun()
+	}
+}
+
+// compileLoad is where emitCompileFailure reported a file's load test.
+type compileLoad struct {
+	id     int
+	path   string
+	st     *ShardState
+	stream *JSONStream
+}
+
+// compilerExitStack is the stack trace stock reports with compilerExitError.
+const (
+	compilerExitError = "Error: The Dart compiler exited unexpectedly."
+	compilerExitStack = "package:flutter_tools/src/base/common.dart 36:3  throwToolExit\n" +
+		"package:flutter_tools/src/compile.dart 1029:11   DefaultResidentCompiler._compile.<fn>\n" +
+		"dart:async/future_impl.dart 961:45               Future._propagateToListeners.handleValueCallback\n" +
+		"dart:async/future_impl.dart 990:13               Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 874:9                Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 732:5                Future._completeWithValue\n" +
+		"dart:async/future_impl.dart 816:7                Future._asyncCompleteWithValue.<fn>\n" +
+		"dart:async/zone.dart 474:14                      Zone.runGuarded\n" +
+		"dart:async/zone.dart 604:18                      Zone.bindCallbackGuarded.<fn>\n" +
+		"dart:async/schedule_microtask.dart 40:35         _microtaskLoop\n" +
+		"dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop\n" +
+		"dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback\n" +
+		"dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage\n"
+)
+
+// noteCompilerExit records f's diagnostics for stderr and reports stock's
+// "compiler exited unexpectedly" errors. flutter_tools' TestCompiler runs every
+// compile in the zone of the first file that asked for one, and kills the
+// frontend_server after each failed compile. When that first file is itself
+// broken, each broken file therefore adds one error to the first file's load
+// test, after it completed. When the first file compiles, there are none.
+func (r *runner) noteCompilerExit(f cachedCompileFailure, load compileLoad) {
+	r.mu.Lock()
+	if r.compileDiags == nil {
+		r.compileDiags = map[string]string{}
+		r.stockOrder, r.stockFirst = r.stockCompileOrder()
+	}
+	diag := f.Diagnostics
+	if diag != "" && !strings.HasSuffix(diag, "\n") {
+		diag += "\n"
+	}
+	r.compileDiags[f.Path] = diag
+	n := 0
+	switch {
+	case r.firstLoad != nil:
+		n = 1
+	case f.Path == r.stockFirst:
+		r.firstLoad = &load
+		n = r.pendingExits + 1
+		r.pendingExits = 0
+	default:
+		r.pendingExits++
+	}
+	first := r.firstLoad
+	r.mu.Unlock()
+	for range n {
+		r.emitCompilerExit(first)
+	}
+}
+
+// stockCompileOrder returns the run's files in stock order, and the file stock
+// compiles first, or "" when that file does not exist and so is not compiled.
+func (r *runner) stockCompileOrder() ([]string, string) {
+	order, missing, err := stockPaths(r.opts.Root, r.opts.Paths)
+	if err != nil || len(order) == 0 || missing[order[0]] {
+		return order, ""
+	}
+	return order, order[0]
+}
+
+func (r *runner) emitCompilerExit(load *compileLoad) {
+	nowMs := int64(0)
+	if !r.startedAt.IsZero() {
+		nowMs = time.Since(r.startedAt).Milliseconds()
+	}
+	line, err := json.Marshal(map[string]any{
+		"testID":     1,
+		"error":      compilerExitError,
+		"stackTrace": compilerExitStack,
+		"isFailure":  false,
+		"type":       "error",
+		"time":       nowMs,
+	})
+	if err != nil {
+		return
+	}
+	load.st.Feed(line)
+	if load.stream != nil {
+		load.stream.Feed(line)
+	}
+	if r.live != nil {
+		r.live.Feed(load.id, line)
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	for _, i := range r.resultIndex[groupKey{file: load.path, name: "loading " + load.path}] {
+		t := &r.report.Results[i]
+		t.Errors = append(t.Errors, TestError{Message: compilerExitError, Stack: compilerExitStack})
+	}
+}
+
+// writeCompileDiagnostics prints the compiler output of every broken file to
+// stderr in stock compile order, as flutter_tools forwards it.
+func (r *runner) writeCompileDiagnostics() {
+	r.mu.Lock()
+	order, diags := r.stockOrder, r.compileDiags
+	r.mu.Unlock()
+	for _, p := range order {
+		if d := diags[p]; d != "" {
+			r.writeErr("%s", d)
+		}
 	}
 }
 

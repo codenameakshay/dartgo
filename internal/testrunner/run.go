@@ -161,6 +161,13 @@ type runner struct {
 	noTestsNote string
 	// compileFailures counts the results emitCompileFailure added.
 	compileFailures int
+	// compileDiags holds each broken file's diagnostics for stderr, and
+	// stockOrder the order stock prints them in. See noteCompilerExit.
+	compileDiags map[string]string
+	stockOrder   []string
+	stockFirst   string
+	firstLoad    *compileLoad
+	pendingExits int
 
 	cancel    context.CancelFunc
 	stopped   atomic.Bool
@@ -629,6 +636,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	stop()
+	r.writeCompileDiagnostics()
 	r.report.Run = time.Since(start)
 	if err := parent.Err(); err != nil {
 		return nil, err

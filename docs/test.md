@@ -115,11 +115,9 @@ retrying it.
   natively, runs the compiling files, emits stock-matching `Failed to load`
   diagnostics for the broken files, and caches the error partition until any
   local or path-dependency source changes.
-- When a test file does not compile, the console output is shorter than stock.
-  Both print the compile errors in the `Failed to load` lines on stdout, with the
-  same results and exit code. Stock also copies the compiler's output to stderr,
-  and after each broken file prints `Error: The Dart compiler exited
-  unexpectedly.` with a `flutter_tools` stack trace. dartgo prints neither.
+- When the last file stock compiles does not compile, stock sometimes ends the
+  run before it reports that file's `Error: The Dart compiler exited
+  unexpectedly.` dartgo always reports it.
 - dartgo detects a tester exit or 2 minutes without events, then reruns the
   unfinished files one per process. It keeps observed failures across attempts,
   and a crashed tester makes the overall run nonzero even if a retry passes.
