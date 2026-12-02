@@ -597,6 +597,13 @@ func (r *runner) formatPaths(paths []string) {
 		p0 := probeJob(jobs[0], r.o.output)
 		if !p0.shortStyle {
 			jobs[0].precomputed = p0.res
+			if r.dart == "" {
+				// Without dart a later short-style file cannot be formatted, so find
+				// it now, before any tall file is written.
+				for i, pr := range probeJobsParallel(jobs[1:], r.o.output) {
+					shortBatch = applyProbe(shortBatch, jobs[i+1], pr)
+				}
+			}
 		} else {
 			probes := probeJobsParallel(jobs[1:], r.o.output)
 			allShort := true
@@ -690,6 +697,11 @@ func (r *runner) formatPaths(paths []string) {
 		}
 	}
 
+	if len(shortBatch) > 0 && r.dart == "" {
+		// No dart to format the short files: hand off before writing the tall ones.
+		r.handoff = shortBatch[0].display + " uses the short style (language version below 3.7), which is not ported"
+		return
+	}
 	r.formatJobsWithShortBatch(steps, jobs, shortBatch)
 }
 

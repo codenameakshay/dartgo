@@ -799,3 +799,26 @@ func TestMixedTallAndShortRealDartParity(t *testing.T) {
 		})
 	}
 }
+
+func TestMixedShortStyleWithoutDartHandsOffBeforeWriting(t *testing.T) {
+	dir := t.TempDir()
+	t.Setenv("DARTGO_DART", "")
+	t.Setenv("FLUTTER_ROOT", "")
+	t.Setenv("PATH", t.TempDir())
+	t.Setenv("HOME", t.TempDir())
+	a, b := filepath.Join(dir, "a.dart"), filepath.Join(dir, "b.dart")
+	write(t, a, "void  a( ) {}\n")
+	write(t, b, "// @dart=3.6\nvoid  b( ) {}\n")
+	var stdout, stderr bytes.Buffer
+	if code := Run([]string{a, b}, nil, &stdout, &stderr); code == 0 || code == 65 {
+		t.Fatalf("exit %d, want a hand-off failure; stderr %q", code, &stderr)
+	}
+	if !strings.Contains(stderr.String(), "handing off") || strings.Contains(stderr.String(), "bug") {
+		t.Fatalf("stderr %q", &stderr)
+	}
+	for path, want := range map[string]string{a: "void  a( ) {}\n", b: "// @dart=3.6\nvoid  b( ) {}\n"} {
+		if got, _ := os.ReadFile(path); string(got) != want {
+			t.Errorf("%s was written: %q", path, got)
+		}
+	}
+}
