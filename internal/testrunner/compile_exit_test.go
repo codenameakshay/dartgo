@@ -352,11 +352,15 @@ set -eu
 if [ -n "${DARTGO_TEST_TESTER_EXIT:-}" ]; then
   exit "$DARTGO_TEST_TESTER_EXIT"
 fi
+if [ -n "${DARTGO_PRESTART+x}" ]; then
+  # Prestarted: wait for the go line; end of input means no work.
+  read -r _ || exit 0
+fi
 events="${DARTGO_TEST_SPEC%.spec.json}.events.jsonl"
 : > "$events"
 sid=0
 tid=1
-for p in $(tr ',"[]{}' '\n' < "$DARTGO_TEST_SPEC" | grep '\.dart$'); do
+for p in $(tr ',"[]{}' '\n' < "$DARTGO_TEST_SPEC" | grep '\.dart$' | grep -v '/child[0-9]*\.dart$'); do
   gid=$((tid + 1))
   test_id=$((tid + 2))
   printf '{"suite":{"id":%d,"platform":"vm","path":"%s"},"type":"suite","time":1}\n' "$sid" "$p" >> "$events"
