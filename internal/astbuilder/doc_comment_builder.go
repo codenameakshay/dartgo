@@ -399,15 +399,21 @@ func (b *DocCommentBuilder) report(l *diagnostic.Located) {
 
 func (b *DocCommentBuilder) Build() *ast.Comment {
 	b.parseDocComment()
-	tokens := []*scanner.Token{b.startToken}
-	if strings.HasPrefix(b.startToken.Lexeme(), "///") {
-		for t := b.startToken.Next; t != nil; t = t.Next {
+	return ast.NewComment(b.codeBlocks, b.docDirectives, b.docImports, b.hasNodoc, b.references, docTokens(b.startToken))
+}
+
+// docTokens is the comment's tokens: the run of `///` lines that starts at start,
+// or start alone.
+func docTokens(start *scanner.Token) []*scanner.Token {
+	tokens := []*scanner.Token{start}
+	if strings.HasPrefix(start.Lexeme(), "///") {
+		for t := start.Next; t != nil; t = t.Next {
 			if strings.HasPrefix(t.Lexeme(), "///") {
 				tokens = append(tokens, t)
 			}
 		}
 	}
-	return ast.NewComment(b.codeBlocks, b.docDirectives, b.docImports, b.hasNodoc, b.references, tokens)
+	return tokens
 }
 
 func (b *DocCommentBuilder) reportMissingClosingTag(openingTag *ast.DocDirectiveTag) {
