@@ -63,6 +63,10 @@ func TestSharedRespectsDirectiveTargetsOutsideCycles(t *testing.T) {
 			}
 		}
 	}
+	// The second context relinks only the library whose dependency moved; it keeps the SDK.
+	if shared.Reused() == 0 {
+		t.Error("the second context reused no cycle")
+	}
 }
 
 func TestSharedIsolatesResolvedDeclarations(t *testing.T) {

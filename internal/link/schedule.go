@@ -35,7 +35,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 	if shared != nil {
 		keys = cycleKeys(g)
 		var ok bool
-		if factory, ok = shared.factoryFor(g, keys, local); !ok {
+		if factory, local, ok = shared.factoryFor(g, keys, local); !ok {
 			shared, keys = nil, nil
 		}
 	} else {
