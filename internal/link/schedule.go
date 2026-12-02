@@ -131,12 +131,12 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 				cycleFactory = contextFactory
 			}
 			began := time.Since(start)
-			var parseTime time.Duration
+			var parseTime atomic.Int64 // the cycle's libraries parse their parts in parallel
 			timedParse := parse
 			if timings {
 				timedParse = func(f *libgraph.File) *ast.CompilationUnit {
 					t := time.Now()
-					defer func() { parseTime += time.Since(t) }()
+					defer func() { parseTime.Add(int64(time.Since(t))) }()
 					return parse(f)
 				}
 			}
@@ -150,7 +150,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 				if last != nil {
 					after = last.Libraries[0].URIString()
 				}
-				fmt.Fprintf(os.Stderr, "dartgo cycle=%s libs=%d parse=%d start=%d end=%d after=%s\n", c.Libraries[0].URIString(), len(c.Libraries), parseTime.Milliseconds(), began.Milliseconds(), o.end.Milliseconds(), after)
+				fmt.Fprintf(os.Stderr, "dartgo cycle=%s libs=%d parse=%d start=%d end=%d after=%s\n", c.Libraries[0].URIString(), len(c.Libraries), time.Duration(parseTime.Load()).Milliseconds(), began.Milliseconds(), o.end.Milliseconds(), after)
 			}
 		}()
 	}
@@ -340,18 +340,27 @@ func (s *linkSlots) cancel(w linkWaiter) bool {
 // of the given rank, and on helpers that queue for slots at that rank and give up
 // when the work runs out. Helpers never take over a parse-ahead slot, so they do not
 // slow the cycles that run. A panic in f stops handing out work and is raised again
-// on the calling goroutine once every helper has stopped.
+// on the calling goroutine once every helper has stopped: the panic of the lowest
+// index, which is the one a serial run raises, as a *parallelPanic.
 func (s *linkSlots) parallel(rank, n int, f func(i int)) {
 	var next atomic.Int64
-	var panicked atomic.Pointer[any]
+	var stopped atomic.Bool
+	var mu sync.Mutex
+	var first *parallelPanic
 	work := func() {
+		i := -1
 		defer func() {
 			if r := recover(); r != nil {
-				panicked.CompareAndSwap(nil, &r)
+				stopped.Store(true)
+				mu.Lock()
+				if first == nil || i < first.index {
+					first = &parallelPanic{i, r, debug.Stack()}
+				}
+				mu.Unlock()
 			}
 		}()
-		for panicked.Load() == nil {
-			i := int(next.Add(1) - 1)
+		for !stopped.Load() {
+			i = int(next.Add(1) - 1)
 			if i >= n {
 				return
 			}
@@ -387,7 +396,17 @@ func (s *linkSlots) parallel(rank, n int, f func(i int)) {
 	work()
 	close(done)
 	wg.Wait()
-	if r := panicked.Load(); r != nil {
-		panic(*r)
+	if first != nil {
+		panic(first)
 	}
 }
+
+// parallelPanic is what parallel panics with: the value f panicked with and the
+// stack of the goroutine it panicked on, which the re-raised panic no longer has.
+type parallelPanic struct {
+	index int
+	value any
+	stack []byte
+}
+
+func (p *parallelPanic) String() string { return fmt.Sprintf("%v\n%s", p.value, p.stack) }

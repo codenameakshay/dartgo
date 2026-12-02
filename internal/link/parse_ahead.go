@@ -96,20 +96,28 @@ func (p *parseAhead) start(sem *linkSlots, workers int) {
 				for p.held >= parseAheadBudget && !p.stop.Load() {
 					p.freed.Wait()
 				}
-				p.mu.Unlock()
-				if u.taken.Load() {
-					continue
+				// Count the file before parsing it, so the workers together go
+				// over the budget by one file at most.
+				if !u.released {
+					u.counted = true
+					p.held += f.Size
 				}
-				sem.acquire(-1) // after every cycle that is ready to link
-				if !p.stop.Load() && !u.taken.Load() && u.parse(p.parse, f) {
+				p.mu.Unlock()
+				ran := false
+				if !u.taken.Load() {
+					sem.acquire(-1) // after every cycle that is ready to link
+					ran = !p.stop.Load() && !u.taken.Load() && u.parse(p.parse, f)
+					sem.release(-1)
+				}
+				if !ran {
 					p.mu.Lock()
-					if !u.released {
-						u.counted = true
-						p.held += f.Size
+					if u.counted && !u.released {
+						u.counted = false
+						p.held -= f.Size
+						p.freed.Broadcast()
 					}
 					p.mu.Unlock()
 				}
-				sem.release(-1)
 			}
 		}()
 	}

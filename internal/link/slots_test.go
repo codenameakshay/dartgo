@@ -1,9 +1,14 @@
 package link
 
 import (
+	"runtime"
+	"strings"
 	"sync/atomic"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 )
 
 func TestLinkSlotsServeHighestRankFirst(t *testing.T) {
@@ -70,8 +75,9 @@ func TestLinkSlotsParallelRunsEachIndexOnceAndRaisesPanics(t *testing.T) {
 		t.Fatalf("free=%d waits=%d after parallel, want 2 and 0", s.free, len(s.waits))
 	}
 	defer func() {
-		if r := recover(); r != "boom" {
-			t.Fatalf("recovered %v, want boom", r)
+		p, _ := recover().(*parallelPanic)
+		if p == nil || p.value != "boom" || !strings.Contains(p.String(), "slots_test.go") {
+			t.Fatalf("recovered %v, want boom with the stack of the panic", p)
 		}
 		if s.free != 2 || len(s.waits) != 0 {
 			t.Fatalf("free=%d waits=%d after a panic, want 2 and 0", s.free, len(s.waits))
@@ -82,4 +88,60 @@ func TestLinkSlotsParallelRunsEachIndexOnceAndRaisesPanics(t *testing.T) {
 			panic("boom")
 		}
 	})
+}
+
+func TestLinkSlotsParallelRaisesThePanicOfTheLowestIndex(t *testing.T) {
+	previous := runtime.GOMAXPROCS(4)
+	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
+	s := &linkSlots{free: 4}
+	s.acquire(1)
+	started := make(chan struct{})
+	defer func() {
+		if p, _ := recover().(*parallelPanic); p == nil || p.value != 1 {
+			t.Fatalf("recovered %v, want the panic of index 1", p)
+		}
+	}()
+	s.parallel(1, 3, func(i int) {
+		switch i {
+		case 1:
+			close(started)
+			time.Sleep(50 * time.Millisecond)
+			panic(1)
+		case 2:
+			<-started
+			panic(2)
+		}
+	})
+}
+
+func TestParseAheadCountsAFileBeforeParsingIt(t *testing.T) {
+	var files []*libgraph.File
+	for range 4 {
+		files = append(files, &libgraph.File{Size: parseAheadBudget * 3 / 4})
+	}
+	var parsing atomic.Int32
+	release := make(chan struct{})
+	p := newParseAhead(func(*libgraph.File) *ast.CompilationUnit {
+		parsing.Add(1)
+		<-release
+		return nil
+	}, []*libgraph.Cycle{{Libraries: files}}, nil)
+	p.start(&linkSlots{free: 4}, 4)
+	for deadline := time.Now().Add(5 * time.Second); parsing.Load() < 2; time.Sleep(time.Millisecond) {
+		if time.Now().After(deadline) {
+			t.Fatal("parse-ahead never started")
+		}
+	}
+	time.Sleep(50 * time.Millisecond)
+	if n := parsing.Load(); n != 2 {
+		t.Errorf("%d files parsing at once, want 2: a third goes over the budget", n)
+	}
+	close(release)
+	for _, f := range files {
+		p.get(f)
+	}
+	p.finish()
+	if p.held != 0 {
+		t.Errorf("held = %d after every file was taken, want 0", p.held)
+	}
 }
