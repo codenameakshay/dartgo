@@ -335,6 +335,10 @@ func (this *inheritanceManager3Obj) GetInheritedMap(element InterfaceElement) *r
 
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
 	el := element.(InterfaceElementImpl)
+	final := el.(imCached).finalInterface()
+	if e := final.Load(); e != nil {
+		return e.r
+	}
 	cache := el.(imCached).imCache()
 	if e := cache.Load(); e != nil && e.mgr == this {
 		return e.r
@@ -382,6 +386,11 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	}
 	this.f__interfaces.Put(el, r)
 	cache.Store(&imEntry{mgr: this, r: r})
+	if el.Library().(*libraryElementImplObj).linked.Load() {
+		// The element's cycle has linked, so every manager computes the same
+		// interface: later cycles and the analysis share this one.
+		final.CompareAndSwap(nil, &imEntry{r: r})
+	}
 	return r
 }
 
@@ -413,6 +422,10 @@ type imEntry struct {
 
 type imCached interface {
 	imCache() *atomic.Pointer[imEntry]
+	finalInterface() *atomic.Pointer[imEntry]
 }
 
 func (this *interfaceElementImplObj) imCache() *atomic.Pointer[imEntry] { return &this.imCacheF }
+func (this *interfaceElementImplObj) finalInterface() *atomic.Pointer[imEntry] {
+	return &this.finalInterfaceF
+}

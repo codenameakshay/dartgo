@@ -1044,6 +1044,7 @@ type prefixScopeObj struct {
 	f__deferredLibrary               LibraryElement
 	f__importsTracking               ImportsTrackingOfPrefix
 	f__requirementState              PrefixScopeRequirementState
+	lazy                             prefixScopeLazy
 	lz_PrefixScope                   rtLazyLock
 	lzd__settersFromDeprecatedExport rtLazyDone
 	lzd__gettersFromDeprecatedExport rtLazyDone
@@ -1092,7 +1093,9 @@ func (this *prefixScopeObj) set_gettersFromDeprecatedExport(v *rtOrderedSet[stri
 	this.lzd__gettersFromDeprecatedExport.Store(false)
 	this.f__gettersFromDeprecatedExport = v
 }
-func (this *prefixScopeObj) _extensions() *rtOrderedSet[ExtensionElement] { return this.f__extensions }
+func (this *prefixScopeObj) _extensions() *rtOrderedSet[ExtensionElement] {
+	return this.lazyExtensions()
+}
 func (this *prefixScopeObj) set_extensions(v *rtOrderedSet[ExtensionElement]) {
 	rtAssertMutable(this.self)
 	this.f__extensions = v
@@ -1123,7 +1126,6 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 	this.f__requirementState = NewPrefixScopeRequirementState()
 	this.f_libraryFragment = libraryFragment
 	this.f_parent = parent
-	var elementFactory LinkedElementFactory = this.self.LibraryElement().Session().(AnalysisSessionImpl).ElementFactory()
 	for _, import_ := range libraryImports {
 		var importedUri DirectiveUri = import_.Uri()
 		if rtIs[DirectiveUriWithLibraryImpl](importedUri) && func() PrefixElementImpl {
@@ -1136,14 +1138,8 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 			var importedLibrary LibraryElementImpl = importedUri.(DirectiveUriWithLibraryImpl).Library().(LibraryElementImpl)
 			this.f__importedLibraries = append(this.f__importedLibraries, importedLibrary)
 			var combinators []Combinator = NamespaceCombinatorListExtension_build(import_.Combinators())
-			for _, entry := range importedLibrary.ExportEntries() {
-				if CombinatorListExtension_allows(combinators, entry.Name()) {
-					var element ElementImpl = elementFactory.ElementOfReference3(entry.Reference())
-					if this.self._shouldAdd(importedLibrary, element) {
-						this.self._add(element, importedLibrary.IsFromDeprecatedExport(entry))
-					}
-				}
-			}
+			this.lazy.combinators = append(this.lazy.combinators, combinators)
+			this.forceDeprecatedExportFlags(importedLibrary, combinators)
 			{
 				_s417 := rtAsNil[PrefixFragmentImpl](import_.Prefix())
 				_ = _s417
@@ -1240,8 +1236,9 @@ func (this *prefixScopeObj) Lookup(id string) ScopeLookupResult {
 			resultRequirements.Record_importPrefixScope_lookup(id, this.f__importedLibraries, this.f__requirementState)
 		}
 	}
-	var getter Element = this.f__getters.Get(id)
-	var setter Element = this.f__setters.Get(id)
+	imported := this.lookupImported(id)
+	var getter Element = imported.getter
+	var setter Element = imported.setter
 	if getter != nil || setter != nil {
 		func() {
 			if _t423 := this.f__importsTracking; _t423 != nil {
@@ -1253,27 +1250,7 @@ func (this *prefixScopeObj) Lookup(id string) ScopeLookupResult {
 				_t424.LookupResult(setter)
 			}
 		}()
-		return NewPrefixScopeLookupResult(getter, func() bool {
-			if _v425 := func() *bool {
-				if _t426 := this.f__gettersFromDeprecatedExport; _t426 != nil {
-					return rtPtr(_t426.Has(id))
-				}
-				return nil
-			}(); _v425 != nil {
-				return *_v425
-			}
-			return false
-		}(), setter, func() bool {
-			if _v427 := func() *bool {
-				if _t428 := this.f__settersFromDeprecatedExport; _t428 != nil {
-					return rtPtr(_t428.Has(id))
-				}
-				return nil
-			}(); _v427 != nil {
-				return *_v427
-			}
-			return false
-		}())
+		return NewPrefixScopeLookupResult(getter, imported.getterDeprecated, setter, imported.setterDeprecated)
 	}
 	{
 		_s429 := this.f_parent
