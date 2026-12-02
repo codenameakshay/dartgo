@@ -5795,7 +5795,7 @@ func (this *instanceElementImplObj) AddSetter(element SetterElementImpl) {
 func (this *instanceElementImplObj) GetField(name string) FieldElement {
 
 	return (func() FieldElementImpl {
-		for _, e := range rtConvSlice[FieldElementImpl, FieldElement](this.self.Fields()) {
+		for _, e := range this.f__fields {
 			if rtPtrEq(e.Name(), name) {
 				return e
 			}
@@ -5807,7 +5807,7 @@ func (this *instanceElementImplObj) GetField(name string) FieldElement {
 func (this *instanceElementImplObj) GetGetter(name string) GetterElement {
 
 	return (func() GetterElementImpl {
-		for _, e := range rtConvSlice[GetterElementImpl, GetterElement](this.self.Getters()) {
+		for _, e := range this.f__getters {
 			if rtPtrEq(e.Name(), name) {
 				return e
 			}
@@ -5819,7 +5819,7 @@ func (this *instanceElementImplObj) GetGetter(name string) GetterElement {
 func (this *instanceElementImplObj) GetMethod(name string) MethodElement {
 
 	return (func() MethodElementImpl {
-		for _, e := range rtConvSlice[MethodElementImpl, MethodElement](this.self.Methods()) {
+		for _, e := range this.f__methods {
 			if rtPtrEq(e.LookupName(), name) {
 				return e
 			}
@@ -5831,7 +5831,7 @@ func (this *instanceElementImplObj) GetMethod(name string) MethodElement {
 func (this *instanceElementImplObj) GetSetter(name string) SetterElement {
 
 	return (func() SetterElementImpl {
-		return rtFirstWhereOrNull(rtConvSlice[SetterElementImpl, SetterElement](this.self.Setters()), func(e SetterElementImpl) bool {
+		return rtFirstWhereOrNull(this.f__setters, func(e SetterElementImpl) bool {
 			return rtPtrEq(e.Name(), name)
 		})
 	})()
@@ -6483,7 +6483,11 @@ func (this *interfaceElementImplObj) AddConstructor(element ConstructorElementIm
 }
 
 func (this *interfaceElementImplObj) GetInheritedConcreteMember(name Name) ExecutableElement {
-	return rtConvHashMap[Name, InternalExecutableElement, ExecutableElement](this.self.InheritedConcreteMembers()).Get(name)
+	// Look up the member directly; converting the whole map twice per call dominated analyze allocations.
+	if m := this.self.InheritanceManager().GetInheritedConcreteMap(this.self).Get(name); m != nil {
+		return m
+	}
+	return nil
 }
 
 func (this *interfaceElementImplObj) GetInheritedMember(name Name) ExecutableElement {

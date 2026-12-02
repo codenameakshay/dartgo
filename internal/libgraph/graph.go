@@ -95,6 +95,7 @@ type File struct {
 	// Options are the analysis options that apply to the file.
 	Options  *project.Options
 	Hash     [16]byte
+	Size     int // source bytes
 	Unlinked *Unlinked
 	source   *sourceSnapshot
 
@@ -407,6 +408,7 @@ func (g *Graph) load(f *File) {
 func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {
 	f.Exists = exists
 	if f.Exists {
+		f.Size = len(data)
 		f.Hash = md5.Sum(data)
 	} else {
 		data = nil

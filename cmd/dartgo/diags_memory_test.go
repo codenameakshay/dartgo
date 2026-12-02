@@ -19,8 +19,28 @@ func TestAnalysisMemoryLimitHonorsOverride(t *testing.T) {
 
 	t.Setenv("GOMEMLIMIT", "")
 	setAnalysisMemoryLimit()
-	if got := debug.SetMemoryLimit(-1); got != analysisMemoryLimit {
-		t.Fatalf("memory limit = %d, want default %d", got, analysisMemoryLimit)
+	want := int64(analysisMemoryLimit)
+	if ram := totalMemory(); ram > 0 {
+		want = min(want, ram/5*3)
+	}
+	if got := debug.SetMemoryLimit(-1); got != want {
+		t.Fatalf("memory limit = %d, want default %d", got, want)
+	}
+}
+
+func TestAnalysisGCPercentHonorsOverride(t *testing.T) {
+	defer debug.SetGCPercent(debug.SetGCPercent(100))
+
+	t.Setenv("GOGC", "100")
+	setAnalysisMemoryLimit()
+	if got := debug.SetGCPercent(100); got != 100 {
+		t.Fatalf("GC percent = %d, want override 100", got)
+	}
+
+	t.Setenv("GOGC", "")
+	setAnalysisMemoryLimit()
+	if got := debug.SetGCPercent(100); got != analysisGCPercent {
+		t.Fatalf("GC percent = %d, want default %d", got, analysisGCPercent)
 	}
 }
 
