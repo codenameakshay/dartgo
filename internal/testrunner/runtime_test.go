@@ -492,7 +492,7 @@ func TestFailFastKeepsCompletedPassFromIncompleteSuite(t *testing.T) {
 func TestGitHubLiveReporterAlongsideJSONFile(t *testing.T) {
 	r := runtimeRunner(t, eventsTester(t, completedEvents(), 0))
 	var out, jsonOut strings.Builder
-	r.live = newLiveReporter(&out, "github", false, "")
+	r.live = newLiveReporter(&out, "github", false, "", nil)
 	r.merger = NewJSONMerger(&jsonOut)
 	r.runJob(context.Background(), Job{Files: []string{"/p/a_test.dart"}}, false)
 	if err := r.merger.Finish(r.report.OK(), 24); err != nil {

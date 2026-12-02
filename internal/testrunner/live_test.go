@@ -13,7 +13,7 @@ var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
 func liveOutput(t *testing.T, lines ...string) string {
 	t.Helper()
 	var out strings.Builder
-	l := newLiveReporter(&out, "compact", true, "")
+	l := newLiveReporter(&out, "compact", true, "", nil)
 	l.color = false
 	st := NewShardState()
 	for _, line := range lines {
@@ -56,7 +56,7 @@ func TestForcedCompactStillUsesPlainTextWhenRedirected(t *testing.T) {
 	if reporter := DefaultReporter(&out); reporter != "compact" {
 		t.Fatalf("FORCE_COLOR selected %q, want compact", reporter)
 	}
-	l := newLiveReporter(&out, "compact", true, "")
+	l := newLiveReporter(&out, "compact", true, "", nil)
 	l.Finish(&Report{Results: []TestResult{{Result: "success"}}})
 	if got := out.String(); !strings.Contains(got, "All tests passed!") || strings.Contains(got, "\x1b[") {
 		t.Fatalf("redirected compact stdout: %q", got)
@@ -130,7 +130,7 @@ func TestLiveCompactSkippedOnlyAndNoTests(t *testing.T) {
 		t.Errorf("got:\n%s", got)
 	}
 	var out strings.Builder
-	l := newLiveReporter(&out, "compact", true, "")
+	l := newLiveReporter(&out, "compact", true, "", nil)
 	l.Finish(&Report{})
 	if out.String() != "No tests ran.\n" {
 		t.Errorf("empty run printed %q", out.String())
@@ -152,7 +152,7 @@ func TestLiveFailureSummaryListsFourThenCount(t *testing.T) {
 
 func TestLiveShowsFailureOfCrashedTesterFromResults(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "expanded", true, "")
+	l := newLiveReporter(&out, "expanded", true, "", nil)
 	l.Finish(&Report{Crashed: 1, Results: []TestResult{
 		{File: "/p/a_test.dart", Name: "(tester crashed)", Result: "error", Errors: []TestError{{Message: "boom"}}},
 	}})
@@ -176,7 +176,7 @@ func TestLiveLateErrorDoesNotSubtractHiddenPass(t *testing.T) {
 	for _, reporter := range []string{"compact", "expanded"} {
 		t.Run(reporter, func(t *testing.T) {
 			var out strings.Builder
-			l := newLiveReporter(&out, reporter, true, "")
+			l := newLiveReporter(&out, reporter, true, "", nil)
 			defer l.stop()
 			for _, line := range []string{liveSuite, liveLoad, liveLoadD,
 				`{"type":"error","testID":1,"error":"late load error"}`} {
@@ -193,7 +193,7 @@ func TestLiveExpandedOutputDoesNotUseGitHubGroups(t *testing.T) {
 	for _, reporter := range []string{"", "expanded"} {
 		t.Run(reporter, func(t *testing.T) {
 			var out strings.Builder
-			l := newLiveReporter(&out, reporter, false, "")
+			l := newLiveReporter(&out, reporter, false, "", nil)
 			st := NewShardState()
 			for _, line := range []string{liveSuite, liveLoad, liveLoadD,
 				liveTestStart(3, "prints"),
@@ -208,5 +208,24 @@ func TestLiveExpandedOutputDoesNotUseGitHubGroups(t *testing.T) {
 				t.Fatalf("got %q want %q", got, want)
 			}
 		})
+	}
+}
+
+func TestLiveReporterExplicitColorOption(t *testing.T) {
+	t.Setenv("NO_COLOR", "1")
+	yes, no := true, false
+
+	var forcedOn strings.Builder
+	lOn := newLiveReporter(&forcedOn, "expanded", false, "", &yes)
+	lOn.Finish(&Report{Results: []TestResult{{Result: "success"}}})
+	if !strings.Contains(forcedOn.String(), "\x1b[32m+1\x1b[0m") {
+		t.Fatalf("explicit Color=true did not emit ANSI colors: %q", forcedOn.String())
+	}
+
+	var forcedOff strings.Builder
+	lOff := newLiveReporter(&forcedOff, "expanded", false, "", &no)
+	lOff.Finish(&Report{Results: []TestResult{{Result: "success"}}})
+	if strings.Contains(forcedOff.String(), "\x1b[") {
+		t.Fatalf("explicit Color=false emitted ANSI colors: %q", forcedOff.String())
 	}
 }

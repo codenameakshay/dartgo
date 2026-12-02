@@ -3,6 +3,7 @@ package testcli
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"io"
@@ -14,6 +15,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -23,96 +25,275 @@ const (
 	assetsManifest = "AssetManifest.bin"
 )
 
-var (
-	yamlKeyRE   = regexp.MustCompile(`^(\s*)([A-Za-z_][\w-]*)\s*:\s*(.*)$`)
-	yamlItemRE  = regexp.MustCompile(`^\s*-\s+(.*)$`)
-	yamlAssetRE = regexp.MustCompile(`^\s*(?:-\s+)?asset\s*:\s*(.+)$`)
-	variantRE   = regexp.MustCompile(`^\d+(\.\d+)?x$`)
-)
+var variantRE = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) // asset.dart _assetVariantDirectoryRegExp (unanchored)
 
-func yamlScalar(s string) string {
-	s = strings.TrimSpace(s)
-	if len(s) > 0 && (s[0] == '"' || s[0] == '\'') {
-		if end := strings.IndexByte(s[1:], s[0]); end >= 0 {
-			return s[1 : 1+end]
-		}
+// assetsBuilderVersion is bumped when the native builder's output changes, so
+// bundles written by an older builder are rebuilt.
+const assetsBuilderVersion = "2"
+
+// assetsStampValue is what the stamp file holds: the SDK key, the builder
+// version and AssetManifest.bin's size and mtime. A stock `flutter test` from
+// another SDK that rewrites the bundle changes the last part.
+func assetsStampValue(root, versionKey string) string {
+	st, err := os.Stat(filepath.Join(root, "build", assetsDirName, assetsManifest))
+	if err != nil {
+		return ""
 	}
-	if i := strings.Index(s, " #"); i >= 0 {
-		s = s[:i]
+	return fmt.Sprintf("%s\nbuilder=%s manifest=%d:%d", versionKey, assetsBuilderVersion, st.Size(), st.ModTime().UnixNano())
+}
+
+func writeAssetsStamp(root, versionKey string) error {
+	v := assetsStampValue(root, versionKey)
+	if v == "" {
+		return fmt.Errorf("no %s to stamp", assetsManifest)
 	}
-	return strings.TrimSpace(s)
+	return os.WriteFile(filepath.Join(root, "build", assetsStamp), []byte(v), 0o644)
 }
 
 // pubspecAssetPaths lists the files and directories a pubspec names under
-// flutter: assets, fonts and shaders, relative to the package.
+// flutter: assets, fonts, shaders, deferred-components, and licenses, relative
+// to the package.
 func pubspecAssetPaths(pubspec string) []string {
-	var out []string
-	inFlutter := false
-	curKey := ""
-	childIndent, itemIndent := -1, -1
-	for _, line := range strings.Split(pubspec, "\n") {
-		line = strings.TrimRight(line, "\r")
-		trimmed := strings.TrimSpace(line)
-		if trimmed == "" || strings.HasPrefix(trimmed, "#") {
-			continue
+	paths, _ := parsePubspecAssetPaths(pubspec)
+	return paths
+}
+
+// parsePubspecAssetPaths returns declared asset paths and reports whether the
+// pubspec was valid and free of asset transformers.
+func parsePubspecAssetPaths(pubspec string) ([]string, bool) {
+	assets, shaders, ok := parsePubspecAssetSpecs(pubspec)
+	if !ok {
+		return nil, false
+	}
+	// Preserve original order: assets, fonts, shaders, deferred, licenses
+	// (parsePubspecAssetSpecs returns all paths in `assets` and shader paths in `shaders`).
+	_ = shaders
+	return assets, true
+}
+
+// parsePubspecAssetSpecs returns all declared asset paths (including shaders)
+// and the subset of shader paths separately so callers can also track
+// `#include`d shader dependencies.
+func parsePubspecAssetSpecs(pubspec string) (allPaths, shaderPaths []string, ok bool) {
+	fm, err := parseFlutterManifest(pubspec)
+	if err != nil {
+		return nil, nil, false
+	}
+	for _, a := range fm.Assets {
+		if a.HasTransformers {
+			return nil, nil, false
 		}
-		if !strings.HasPrefix(line, " ") && !strings.HasPrefix(line, "\t") {
-			inFlutter = strings.HasPrefix(line, "flutter:")
-			curKey, childIndent, itemIndent = "", -1, -1
-			continue
+		allPaths = append(allPaths, a.Path)
+	}
+	for _, f := range fm.Fonts {
+		for _, fa := range f.Fonts {
+			allPaths = append(allPaths, fa.Asset)
 		}
-		if !inFlutter {
-			continue
+	}
+	for _, s := range fm.Shaders {
+		if s.HasTransformers {
+			return nil, nil, false
 		}
-		if m := yamlKeyRE.FindStringSubmatch(line); m != nil && !strings.HasPrefix(trimmed, "-") {
-			indent := len(m[1])
-			if childIndent < 0 {
-				childIndent = indent
+		allPaths = append(allPaths, s.Path)
+		shaderPaths = append(shaderPaths, s.Path)
+	}
+	for _, dc := range fm.DeferredComponents {
+		for _, a := range dc.Assets {
+			if a.HasTransformers {
+				return nil, nil, false
 			}
-			if indent == childIndent {
-				curKey, itemIndent = m[2], -1
-				if rest := yamlScalar(m[3]); strings.HasPrefix(rest, "[") {
-					for _, item := range strings.Split(strings.Trim(rest, "[]"), ",") {
-						if v := yamlScalar(item); v != "" && (curKey == "assets" || curKey == "shaders") {
-							out = append(out, v)
-						}
+			allPaths = append(allPaths, a.Path)
+		}
+	}
+	allPaths = append(allPaths, fm.AdditionalLicenses...)
+	return allPaths, shaderPaths, true
+}
+
+// shaderIncludesChanged walks recursive `#include` directives from srcPath
+// (ignoring `<flutter/...>` engine includes pinned by versionKey) and reports
+// whether any included file is missing or newer than t.
+func shaderIncludesChanged(root, srcPath string, t time.Time) bool {
+	visited := map[string]bool{filepath.Clean(srcPath): true}
+	var walk func(filePath string) bool
+	walk = func(filePath string) bool {
+		b, err := os.ReadFile(filePath)
+		if err != nil {
+			return true
+		}
+		for _, m := range shaderIncludeRE.FindAllSubmatch(b, -1) {
+			delim := string(m[1])
+			inc := string(m[2])
+			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
+				continue
+			}
+			incPath, found := resolveShaderInclude(root, srcPath, filePath, inc)
+			if !found {
+				return true
+			}
+			if visited[incPath] {
+				continue
+			}
+			visited[incPath] = true
+			st, err := os.Stat(incPath)
+			if err != nil || st.IsDir() || st.ModTime().After(t) {
+				return true
+			}
+			if walk(incPath) {
+				return true
+			}
+		}
+		return false
+	}
+	return walk(srcPath)
+}
+
+type packageGraphFile struct {
+	ConfigVersion int `json:"configVersion"`
+	Packages      []struct {
+		Name            string   `json:"name"`
+		Dependencies    []string `json:"dependencies"`
+		DevDependencies []string `json:"devDependencies"`
+	} `json:"packages"`
+}
+
+// transitivePackages computes the transitive dependency closure of the package
+// at root (following root's dependencies + dev_dependencies, and transitive
+// dependencies only), matching flutter_tools' computeTransitiveDependencies.
+// It reads .dart_tool/package_graph.json next to package_config.json when
+// available and falls back to walking pubspec.yaml files.
+func transitivePackages(root, appName, configPath string, allPkgs []packageEntry) ([]packageEntry, bool) {
+	if len(allPkgs) == 0 {
+		return nil, false
+	}
+	byName := make(map[string]packageEntry, len(allPkgs))
+	for _, p := range allPkgs {
+		byName[p.Name] = p
+	}
+	if appName == "" {
+		if b, err := os.ReadFile(filepath.Join(root, "pubspec.yaml")); err == nil {
+			if node, err := project.ParseYAMLNode(string(b)); err == nil {
+				if n := node.ValueAt("name"); n != nil {
+					if s, ok := n.String(); ok {
+						appName = s
 					}
 				}
-				continue
 			}
 		}
-		if m := yamlItemRE.FindStringSubmatch(line); m != nil && curKey != "fonts" {
-			indent := len(line) - len(strings.TrimLeft(line, " \t"))
-			if itemIndent < 0 {
-				itemIndent = indent
-			}
-			if indent != itemIndent {
-				continue
+	}
+	if appName == "" {
+		return allPkgs, false
+	}
+
+	// Fast path: read .dart_tool/package_graph.json next to package_config.json.
+	if configPath != "" {
+		graphPath := filepath.Join(filepath.Dir(configPath), "package_graph.json")
+		if b, err := os.ReadFile(graphPath); err == nil {
+			var g packageGraphFile
+			if json.Unmarshal(b, &g) == nil && g.ConfigVersion == 1 {
+				deps := make(map[string][]string, len(g.Packages))
+				devDeps := make(map[string][]string, len(g.Packages))
+				for _, p := range g.Packages {
+					deps[p.Name] = p.Dependencies
+					devDeps[p.Name] = p.DevDependencies
+				}
+				if rootDeps, ok := deps[appName]; ok {
+					return walkDepClosure(appName, rootDeps, devDeps[appName], deps, byName), true
+				}
 			}
 		}
-		switch curKey {
-		case "assets":
-			if m := yamlItemRE.FindStringSubmatch(line); m != nil {
-				item := m[1]
-				if v, ok := strings.CutPrefix(item, "path:"); ok {
-					item = v
-				}
-				if v := yamlScalar(item); v != "" {
-					out = append(out, v)
-				}
-			} else if v, ok := strings.CutPrefix(trimmed, "path:"); ok {
-				out = append(out, yamlScalar(v))
-			}
-		case "shaders":
-			if m := yamlItemRE.FindStringSubmatch(line); m != nil {
-				if v := yamlScalar(m[1]); v != "" {
-					out = append(out, v)
-				}
-			}
-		case "fonts":
-			if m := yamlAssetRE.FindStringSubmatch(line); m != nil {
-				out = append(out, yamlScalar(m[1]))
-			}
+	}
+
+	// Fallback: walk pubspec.yaml dependencies + dev_dependencies.
+	rootPubspec, err := os.ReadFile(filepath.Join(root, "pubspec.yaml"))
+	if err != nil {
+		return allPkgs, false
+	}
+	rootNode, err := project.ParseYAMLNode(string(rootPubspec))
+	if err != nil || rootNode == nil || rootNode.Kind != project.MapNode {
+		return allPkgs, false
+	}
+	rootDeps := mapKeys(rootNode.ValueAt("dependencies"))
+	rootDevDeps := mapKeys(rootNode.ValueAt("dev_dependencies"))
+	depsCache := map[string][]string{}
+	getDeps := func(name string) []string {
+		if d, ok := depsCache[name]; ok {
+			return d
+		}
+		p, ok := byName[name]
+		if !ok || p.RootURI == "" {
+			depsCache[name] = nil
+			return nil
+		}
+		b, err := os.ReadFile(filepath.Join(p.RootURI, "pubspec.yaml"))
+		if err != nil {
+			depsCache[name] = nil
+			return nil
+		}
+		n, err := project.ParseYAMLNode(string(b))
+		if err != nil || n == nil || n.Kind != project.MapNode {
+			depsCache[name] = nil
+			return nil
+		}
+		d := mapKeys(n.ValueAt("dependencies"))
+		depsCache[name] = d
+		return d
+	}
+
+	seen := map[string]bool{appName: true}
+	var out []packageEntry
+	if p, ok := byName[appName]; ok {
+		out = append(out, p)
+	}
+	stack := make([]string, 0, len(rootDeps)+len(rootDevDeps))
+	stack = append(stack, rootDeps...)
+	stack = append(stack, rootDevDeps...)
+	for len(stack) > 0 {
+		cur := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[cur] {
+			continue
+		}
+		seen[cur] = true
+		if p, ok := byName[cur]; ok {
+			out = append(out, p)
+			stack = append(stack, getDeps(cur)...)
+		}
+	}
+	return out, true
+}
+
+func walkDepClosure(rootName string, rootDeps, rootDevDeps []string, deps map[string][]string, byName map[string]packageEntry) []packageEntry {
+	seen := map[string]bool{rootName: true}
+	var out []packageEntry
+	if p, ok := byName[rootName]; ok {
+		out = append(out, p)
+	}
+	stack := make([]string, 0, len(rootDeps)+len(rootDevDeps))
+	stack = append(stack, rootDeps...)
+	stack = append(stack, rootDevDeps...)
+	for len(stack) > 0 {
+		cur := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		if seen[cur] {
+			continue
+		}
+		seen[cur] = true
+		if p, ok := byName[cur]; ok {
+			out = append(out, p)
+		}
+		stack = append(stack, deps[cur]...)
+	}
+	return out
+}
+
+func mapKeys(n *project.Node) []string {
+	if n == nil || n.Kind != project.MapNode {
+		return nil
+	}
+	out := make([]string, 0, len(n.Keys))
+	for _, k := range n.Keys {
+		if s, ok := k.String(); ok {
+			out = append(out, s)
 		}
 	}
 	return out
@@ -168,8 +349,8 @@ func assetChanged(path string, t time.Time) bool {
 
 // assetsFresh reports whether build/unit_test_assets can be reused as is. It
 // is stricter than flutter's own check: a changed pubspec, lockfile, package
-// config, asset, font or shader of the package or of any local package it
-// uses, or a different Flutter build, forces a rebuild.
+// config, asset, font or shader of the package or of any local transitive
+// dependency it uses, or a different Flutter build, forces a rebuild.
 func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 	assets := filepath.Join(root, "build", assetsDirName)
 	manifest, err := os.Stat(filepath.Join(assets, assetsManifest))
@@ -177,7 +358,7 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		return false
 	}
 	stamp, err := os.ReadFile(filepath.Join(root, "build", assetsStamp))
-	if err != nil || string(stamp) != versionKey {
+	if err != nil || string(stamp) != assetsStampValue(root, versionKey) {
 		return false
 	}
 	if _, err := os.Stat(filepath.Join(root, "build", "test_cache", "flavor.txt")); !errors.Is(err, os.ErrNotExist) {
@@ -188,22 +369,39 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 	if err != nil || config == "" {
 		return false
 	}
-	var pkgs []packageEntry
-	pkgs = append(pkgs, packageEntry{Name: "", RootURI: root})
 	packages := packageRoots(config)
-	if nativeAssetHook(packages) != "" {
+	closure, _ := transitivePackages(root, "", config, packages)
+	if nativeAssetHook(closure) != "" {
 		// Flutter's hook runner checks its own inputs and outputs. Do not
 		// second-guess its cache, which also covers files outside the project.
 		return false
 	}
-	for _, p := range packages {
+	if newerThan(config, t) ||
+		newerThan(filepath.Join(filepath.Dir(config), "package_graph.json"), t) ||
+		newerThan(filepath.Join(filepath.Dir(filepath.Dir(config)), "pubspec.lock"), t) {
+		return false
+	}
+
+	seenDirs := map[string]bool{}
+	var pkgs []packageEntry
+	addPkg := func(p packageEntry) {
+		clean := filepath.Clean(p.RootURI)
+		if clean == "" || seenDirs[clean] {
+			return
+		}
+		seenDirs[clean] = true
+		pkgs = append(pkgs, p)
+	}
+	addPkg(packageEntry{Name: "", RootURI: root})
+	for _, p := range closure {
 		if isUnder(pubCache, p.RootURI) || isUnder(flutterRoot, p.RootURI) {
 			continue
 		}
-		pkgs = append(pkgs, p)
+		addPkg(p)
 	}
-	if newerThan(config, t) || newerThan(filepath.Join(filepath.Dir(filepath.Dir(config)), "pubspec.lock"), t) {
-		return false
+	pl := make(pkgLookup, len(packages))
+	for _, p := range packages {
+		pl[p.Name] = p
 	}
 	for _, p := range pkgs {
 		pubspec := filepath.Join(p.RootURI, "pubspec.yaml")
@@ -214,11 +412,35 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		if err != nil {
 			continue
 		}
-		if complexFlutterAssets(string(b)) {
+		rels, shaders, ok := parsePubspecAssetSpecs(string(b))
+		if !ok {
 			return false
 		}
-		for _, rel := range pubspecAssetPaths(string(b)) {
-			if assetChanged(filepath.Join(p.RootURI, filepath.FromSlash(rel)), t) {
+		shaderSet := make(map[string]bool, len(shaders))
+		for _, s := range shaders {
+			shaderSet[s] = true
+		}
+		for _, rel := range rels {
+			target := filepath.Join(p.RootURI, filepath.FromSlash(rel))
+			if _, statErr := os.Stat(target); errors.Is(statErr, os.ErrNotExist) {
+				if rest, isPkg := strings.CutPrefix(rel, "packages/"); isPkg {
+					depName, subPath, hasSub := strings.Cut(rest, "/")
+					if hasSub && depName != "" {
+						libDir, found := pl.libDir(depName)
+						if !found {
+							return false
+						}
+						if isUnder(pubCache, libDir) || isUnder(flutterRoot, libDir) {
+							continue
+						}
+						target = filepath.Join(libDir, filepath.FromSlash(subPath))
+					}
+				}
+			}
+			if assetChanged(target, t) {
+				return false
+			}
+			if shaderSet[rel] && shaderIncludesChanged(root, target, t) {
 				return false
 			}
 		}
@@ -226,37 +448,40 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 	return true
 }
 
-// A few declarations need a full YAML parser. Let Flutter read them every
-// time instead of stamping an asset bundle whose inputs we cannot enumerate.
-func complexFlutterAssets(pubspec string) bool {
-	inFlutter := false
-	for _, line := range strings.Split(pubspec, "\n") {
-		s := strings.TrimSpace(line)
-		if s == "" || strings.HasPrefix(s, "#") {
-			continue
+// buildAssets builds build/unit_test_assets natively in Go when possible,
+// falling back automatically to buildAssetsProbe when native asset hooks,
+// asset transformers, or unsupported manifest constructs are present.
+func buildAssets(
+	ctx context.Context,
+	env testrunner.Env,
+	flutter, root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+	verbose bool,
+	stderr io.Writer,
+) error {
+	if nativeAssetHook(closure) == "" {
+		err := buildAssetsNative(ctx, env, root, appName, allPkgs, closure, versionKey)
+		if err == nil {
+			return nil
 		}
-		key, value, _ := strings.Cut(s, ":")
-		if line == strings.TrimLeft(line, " \t") {
-			inFlutter = yamlScalar(key) == "flutter"
-			if inFlutter && (key != "flutter" || strings.TrimSpace(strings.SplitN(value, "#", 2)[0]) != "") {
-				return true
-			}
-		} else if inFlutter {
-			if strings.ContainsAny(s, "{}&*\\") || key != yamlScalar(key) && (strings.HasPrefix(key, "'") || strings.HasPrefix(key, `"`)) {
-				return true
-			}
-			if seq := yamlScalar(value); strings.HasPrefix(seq, "[") && !strings.HasSuffix(seq, "]") {
-				return true
-			}
+		if ctx.Err() != nil {
+			return err
+		}
+		if !errors.Is(err, errFallbackToProbe) {
+			return err
+		}
+		if verbose {
+			fmt.Fprintf(stderr, "dartgo test: falling back to flutter asset probe (%v)\n", err)
 		}
 	}
-	return false
+	return buildAssetsProbe(ctx, flutter, root, versionKey, stderr)
 }
 
-// buildAssets lets flutter test build build/unit_test_assets and the native
+// buildAssetsProbe lets flutter test build build/unit_test_assets and the native
 // assets, by running it on an empty test file: the tool's own code makes the
 // bundle, so it is the same directory a stock run produces.
-func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr io.Writer) error {
+func buildAssetsProbe(ctx context.Context, flutter, root, versionKey string, stderr io.Writer) error {
 	buildDir := filepath.Join(root, "build")
 	if err := os.MkdirAll(buildDir, 0o755); err != nil {
 		return err
@@ -302,5 +527,5 @@ func buildAssets(ctx context.Context, flutter, root, versionKey string, stderr i
 		_, _ = stderr.Write(out.Bytes())
 		return fmt.Errorf("flutter test did not build %s (%v)", filepath.Dir(manifest), runErr)
 	}
-	return os.WriteFile(stamp, []byte(versionKey), 0o644)
+	return writeAssetsStamp(root, versionKey)
 }

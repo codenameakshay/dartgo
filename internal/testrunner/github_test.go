@@ -8,7 +8,7 @@ import (
 
 func TestGitHubReporterMatchesPackageTest(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", true, "")
+	l := newLiveReporter(&out, "github", true, "", nil)
 	for _, e := range []string{
 		`{"type":"suite","suite":{"id":0,"path":"test/a_test.dart"}}`,
 		`{"type":"testStart","test":{"id":1,"name":"loading test/a_test.dart","suiteID":0,"groupIDs":[]}}`,
@@ -66,7 +66,7 @@ func TestGitHubLateErrorsAreNotRepeatedAtFinish(t *testing.T) {
 	for _, hidden := range []bool{false, true} {
 		t.Run(fmt.Sprint(hidden), func(t *testing.T) {
 			var out strings.Builder
-			l := newLiveReporter(&out, "github", false, "")
+			l := newLiveReporter(&out, "github", false, "", nil)
 			st := NewShardState()
 			for _, line := range []string{
 				liveSuite, liveTestStart(3, "late"),
@@ -93,7 +93,7 @@ func TestGitHubLateErrorsAreNotRepeatedAtFinish(t *testing.T) {
 
 func TestGitHubStackTrimRight(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", false, "")
+	l := newLiveReporter(&out, "github", false, "", nil)
 	for _, line := range []string{
 		liveSuite, liveTestStart(3, "bad"),
 		`{"type":"error","testID":3,"error":"boom","stackTrace":"  trace\u00a0\ufeff\n"}`,
@@ -108,7 +108,7 @@ func TestGitHubStackTrimRight(t *testing.T) {
 
 func TestGitHubFinishKeepsCrashedTestMessages(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", true, "")
+	l := newLiveReporter(&out, "github", true, "", nil)
 	for _, line := range []string{liveSuite, liveTestStart(3, "crashes"),
 		`{"type":"print","testID":3,"message":"before crash"}`} {
 		l.Feed(0, []byte(line))
@@ -125,7 +125,7 @@ func TestGitHubFinishKeepsCrashedTestMessages(t *testing.T) {
 
 func TestGitHubUserTestWithCallbackSuffixIsNotSynthetic(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", false, "")
+	l := newLiveReporter(&out, "github", false, "", nil)
 	for _, line := range []string{
 		liveSuite,
 		`{"type":"group","group":{"id":2,"suiteID":0,"name":"group","parentID":null}}`,
@@ -141,7 +141,7 @@ func TestGitHubUserTestWithCallbackSuffixIsNotSynthetic(t *testing.T) {
 
 func TestGitHubFailureWithoutErrorStillCountsAsFailed(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", false, "")
+	l := newLiveReporter(&out, "github", false, "", nil)
 	for _, line := range []string{liveSuite, liveTestStart(3, "cancelled"), liveTestDone(3, "error", false)} {
 		l.Feed(0, []byte(line))
 	}
@@ -155,7 +155,7 @@ func TestGitHubSkippedErrorsUseEngineCounts(t *testing.T) {
 	for _, late := range []bool{false, true} {
 		t.Run(fmt.Sprint(late), func(t *testing.T) {
 			var out strings.Builder
-			l := newLiveReporter(&out, "github", false, "")
+			l := newLiveReporter(&out, "github", false, "", nil)
 			st := NewShardState()
 			lines := []string{liveSuite, liveTestStart(3, "skip")}
 			errLine := `{"type":"error","testID":3,"error":"boom","stackTrace":""}`
@@ -188,7 +188,7 @@ func TestGitHubSyntheticTestsAndPaths(t *testing.T) {
 			for _, info := range []string{"", "message", "error"} {
 				t.Run(fmt.Sprintf("%t/%s/%s", printPath, name, info), func(t *testing.T) {
 					var out strings.Builder
-					l := newLiveReporter(&out, "github", printPath, "")
+					l := newLiveReporter(&out, "github", printPath, "", nil)
 					start := liveTestStart(3, name)
 					if strings.HasPrefix(name, "loading ") {
 						start = strings.Replace(start, "[2]", "[]", 1)
@@ -237,7 +237,7 @@ func TestGitHubSyntheticTestsAndPaths(t *testing.T) {
 
 func TestGitHubTransitionsAndLateMessage(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", false, "")
+	l := newLiveReporter(&out, "github", false, "", nil)
 	for _, line := range []string{liveSuite,
 		liveTestStart(3, "skips"), liveTestDone(3, "success", true),
 		liveTestStart(4, "passes"), liveTestDone(4, "success", false),
@@ -259,7 +259,7 @@ func TestGitHubTransitionsAndLateMessage(t *testing.T) {
 
 func TestGitHubEmptyRun(t *testing.T) {
 	var out strings.Builder
-	l := newLiveReporter(&out, "github", false, "")
+	l := newLiveReporter(&out, "github", false, "", nil)
 	l.Finish(&Report{})
 	if out.String() != "\n\n🎉 0 tests passed.\n" {
 		t.Fatalf("empty run: %q", out.String())

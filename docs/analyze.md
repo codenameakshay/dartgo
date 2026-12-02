@@ -20,10 +20,12 @@ dartgo analyze lib/src              # one file or directory in the package
 
 | Option | Notes |
 | --- | --- |
-| `--pub`, `--no-pub` | Pub is on by default. `flutter pub get` runs when the package configuration is missing or older than the pubspec or lockfile, as in `flutter analyze`. |
+| `--pub`, `--no-pub` | Pub is on by default. When needed, dartgo runs `flutter pub get` inline before native analysis, matching `flutter analyze` (including pub workspaces and workspace globs). |
 | `--fatal-infos`, `--fatal-warnings` (and `--no-` forms) | Same defaults as `flutter analyze`: both on. |
 | `--congratulate`, `--preamble`, `--current-package` (and `--no-` forms) | |
-| `[path]` | One file or directory. |
+| `--plugins`, `--no-plugins` | `--no-plugins` skips new-style analyzer plugins natively. |
+| `--write <file>` | Writes diagnostics to `<file>` in addition to stdout/stderr. |
+| `[paths...]` | One or more files or directories. |
 
 Output on a terminal uses the same spinner, colors and line wrapping as `flutter analyze`.
 Redirected output is byte for byte the same apart from the time in the last line.
@@ -37,7 +39,8 @@ Redirected output is byte for byte the same apart from the time in the last line
   own packages use (`analyzer_element_model_tracking`, `analyzer_public_api`,
   `erase_dart_type_extension_types`). Removed rules get the analyzer's `removed_lint`
   warning.
-- `pubspec.yaml` and `analysis_options.yaml` diagnostics, and Flutter's manifest checks.
+- `pubspec.yaml`, `analysis_options.yaml`, and data-driven fix (`lib/fix_data.yaml` and
+  `lib/fix_data/*.yaml`) diagnostics, as well as Flutter's manifest checks.
 
 Each part is compared with the SDK's own analyzer on the analyzer's and linter's test
 suites: about 9,000 diagnostic fixtures, the resolution and element fixtures, and every
@@ -49,20 +52,20 @@ When dartgo cannot promise the same result, it runs the real `flutter analyze` w
 original arguments, prints one line on stderr, and exits with Flutter's exit code:
 
 ```
-dartgo analyze: handing off to flutter analyze: fix_data YAML is not ported yet
+dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is not ported
 ```
 
 It hands off when:
 
 - the Dart SDK is not 3.14.0;
-- `analysis_options.yaml` enables one of the four unported lint rules (the line names it),
-  new-style analyzer `plugins:`, language experiments, or Chrome OS manifest checks;
-- the package has data-driven fixes (`lib/fix_data.yaml` or `lib/fix_data/`), which
-  libraries such as go_router ship and apps rarely do;
-- an option other than the ones above is used (`--watch`, `--write`, `--machine`, `-v`,
-  `--suggestions` and others), or more than one path is given;
-- Flutter would run `pub get` and `--pub` is on, or the manifest needs a check Flutter
-  makes that is not ported;
+- `analysis_options.yaml` enables one of the three unported lint rules (the line names it),
+  new-style analyzer `plugins:` (unless `--no-plugins` is passed), language experiments,
+  or Chrome OS manifest checks;
+- an option other than the ones above is used (`--watch`, `--machine`, `-v`,
+  `--suggestions` and others);
+- the manifest is unreadable or needs a check Flutter makes that is not ported;
+- an explicit file target falls outside the native analysis scope (for example, excluded by
+  `analysis_options.yaml`);
 - an internal error stops the analysis.
 
 Legacy analyzer plugins such as `custom_lint` do not cause a hand-off: `flutter analyze`

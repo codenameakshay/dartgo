@@ -247,7 +247,7 @@ t encoding_latin1 base_enc 'fmt latin1.dart' stack
 t encoding_latin1_none base_enc 'fmt -o none latin1.dart ok.dart' stack
 t width_comment_and_off base_width_comment 'fmt w.dart off.dart'
 t short_style_files base_width_comment 'fmt short.dart short_old.dart' handoff
-t short_style_dir base_shortdir 'fmt .' handoff
+t short_style_dir base_shortdir 'fmt .'
 t experiments_unknown base_exp 'fmt --enable-experiment=nonexistent-feature r.dart'
 t experiments_list base_exp 'fmt --enable-experiment=records,patterns r.dart'
 t experiments_repeat base_exp 'fmt --enable-experiment=records --enable-experiment=patterns -o show r.dart'

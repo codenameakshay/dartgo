@@ -4,8 +4,8 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"io/fs"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"slices"
 	"strconv"
@@ -14,6 +14,7 @@ import (
 	"time"
 	"unicode/utf16"
 
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -44,27 +45,65 @@ func analyzeHandOff(args []string, reason string, stderr io.Writer) int {
 	return execFlutter(bin, append([]string{bin, "analyze"}, args...))
 }
 
+// runAnalyzePubGet runs `flutter pub get` inline before native analysis. Tests replace it.
+var runAnalyzePubGet = func(flutter, dir string, suppressAnalytics bool, stdout, stderr io.Writer) error {
+	pubArgs := []string{"pub", "get"}
+	if suppressAnalytics {
+		pubArgs = []string{"--suppress-analytics", "pub", "get"}
+	}
+	cmd := exec.Command(flutter, pubArgs...)
+	cmd.Dir = dir
+	cmd.Stdout, cmd.Stderr = stdout, stderr
+	return cmd.Run()
+}
+
 type analyzeConfig struct {
 	pub, currentPackage, congratulate, preamble, fatalInfos, fatalWarnings bool
+	plugins, suppressAnalytics                                             bool
+	hasWrite                                                               bool
+	writePath                                                              string
 	paths                                                                  []string
 }
 
 // parseAnalyze reads the flags of `flutter analyze` that dartgo reproduces. Any other
 // option gives a hand-off reason.
 func parseAnalyze(args []string) (analyzeConfig, string) {
-	c := analyzeConfig{pub: true, currentPackage: true, congratulate: true, preamble: true, fatalInfos: true, fatalWarnings: true}
+	c := analyzeConfig{
+		pub: true, currentPackage: true, congratulate: true,
+		preamble: true, fatalInfos: true, fatalWarnings: true, plugins: true,
+	}
 	flags := map[string]*bool{
 		"pub": &c.pub, "current-package": &c.currentPackage, "congratulate": &c.congratulate,
 		"preamble": &c.preamble, "fatal-infos": &c.fatalInfos, "fatal-warnings": &c.fatalWarnings,
+		"plugins": &c.plugins,
 	}
 	rest := false
-	for _, a := range args {
+	for i := 0; i < len(args); i++ {
+		a := args[i]
 		if rest || a == "-" || !strings.HasPrefix(a, "-") {
 			c.paths = append(c.paths, a)
 			continue
 		}
 		if a == "--" {
 			rest = true
+			continue
+		}
+		if a == "--suppress-analytics" {
+			c.suppressAnalytics = true
+			continue
+		}
+		if a == "--write" {
+			if i+1 >= len(args) {
+				return c, "option --write requires a value"
+			}
+			i++
+			c.hasWrite = true
+			c.writePath = args[i]
+			continue
+		}
+		if val, ok := strings.CutPrefix(a, "--write="); ok {
+			c.hasWrite = true
+			c.writePath = val
 			continue
 		}
 		name, long := strings.CutPrefix(a, "--")
@@ -78,17 +117,15 @@ func parseAnalyze(args []string) (analyzeConfig, string) {
 		}
 		return c, "option " + a + " is not reproduced"
 	}
-	switch {
-	case len(c.paths) > 1:
-		return c, "more than one path"
-	case len(c.paths) == 0 && !c.currentPackage:
-		return c, "nothing to analyze"
-	}
 	return c, ""
 }
 
 // unsupportedOptions says why the analysis options o need the real analyzer.
 func unsupportedOptions(o *project.Options) string {
+	return unsupportedOptionsWithPlugins(o, true)
+}
+
+func unsupportedOptionsWithPlugins(o *project.Options, usePlugins bool) string {
 	switch {
 	case o == nil:
 		return ""
@@ -101,7 +138,7 @@ func unsupportedOptions(o *project.Options) string {
 		}
 	}
 	switch {
-	case len(o.Plugins) > 0:
+	case usePlugins && len(o.Plugins) > 0:
 		return "analyzer plugins are configured"
 	case len(o.ExperimentFlags) > 0:
 		return "language experiments are enabled"
@@ -124,12 +161,21 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
-	item := cwd
-	if len(cfg.paths) == 1 {
-		item = project.JoinPath(cwd, cfg.paths[0])
+	var targetItems []string
+	seenTarget := map[string]bool{}
+	for _, p := range cfg.paths {
+		item := project.JoinPath(cwd, p)
+		if seenTarget[item] {
+			continue
+		}
+		seenTarget[item] = true
 		if _, err := os.Stat(item); err != nil {
 			return analyzeHandOff(args, "path does not exist", stderr)
 		}
+		targetItems = append(targetItems, item)
+	}
+	if len(targetItems) == 0 && cfg.currentPackage {
+		targetItems = []string{cwd}
 	}
 	env, err := testrunner.FindEnv()
 	if err != nil {
@@ -142,22 +188,36 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if path := unsupportedFlutterManifest(cwd); path != "" {
 		return analyzeHandOff(args, "Flutter manifest checks are needed for "+path, stderr)
 	}
+	if len(targetItems) == 0 {
+		io.WriteString(stderr, term.errorLine("Nothing to analyze."))
+		return 0
+	}
 	if cfg.pub && cfg.currentPackage && project.IsFile(filepath.Join(cwd, "pubspec.yaml")) {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if testcli.PubGetNeeded(cwd, version) {
-			return analyzeHandOff(args, "Flutter needs to run pub get", stderr)
+			flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, stdout, stderr); err != nil {
+				var failure *exec.ExitError
+				if errors.As(err, &failure) && failure.ExitCode() > 0 {
+					return failure.ExitCode()
+				}
+				return analyzeHandOff(args, "flutter pub get failed", stderr)
+			}
 		}
 		// Flutter also regenerates platform plugin files here. That never changes
 		// what analyze prints, so dartgo leaves it to the next flutter build or pub get.
 	}
 	start := time.Now()
-	message := "Analyzing " + filepath.Base(item) + "..."
+	message := "Analyzing " + filepath.Base(targetItems[0]) + "..."
+	if len(targetItems) > 1 {
+		message = fmt.Sprintf("Analyzing %d items...", len(targetItems))
+	}
 	cancelProgress := func() {}
 	if term != nil && cfg.preamble {
 		// A hand-off after this leaves a stray progress line, which is fine on a terminal.
 		cancelProgress = term.startProgress(stdout, message)
 	}
-	items, err := collectAnalyze(item, sdk)
+	items, err := collectAnalyze(targetItems, sdk, cfg.plugins)
 	cancelProgress()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -171,6 +231,11 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	seconds := strconv.FormatFloat(time.Since(start).Seconds(), 'f', 1, 64)
 	sortFinal(items)
+	if cfg.hasWrite {
+		if err := writeAnalyzeFile(cfg.writePath, items); err != nil {
+			io.WriteString(stderr, term.errorLine(fmt.Sprintf("Failed to save output to %q: %v", cfg.writePath, err)))
+		}
+	}
 	if len(items) > 0 && cfg.preamble {
 		fmt.Fprintln(stdout)
 	}
@@ -200,6 +265,23 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	return 0
 }
 
+// writeAnalyzeFile mirrors AnalyzeBase.dumpErrors + WrittenError.toString.
+func writeAnalyzeFile(path string, items []finalItem) error {
+	lines := make([]string, len(items))
+	for i, e := range items {
+		sev := "info"
+		switch e.severity {
+		case diagnostic.SeverityError:
+			sev = "error"
+		case diagnostic.SeverityWarning:
+			sev = "warning"
+		}
+		fragment := strings.TrimSuffix(strings.ReplaceAll(e.message, "\n", " "), ".")
+		lines[i] = fmt.Sprintf("[%s] %s (%s:%d:%d)", sev, fragment, e.file, e.line, e.column)
+	}
+	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0666)
+}
+
 // Flutter reads the nearest pubspec for feature flags, and the current and
 // example pubspecs when it creates FlutterProject, even with --no-pub.
 func unsupportedFlutterManifest(cwd string) string {
@@ -222,42 +304,46 @@ func unsupportedFlutterManifest(cwd string) string {
 	return ""
 }
 
-func collectAnalyze(item, sdk string) (items []finalItem, err error) {
+func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
 	// Discovery can also reject an unsupported workspace by panicking.
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("dartgo failed: %v", r)
 		}
 	}()
-	root, isFile, err := elementsRoot(item)
-	if err != nil {
-		return nil, err
-	}
-	onlyPath := ""
-	optionsFile := isFile && filepath.Base(item) == "analysis_options.yaml"
-	if isFile {
-		onlyPath = item
-		if optionsFile {
-			// For an explicit options file its own folder is the nearest
-			// context root. It can differ from the enclosing package.
-			root = filepath.Dir(item)
+	var allRoots []diagsRoot
+	for _, item := range targetItems {
+		root, isFile, err := elementsRoot(item)
+		if err != nil {
+			return nil, err
 		}
-	}
-	roots := locateDiags(root, onlyPath, sdk, nil, true)
-	if isFile && (filepath.Ext(item) == ".dart" || filepath.Base(item) == "pubspec.yaml" || optionsFile) {
-		// The server analyzes explicit files even when their containing
-		// folder would exclude them. The directory walk cannot do that.
-		if !slices.ContainsFunc(roots, func(dr diagsRoot) bool {
-			return (!optionsFile || dr.cr.Root == root) &&
-				(slices.Contains(dr.analyzed, item) || slices.Contains(dr.yaml, item))
-		}) {
-			return nil, errors.New("explicit file is outside the native analysis scope")
+		onlyPath := ""
+		optionsFile := isFile && filepath.Base(item) == "analysis_options.yaml"
+		if isFile {
+			onlyPath = item
+			if optionsFile {
+				// For an explicit options file its own folder is the nearest
+				// context root. It can differ from the enclosing package.
+				root = filepath.Dir(item)
+			}
 		}
+		roots := locateDiags(root, onlyPath, sdk, nil, true)
+		if isFile && (filepath.Ext(item) == ".dart" || filepath.Base(item) == "pubspec.yaml" || optionsFile) {
+			// The server analyzes explicit files even when their containing
+			// folder would exclude them. The directory walk cannot do that.
+			if !slices.ContainsFunc(roots, func(dr diagsRoot) bool {
+				return (!optionsFile || dr.cr.Root == root) &&
+					(slices.Contains(dr.analyzed, item) || slices.Contains(dr.yaml, item))
+			}) {
+				return nil, errors.New("explicit file is outside the native analysis scope")
+			}
+		}
+		allRoots = append(allRoots, roots...)
 	}
-	if reason := analyzeSupport(roots); reason != "" {
+	if reason := analyzeSupportWithPlugins(allRoots, usePlugins); reason != "" {
 		return nil, errors.New(reason)
 	}
-	items, err = analyzeRoots(roots)
+	items, err = analyzeRoots(allRoots)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
 	}
@@ -265,14 +351,15 @@ func collectAnalyze(item, sdk string) (items []finalItem, err error) {
 }
 
 func analyzeSupport(roots []diagsRoot) string {
+	return analyzeSupportWithPlugins(roots, true)
+}
+
+func analyzeSupportWithPlugins(roots []diagsRoot, usePlugins bool) string {
 	for _, dr := range roots {
-		if hasFixData(dr.cr.Root) {
-			return "fix_data YAML is not ported yet"
-		}
 		// Plugins can start even without Dart files, and an analyzed part
 		// can use the options of its library rather than its own options.
 		for _, file := range dr.cr.OptionsOrder {
-			if reason := unsupportedOptions(dr.ctx.OptionsByFile[file]); reason != "" {
+			if reason := unsupportedOptionsWithPlugins(dr.ctx.OptionsByFile[file], usePlugins); reason != "" {
 				return reason
 			}
 		}
@@ -280,50 +367,73 @@ func analyzeSupport(roots []diagsRoot) string {
 	return ""
 }
 
-func hasFixData(root string) bool {
-	lib := filepath.Join(root, "lib")
-	if project.IsFile(filepath.Join(lib, "fix_data.yaml")) {
-		return true
-	}
-	// Follow directory links like the analysis server, without revisiting cycles.
-	seen := map[string]bool{}
-	var containsYAML func(string) bool
-	containsYAML = func(dir string) bool {
-		canonical, err := filepath.EvalSymlinks(dir)
-		if err != nil || seen[canonical] {
-			return false
-		}
-		seen[canonical] = true
-		folders, files, err := project.Children(dir)
-		if err != nil {
-			return !errors.Is(err, fs.ErrNotExist)
-		}
-		for _, file := range files {
-			if strings.HasSuffix(file, ".yaml") {
-				return true
-			}
-		}
-		for _, folder := range folders {
-			if containsYAML(folder) {
-				return true
-			}
-		}
-		return false
-	}
-	return containsYAML(filepath.Join(lib, "fix_data"))
-}
-
 // analyzeContext analyzes one context root. Tests replace it to simulate failures.
 var analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
 	return s.analyze(dr, os.Stderr)
 }
 
+// mergeDiagsRoots merges overlapping diagsRoots that share the same context
+// root so each context builds its libgraph once with the union of analyzed
+// files (preserving cross-directory `part of <name>;` discovery).
+func mergeDiagsRoots(roots []diagsRoot) []diagsRoot {
+	byRoot := make(map[string]int, len(roots))
+	var merged []diagsRoot
+	for _, dr := range roots {
+		if idx, ok := byRoot[dr.cr.Root]; ok {
+			m := &merged[idx]
+			m.analyzed = appendUniqueStrings(m.analyzed, dr.analyzed)
+			m.yaml = appendUniqueStrings(m.yaml, dr.yaml)
+			m.fixData = appendUniqueStrings(m.fixData, dr.fixData)
+		} else {
+			byRoot[dr.cr.Root] = len(merged)
+			merged = append(merged, diagsRoot{
+				cr:       dr.cr,
+				ctx:      dr.ctx,
+				analyzed: slices.Clone(dr.analyzed),
+				yaml:     slices.Clone(dr.yaml),
+				fixData:  slices.Clone(dr.fixData),
+			})
+		}
+	}
+	for i := range merged {
+		slices.SortFunc(merged[i].analyzed, project.CompareDartStrings)
+	}
+	return merged
+}
+
+func appendUniqueStrings(dst, src []string) []string {
+	if len(src) == 0 {
+		return dst
+	}
+	seen := make(map[string]bool, len(dst)+len(src))
+	for _, s := range dst {
+		seen[s] = true
+	}
+	for _, s := range src {
+		if !seen[s] {
+			seen[s] = true
+			dst = append(dst, s)
+		}
+	}
+	return dst
+}
+
 // analyzeRoots keeps absolute paths so callers can sort before relativizing.
+// Overlapping roots (e.g. `dartgo analyze lib/foo.dart .`) are merged by
+// context root before analysis so `part of <name>;` discovery stays intact, and
+// emitted diagnostics are deduplicated per file.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
+	merged := mergeDiagsRoots(roots)
 	var items []finalItem
 	session := newDiagsSession()
-	for _, dr := range roots {
-		items = append(items, yamlFinalItems(dr, func(path string) string { return path })...)
+	seenYAML := map[string]bool{}
+	seenFixData := map[string]bool{}
+	seenDart := map[string]bool{}
+	for _, dr := range merged {
+		yamlDR := dr
+		yamlDR.yaml = filterUnseen(dr.yaml, seenYAML)
+		yamlDR.fixData = filterUnseen(dr.fixData, seenFixData)
+		items = append(items, yamlFinalItems(yamlDR, func(path string) string { return path })...)
 		if len(dr.analyzed) == 0 {
 			continue
 		}
@@ -332,6 +442,10 @@ func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}
 		for _, path := range dr.analyzed {
+			if seenDart[path] {
+				continue
+			}
+			seenDart[path] = true
 			r := results[path]
 			if r == nil {
 				return nil, fmt.Errorf("no analysis result for %s", path)
@@ -340,4 +454,18 @@ func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 		}
 	}
 	return items, nil
+}
+
+func filterUnseen(paths []string, seen map[string]bool) []string {
+	if len(paths) == 0 {
+		return nil
+	}
+	var out []string
+	for _, p := range paths {
+		if !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	return out
 }

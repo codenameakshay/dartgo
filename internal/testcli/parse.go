@@ -7,14 +7,19 @@ import (
 	"bytes"
 	"encoding/json"
 	"fmt"
+	"math"
 	"math/rand/v2"
+	"net/url"
 	"os"
 	"path/filepath"
 	"regexp"
+	"slices"
 	"strconv"
 	"strings"
 	"time"
 	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Config is a parsed `dartgo test` command line.
@@ -29,6 +34,7 @@ type Config struct {
 	FailFast       bool
 	RunSkipped     bool
 	Timeout        string
+	ConfigTimeout  bool // a loaded dart_test.yaml sets timeout
 	IgnoreTimeouts bool
 	Seed           string
 	Reporter       string
@@ -46,6 +52,11 @@ type Config struct {
 	ChunkSize      int
 	CompileOnly    bool
 	BatchSet       bool
+
+	// ParseErr is non-empty when a dartgo-specific flag was malformed or
+	// unparsable. Run prints it and exits 2 rather than stripping it and
+	// handing off silently to flutter test.
+	ParseErr string
 
 	// Flutter holds the original arguments without dartgo's own flags, for a hand-off.
 	Flutter []string
@@ -84,6 +95,14 @@ var options = []option{
 	{"run-skipped", 0, negatableOpt},
 	{"test-assets", 0, negatableOpt},
 	{"pub", 0, negatableOpt},
+	{"suppress-analytics", 0, flagOpt},
+	{"machine", 0, flagOpt},
+	{"platform", 0, valueOpt},
+	{"track-widget-creation", 0, negatableOpt},
+	{"dds", 0, negatableOpt},
+	{"color", 0, negatableOpt},
+	{"total-shards", 0, valueOpt},
+	{"shard-index", 0, valueOpt},
 	{"dartgo-verbose", 0, flagOpt},
 	{"dartgo-results", 0, valueOpt},
 	{"dartgo-idle-timeout", 0, valueOpt},
@@ -111,8 +130,18 @@ func lookupAbbr(c byte) (option, bool) {
 	return option{}, false
 }
 
-var reporters = map[string]bool{"compact": true, "expanded": true, "failures-only": true, "github": true, "json": true, "silent": true}
-var lineTarget = regexp.MustCompile(`:\d+(?::\d+)?$`)
+var (
+	reporters  = map[string]bool{"compact": true, "expanded": true, "failures-only": true, "github": true, "json": true, "silent": true}
+	lineTarget = regexp.MustCompile(`:\d+(?::\d+)?$`)
+
+	// DotEnvRegex mirrors flutter_tools/lib/src/runner/flutter_command.dart.
+	dotEnvMultiLineRE = regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*"""\s*(.*)$`)
+	dotEnvKeyValueRE  = regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*(.*)$`)
+	dotEnvDoubleQRE   = regexp.MustCompile(`^"(.*)"\s*(#\s*.*)?$`)
+	dotEnvSingleQRE   = regexp.MustCompile(`^'(.*)'\s*(#\s*.*)?$`)
+	dotEnvBackQRE     = regexp.MustCompile("^`(.*)`\\s*(#\\s*.*)?$")
+	dotEnvUnquotedRE  = regexp.MustCompile(`^([^#\n\s]*)\s*(?:\s*#\s*(.*))?$`)
+)
 
 // Parse reads args the way flutter test's argument parser does. A non-empty
 // handoff is the reason the whole run must go to the real flutter test.
@@ -121,9 +150,10 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	values := map[string][]string{}
 	flags := map[string]bool{}
 	bad := func(format string, a ...any) { handoff = fmt.Sprintf(format, a...) }
+	badDartgo := func(format string, a ...any) { cfg.ParseErr = fmt.Sprintf(format, a...) }
 	set := func(o option, v string) { values[o.name] = append(values[o.name], v) }
 	positional := false
-	for i := 0; i < len(args) && handoff == ""; i++ {
+	for i := 0; i < len(args) && handoff == "" && cfg.ParseErr == ""; i++ {
 		a := args[i]
 		switch {
 		case positional || a == "-" || !strings.HasPrefix(a, "-"):
@@ -134,10 +164,6 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			bad("%s prints flutter's help", a)
 		case strings.HasPrefix(a, "--"):
 			name, value, hasValue := strings.Cut(a[2:], "=")
-			if strings.ContainsAny(value, "\r\n") {
-				bad("unsupported option %s", name)
-				break
-			}
 			negated := false
 			o, ok := lookup(name)
 			if !ok {
@@ -147,6 +173,15 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 					ok = negated
 				}
 			}
+			isDartgo := ok && strings.HasPrefix(o.name, "dartgo-")
+			if strings.ContainsAny(value, "\r\n") {
+				if isDartgo {
+					badDartgo("unsupported option %s", name)
+				} else {
+					bad("unsupported option %s", name)
+				}
+				break
+			}
 			if !ok {
 				bad("unsupported option %s", a)
 				break
@@ -154,14 +189,22 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			switch o.kind {
 			case flagOpt, negatableOpt:
 				if hasValue && !negated {
-					bad("option %s takes no value", a)
+					if isDartgo {
+						badDartgo("option %s takes no value", a)
+					} else {
+						bad("option %s takes no value", a)
+					}
 					break
 				}
 				flags[o.name] = !negated
 			default:
 				if !hasValue {
 					if i+1 >= len(args) {
-						bad("option %s needs a value", a)
+						if isDartgo {
+							badDartgo("option %s needs a value", a)
+						} else {
+							bad("option %s needs a value", a)
+						}
 						break
 					}
 					i++
@@ -198,6 +241,9 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			set(o, rest)
 		}
 	}
+	if cfg.ParseErr != "" {
+		return cfg, ""
+	}
 	if handoff != "" {
 		return cfg, handoff
 	}
@@ -208,6 +254,44 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		}
 		return v[len(v)-1], true
 	}
+	// Validate dartgo-specific options first so invalid --dartgo-* flags always
+	// fail fast with exit 2 instead of being stripped on a hand-off.
+	if v, ok := last("dartgo-results"); ok {
+		cfg.Results = v
+	}
+	if v, ok := last("dartgo-idle-timeout"); ok {
+		d, err := time.ParseDuration(v)
+		if err != nil {
+			cfg.ParseErr = "unparsable --dartgo-idle-timeout"
+			return cfg, ""
+		}
+		cfg.IdleTimeout, cfg.IdleTimeoutSet = d, true
+	}
+	if v, ok := last("dartgo-tester-concurrency"); ok {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			cfg.ParseErr = "unparsable --dartgo-tester-concurrency"
+			return cfg, ""
+		}
+		cfg.TesterThreads = n
+	}
+	if v, ok := last("dartgo-batch"); ok {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			cfg.ParseErr = "unparsable --dartgo-batch"
+			return cfg, ""
+		}
+		cfg.Batch, cfg.BatchSet = n, true
+	}
+	if v, ok := last("dartgo-chunk"); ok {
+		n, err := strconv.Atoi(v)
+		if err != nil || n < 0 {
+			cfg.ParseErr = "unparsable --dartgo-chunk"
+			return cfg, ""
+		}
+		cfg.ChunkSize = n
+	}
+
 	cfg.Names = values["name"]
 	cfg.PlainNames = values["plain-name"]
 	cfg.UpdateGoldens = flags["update-goldens"]
@@ -226,10 +310,23 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	if v, ok := flags["pub"]; ok {
 		cfg.Pub = v
 	}
-	for _, name := range []string{"tags", "exclude-tags", "timeout", "reporter", "file-reporter", "test-randomize-ordering-seed", "concurrency"} {
+	// --color/--no-color are accepted but ignored: flutter only passes --no-color
+	// to package:test when the terminal lacks color support (test/runner.dart).
+	if v, ok := flags["track-widget-creation"]; ok && !v {
+		return cfg, "--no-track-widget-creation is not reproduced"
+	}
+	for _, name := range []string{"tags", "exclude-tags", "timeout", "reporter", "file-reporter", "test-randomize-ordering-seed", "concurrency", "platform", "total-shards", "shard-index"} {
 		if v, ok := last(name); ok && v == "" {
 			return cfg, fmt.Sprintf("empty --%s", name)
 		}
+	}
+	for _, v := range values["platform"] {
+		if v != "tester" {
+			return cfg, "unsupported --platform " + v
+		}
+	}
+	if why := validateShards(values["total-shards"], values["shard-index"]); why != "" {
+		return cfg, why
 	}
 	cfg.Tags = values["tags"]
 	cfg.ExcludeTags = values["exclude-tags"]
@@ -245,6 +342,10 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		if !reporters[v] {
 			return cfg, "unknown reporter " + v
 		}
+	}
+	if flags["machine"] {
+		// flutter's --machine also installs an EventPrinter on stdout (commands/test.dart).
+		return cfg, "--machine is not reproduced"
 	}
 	if v, ok := last("reporter"); ok {
 		switch {
@@ -269,41 +370,8 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 			cfg.Seed = strconv.FormatUint(n, 10)
 		}
 	}
-	if v, ok := last("dartgo-results"); ok {
-		cfg.Results = v
-	}
-	if v, ok := last("dartgo-idle-timeout"); ok {
-		d, err := time.ParseDuration(v)
-		if err != nil {
-			return cfg, "unparsable --dartgo-idle-timeout"
-		}
-		cfg.IdleTimeout, cfg.IdleTimeoutSet = d, true
-	}
-	if v, ok := last("dartgo-tester-concurrency"); ok {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return cfg, "unparsable --dartgo-tester-concurrency"
-		}
-		cfg.TesterThreads = n
-	}
-	if v, ok := last("dartgo-batch"); ok {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return cfg, "unparsable --dartgo-batch"
-		}
-		cfg.Batch, cfg.BatchSet = n, true
-	}
-	if v, ok := last("dartgo-chunk"); ok {
-		n, err := strconv.Atoi(v)
-		if err != nil || n < 0 {
-			return cfg, "unparsable --dartgo-chunk"
-		}
-		cfg.ChunkSize = n
-	}
-	for _, p := range cfg.Paths {
-		if strings.ContainsAny(p, "?*[") || lineTarget.MatchString(p) {
-			return cfg, "test path with a query, glob or line selector"
-		}
+	if why := applyPathQueries(&cfg); why != "" {
+		return cfg, why
 	}
 	defines, why := resolveDefines(values["dart-define-from-file"], values["dart-define"], cwd)
 	if why != "" {
@@ -311,6 +379,110 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	}
 	cfg.Defines = defines
 	return cfg, ""
+}
+
+func validateShards(totalVals, indexVals []string) string {
+	if len(totalVals) == 0 && len(indexVals) == 0 {
+		return ""
+	}
+	if len(totalVals) == 0 || len(indexVals) == 0 {
+		return "--total-shards and --shard-index must both be set"
+	}
+	total, err := strconv.Atoi(totalVals[len(totalVals)-1])
+	if err != nil || total <= 0 {
+		return "unparsable --total-shards"
+	}
+	idx, err := strconv.Atoi(indexVals[len(indexVals)-1])
+	if err != nil || idx < 0 {
+		return "unparsable --shard-index"
+	}
+	if idx >= total {
+		return "--shard-index out of range"
+	}
+	if total == 1 && idx == 0 {
+		return ""
+	}
+	// package:test shards tests inside each suite (suite.group.testCount / totalShards),
+	// not by partitioning files, so multi-shard runs need package:test sharding.
+	return "sharded runs (--total-shards > 1) are not reproduced"
+}
+
+// applyPathQueries translates ?name= and ?full-name= selectors
+// on .dart test paths into cfg.Names / cfg.PlainNames when all paths share the
+// same selector (including the common single-file IDE invocation).
+func applyPathQueries(cfg *Config) string {
+	var (
+		hasAnyQuery bool
+		commonQuery url.Values
+		stripped    []string
+	)
+	for i, p := range cfg.Paths {
+		if strings.ContainsAny(p, "*[") {
+			return "test path with a query, glob or line selector"
+		}
+		filePart, queryPart, hasQuery := strings.Cut(p, "?")
+		if lineTarget.MatchString(filePart) {
+			return "test path with a query, glob or line selector"
+		}
+		if !hasQuery {
+			if hasAnyQuery {
+				return "test path with a query, glob or line selector"
+			}
+			continue
+		}
+		if !strings.HasSuffix(filePart, ".dart") || queryPart == "" {
+			return "test path with a query, glob or line selector"
+		}
+		vals, err := url.ParseQuery(queryPart)
+		if err != nil || len(vals) == 0 {
+			return "test path with a query, glob or line selector"
+		}
+		if len(vals["name"]) > 0 && len(vals["full-name"]) > 0 {
+			return "test path with a query, glob or line selector"
+		}
+		for k, vs := range vals {
+			switch k {
+			case "name", "full-name":
+				if len(vs) == 0 || (k == "full-name" && len(vs) > 1) {
+					return "test path with a query, glob or line selector"
+				}
+			default:
+				return "test path with a query, glob or line selector"
+			}
+		}
+		if !hasAnyQuery {
+			if i > 0 {
+				return "test path with a query, glob or line selector"
+			}
+			hasAnyQuery = true
+			commonQuery = vals
+			stripped = make([]string, len(cfg.Paths))
+		} else if !sameURLValues(commonQuery, vals) {
+			return "test path with a query, glob or line selector"
+		}
+		stripped[i] = filePart
+	}
+	if !hasAnyQuery {
+		return ""
+	}
+	cfg.Paths = stripped
+	cfg.Names = append(cfg.Names, commonQuery["name"]...)
+	for _, fn := range commonQuery["full-name"] {
+		cfg.Names = append(cfg.Names, "^"+regexp.QuoteMeta(fn)+"$")
+	}
+	return ""
+}
+
+func sameURLValues(a, b url.Values) bool {
+	if len(a) != len(b) {
+		return false
+	}
+	for k, va := range a {
+		if !slices.Equal(va, b[k]) {
+			return false
+		}
+	}
+	return true
 }
 
 // flutterArgs drops dartgo's own flags from args.
@@ -368,6 +540,14 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 	type entry struct{ key, value string }
 	var fromFiles []entry
 	index := map[string]int{}
+	put := func(k, v string) {
+		if at, ok := index[k]; ok {
+			fromFiles[at].value = v
+		} else {
+			index[k] = len(fromFiles)
+			fromFiles = append(fromFiles, entry{k, v})
+		}
+	}
 	for _, f := range files {
 		path := f
 		if !filepath.IsAbs(path) {
@@ -377,10 +557,22 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 		if err != nil {
 			return nil, "unreadable --dart-define-from-file"
 		}
-		if !strings.HasPrefix(strings.TrimSpace(string(b)), "{") {
-			return nil, "--dart-define-from-file with an env file"
+		if !utf8.Valid(b) {
+			return nil, "unparsable --dart-define-from-file"
 		}
-		if !utf8.Valid(b) || !json.Valid(b) {
+		// Strip UTF-8 BOM if present.
+		b = bytes.TrimPrefix(b, []byte{0xEF, 0xBB, 0xBF})
+		if !strings.HasPrefix(strings.TrimSpace(string(b)), "{") {
+			kvs, err := parseEnvDefineFile(string(b))
+			if err != nil {
+				return nil, err.Error()
+			}
+			for _, kv := range kvs {
+				put(kv[0], kv[1])
+			}
+			continue
+		}
+		if !json.Valid(b) {
 			return nil, "unparsable --dart-define-from-file"
 		}
 		dec := json.NewDecoder(bytes.NewReader(b))
@@ -401,20 +593,24 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 			case bool:
 				text = strconv.FormatBool(v)
 			case json.Number:
-				n, err := v.Int64()
-				if err != nil {
-					return nil, "--dart-define-from-file with a fractional number"
+				raw := string(v)
+				if strings.ContainsAny(raw, ".eE") {
+					fv, err := v.Float64()
+					if err != nil || math.IsInf(fv, 0) || math.IsNaN(fv) {
+						return nil, "unparsable --dart-define-from-file"
+					}
+					text = (&project.Node{Kind: project.ScalarNode, Value: fv}).DartString()
+				} else {
+					n, err := v.Int64()
+					if err != nil {
+						return nil, "unparsable --dart-define-from-file"
+					}
+					text = strconv.FormatInt(n, 10)
 				}
-				text = strconv.FormatInt(n, 10)
 			default:
 				return nil, "--dart-define-from-file with a non-scalar value"
 			}
-			if at, ok := index[k]; ok {
-				fromFiles[at].value = text
-			} else {
-				index[k] = len(fromFiles)
-				fromFiles = append(fromFiles, entry{k, text})
-			}
+			put(k, text)
 		}
 	}
 	var out []string
@@ -427,6 +623,37 @@ func resolveDefines(files, defines []string, cwd string) ([]string, string) {
 		}
 	}
 	return out, ""
+}
+
+// parseEnvDefineFile mirrors flutter_tools' convertEnvFileToJsonRaw + _parseProperty.
+func parseEnvDefineFile(src string) ([][2]string, error) {
+	var out [][2]string
+	for _, rawLine := range strings.Split(src, "\n") {
+		line := strings.TrimSpace(rawLine)
+		if line == "" || strings.HasPrefix(line, "#") {
+			continue
+		}
+		if dotEnvMultiLineRE.MatchString(line) {
+			return nil, fmt.Errorf("unparsable --dart-define-from-file")
+		}
+		m := dotEnvKeyValueRE.FindStringSubmatch(line)
+		if m == nil {
+			return nil, fmt.Errorf("unparsable --dart-define-from-file")
+		}
+		key, val := m[1], m[2]
+		switch {
+		case dotEnvDoubleQRE.MatchString(val):
+			val = dotEnvDoubleQRE.FindStringSubmatch(val)[1]
+		case dotEnvSingleQRE.MatchString(val):
+			val = dotEnvSingleQRE.FindStringSubmatch(val)[1]
+		case dotEnvBackQRE.MatchString(val):
+			val = dotEnvBackQRE.FindStringSubmatch(val)[1]
+		case dotEnvUnquotedRE.MatchString(val):
+			val = dotEnvUnquotedRE.FindStringSubmatch(val)[1]
+		}
+		out = append(out, [2]string{key, val})
+	}
+	return out, nil
 }
 
 // objectKeys lists the top-level keys of a JSON object in file order.

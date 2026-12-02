@@ -15,8 +15,10 @@ type Item struct {
 
 // Job is one tester process: the files it runs, all from one compiled chunk.
 type Job struct {
-	Files []string
-	Chunk int
+	Files  []string
+	Chunk  int
+	Weight float64
+	Solo   bool
 }
 
 // Weights costs each file by its previous duration when known, else by size
@@ -63,65 +65,86 @@ func SplitChunks(items []Item, size int) [][]Item {
 	return chunks
 }
 
-// PlanJobs turns chunks into the queue testers pull from, in chunk order. Each
-// chunk's ordinary files are balanced over k jobs (more when a job would hold
-// over batch files), the longest first. A solo item gets its own job after
-// them. A fresh tester per job bounds what a long-lived one accumulates.
-func PlanJobs(chunks [][]Item, k, batch int) []Job {
+// PlanChunkJobs plans the normal and solo jobs for a single chunk, sorted by
+// descending weight so heavy solo or normal jobs start first.
+func PlanChunkJobs(chunkIdx int, items []Item, k, batch int) []Job {
 	if k < 1 {
 		k = 1
 	}
-	var jobs []Job
-	for c, items := range chunks {
-		var normal, solo []Item
-		for _, it := range items {
-			if it.Solo {
-				solo = append(solo, it)
-			} else {
-				normal = append(normal, it)
-			}
-		}
-		byWeight := func(s []Item) {
-			sort.SliceStable(s, func(i, j int) bool {
-				if s[i].Weight != s[j].Weight {
-					return s[i].Weight > s[j].Weight
-				}
-				return s[i].Path < s[j].Path
-			})
-		}
-		byWeight(normal)
-		byWeight(solo)
-		bins := min(len(normal), k)
-		if batch > 0 && len(normal) > 0 {
-			bins = max(bins, 1+(len(normal)-1)/batch)
-		}
-		load := make([]float64, bins)
-		files := make([][]string, bins)
-		for _, it := range normal {
-			best := -1
-			for i := range load {
-				if batch > 0 && len(files[i]) >= batch {
-					continue
-				}
-				if best < 0 || load[i] < load[best] || (load[i] == load[best] && len(files[i]) < len(files[best])) {
-					best = i
-				}
-			}
-			load[best] += it.Weight
-			files[best] = append(files[best], it.Path)
-		}
-		order := make([]int, bins)
-		for i := range order {
-			order[i] = i
-		}
-		sort.SliceStable(order, func(a, b int) bool { return load[order[a]] > load[order[b]] })
-		for _, i := range order {
-			jobs = append(jobs, Job{Files: files[i], Chunk: c})
-		}
-		for _, it := range solo {
-			jobs = append(jobs, Job{Files: []string{it.Path}, Chunk: c})
+	var normal, solo []Item
+	for _, it := range items {
+		if it.Solo {
+			solo = append(solo, it)
+		} else {
+			normal = append(normal, it)
 		}
 	}
+	byWeight := func(s []Item) {
+		sort.SliceStable(s, func(i, j int) bool {
+			if s[i].Weight != s[j].Weight {
+				return s[i].Weight > s[j].Weight
+			}
+			return s[i].Path < s[j].Path
+		})
+	}
+	byWeight(normal)
+	byWeight(solo)
+	bins := min(len(normal), k)
+	if batch > 0 && len(normal) > 0 {
+		bins = max(bins, 1+(len(normal)-1)/batch)
+	}
+	load := make([]float64, bins)
+	files := make([][]string, bins)
+	for _, it := range normal {
+		best := -1
+		for i := range load {
+			if batch > 0 && len(files[i]) >= batch {
+				continue
+			}
+			if best < 0 || load[i] < load[best] || (load[i] == load[best] && len(files[i]) < len(files[best])) {
+				best = i
+			}
+		}
+		load[best] += it.Weight
+		files[best] = append(files[best], it.Path)
+	}
+	jobs := make([]Job, 0, bins+len(solo))
+	for i := range bins {
+		jobs = append(jobs, Job{Files: files[i], Chunk: chunkIdx, Weight: load[i]})
+	}
+	for _, it := range solo {
+		jobs = append(jobs, Job{Files: []string{it.Path}, Chunk: chunkIdx, Weight: it.Weight, Solo: true})
+	}
+	sortJobsByWeight(jobs)
+	return jobs
+}
+
+func sortJobsByWeight(jobs []Job) {
+	sort.SliceStable(jobs, func(i, j int) bool {
+		if jobs[i].Weight != jobs[j].Weight {
+			return jobs[i].Weight > jobs[j].Weight
+		}
+		if jobs[i].Chunk != jobs[j].Chunk {
+			return jobs[i].Chunk < jobs[j].Chunk
+		}
+		if len(jobs[i].Files) > 0 && len(jobs[j].Files) > 0 {
+			return jobs[i].Files[0] < jobs[j].Files[0]
+		}
+		return false
+	})
+}
+
+// PlanJobs turns chunks into the queue testers pull from. Each chunk's
+// ordinary files are balanced over k jobs (more when a job would hold over
+// batch files), and every solo item gets its own job. All jobs are sorted
+// globally by descending weight so the heaviest jobs (normal or solo) start
+// first without stranding solo work at the tail.
+func PlanJobs(chunks [][]Item, k, batch int) []Job {
+	var jobs []Job
+	for c, items := range chunks {
+		jobs = append(jobs, PlanChunkJobs(c, items, k, batch)...)
+	}
+	sortJobsByWeight(jobs)
 	return jobs
 }
 

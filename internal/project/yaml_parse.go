@@ -3,6 +3,7 @@ package project
 import (
 	"errors"
 	"fmt"
+	"strings"
 	"unicode/utf8"
 )
 
@@ -439,18 +440,36 @@ type yloader struct {
 	p          *yparser
 	aliases    map[string]*Node
 	active     map[string]bool
+	plain      map[*Node]bool
 	aliasNodes int
 	docStart   yposition
 	docEnd     int
 }
 
+// ParseYAMLNodeWithPlain parses YAML like ParseYAMLNode and also returns the
+// set of scalar nodes whose YAML style is plain (ScalarStyle.PLAIN).
+func ParseYAMLNodeWithPlain(src string) (*Node, map[*Node]bool, error) {
+	if !utf8.ValidString(src) {
+		return nil, nil, fmt.Errorf("invalid UTF-8 in YAML")
+	}
+	scanner := newYScanner(strings.TrimPrefix(src, "\ufeff"))
+	plain := map[*Node]bool{}
+	node, err := loadYAMLWithPlain(scanner, plain)
+	return node, plain, err
+}
+
 // loadYAML loads the stream's only document like package:yaml's loadYamlNode.
 // It returns nil for a stream with no document.
-func loadYAML(s *yscanner) (n *Node, err error) {
+func loadYAML(s *yscanner) (*Node, error) {
+	return loadYAMLWithPlain(s, nil)
+}
+
+func loadYAMLWithPlain(s *yscanner, plain map[*Node]bool) (n *Node, err error) {
 	l := &yloader{
 		p:       &yparser{s: s, tagDirectives: map[string]string{}},
 		aliases: map[string]*Node{},
 		active:  map[string]bool{},
+		plain:   plain,
 	}
 	defer func() {
 		if r := recover(); r != nil {
@@ -532,6 +551,9 @@ func (l *yloader) loadNode(ev yevent) *Node {
 		}
 		n.start = ev.start
 		n.end = ev.end
+		if l.plain != nil && ev.style == stylePlain {
+			l.plain[n] = true
+		}
 		l.register(ev.anchor, n)
 		return n
 	case eSeqStart:

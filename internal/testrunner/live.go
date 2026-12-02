@@ -70,14 +70,18 @@ type liveReporter struct {
 	shown                   map[failKey]bool
 }
 
-func newLiveReporter(w io.Writer, reporter string, printPath bool, dart string) *liveReporter {
+func newLiveReporter(w io.Writer, reporter string, printPath bool, dart string, color *bool) *liveReporter {
 	l := &liveReporter{
 		w: w, newline: true, compact: reporter == "compact", github: reporter == "github", printPath: printPath, dart: dart,
 		groups: map[liveKey]string{}, suites: map[liveKey]string{}, tests: map[liveKey]*liveTest{}, shown: map[failKey]bool{},
 	}
-	// Flutter disables reporter colors when stdout does not support ANSI.
-	// package:test can still select compact output when FORCE_COLOR is set.
-	l.color = isTTY(w) && useTerminalColors(w)
+	if color != nil {
+		l.color = *color
+	} else {
+		// Flutter disables reporter colors when stdout does not support ANSI.
+		// package:test can still select compact output when FORCE_COLOR is set.
+		l.color = isTTY(w) && useTerminalColors(w)
+	}
 	if l.github {
 		l.color = false
 		// GithubReporter's spacer between pre-test output and the results.

@@ -21,13 +21,17 @@ func dartString(s string) string {
 func GenerateChild(files []TestFile, updateGoldens bool) (string, error) {
 	routes := map[string]string{}
 	var b strings.Builder
-	b.WriteString(generatedLanguageVersion + `import 'dart:ffi';
+	b.WriteString(generatedLanguageVersion + `import 'dart:async';
+import 'dart:convert';
+import 'dart:ffi';
+import 'dart:io' show Platform, WebSocket, exit;
 import 'dart:isolate';
 import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stream_channel/isolate_channel.dart';
+import 'package:stream_channel/stream_channel.dart';
 import 'package:test_api/backend.dart'; // flutter_ignore: test_api_import
 
 `)
@@ -85,6 +89,47 @@ void testMain() {
 	b.WriteString(`  }
 }
 
+void _catchIsolateErrors() {
+  final ReceivePort errorPort = ReceivePort();
+  Isolate.current.setErrorsFatal(false);
+  Isolate.current.addErrorListener(errorPort.sendPort);
+  errorPort.listen((dynamic message) {
+    final IsolateSpawnException error = IsolateSpawnException(message[0] as String);
+    final StackTrace stackTrace = message[1] == null
+        ? StackTrace.empty
+        : StackTrace.fromString(message[1] as String);
+    Zone.current.handleUncaughtError(error, stackTrace);
+  });
+}
+
+void _runSolo(String path, Function testMain, String wsUrl) {
+  final StreamChannel<dynamic> channel = RemoteListener.start(() {
+    _catchIsolateErrors();
+    goldenFileComparator = LocalFileComparator(Uri.file(path));
+`)
+	fmt.Fprintf(&b, "    autoUpdateGoldenFiles = %v;\n", updateGoldens)
+	b.WriteString(`    return testMain;
+  });
+  WebSocket.connect(wsUrl).then((WebSocket socket) {
+    unawaited(socket.map((dynamic message) => json.decode(message as String)).pipe(channel.sink).catchError((Object _) {}));
+    unawaited(socket.addStream(channel.stream.map(json.encode)).catchError((Object _) {}));
+  }).catchError((Object _) {
+    exit(1);
+  });
+}
+
+Function? _lookupSolo(String path) => <String, Function>{
+`)
+	for _, f := range files {
+		r := routes[f.Path]
+		if f.Config != "" {
+			fmt.Fprintf(&b, "  %s: () => %s.testExecutable(%s.main),\n", dartString(f.Path), cfgAlias[f.Config], r)
+		} else {
+			fmt.Fprintf(&b, "  %s: %s.main,\n", dartString(f.Path), r)
+		}
+	}
+	b.WriteString(`}[path];
+
 @pragma('vm:entry-point')
 void main([dynamic sendPort]) {
   if (sendPort is SendPort) {
@@ -98,6 +143,17 @@ void main([dynamic sendPort]) {
       }
     });
     sendPort.send(<Object>[receivePort.sendPort]);
+    return;
+  }
+  final String? wsUrl = Platform.environment['DARTGO_WS_URL'];
+  final String? soloPath = Platform.environment['DARTGO_SOLO_PATH'];
+  if (wsUrl != null && soloPath != null) {
+    final Function? fn = _lookupSolo(soloPath);
+    if (fn != null) {
+      _runSolo(soloPath, fn, wsUrl);
+    } else {
+      exit(2);
+    }
   }
 }
 `)
@@ -118,7 +174,7 @@ func GenerateRoot() string {
 	return generatedLanguageVersion + `import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show File, Platform, exit, exitCode;
+import 'dart:io' show ContentType, File, HttpClient, HttpClientRequest, HttpClientResponse, HttpRequest, HttpServer, HttpStatus, InternetAddress, Platform, WebSocket, WebSocketTransformer, exit, exitCode;
 import 'dart:isolate';
 import 'dart:ui';
 
@@ -143,6 +199,14 @@ Future<void> registerPluginAndRun() {
   return test.main(<String>[...packageTestArgs, '--', ...testPaths.map((String path) => Uri.file(path).toString())]);
 }
 
+Future<void> runSoloHost(String ctrlBase) async {
+  final HttpServer server = await HttpServer.bind(InternetAddress.loopbackIPv4, 0);
+  final SoloWebSocketPlugin platform = SoloWebSocketPlugin(ctrlBase, server);
+  platform.listen();
+  registerPlatformPlugin(<Runtime>[Runtime.vm], () => platform);
+  await test.main(<String>[...packageTestArgs, '--', ...testPaths.map((String path) => Uri.file(path).toString())]);
+}
+
 late final Isolate rootTestIsolate;
 late final SendPort commandPort;
 bool readyToRun = false;
@@ -162,6 +226,11 @@ void main() async {
     final spec = jsonDecode(File(Platform.environment['DARTGO_TEST_SPEC']!).readAsStringSync()) as Map<String, dynamic>;
     packageTestArgs = (spec['args'] as List<dynamic>).cast<String>();
     testPaths = (spec['paths'] as List<dynamic>).cast<String>();
+    final String? soloCtrl = Platform.environment['DARTGO_SOLO_CTRL'];
+    if (soloCtrl != null && soloCtrl.isNotEmpty) {
+      await runSoloHost(soloCtrl);
+      exit(exitCode);
+    }
     final ReceivePort port = ReceivePort();
     port.listen((dynamic message) {
       final [SendPort sendPort] = message as List<dynamic>;
@@ -204,6 +273,212 @@ class SpawnPlugin extends PlatformPlugin {
     final RunnerSuiteController controller =
         deserializeSuite(path, platform, suiteConfig, const PluginEnvironment(), channel, message);
     return controller.suite;
+  }
+}
+
+class SoloWebSocketPlugin extends PlatformPlugin {
+  SoloWebSocketPlugin(this._ctrlBase, this._server);
+
+  final String _ctrlBase;
+  final HttpServer _server;
+  final HttpClient _http = HttpClient();
+  final Map<String, Completer<WebSocket>> _pending = <String, Completer<WebSocket>>{};
+  int _nextToken = 0;
+
+  void listen() {
+    _server.listen((HttpRequest req) async {
+      final String path = req.uri.path;
+      if (path.startsWith('/ws/')) {
+        final String token = path.substring(4);
+        final Completer<WebSocket>? c = _pending.remove(token);
+        if (c != null && !c.isCompleted) {
+          try {
+            final WebSocket ws = await WebSocketTransformer.upgrade(req);
+            c.complete(ws);
+            return;
+          } catch (e, st) {
+            c.completeError(e, st);
+            return;
+          }
+        }
+      }
+      req.response.statusCode = HttpStatus.notFound;
+      await req.response.close();
+    });
+  }
+
+  Future<Map<String, dynamic>> _postJson(String path, Map<String, dynamic> body) async {
+    final HttpClientRequest req = await _http.postUrl(Uri.parse('$_ctrlBase$path'));
+    req.headers.contentType = ContentType.json;
+    req.write(jsonEncode(body));
+    final HttpClientResponse resp = await req.close();
+    final String text = await utf8.decodeStream(resp);
+    if (resp.statusCode != 200) {
+      throw StateError('solo control $path failed (${resp.statusCode}): $text');
+    }
+    return text.isEmpty ? <String, dynamic>{} : jsonDecode(text) as Map<String, dynamic>;
+  }
+
+  Future<Map<String, dynamic>> _getJson(String path) async {
+    final HttpClientRequest req = await _http.getUrl(Uri.parse('$_ctrlBase$path'));
+    final HttpClientResponse resp = await req.close();
+    final String text = await utf8.decodeStream(resp);
+    if (resp.statusCode != 200) {
+      throw StateError('solo control $path failed (${resp.statusCode}): $text');
+    }
+    return text.isEmpty ? <String, dynamic>{} : jsonDecode(text) as Map<String, dynamic>;
+  }
+
+  @override
+  Future<void> close() async {
+    await _server.close(force: true);
+    _http.close(force: true);
+  }
+
+  @override
+  Future<RunnerSuite> load(String path, SuitePlatform platform, SuiteConfiguration suiteConfig, Object message) async {
+    final StreamChannel<dynamic> channel = _loadChannel(path);
+    final RunnerSuiteController controller =
+        deserializeSuite(path, platform, suiteConfig, const PluginEnvironment(), channel, message);
+    return controller.suite;
+  }
+
+  StreamChannel<dynamic> _loadChannel(String path) {
+    final String token = '${++_nextToken}';
+    final StreamChannelController<dynamic> controller = StreamChannelController<dynamic>();
+    final Completer<WebSocket> wsCompleter = Completer<WebSocket>();
+    _pending[token] = wsCompleter;
+    final String wsUrl = 'ws://127.0.0.1:${_server.port}/ws/$token';
+
+    unawaited(Future<void>(() async {
+      WebSocket? ws;
+      bool sinkClosed = false;
+      bool started = false;
+      unawaited(controller.local.sink.done.catchError((Object _) {}).whenComplete(() {
+        sinkClosed = true;
+      }));
+      try {
+        await _postJson('/start', <String, dynamic>{'token': token, 'path': path, 'wsUrl': wsUrl});
+        started = true;
+        final Future<Map<String, dynamic>?> exitFuture = _getJson('/wait?token=$token')
+            .then<Map<String, dynamic>?>((Map<String, dynamic> info) => info)
+            .catchError((Object _) => null);
+
+        bool exitedEarly = false;
+        int earlyCode = -1;
+        await Future.any<void>(<Future<void>>[
+          wsCompleter.future.then((WebSocket s) {
+            ws = s;
+          }),
+          exitFuture.then((Map<String, dynamic>? info) {
+            if (ws == null) {
+              exitedEarly = true;
+              earlyCode = (info?['exitCode'] as int?) ?? -1;
+            }
+          }),
+        ]);
+        if (exitedEarly || ws == null) {
+          _pending.remove(token);
+          if (!sinkClosed) {
+            controller.local.sink.addError('Shell subprocess exited with exit code $earlyCode before connecting.');
+            await controller.local.sink.close();
+          }
+          return;
+        }
+        final WebSocket socket = ws!;
+        final Completer<void> done = Completer<void>();
+        void finish() {
+          if (!done.isCompleted) {
+            done.complete();
+          }
+        }
+        bool harnessDone = false;
+        bool unexpectedExit = false;
+        int unexpectedCode = -1;
+
+        final StreamSubscription<dynamic> wsSub = socket.listen(
+          (dynamic data) {
+            if (!sinkClosed) {
+              controller.local.sink.add(jsonDecode(data as String));
+            }
+          },
+          onError: (Object e, StackTrace st) {
+            if (!sinkClosed) {
+              controller.local.sink.addError(e, st);
+            }
+            finish();
+          },
+          onDone: () {
+            if (harnessDone) {
+              finish();
+              return;
+            }
+            unawaited(exitFuture
+                .timeout(const Duration(seconds: 2), onTimeout: () => null)
+                .then((Map<String, dynamic>? info) {
+              if (info != null) {
+                final bool stopped = (info['stopped'] as bool?) ?? false;
+                if (!stopped && !harnessDone) {
+                  unexpectedExit = true;
+                  unexpectedCode = (info['exitCode'] as int?) ?? -1;
+                }
+              }
+              finish();
+            }));
+          },
+        );
+        final StreamSubscription<dynamic> outSub = controller.local.stream.listen(
+          (dynamic msg) {
+            if (socket.readyState == WebSocket.open) {
+              socket.add(jsonEncode(msg));
+            }
+          },
+          onDone: () {
+            harnessDone = true;
+            unawaited(socket.close().catchError((Object _) {}));
+            finish();
+          },
+        );
+        unawaited(exitFuture.then((Map<String, dynamic>? info) {
+          if (info == null) {
+            return;
+          }
+          final bool stopped = (info['stopped'] as bool?) ?? false;
+          if (!stopped && !harnessDone) {
+            unexpectedExit = true;
+            unexpectedCode = (info['exitCode'] as int?) ?? -1;
+            finish();
+          }
+        }));
+        await done.future;
+        await wsSub.cancel();
+        await outSub.cancel();
+        try {
+          await socket.close();
+        } catch (_) {}
+        if (unexpectedExit && !sinkClosed) {
+          controller.local.sink.addError('Shell subprocess exited with exit code $unexpectedCode before completing test.');
+        }
+      } catch (e, st) {
+        if (!sinkClosed) {
+          controller.local.sink.addError(e, st);
+        }
+      } finally {
+        _pending.remove(token);
+        if (started) {
+          try {
+            await _postJson('/stop', <String, dynamic>{'token': token});
+          } catch (_) {}
+        }
+        if (!sinkClosed) {
+          try {
+            await controller.local.sink.close();
+          } catch (_) {}
+        }
+      }
+    }));
+
+    return controller.foreign;
   }
 }
 `
@@ -367,4 +642,41 @@ func mergePackageConfig(projectConfig, toolsConfig, out string, mode mergeMode) 
 		return nil, err
 	}
 	return replaced, os.WriteFile(out, b, 0o644)
+}
+
+// mergeChildPackageConfig writes a package config holding every package of the
+// project untouched (with absolutized rootUris), plus any helper package that
+// child.dart imports (such as package:ffi) if the project does not already
+// depend on it. Because root.dart is compiled separately with flutter_tools'
+// own package_config.json, child.dart never needs test_core or analyzer
+// packages swapped.
+func mergeChildPackageConfig(projectConfig, toolsConfig, out string) error {
+	pkgs, err := readPackages(projectConfig)
+	if err != nil {
+		return err
+	}
+	tools, err := readPackages(toolsConfig)
+	if err != nil {
+		return err
+	}
+	have := make(map[string]bool, len(pkgs))
+	for _, p := range pkgs {
+		have[p["name"].(string)] = true
+	}
+	for _, p := range tools {
+		name := p["name"].(string)
+		if !have[name] {
+			pkgs = append(pkgs, p)
+			have[name] = true
+		}
+	}
+	sort.SliceStable(pkgs, func(i, j int) bool { return pkgs[i]["name"].(string) < pkgs[j]["name"].(string) })
+	b, err := json.MarshalIndent(pkgConfig{ConfigVersion: 2, Packages: pkgs}, "", "  ")
+	if err != nil {
+		return err
+	}
+	if err := os.MkdirAll(filepath.Dir(out), 0o755); err != nil {
+		return err
+	}
+	return os.WriteFile(out, b, 0o644)
 }
