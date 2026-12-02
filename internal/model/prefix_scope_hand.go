@@ -39,10 +39,11 @@ func (this *libraryElementImplObj) exportIndexOf(factory LinkedElementFactory) *
 	return idx
 }
 
-// MarkExportMetadataCached records that the metadata flags of the library's exports
-// are cached, so reading them later gives what reading them now would.
-func MarkExportMetadataCached(library LibraryElementImpl) {
-	library.(*libraryElementImplObj).exportMetadataCached.Store(true)
+// MarkLinked records that the library's cycle has linked: its elements no longer
+// change, and the metadata flags of its exports are cached, so reading them later
+// gives what reading them now would.
+func MarkLinked(library LibraryElementImpl) {
+	library.(*libraryElementImplObj).linked.Store(true)
 }
 
 type prefixScopeLazy struct {
@@ -62,7 +63,7 @@ type prefixLookup struct {
 // so those metadata flags are cached at the same moment as before.
 func (this *prefixScopeObj) forceDeprecatedExportFlags(importedLibrary LibraryElementImpl, combinators []Combinator) {
 	lib := importedLibrary.(*libraryElementImplObj)
-	if lib.exportMetadataCached.Load() {
+	if lib.linked.Load() {
 		return
 	}
 	for _, entry := range lib.f_exportEntries {

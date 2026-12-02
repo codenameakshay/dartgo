@@ -195,7 +195,7 @@ func (this *linkerObj) buildOutlines() {
 				export.Metadata().(MetadataImpl).HasDeprecated()
 			}
 		}
-		MarkExportMetadataCached(element)
+		MarkLinked(element)
 	}
 }
 

@@ -6273,6 +6273,7 @@ type interfaceElementImplObj struct {
 	lzd__allSupertypes       rtLazyDone
 	allSupertypesIface       atomic.Pointer[[]InterfaceType]
 	imCacheF                 atomic.Pointer[imEntry]
+	finalInterfaceF          atomic.Pointer[imEntry]
 	instancesF               [3]atomic.Pointer[typeBox]
 	thisTypeF                atomic.Pointer[typeBox]
 }
@@ -7412,7 +7413,7 @@ type libraryElementImplObj struct {
 	elementImplObj
 	self                             LibraryElementImpl
 	exportIdx                        atomic.Pointer[exportIndex]
-	exportMetadataCached             atomic.Bool
+	linked                           atomic.Bool
 	f__context                       AnalysisContext
 	f_reference                      LibraryReference
 	f__metadata                      MetadataImpl
