@@ -11,6 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/parser/diag"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"strconv"
+	"strings"
 )
 
 type AstBuilder struct {
@@ -25,6 +26,7 @@ type AstBuilder struct {
 	parser                       *parser.Parser
 	classLikeBuilder             classLikeDeclarationBuilder
 	isFullAst                    bool
+	linkDocComments              bool // see ParseDocComment
 	allowNativeClause            bool
 	nativeName                   ast.StringLiteral
 	parseFunctionBodies          bool
@@ -3338,6 +3340,21 @@ func (this *AstBuilder) OptionalOrNull(value string, token *scanner.Token) bool 
 }
 
 func (this *AstBuilder) ParseDocComment(dartdoc *scanner.Token) *ast.Comment {
+	if this.linkDocComments {
+		// Linking reads only a comment's raw text (element documentation) and its
+		// doc imports; references, code blocks and directives are not built.
+		tokens := docTokens(dartdoc)
+		docImport := false
+		for _, t := range tokens {
+			if strings.Contains(t.Lexeme(), "@docImport") {
+				docImport = true
+				break
+			}
+		}
+		if !docImport {
+			return ast.NewComment(nil, nil, nil, false, nil, tokens)
+		}
+	}
 	return NewDocCommentBuilder(this.Parser(), this.DiagnosticReporter().DiagnosticReporter, this.Uri(), this.featureSet, this.languageVersion, this.lineInfo, dartdoc).Build()
 }
 

@@ -485,13 +485,18 @@ type Token struct {
 	EndToken         *Token // BeginToken only
 	Parent           *Token // CommentToken only
 	precedingComment *Token
-	beforeSynthetic  *Token
-	replacedToken    *Token
-	class            tokenClass
-	length           int
+	rare             *tokenRare
 	value            string
-	err              *errorData
-	version          *languageVersion
+	length           int32
+	class            tokenClass
+}
+
+// tokenRare holds the fields few tokens use, which keeps Token at 96 bytes.
+type tokenRare struct {
+	beforeSynthetic *Token           // synthetic tokens
+	replacedToken   *Token           // replacement tokens
+	err             *errorData       // error tokens
+	version         *languageVersion // language version comments
 }
 
 func NewToken(typ *TokenType, offset int, precedingComment *Token) *Token {
@@ -534,7 +539,7 @@ func NewSyntheticStringToken(typ *TokenType, value string, offset int, length in
 	if length < 0 {
 		length = utf16Length(value)
 	}
-	return &Token{Type: typ, Offset: offset, class: classSyntheticString, value: value, length: length}
+	return &Token{Type: typ, Offset: offset, class: classSyntheticString, value: value, length: int32(length)}
 }
 
 func NewSyntheticToken(typ *TokenType, offset int) *Token {
@@ -542,12 +547,17 @@ func NewSyntheticToken(typ *TokenType, offset int) *Token {
 }
 
 func NewReplacementToken(typ *TokenType, replacedToken *Token) *Token {
-	t := &Token{Type: typ, Offset: replacedToken.Offset, class: classReplacement, replacedToken: replacedToken}
+	t := &Token{Type: typ, Offset: replacedToken.Offset, class: classReplacement, rare: &tokenRare{replacedToken: replacedToken}}
 	t.SetPrecedingComments(replacedToken.PrecedingComments())
 	return t
 }
 
-func (t *Token) ReplacedToken() *Token { return t.replacedToken }
+func (t *Token) ReplacedToken() *Token {
+	if t.rare == nil {
+		return nil
+	}
+	return t.rare.replacedToken
+}
 
 // The Is...Token tests are false for nil, like Dart's `is` on null.
 func (t *Token) IsBeginToken() bool {
@@ -587,14 +597,14 @@ func (t *Token) IsSyntheticToken() bool {
 	return false
 }
 
-func (t *Token) Major() int { return t.version.major }
-func (t *Token) Minor() int { return t.version.minor }
+func (t *Token) Major() int { return t.rare.version.major }
+func (t *Token) Minor() int { return t.rare.version.minor }
 
 func (t *Token) TypeIndex() int { return t.Type.Index }
 
 func (t *Token) CharCount() int {
-	if t.class == classError && (t.err.kind == errUnterminatedString || t.err.kind == errUnterminatedToken) {
-		return t.err.endOffset - t.Offset
+	if t.class == classError && (t.rare.err.kind == errUnterminatedString || t.rare.err.kind == errUnterminatedToken) {
+		return t.rare.err.endOffset - t.Offset
 	}
 	return t.Length()
 }
@@ -605,15 +615,18 @@ func (t *Token) CharEnd() int { return t.End() }
 
 // BeforeSynthetic is nil unless the token is a synthetic one.
 func (t *Token) BeforeSynthetic() *Token {
-	if t.IsSyntheticToken() {
-		return t.beforeSynthetic
+	if t.IsSyntheticToken() && t.rare != nil {
+		return t.rare.beforeSynthetic
 	}
 	return nil
 }
 
 func (t *Token) SetBeforeSynthetic(previous *Token) {
 	if t.IsSyntheticToken() {
-		t.beforeSynthetic = previous
+		if t.rare == nil {
+			t.rare = &tokenRare{}
+		}
+		t.rare.beforeSynthetic = previous
 	}
 }
 
@@ -675,11 +688,11 @@ func (t *Token) Kind() int { return t.Type.Kind }
 func (t *Token) Length() int {
 	switch t.class {
 	case classString, classComment, classDartDoc, classLanguageVersion, classSyntheticString:
-		return t.length
+		return int(t.length)
 	case classSyntheticBegin, classSyntheticKeyword, classSynthetic, classReplacement:
 		return 0
 	case classError:
-		return t.err.length(t)
+		return t.rare.err.length(t)
 	}
 	return len(t.Type.Lexeme)
 }
@@ -749,23 +762,23 @@ func LexicallyFirst(tokens ...*Token) *Token {
 // describe themselves.
 func (t *Token) String() string {
 	if t.class == classError {
-		switch t.err.kind {
+		switch t.rare.err.kind {
 		case errEncoding:
 			return "EncodingErrorToken()"
 		case errNonAsciiIdentifier:
-			return "NonAsciiIdentifierToken(" + strconv.Itoa(t.err.character) + ")"
+			return "NonAsciiIdentifierToken(" + strconv.Itoa(t.rare.err.character) + ")"
 		case errNonAsciiWhitespace:
-			return "NonAsciiWhitespaceToken(" + strconv.Itoa(t.err.character) + ")"
+			return "NonAsciiWhitespaceToken(" + strconv.Itoa(t.rare.err.character) + ")"
 		case errAsciiControlCharacter:
-			return "AsciiControlCharacterToken(" + strconv.Itoa(t.err.character) + ")"
+			return "AsciiControlCharacterToken(" + strconv.Itoa(t.rare.err.character) + ")"
 		case errUnsupportedOperator:
-			return "UnsupportedOperator(" + t.err.token.Lexeme() + ")"
+			return "UnsupportedOperator(" + t.rare.err.token.Lexeme() + ")"
 		case errUnterminatedString:
-			return "UnterminatedString(" + t.err.start + ")"
+			return "UnterminatedString(" + t.rare.err.start + ")"
 		case errUnterminatedToken:
-			return "UnterminatedToken(" + t.err.code.Name + ")"
+			return "UnterminatedToken(" + t.rare.err.code.Name + ")"
 		case errUnmatchedToken:
-			return "UnmatchedToken(" + t.err.begin.Lexeme() + ")"
+			return "UnmatchedToken(" + t.rare.err.begin.Lexeme() + ")"
 		}
 	}
 	return t.Lexeme()
