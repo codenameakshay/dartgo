@@ -1,0 +1,601 @@
+package testrunner
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"os"
+	"path/filepath"
+	"regexp"
+	"runtime"
+	"strings"
+	"sync"
+	"time"
+)
+
+type chunkCompileResult struct {
+	chunkIdx   int
+	goodItems  []Item
+	dillPath   string
+	failures   []cachedCompileFailure
+	fatalError error
+}
+
+var diagFilePathRE = regexp.MustCompile(`(?m)^([^\s:]+\.dart):\d+:\d+:\s*Error:`)
+
+// implicatedTestFiles returns the subset of members whose paths appear directly
+// on an "Error:" line in compiler diagnostics.
+func implicatedTestFiles(root string, members []TestFile, diag string) []TestFile {
+	matches := diagFilePathRE.FindAllStringSubmatch(diag, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	errPaths := make(map[string]bool, len(matches))
+	for _, m := range matches {
+		p := m[1]
+		if strings.HasPrefix(p, "file:") {
+			if fp, ok := fileURIToPath(p); ok {
+				errPaths[fp] = true
+			}
+			continue
+		}
+		if !filepath.IsAbs(p) && root != "" {
+			p = filepath.Join(root, p)
+		}
+		errPaths[filepath.Clean(p)] = true
+	}
+	var out []TestFile
+	for _, f := range members {
+		if errPaths[filepath.Clean(f.Path)] {
+			out = append(out, f)
+		}
+	}
+	return out
+}
+
+// extractDiagPaths extracts file paths referenced in compiler error lines that
+// live outside root (e.g. path dependencies or pub cache files) so the error
+// cache invalidates if any of them change.
+func extractDiagPaths(root, diag string) []string {
+	matches := diagFilePathRE.FindAllStringSubmatch(diag, -1)
+	if len(matches) == 0 {
+		return nil
+	}
+	cleanRoot := filepath.Clean(root)
+	seen := map[string]bool{}
+	var out []string
+	for _, m := range matches {
+		p := m[1]
+		if strings.HasPrefix(p, "file:") {
+			if fp, ok := fileURIToPath(p); ok {
+				p = fp
+			} else {
+				continue
+			}
+		} else if !filepath.IsAbs(p) {
+			p = filepath.Join(cleanRoot, p)
+		}
+		p = filepath.Clean(p)
+		if p == cleanRoot || strings.HasPrefix(p, cleanRoot+string(filepath.Separator)) {
+			continue
+		}
+		if !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	return out
+}
+
+func errorCachePath(cacheDir string, chunkIdx int, keyHex string) string {
+	shortKey := keyHex
+	if len(shortKey) > 16 {
+		shortKey = shortKey[:16]
+	}
+	return filepath.Join(cacheDir, fmt.Sprintf("chunk%d-errors-%s.json", chunkIdx, shortKey))
+}
+
+func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, chunkItems []Item, dillPath, goodCachedDill string) (chunkCompileResult, bool) {
+	p := errorCachePath(cacheDir, chunkIdx, keyHex)
+	b, err := os.ReadFile(p)
+	if err != nil {
+		return chunkCompileResult{}, false
+	}
+	var ec errorPartitionCache
+	if json.Unmarshal(b, &ec) != nil {
+		return chunkCompileResult{}, false
+	}
+	if ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
+		return chunkCompileResult{}, false
+	}
+	if packageDartSnapshot(r.opts.Root, ec.ExtraPaths) != ec.PkgSnapshot {
+		return chunkCompileResult{}, false
+	}
+	itemByPath := make(map[string]Item, len(chunkItems))
+	for _, it := range chunkItems {
+		itemByPath[it.Path] = it
+	}
+	goodItems := make([]Item, 0, len(ec.GoodPaths))
+	for _, gp := range ec.GoodPaths {
+		it, ok := itemByPath[gp]
+		if !ok {
+			return chunkCompileResult{}, false
+		}
+		goodItems = append(goodItems, it)
+	}
+	if len(goodItems) > 0 {
+		// Verify the cached good-files dill is also still valid and linked.
+		goodMembers := make([]TestFile, 0, len(goodItems))
+		for _, it := range goodItems {
+			if tf, ok := r.fileByPath[it.Path]; ok {
+				goodMembers = append(goodMembers, tf)
+			}
+		}
+		goodSrc, err := GenerateChild(goodMembers, r.opts.UpdateGoldens)
+		if err != nil {
+			return chunkCompileResult{}, false
+		}
+		goodEntryHash := bytesHashHex([]byte(goodSrc))
+		if !verifyDepCache(goodCachedDill, keyHex, goodEntryHash) {
+			return chunkCompileResult{}, false
+		}
+		srcPath := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
+		if err := os.WriteFile(srcPath, []byte(goodSrc), 0o644); err != nil {
+			return chunkCompileResult{}, false
+		}
+		if err := linkOrCopy(goodCachedDill, dillPath); err != nil {
+			return chunkCompileResult{}, false
+		}
+	}
+	return chunkCompileResult{
+		chunkIdx:  chunkIdx,
+		goodItems: goodItems,
+		dillPath:  dillPath,
+		failures:  ec.Failures,
+	}, true
+}
+
+func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, goodItems []Item, failures []cachedCompileFailure) {
+	var extra []string
+	for _, f := range failures {
+		extra = append(extra, extractDiagPaths(r.opts.Root, f.Diagnostics)...)
+	}
+	goodPaths := make([]string, len(goodItems))
+	for i, it := range goodItems {
+		goodPaths[i] = it.Path
+	}
+	ec := errorPartitionCache{
+		Key:            keyHex,
+		EntrypointHash: origEntryHash,
+		PkgSnapshot:    packageDartSnapshot(r.opts.Root, extra),
+		ExtraPaths:     extra,
+		GoodPaths:      goodPaths,
+		Failures:       failures,
+	}
+	if b, err := json.Marshal(ec); err == nil {
+		_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
+	}
+}
+
+// isolateChunkCompileErrors partitions a failing chunk's test files into
+// compiling (good) files and failing files, compiles all good files into
+// dillPath, and returns exact per-file diagnostics for every failing file.
+func (r *runner) isolateChunkCompileErrors(
+	ctx context.Context,
+	rc *residentCompiler,
+	cacheDir string,
+	chunkIdx int,
+	keyHex, origEntryHash string,
+	chunkItems []Item,
+	members []TestFile,
+	dillPath, goodCachedDill string,
+	initialDiag string,
+) (chunkCompileResult, error) {
+	var mu sync.Mutex
+	goodSet := make(map[string]bool)
+	badDiag := make(map[string]string)
+	probeSeq := 0
+	var probeFiles []string
+	sharedSeed := rc.lastGoodDill
+	sharedSeedPath := filepath.Join(r.dir, fmt.Sprintf("iso-%d-seed.dill", chunkIdx))
+	defer func() {
+		mu.Lock()
+		files := append([]string(nil), probeFiles...)
+		mu.Unlock()
+		for _, p := range files {
+			_ = os.Remove(p)
+		}
+		_ = os.Remove(sharedSeedPath)
+	}()
+
+	getSeed := func() string {
+		mu.Lock()
+		defer mu.Unlock()
+		return sharedSeed
+	}
+	publishSeed := func(src string) {
+		if src == "" {
+			return
+		}
+		mu.Lock()
+		if sharedSeed != "" {
+			mu.Unlock()
+			return
+		}
+		mu.Unlock()
+		if saveCachedDillAtomic(src, sharedSeedPath) == nil {
+			mu.Lock()
+			if sharedSeed == "" {
+				sharedSeed = sharedSeedPath
+			}
+			mu.Unlock()
+		}
+	}
+
+	nextProbePath := func() string {
+		mu.Lock()
+		probeSeq++
+		p := filepath.Join(r.dir, fmt.Sprintf("probe-%d-%d.dart", chunkIdx, probeSeq))
+		probeFiles = append(probeFiles, p)
+		mu.Unlock()
+		return p
+	}
+
+	trySubsetWith := func(comp *residentCompiler, subset []TestFile, targetDill string) (deps []string, diag string, ok bool, fatal error) {
+		src, err := GenerateChild(subset, r.opts.UpdateGoldens)
+		if err != nil {
+			return nil, "", false, err
+		}
+		var scriptPath string
+		if targetDill != "" {
+			scriptPath = filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
+		} else {
+			scriptPath = nextProbePath()
+		}
+		if err := os.WriteFile(scriptPath, []byte(src), 0o644); err != nil {
+			return nil, "", false, err
+		}
+		initFrom := ""
+		if !comp.started {
+			initFrom = getSeed()
+		}
+		deps, err = comp.compile(ctx, scriptPath, targetDill, initFrom)
+		if err == nil {
+			if targetDill != "" {
+				publishSeed(targetDill)
+			} else if comp.lastGoodDill != "" {
+				publishSeed(comp.lastGoodDill)
+			}
+			return deps, "", true, nil
+		}
+		var ce *CompileError
+		if errors.As(err, &ce) {
+			return nil, ce.Diagnostics, false, nil
+		}
+		return nil, "", false, err
+	}
+
+	// probeFilesParallel compiles each file in subset individually across
+	// parallel frontend_server workers so multi-failure suites (like gallery)
+	// finish in ~1-2 compile waves instead of O(N) sequential restarts.
+	probeFilesParallel := func(subset []TestFile) error {
+		workers := min(len(subset), max(2, min(8, runtime.NumCPU()/2)))
+		ch := make(chan TestFile, len(subset))
+		for _, f := range subset {
+			ch <- f
+		}
+		close(ch)
+		var wg sync.WaitGroup
+		var firstFatal error
+		var fatalOnce sync.Once
+		for w := range workers {
+			wg.Add(1)
+			go func(workerID int) {
+				defer wg.Done()
+				workDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-w%d.dill", chunkIdx, workerID))
+				wrc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
+				defer func() {
+					wrc.close()
+					_ = os.Remove(workDill)
+					_ = os.Remove(workDill + ".incremental.dill")
+					_ = os.Remove(workDill + ".seed.dill")
+				}()
+				for f := range ch {
+					if ctx.Err() != nil {
+						return
+					}
+					_, diag, ok, fatal := trySubsetWith(wrc, []TestFile{f}, "")
+					if fatal != nil {
+						fatalOnce.Do(func() { firstFatal = fatal })
+						return
+					}
+					mu.Lock()
+					if ok {
+						goodSet[f.Path] = true
+					} else {
+						badDiag[f.Path] = diag
+					}
+					mu.Unlock()
+				}
+			}(w)
+		}
+		wg.Wait()
+		return firstFatal
+	}
+
+	var partition func(comp *residentCompiler, subset []TestFile, knownDiag string) error
+	partition = func(comp *residentCompiler, subset []TestFile, knownDiag string) error {
+		if len(subset) == 0 {
+			return nil
+		}
+		if ctx.Err() != nil {
+			return ctx.Err()
+		}
+		if len(subset) == 1 {
+			if knownDiag != "" {
+				mu.Lock()
+				badDiag[subset[0].Path] = knownDiag
+				mu.Unlock()
+				return nil
+			}
+			_, diag, ok, fatal := trySubsetWith(comp, subset, "")
+			if fatal != nil {
+				return fatal
+			}
+			mu.Lock()
+			if ok {
+				goodSet[subset[0].Path] = true
+			} else {
+				badDiag[subset[0].Path] = diag
+			}
+			mu.Unlock()
+			return nil
+		}
+
+		// For small failing sets (<= 8 files), probe all files individually in
+		// a single parallel wave rather than peeling or binary-splitting
+		// sequentially. This handles multi-failure suites like gallery in one
+		// parallel wave while also giving exact per-file diagnostics.
+		if len(subset) <= 8 {
+			return probeFilesParallel(subset)
+		}
+
+		// Fast path for large chunks (> 8 files): if compiler diagnostics
+		// directly implicate a strict subset of files, test the remaining files
+		// together once.
+		if knownDiag != "" {
+			suspects := implicatedTestFiles(r.opts.Root, subset, knownDiag)
+			if len(suspects) > 0 && len(suspects) < len(subset) {
+				suspectMap := make(map[string]bool, len(suspects))
+				for _, s := range suspects {
+					suspectMap[s.Path] = true
+				}
+				rest := make([]TestFile, 0, len(subset)-len(suspects))
+				for _, f := range subset {
+					if !suspectMap[f.Path] {
+						rest = append(rest, f)
+					}
+				}
+				_, _, ok, fatal := trySubsetWith(comp, rest, "")
+				if fatal != nil {
+					return fatal
+				}
+				if ok {
+					mu.Lock()
+					for _, f := range rest {
+						goodSet[f.Path] = true
+					}
+					mu.Unlock()
+				} else {
+					// Avoid repeated sequential peeling: pass empty knownDiag
+					// so rest splits in parallel.
+					if err := partition(comp, rest, ""); err != nil {
+						return err
+					}
+				}
+				if len(suspects) == 1 {
+					return partition(comp, suspects, "")
+				}
+				return probeFilesParallel(suspects)
+			}
+		}
+
+		mid := len(subset) / 2
+		left, right := subset[:mid], subset[mid:]
+
+		// Probe both halves in parallel.
+		var leftDiag, rightDiag string
+		var leftOK, rightOK bool
+		var leftFatal, rightFatal error
+		var wg sync.WaitGroup
+		wg.Add(2)
+		go func() {
+			defer wg.Done()
+			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-l-%d.dill", chunkIdx, len(left)))
+			lrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
+			defer func() {
+				lrc.close()
+				_ = os.Remove(wDill)
+				_ = os.Remove(wDill + ".incremental.dill")
+				_ = os.Remove(wDill + ".seed.dill")
+			}()
+			_, leftDiag, leftOK, leftFatal = trySubsetWith(lrc, left, "")
+		}()
+		go func() {
+			defer wg.Done()
+			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-r-%d.dill", chunkIdx, len(right)))
+			rrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
+			defer func() {
+				rrc.close()
+				_ = os.Remove(wDill)
+				_ = os.Remove(wDill + ".incremental.dill")
+				_ = os.Remove(wDill + ".seed.dill")
+			}()
+			_, rightDiag, rightOK, rightFatal = trySubsetWith(rrc, right, "")
+		}()
+		wg.Wait()
+		if leftFatal != nil {
+			return leftFatal
+		}
+		if rightFatal != nil {
+			return rightFatal
+		}
+		if leftOK {
+			mu.Lock()
+			for _, f := range left {
+				goodSet[f.Path] = true
+			}
+			mu.Unlock()
+		} else if err := partition(comp, left, leftDiag); err != nil {
+			return err
+		}
+		if rightOK {
+			mu.Lock()
+			for _, f := range right {
+				goodSet[f.Path] = true
+			}
+			mu.Unlock()
+		} else if err := partition(comp, right, rightDiag); err != nil {
+			return err
+		}
+		return nil
+	}
+
+	if err := partition(rc, members, initialDiag); err != nil {
+		return chunkCompileResult{}, err
+	}
+
+	var goodMembers []TestFile
+	var goodItems []Item
+	var failures []cachedCompileFailure
+	itemByPath := make(map[string]Item, len(chunkItems))
+	for _, it := range chunkItems {
+		itemByPath[it.Path] = it
+	}
+	for _, f := range members {
+		if goodSet[f.Path] {
+			goodMembers = append(goodMembers, f)
+			goodItems = append(goodItems, itemByPath[f.Path])
+		} else {
+			failures = append(failures, cachedCompileFailure{
+				Path:        f.Path,
+				Diagnostics: badDiag[f.Path],
+			})
+		}
+	}
+
+	if len(goodMembers) > 0 {
+		if seed := getSeed(); seed != "" && rc.lastGoodDill == "" {
+			rc.lastGoodDill = seed
+		}
+		deps, diag, ok, fatal := trySubsetWith(rc, goodMembers, dillPath)
+		if fatal != nil {
+			return chunkCompileResult{}, fatal
+		}
+		if !ok {
+			return chunkCompileResult{}, &CompileError{Script: filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx)), Diagnostics: diag}
+		}
+		goodSrcPath := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
+		goodEntryHash := fileHashHex(goodSrcPath)
+		if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
+			saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir)
+		}
+	}
+
+	if len(failures) > 0 {
+		r.saveErrorPartitionCache(cacheDir, chunkIdx, keyHex, origEntryHash, goodItems, failures)
+	}
+
+	return chunkCompileResult{
+		chunkIdx:  chunkIdx,
+		goodItems: goodItems,
+		dillPath:  dillPath,
+		failures:  failures,
+	}, nil
+}
+
+// emitCompileFailure synthesizes the exact package:test loading-error event
+// sequence produced by stock `flutter test` when a test file fails to compile,
+// feeding it into ShardState, Report, JSONMerger, and liveReporter.
+func (r *runner) emitCompileFailure(f cachedCompileFailure) {
+	r.mu.Lock()
+	r.seq++
+	id := r.seq
+	st := NewShardState()
+	r.states = append(r.states, st)
+	r.mu.Unlock()
+
+	diag := f.Diagnostics
+	if diag != "" && !strings.HasSuffix(diag, "\n") {
+		diag += "\n"
+	}
+	errMsg := fmt.Sprintf("Failed to load %q:\nCompilation failed for testPath=%s: %s.", f.Path, f.Path, diag)
+	nowMs := int64(0)
+	if !r.startedAt.IsZero() {
+		nowMs = time.Since(r.startedAt).Milliseconds()
+	}
+
+	events := []map[string]any{
+		{
+			"suite": map[string]any{"id": 0, "platform": "vm", "path": f.Path},
+			"type":  "suite",
+			"time":  nowMs,
+		},
+		{
+			"test": map[string]any{
+				"id":       1,
+				"name":     "loading " + f.Path,
+				"suiteID":  0,
+				"groupIDs": []int{},
+				"metadata": map[string]any{"skip": false, "skipReason": nil},
+				"line":     nil,
+				"column":   nil,
+				"url":      nil,
+			},
+			"type": "testStart",
+			"time": nowMs,
+		},
+		{
+			"testID":     1,
+			"error":      errMsg,
+			"stackTrace": "",
+			"isFailure":  false,
+			"type":       "error",
+			"time":       nowMs,
+		},
+		{
+			"testID":  1,
+			"result":  "error",
+			"skipped": false,
+			"hidden":  false,
+			"type":    "testDone",
+			"time":    nowMs,
+		},
+	}
+
+	var stream *JSONStream
+	if r.merger != nil {
+		stream = r.merger.Stream(0)
+	}
+	for _, ev := range events {
+		line, err := json.Marshal(ev)
+		if err != nil {
+			continue
+		}
+		st.Feed(line)
+		if stream != nil {
+			stream.Feed(line)
+		}
+		if r.live != nil {
+			r.live.Feed(id, line)
+		}
+	}
+	if stream != nil {
+		stream.Flush(st.CompleteFiles())
+	}
+	r.addResults(st.Results(nil))
+	if r.opts.FailFast {
+		r.stopRun()
+	}
+}

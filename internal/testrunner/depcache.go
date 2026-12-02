@@ -1,0 +1,364 @@
+package testrunner
+
+import (
+	"crypto/sha256"
+	"encoding/hex"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"io"
+	"io/fs"
+	"net/url"
+	"os"
+	"path/filepath"
+	"sort"
+	"strconv"
+	"strings"
+)
+
+type depFile struct {
+	Path    string `json:"path"`
+	Size    int64  `json:"size"`
+	MtimeNs int64  `json:"mtimeNs"`
+}
+
+type depManifest struct {
+	Key            string    `json:"key"`
+	EntrypointHash string    `json:"entrypointHash"`
+	Files          []depFile `json:"files"`
+}
+
+func globalRootCacheDir(fallback string) string {
+	if base, err := os.UserCacheDir(); err == nil && base != "" {
+		return filepath.Join(base, "dartgo", "test-cache")
+	}
+	return fallback
+}
+
+func platformDillStamp(platformDir string) string {
+	st, err := os.Stat(filepath.Join(platformDir, "platform_strong.dill"))
+	if err != nil {
+		return ""
+	}
+	return strconv.FormatInt(st.Size(), 10) + ":" + strconv.FormatInt(st.ModTime().UnixNano(), 10)
+}
+
+func bytesHashHex(b []byte) string {
+	sum := sha256.Sum256(b)
+	return hex.EncodeToString(sum[:])
+}
+
+func fileHashHex(path string) string {
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return bytesHashHex(b)
+}
+
+func compileKeyHex(e Env, packages string, defines []string, trackWidgetCreation bool, inputs ...string) (string, error) {
+	f, err := os.Open(packages)
+	if err != nil {
+		return "", err
+	}
+	h := sha256.New()
+	if _, err := io.Copy(h, f); err != nil {
+		_ = f.Close()
+		return "", err
+	}
+	if err := f.Close(); err != nil {
+		return "", err
+	}
+	version, err := json.Marshal(e.Version)
+	if err != nil {
+		return "", err
+	}
+	twc := "0"
+	if trackWidgetCreation {
+		twc = "1"
+	}
+	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00"+
+		platformDillStamp(e.PlatformDir)+"\x00twc="+twc+"\x00")
+	for _, d := range defines {
+		_, _ = io.WriteString(h, d+"\x00")
+	}
+	for _, path := range inputs {
+		_, _ = io.WriteString(h, "\x00"+path+"\x00"+fileSum(path))
+	}
+	_, _ = h.Write(version)
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+func depManifestPath(cachedDill string) string {
+	return cachedDill + ".deps.json"
+}
+
+// verifyDepCache checks whether cachedDill is intact and every source file
+// recorded in its manifest still exists with identical size and mtime_ns.
+func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
+	st, err := os.Stat(cachedDill)
+	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
+		return false
+	}
+	b, err := os.ReadFile(depManifestPath(cachedDill))
+	if err != nil {
+		return false
+	}
+	var m depManifest
+	if json.Unmarshal(b, &m) != nil {
+		return false
+	}
+	if m.Key != expectedKey || m.EntrypointHash != expectedEntryHash || len(m.Files) == 0 {
+		return false
+	}
+	for _, df := range m.Files {
+		fst, err := os.Stat(df.Path)
+		if err != nil || !fst.Mode().IsRegular() {
+			return false
+		}
+		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs {
+			return false
+		}
+	}
+	return true
+}
+
+func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDir string) {
+	manifestPath := depManifestPath(cachedDill)
+	if len(depURIs) == 0 {
+		_ = os.Remove(manifestPath)
+		return
+	}
+	cleanSkip := ""
+	if skipDir != "" {
+		cleanSkip = filepath.Clean(skipDir)
+	}
+	seen := make(map[string]struct{}, len(depURIs))
+	paths := make([]string, 0, len(depURIs))
+	for _, raw := range depURIs {
+		p, ok := fileURIToPath(raw)
+		if !ok {
+			continue
+		}
+		if cleanSkip != "" {
+			if p == cleanSkip || strings.HasPrefix(p, cleanSkip+string(filepath.Separator)) {
+				continue
+			}
+		}
+		if _, dup := seen[p]; dup {
+			continue
+		}
+		seen[p] = struct{}{}
+		paths = append(paths, p)
+	}
+	if len(paths) == 0 {
+		_ = os.Remove(manifestPath)
+		return
+	}
+	sort.Strings(paths)
+	files := make([]depFile, 0, len(paths))
+	for _, p := range paths {
+		st, err := os.Stat(p)
+		if err != nil || !st.Mode().IsRegular() {
+			_ = os.Remove(manifestPath)
+			return
+		}
+		files = append(files, depFile{
+			Path:    p,
+			Size:    st.Size(),
+			MtimeNs: st.ModTime().UnixNano(),
+		})
+	}
+	m := depManifest{
+		Key:            key,
+		EntrypointHash: entryHash,
+		Files:          files,
+	}
+	b, err := json.Marshal(m)
+	if err != nil {
+		return
+	}
+	_ = writeFileAtomic(manifestPath, b, 0o644)
+}
+
+func fileURIToPath(raw string) (string, bool) {
+	if !strings.HasPrefix(raw, "file:") {
+		return "", false
+	}
+	u, err := url.Parse(raw)
+	if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") {
+		return "", false
+	}
+	return filepath.Clean(filepath.FromSlash(u.Path)), true
+}
+
+func writeFileAtomic(path string, data []byte, perm os.FileMode) error {
+	dir := filepath.Dir(path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	tmp, err := os.CreateTemp(dir, ".tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	if _, err := tmp.Write(data); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Chmod(perm); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, path); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
+}
+
+// linkOrCopy puts src at dst, using a hardlink when possible and falling back
+// to an atomic copy across devices.
+func linkOrCopy(src, dst string) error {
+	if err := os.MkdirAll(filepath.Dir(dst), 0o755); err != nil {
+		return err
+	}
+	if err := os.Remove(dst); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err := os.Link(src, dst); err == nil {
+		return nil
+	}
+	return copyFileAtomic(src, dst)
+}
+
+// saveCachedDillAtomic publishes src into cachedPath atomically so concurrent
+// readers never observe a partial dill file.
+func saveCachedDillAtomic(src, cachedPath string) error {
+	dir := filepath.Dir(cachedPath)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	tmp := fmt.Sprintf("%s.tmp.%d", cachedPath, os.Getpid())
+	_ = os.Remove(tmp)
+	if err := os.Link(src, tmp); err == nil {
+		if err := os.Rename(tmp, cachedPath); err == nil {
+			return nil
+		}
+		_ = os.Remove(tmp)
+	}
+	return copyFileAtomic(src, cachedPath)
+}
+
+func copyFileAtomic(src, dst string) error {
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	in, err := os.Open(src)
+	if err != nil {
+		return err
+	}
+	defer in.Close()
+	tmp, err := os.CreateTemp(dir, ".dill-tmp-*")
+	if err != nil {
+		return err
+	}
+	tmpName := tmp.Name()
+	if _, err := io.Copy(tmp, in); err != nil {
+		_ = tmp.Close()
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := os.Rename(tmpName, dst); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	return nil
+}
+
+type cachedCompileFailure struct {
+	Path        string `json:"path"`
+	Diagnostics string `json:"diagnostics"`
+}
+
+type errorPartitionCache struct {
+	Key            string                 `json:"key"`
+	EntrypointHash string                 `json:"entrypointHash"`
+	PkgSnapshot    string                 `json:"pkgSnapshot"`
+	ExtraPaths     []string               `json:"extraPaths,omitempty"`
+	GoodPaths      []string               `json:"goodPaths"`
+	Failures       []cachedCompileFailure `json:"failures"`
+}
+
+func packageDartSnapshot(root string, extraPaths []string) string {
+	type entry struct {
+		key     string
+		size    int64
+		mtimeNs int64
+	}
+	var entries []entry
+	_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			return nil
+		}
+		name := d.Name()
+		if d.IsDir() {
+			if p != root && (strings.HasPrefix(name, ".") || name == "build" || name == "Pods" || name == "node_modules") {
+				return filepath.SkipDir
+			}
+			return nil
+		}
+		if !strings.HasSuffix(name, ".dart") && name != "pubspec.yaml" {
+			return nil
+		}
+		info, err := d.Info()
+		if err != nil {
+			return nil
+		}
+		rel, err := filepath.Rel(root, p)
+		if err != nil {
+			rel = p
+		}
+		entries = append(entries, entry{
+			key:     rel,
+			size:    info.Size(),
+			mtimeNs: info.ModTime().UnixNano(),
+		})
+		return nil
+	})
+	seenExtra := make(map[string]struct{}, len(extraPaths))
+	for _, p := range extraPaths {
+		clean := filepath.Clean(p)
+		if _, ok := seenExtra[clean]; ok {
+			continue
+		}
+		seenExtra[clean] = struct{}{}
+		st, err := os.Stat(clean)
+		if err != nil {
+			entries = append(entries, entry{key: "extra:" + clean, size: -1, mtimeNs: -1})
+			continue
+		}
+		entries = append(entries, entry{
+			key:     "extra:" + clean,
+			size:    st.Size(),
+			mtimeNs: st.ModTime().UnixNano(),
+		})
+	}
+	sort.Slice(entries, func(i, j int) bool { return entries[i].key < entries[j].key })
+	h := sha256.New()
+	for _, e := range entries {
+		_, _ = fmt.Fprintf(h, "%s\x00%d\x00%d\n", e.key, e.size, e.mtimeNs)
+	}
+	return hex.EncodeToString(h.Sum(nil))
+}

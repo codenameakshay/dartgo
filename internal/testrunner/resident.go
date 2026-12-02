@@ -1,0 +1,384 @@
+package testrunner
+
+import (
+	"bufio"
+	"bytes"
+	"context"
+	"errors"
+	"fmt"
+	"io"
+	"net/url"
+	"os"
+	"os/exec"
+	"sort"
+	"strconv"
+	"strings"
+	"sync"
+	"syscall"
+	"time"
+	"unicode"
+)
+
+type lockedBuffer struct {
+	mu  sync.Mutex
+	buf bytes.Buffer
+}
+
+func (b *lockedBuffer) Write(p []byte) (int, error) {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.Write(p)
+}
+
+func (b *lockedBuffer) String() string {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	return b.buf.String()
+}
+
+func (b *lockedBuffer) Reset() {
+	b.mu.Lock()
+	defer b.mu.Unlock()
+	b.buf.Reset()
+}
+
+// residentCompiler manages a single persistent frontend_server process across
+// multiple chunk compilations (and compile-error isolation splits), keeping
+// package:flutter, package:flutter_test, and project libraries hot in RAM.
+type residentCompiler struct {
+	env                 Env
+	dir                 string
+	packages            string
+	workDill            string
+	defines             []string
+	trackWidgetCreation bool
+
+	cmd          *exec.Cmd
+	stdin        io.WriteCloser
+	stdout       *bufio.Reader
+	stderr       lockedBuffer
+	waitCh       chan error
+	started      bool
+	dirty        bool
+	lastGoodDill string
+	sources      map[string]struct{}
+	seq          int
+}
+
+func newResidentCompiler(env Env, dir, packages, workDill string, defines []string, trackWidgetCreation bool) *residentCompiler {
+	return &residentCompiler{
+		env:                 env,
+		dir:                 dir,
+		packages:            packages,
+		workDill:            workDill,
+		defines:             defines,
+		trackWidgetCreation: trackWidgetCreation,
+		sources:             make(map[string]struct{}),
+	}
+}
+
+func (c *residentCompiler) start(initFrom string) error {
+	c.kill()
+	_ = os.Remove(c.workDill)
+	_ = os.Remove(c.workDill + ".incremental.dill")
+	args := c.env.frontendArgsFor(c.packages, c.workDill, initFrom, c.defines, c.trackWidgetCreation)
+	cmd := exec.Command(c.env.DartAOT, args...)
+	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	cmd.Dir = c.dir
+	stdin, err := cmd.StdinPipe()
+	if err != nil {
+		return err
+	}
+	stdout, err := cmd.StdoutPipe()
+	if err != nil {
+		_ = stdin.Close()
+		return err
+	}
+	c.stderr.Reset()
+	cmd.Stderr = &c.stderr
+	if err := cmd.Start(); err != nil {
+		return err
+	}
+	c.cmd = cmd
+	c.stdin = stdin
+	c.stdout = bufio.NewReaderSize(stdout, 1<<20)
+	c.waitCh = make(chan error, 1)
+	go func() { c.waitCh <- cmd.Wait() }()
+	c.started = false
+	c.dirty = false
+	c.sources = make(map[string]struct{})
+	return nil
+}
+
+// compile compiles scriptPath and places the resulting standalone dill at
+// outDill (if non-empty). When initFrom is non-empty and the resident has not
+// yet started, it seeds the resident from initFrom and retries once cold if
+// that initial warm compile fails.
+func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, initFrom string) ([]string, error) {
+	if outDill != "" {
+		if err := os.Remove(outDill); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("remove stale compile output %s: %w", outDill, err)
+		}
+		// After a rejected compile, frontend_server's IncrementalSerializer
+		// can crash with "Missing canonical name" when serializing a dill.
+		// Restart a clean resident (seeded from lastGoodDill if available)
+		// before producing a final output dill.
+		if c.dirty {
+			c.kill()
+			if initFrom == "" {
+				initFrom = c.lastGoodDill
+			}
+		}
+	}
+	wasRunning := c.cmd != nil
+	freshWithSeed := !wasRunning && initFrom != ""
+	deps, crashed, err := c.compileOnce(ctx, scriptPath, outDill, initFrom)
+	if err != nil && ctx.Err() == nil && (freshWithSeed || (wasRunning && crashed)) {
+		c.kill()
+		if outDill != "" {
+			if removeErr := os.Remove(outDill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
+				return nil, fmt.Errorf("remove failed warm compile output %s: %w", outDill, removeErr)
+			}
+		}
+		retryInit := ""
+		if !freshWithSeed {
+			retryInit = c.lastGoodDill
+		}
+		deps, _, err = c.compileOnce(ctx, scriptPath, outDill, retryInit)
+	}
+	if err == nil && outDill != "" {
+		c.lastGoodDill = outDill
+	}
+	return deps, err
+}
+
+func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill, initFrom string) ([]string, bool, error) {
+	if ctx.Err() != nil {
+		return nil, false, fmt.Errorf("compile of %s canceled: %w", scriptPath, ctx.Err())
+	}
+	if c.cmd == nil {
+		if err := c.start(initFrom); err != nil {
+			return nil, false, err
+		}
+	}
+
+	done := make(chan struct{})
+	defer close(done)
+	go func() {
+		select {
+		case <-ctx.Done():
+			killProcessGroup(c.cmd)
+		case <-done:
+		}
+	}()
+
+	uri := (&url.URL{Scheme: "file", Path: scriptPath}).String()
+	var writeErr error
+	if !c.started {
+		c.started = true
+		_, writeErr = io.WriteString(c.stdin, "compile "+uri+"\n")
+	} else {
+		c.seq++
+		key := fmt.Sprintf("dartgo-k-%d", c.seq)
+		_, writeErr = io.WriteString(c.stdin, "recompile "+uri+" "+key+"\n"+uri+"\n"+key+"\n")
+	}
+	if writeErr != nil {
+		c.kill()
+		if ctx.Err() != nil {
+			return nil, false, fmt.Errorf("compile of %s canceled: %w", scriptPath, ctx.Err())
+		}
+		return nil, true, &CompileError{Script: scriptPath, Diagnostics: writeErr.Error()}
+	}
+
+	diag, actualDill, errCount, framed := c.readCompileResponse()
+	if ctx.Err() != nil {
+		c.kill()
+		return nil, false, fmt.Errorf("compile of %s canceled: %w", scriptPath, ctx.Err())
+	}
+	if !framed {
+		stderrText := strings.TrimSpace(c.stderr.String())
+		c.kill()
+		msg := diag
+		if stderrText != "" {
+			if msg != "" {
+				msg += "\n"
+			}
+			msg += stderrText
+		}
+		return nil, true, &CompileError{Script: scriptPath, Diagnostics: msg}
+	}
+	if errCount > 0 {
+		// Shut down after a compile error (mirroring flutter_tools' TestCompiler)
+		// so a subsequent compile never hits IncrementalSerializer crashes; the
+		// next compile restarts cleanly seeded from lastGoodDill if available.
+		c.kill()
+		return nil, false, &CompileError{Script: scriptPath, Diagnostics: diag}
+	}
+	st, err := os.Stat(actualDill)
+	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
+		c.kill()
+		return nil, true, &CompileError{Script: scriptPath, Diagnostics: fmt.Sprintf("frontend produced no usable dill at %s\n%s", actualDill, diag)}
+	}
+	if outDill != "" {
+		if err := moveDill(actualDill, outDill); err != nil {
+			c.kill()
+			return nil, false, err
+		}
+	} else if c.lastGoodDill == "" {
+		seed := c.workDill + ".seed.dill"
+		if err := moveDill(actualDill, seed); err == nil {
+			c.lastGoodDill = seed
+		} else {
+			_ = os.Remove(actualDill)
+		}
+	} else {
+		_ = os.Remove(actualDill)
+	}
+	if _, err := io.WriteString(c.stdin, "accept\nreset\n"); err != nil {
+		c.kill()
+	}
+	deps := make([]string, 0, len(c.sources))
+	for u := range c.sources {
+		deps = append(deps, u)
+	}
+	sort.Strings(deps)
+	return deps, false, nil
+}
+
+func moveDill(src, dst string) error {
+	if sameFilePath(src, dst) {
+		return nil
+	}
+	if err := os.Remove(dst); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return err
+	}
+	if err := os.Rename(src, dst); err == nil {
+		return nil
+	}
+	if err := copyFileAtomic(src, dst); err != nil {
+		return err
+	}
+	_ = os.Remove(src)
+	return nil
+}
+
+func (c *residentCompiler) readCompileResponse() (diag, actualDill string, errCount int, ok bool) {
+	key := ""
+	inDeps := false
+	var body []string
+	var rawLines []string
+	for {
+		line, err := c.stdout.ReadString('\n')
+		if len(line) > 0 {
+			l := strings.TrimRight(line, "\r\n")
+			rawLines = append(rawLines, l)
+			switch {
+			case key == "" && strings.HasPrefix(l, "result "):
+				key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
+				if key == "" {
+					return strings.TrimSpace(strings.Join(rawLines, "\n")), "", 0, false
+				}
+			case key != "" && l == key:
+				if !inDeps {
+					inDeps = true
+				}
+			case key != "" && strings.HasPrefix(l, key+" "):
+				rest := strings.TrimSpace(strings.TrimPrefix(l, key))
+				cut := strings.LastIndexFunc(rest, unicode.IsSpace)
+				if cut > 0 {
+					pathText := strings.TrimSpace(rest[:cut])
+					countText := strings.TrimSpace(rest[cut:])
+					n, parseErr := strconv.Atoi(countText)
+					if parseErr != nil || n < 0 {
+						return strings.TrimSpace(strings.Join(rawLines, "\n")), "", 0, false
+					}
+					return strings.TrimSpace(strings.Join(body, "\n")), pathText, n, true
+				}
+				if !inDeps {
+					body = append(body, l)
+				}
+			case key != "" && inDeps:
+				if strings.HasPrefix(l, "+") {
+					c.sources[l[1:]] = struct{}{}
+				} else if strings.HasPrefix(l, "-") {
+					delete(c.sources, l[1:])
+				}
+			case key != "":
+				body = append(body, l)
+			}
+		}
+		if err != nil {
+			return strings.TrimSpace(strings.Join(rawLines, "\n")), "", 0, false
+		}
+	}
+}
+
+func (c *residentCompiler) rejectAndReset() error {
+	if _, err := io.WriteString(c.stdin, "reject\n"); err != nil {
+		return err
+	}
+	key := ""
+	for {
+		line, err := c.stdout.ReadString('\n')
+		if len(line) > 0 {
+			l := strings.TrimRight(line, "\r\n")
+			if key == "" && strings.HasPrefix(l, "result ") {
+				key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
+				continue
+			}
+			if key != "" && strings.HasPrefix(l, key) {
+				break
+			}
+		}
+		if err != nil {
+			return err
+		}
+	}
+	_, err := io.WriteString(c.stdin, "reset\n")
+	return err
+}
+
+func (c *residentCompiler) kill() {
+	if c.cmd == nil {
+		return
+	}
+	if c.stdin != nil {
+		_ = c.stdin.Close()
+		c.stdin = nil
+	}
+	killProcessGroup(c.cmd)
+	if c.waitCh != nil {
+		select {
+		case <-c.waitCh:
+		case <-time.After(500 * time.Millisecond):
+		}
+		c.waitCh = nil
+	}
+	c.cmd = nil
+	c.stdout = nil
+	c.started = false
+}
+
+func (c *residentCompiler) close() {
+	if c.cmd == nil {
+		return
+	}
+	if c.stdin != nil {
+		_, _ = io.WriteString(c.stdin, "quit\n")
+		_ = c.stdin.Close()
+		c.stdin = nil
+	}
+	if c.waitCh != nil {
+		select {
+		case <-c.waitCh:
+		case <-time.After(300 * time.Millisecond):
+			killProcessGroup(c.cmd)
+			<-c.waitCh
+		}
+		c.waitCh = nil
+	}
+	killProcessGroup(c.cmd)
+	c.cmd = nil
+	c.stdout = nil
+	c.started = false
+}

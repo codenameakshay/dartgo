@@ -137,12 +137,15 @@ func (r *Report) CrashedWithoutResults() bool {
 }
 
 type runner struct {
-	opts   Options
-	env    Env
-	dir    string
-	assets string
-	pc     string
-	dills  []string
+	opts        Options
+	env         Env
+	dir         string
+	assets      string
+	pc          string
+	rootDill    string
+	dills       []string
+	fileByPath  map[string]TestFile
+	pathToChunk map[string]int
 
 	start       time.Time
 	mu          sync.Mutex
@@ -160,6 +163,73 @@ type runner struct {
 	merger    *JSONMerger
 	live      *liveReporter
 	startedAt time.Time
+}
+
+func (r *runner) rootDillPath() string {
+	if r.rootDill != "" {
+		return r.rootDill
+	}
+	return filepath.Join(r.dir, "root.dill")
+}
+
+type jobPriorityQueue struct {
+	mu     sync.Mutex
+	cond   *sync.Cond
+	jobs   []Job
+	closed bool
+}
+
+func newJobPriorityQueue() *jobPriorityQueue {
+	q := &jobPriorityQueue{}
+	q.cond = sync.NewCond(&q.mu)
+	return q
+}
+
+func (q *jobPriorityQueue) push(jobs ...Job) {
+	if len(jobs) == 0 {
+		return
+	}
+	q.mu.Lock()
+	if !q.closed {
+		q.jobs = append(q.jobs, jobs...)
+		sortJobsByWeight(q.jobs)
+		q.cond.Broadcast()
+	}
+	q.mu.Unlock()
+}
+
+func (q *jobPriorityQueue) pop(ctx context.Context) (Job, bool) {
+	q.mu.Lock()
+	defer q.mu.Unlock()
+	for len(q.jobs) == 0 && !q.closed && ctx.Err() == nil {
+		q.cond.Wait()
+	}
+	if ctx.Err() != nil || len(q.jobs) == 0 {
+		return Job{}, false
+	}
+	j := q.jobs[0]
+	q.jobs = q.jobs[1:]
+	return j, true
+}
+
+func (q *jobPriorityQueue) close() {
+	q.mu.Lock()
+	q.closed = true
+	q.cond.Broadcast()
+	q.mu.Unlock()
+}
+
+type preparedRun struct {
+	toolsConfig  string
+	rootSrc      string
+	cacheDir     string
+	childKeyHex  string
+	chunkMembers [][]TestFile
+	childSrcs    []string
+	entryHashes  []string
+	cachedDills  []string
+	readyChunks  map[int]chunkCompileResult
+	uncachedIdxs []int
 }
 
 // Run executes the whole pipeline and returns the report.
@@ -238,32 +308,82 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)
 	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
-	if err := r.prepare(ctx, runnable, chunks); err != nil {
+	prep, err := r.prepareSources(runnable, chunks)
+	if err != nil {
 		if ctx.Err() == nil {
 			err = &PreflightError{err}
 		}
 		return nil, err
 	}
-	if opts.Verbose {
-		fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
-	}
-	if opts.CompileOnly {
-		return &r.report, nil
-	}
-	if opts.Seed != "" && opts.Reporter != "json" {
-		fmt.Fprintf(opts.Out, "Shuffling test order with --test-randomize-ordering-seed=%s\n", opts.Seed)
-	}
+
+	compileStart := time.Now()
 	parent := ctx
 	ctx, r.cancel = context.WithCancel(parent)
 	defer r.cancel()
-	if len(opts.JSON) > 0 {
-		r.merger = NewJSONMerger(opts.JSON...)
+
+	// Compile/fetch root.dill in parallel with chunk compilation (0ms on global cache hit).
+	rootCtx, rootCancel := context.WithCancel(ctx)
+	defer rootCancel()
+	rootDone := make(chan struct{})
+	var rootErr error
+	go func() {
+		defer close(rootDone)
+		p, err := r.env.compileRoot(rootCtx, r.dir, prep.cacheDir, prep.toolsConfig, prep.rootSrc)
+		if err != nil {
+			rootErr = err
+			return
+		}
+		r.rootDill = p
+	}()
+
+	if opts.CompileOnly {
+		var compileFatal error
+		for idx := range chunks {
+			if res, ok := prep.readyChunks[idx]; ok {
+				for _, f := range res.failures {
+					r.emitCompileFailure(f)
+				}
+			}
+		}
+		if len(prep.uncachedIdxs) > 0 {
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
+			defer rc.close()
+			for _, idx := range prep.uncachedIdxs {
+				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
+				if res.fatalError != nil {
+					compileFatal = res.fatalError
+					break
+				}
+				for _, f := range res.failures {
+					r.emitCompileFailure(f)
+				}
+			}
+		}
+		<-rootDone
+		r.report.Compile = time.Since(compileStart)
+		if compileFatal != nil {
+			if parent.Err() == nil {
+				compileFatal = &PreflightError{compileFatal}
+			}
+			return nil, compileFatal
+		}
+		if rootErr != nil {
+			if parent.Err() == nil {
+				rootErr = &PreflightError{rootErr}
+			}
+			return nil, rootErr
+		}
+		if opts.Verbose {
+			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
+		}
+		return &r.report, nil
 	}
 
-	jobs := PlanJobs(chunks, r.opts.Jobs, r.opts.Batch)
-	workers := max(1, min(r.opts.Jobs, len(jobs)))
-	if opts.Verbose {
-		fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), workers)
+	if opts.Seed != "" && opts.Reporter != "json" {
+		fmt.Fprintf(opts.Out, "Shuffling test order with --test-randomize-ordering-seed=%s\n", opts.Seed)
+	}
+	if len(opts.JSON) > 0 {
+		r.merger = NewJSONMerger(opts.JSON...)
 	}
 
 	start := time.Now()
@@ -276,29 +396,248 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	} else if opts.Reporter != "silent" {
 		stop = r.progress(len(runnable), start)
 	}
-	var wg sync.WaitGroup
-	queue := make(chan Job, len(jobs))
-	for _, j := range jobs {
-		queue <- j
+
+	sem := make(chan struct{}, max(1, r.opts.Jobs))
+	var compileFatal error
+	var rootFatal error
+
+	waitRoot := func() bool {
+		<-rootDone
+		if rootErr != nil {
+			rootFatal = rootErr
+			return false
+		}
+		return true
 	}
-	close(queue)
-	for range workers {
-		wg.Add(1)
-		go func() {
-			defer wg.Done()
-			for j := range queue {
-				if ctx.Err() != nil {
-					return
+
+	if len(prep.uncachedIdxs) == 0 {
+		// All chunks hit dep cache in ~1ms: plan globally across all chunks.
+		r.report.Compile = time.Since(compileStart)
+		if opts.Verbose {
+			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
+		}
+		var allGood [][]Item
+		allGood = make([][]Item, len(chunks))
+		hasGood := false
+		for idx := range chunks {
+			res := prep.readyChunks[idx]
+			for _, f := range res.failures {
+				if r.stopped.Load() {
+					break
 				}
-				r.runJob(ctx, j, true)
+				r.emitCompileFailure(f)
 			}
+			if len(res.goodItems) > 0 {
+				allGood[idx] = res.goodItems
+				hasGood = true
+			}
+		}
+		if hasGood && !r.stopped.Load() && ctx.Err() == nil {
+			if waitRoot() {
+				allJobs := PlanJobs(allGood, r.opts.Jobs, r.opts.Batch)
+				var normalJobs []Job
+				var soloFiles []string
+				soloDills := make(map[string]string)
+				for _, j := range allJobs {
+					if j.Solo {
+						for _, p := range j.Files {
+							soloFiles = append(soloFiles, p)
+							soloDills[p] = r.dills[j.Chunk]
+						}
+					} else {
+						normalJobs = append(normalJobs, j)
+					}
+				}
+				if opts.Verbose {
+					fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), max(1, min(r.opts.Jobs, len(allJobs))))
+				}
+				var wg sync.WaitGroup
+				if len(normalJobs) > 0 {
+					normalQ := make(chan Job, len(normalJobs))
+					for _, j := range normalJobs {
+						normalQ <- j
+					}
+					close(normalQ)
+					workers := max(1, min(r.opts.Jobs, len(normalJobs)))
+					for range workers {
+						wg.Add(1)
+						go func() {
+							defer wg.Done()
+							for j := range normalQ {
+								if ctx.Err() != nil {
+									return
+								}
+								r.runJobWithSem(ctx, j, true, sem)
+							}
+						}()
+					}
+				}
+				if len(soloFiles) > 0 {
+					wg.Add(1)
+					go func() {
+						defer wg.Done()
+						r.runSoloGroup(ctx, soloFiles, soloDills, sem)
+					}()
+				}
+				wg.Wait()
+			}
+		} else {
+			rootCancel()
+			<-rootDone
+		}
+	} else {
+		// Pipelined compilation & execution: start running each chunk as soon
+		// as it finishes compiling while the single resident frontend_server
+		// continues compiling remaining chunks in the background.
+		compiledCh := make(chan chunkCompileResult, len(prep.uncachedIdxs))
+		var compileDur time.Duration
+		compileDone := make(chan struct{})
+		go func() {
+			defer close(compileDone)
+			defer close(compiledCh)
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
+			defer rc.close()
+			for _, idx := range prep.uncachedIdxs {
+				if ctx.Err() != nil {
+					break
+				}
+				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
+				compiledCh <- res
+				if res.fatalError != nil {
+					break
+				}
+			}
+			compileDur = time.Since(compileStart)
 		}()
+
+		normalQ := newJobPriorityQueue()
+		go func() {
+			<-ctx.Done()
+			normalQ.close()
+		}()
+
+		var execWG sync.WaitGroup
+		workersStarted := false
+		startWorkers := func() {
+			if workersStarted {
+				return
+			}
+			workersStarted = true
+			if opts.Verbose {
+				fmt.Fprintf(opts.Err, "running %d test files on %d testers\n", len(runnable), max(1, r.opts.Jobs))
+			}
+			for range max(1, r.opts.Jobs) {
+				execWG.Add(1)
+				go func() {
+					defer execWG.Done()
+					for {
+						j, ok := normalQ.pop(ctx)
+						if !ok {
+							return
+						}
+						r.runJobWithSem(ctx, j, true, sem)
+					}
+				}()
+			}
+		}
+
+		rootChecked := false
+		dispatchChunk := func(res chunkCompileResult) bool {
+			if res.fatalError != nil {
+				compileFatal = res.fatalError
+				return false
+			}
+			for _, f := range res.failures {
+				if r.stopped.Load() {
+					return false
+				}
+				r.emitCompileFailure(f)
+			}
+			if len(res.goodItems) == 0 || r.stopped.Load() || ctx.Err() != nil {
+				return true
+			}
+			if !rootChecked {
+				rootChecked = true
+				if !waitRoot() {
+					return false
+				}
+			}
+			chunkJobs := PlanChunkJobs(res.chunkIdx, res.goodItems, r.opts.Jobs, r.opts.Batch)
+			var normalJobs []Job
+			var soloFiles []string
+			soloDills := make(map[string]string)
+			for _, j := range chunkJobs {
+				if j.Solo {
+					for _, p := range j.Files {
+						soloFiles = append(soloFiles, p)
+						soloDills[p] = r.dills[j.Chunk]
+					}
+				} else {
+					normalJobs = append(normalJobs, j)
+				}
+			}
+			if len(normalJobs) > 0 {
+				startWorkers()
+				normalQ.push(normalJobs...)
+			}
+			if len(soloFiles) > 0 {
+				execWG.Add(1)
+				go func(files []string, dills map[string]string) {
+					defer execWG.Done()
+					r.runSoloGroup(ctx, files, dills, sem)
+				}(soloFiles, soloDills)
+			}
+			return true
+		}
+
+		// Dispatch any chunks that already hit dep cache before waiting on
+		// freshly compiled chunks.
+		ok := true
+		for idx := range chunks {
+			if res, cached := prep.readyChunks[idx]; cached {
+				if !dispatchChunk(res) {
+					ok = false
+					break
+				}
+			}
+		}
+		for res := range compiledCh {
+			if !ok {
+				continue
+			}
+			if !dispatchChunk(res) {
+				ok = false
+			}
+		}
+		normalQ.close()
+		execWG.Wait()
+		<-compileDone
+		r.report.Compile = compileDur
+		if !rootChecked {
+			rootCancel()
+			<-rootDone
+		}
+		if opts.Verbose {
+			fmt.Fprintf(opts.Err, "compiled %d chunks in %.1fs\n", len(chunks), r.report.Compile.Seconds())
+		}
 	}
-	wg.Wait()
+
 	stop()
 	r.report.Run = time.Since(start)
 	if err := parent.Err(); err != nil {
 		return nil, err
+	}
+	if compileFatal != nil {
+		if r.report.Testers == 0 && len(r.report.Results) == 0 {
+			return nil, &PreflightError{compileFatal}
+		}
+		return nil, compileFatal
+	}
+	if rootFatal != nil {
+		if r.report.Testers == 0 && len(r.report.Results) == 0 {
+			return nil, &PreflightError{rootFatal}
+		}
+		return nil, rootFatal
 	}
 	if r.setupError != "" && len(r.report.Results) == 0 && r.report.Crashed == 0 {
 		return nil, &PreflightError{errors.New(r.setupError)}
@@ -326,41 +665,76 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	return &r.report, nil
 }
 
-func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item) error {
+func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun, error) {
 	if err := os.MkdirAll(r.dir, 0o755); err != nil {
-		return err
+		return nil, err
 	}
 	old, err := os.ReadDir(r.dir)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	for _, e := range old {
 		if e.Name() != timingsName && e.Name() != cacheName {
 			if err := os.RemoveAll(filepath.Join(r.dir, e.Name())); err != nil {
-				return err
+				return nil, err
 			}
 		}
 	}
 	r.pc = filepath.Join(r.dir, ".dart_tool", "package_config.json")
 	projectConfig, err := FindPackageConfig(r.opts.Root)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if projectConfig == "" {
-		return fmt.Errorf("no .dart_tool/package_config.json found from package root %s", r.opts.Root)
+		return nil, fmt.Errorf("no .dart_tool/package_config.json found from package root %s", r.opts.Root)
 	}
 	toolsConfig := filepath.Join(r.env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
-	rootSrc := filepath.Join(r.dir, "root.dart")
-	rootDill := filepath.Join(r.dir, "root.dill")
-	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
-		return err
+	if err := mergeChildPackageConfig(projectConfig, toolsConfig, r.pc); err != nil {
+		return nil, err
 	}
-	scripts := []CompileScript{{Script: rootSrc, Dill: rootDill}}
-	r.dills = r.dills[:0]
+	rootSrc := filepath.Join(r.dir, "root.dart")
+	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
+		return nil, err
+	}
+	fontsDir := filepath.Join(r.dir, "fonts")
+	if err := os.MkdirAll(fontsDir, 0o755); err != nil {
+		return nil, err
+	}
+	conf := "<fontconfig>\n  <dir>" + r.env.CacheDir + "</dir>\n  <cachedir>/var/cache/fontconfig</cachedir>\n</fontconfig>\n"
+	if err := os.WriteFile(filepath.Join(fontsDir, "fonts.conf"), []byte(conf), 0o644); err != nil {
+		return nil, err
+	}
+
+	r.fileByPath = make(map[string]TestFile, len(files))
+	for _, f := range files {
+		r.fileByPath[f.Path] = f
+	}
+	r.pathToChunk = make(map[string]int, len(files))
+	r.dills = make([]string, len(chunks))
+
+	lock := filepath.Join(filepath.Dir(filepath.Dir(projectConfig)), "pubspec.lock")
+	childKeyHex, err := compileKeyHex(r.env, r.pc, r.opts.Defines, true, lock)
+	if err != nil {
+		return nil, err
+	}
+	cacheDir := filepath.Join(r.dir, cacheName)
+	prep := &preparedRun{
+		toolsConfig:  toolsConfig,
+		rootSrc:      rootSrc,
+		cacheDir:     cacheDir,
+		childKeyHex:  childKeyHex,
+		chunkMembers: make([][]TestFile, len(chunks)),
+		childSrcs:    make([]string, len(chunks)),
+		entryHashes:  make([]string, len(chunks)),
+		cachedDills:  make([]string, len(chunks)),
+		readyChunks:  make(map[int]chunkCompileResult),
+	}
+
 	for i, chunk := range chunks {
 		paths := make(map[string]bool, len(chunk))
 		for _, it := range chunk {
 			paths[it.Path] = true
+			r.pathToChunk[it.Path] = i
 		}
 		var members []TestFile
 		for _, f := range files {
@@ -370,32 +744,75 @@ func (r *runner) prepare(ctx context.Context, files []TestFile, chunks [][]Item)
 		}
 		child, err := GenerateChild(members, r.opts.UpdateGoldens)
 		if err != nil {
-			return err
+			return nil, err
 		}
 		src := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", i))
 		dill := filepath.Join(r.dir, fmt.Sprintf("child%d.dill", i))
 		if err := os.WriteFile(src, []byte(child), 0o644); err != nil {
-			return err
+			return nil, err
 		}
-		scripts = append(scripts, CompileScript{Script: src, Dill: dill})
-		r.dills = append(r.dills, dill)
+		r.dills[i] = dill
+		prep.chunkMembers[i] = members
+		prep.childSrcs[i] = src
+		prep.entryHashes[i] = bytesHashHex([]byte(child))
+		cached := filepath.Join(cacheDir, fmt.Sprintf("child%d.dill-%s", i, childKeyHex[:16]))
+		prep.cachedDills[i] = cached
+
+		if verifyDepCache(cached, childKeyHex, prep.entryHashes[i]) {
+			if err := linkOrCopy(cached, dill); err == nil {
+				prep.readyChunks[i] = chunkCompileResult{
+					chunkIdx:  i,
+					goodItems: chunk,
+					dillPath:  dill,
+				}
+				continue
+			}
+		}
+		goodCached := filepath.Join(cacheDir, fmt.Sprintf("child%d-good.dill-%s", i, childKeyHex[:16]))
+		if res, ok := r.tryLoadErrorPartitionCache(cacheDir, i, childKeyHex, prep.entryHashes[i], chunk, dill, goodCached); ok {
+			prep.readyChunks[i] = res
+			continue
+		}
+		prep.uncachedIdxs = append(prep.uncachedIdxs, i)
 	}
-	fontsDir := filepath.Join(r.dir, "fonts")
-	if err := os.MkdirAll(fontsDir, 0o755); err != nil {
-		return err
+	return prep, nil
+}
+
+func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *preparedRun, chunk []Item, idx int) chunkCompileResult {
+	dill := r.dills[idx]
+	cached := prep.cachedDills[idx]
+	initFrom := ""
+	if !rc.started {
+		if st, err := os.Stat(cached); err == nil && st.Mode().IsRegular() && st.Size() > 0 {
+			initFrom = cached
+		}
 	}
-	conf := "<fontconfig>\n  <dir>" + r.env.CacheDir + "</dir>\n  <cachedir>/var/cache/fontconfig</cachedir>\n</fontconfig>\n"
-	if err := os.WriteFile(filepath.Join(fontsDir, "fonts.conf"), []byte(conf), 0o644); err != nil {
-		return err
+	deps, err := rc.compile(ctx, prep.childSrcs[idx], dill, initFrom)
+	if err == nil {
+		if saveCachedDillAtomic(dill, cached) == nil {
+			saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir)
+		}
+		return chunkCompileResult{
+			chunkIdx:  idx,
+			goodItems: chunk,
+			dillPath:  dill,
+		}
 	}
-	t := time.Now()
-	lock := filepath.Join(filepath.Dir(filepath.Dir(projectConfig)), "pubspec.lock")
-	compile := func() error {
-		return r.env.Compile(ctx, r.dir, filepath.Join(r.dir, cacheName), r.pc, scripts, r.opts.Defines, lock)
+	var ce *CompileError
+	if errors.As(err, &ce) && ctx.Err() == nil {
+		goodCached := filepath.Join(prep.cacheDir, fmt.Sprintf("child%d-good.dill-%s", idx, prep.childKeyHex[:16]))
+		res, isoErr := r.isolateChunkCompileErrors(
+			ctx, rc, prep.cacheDir, idx,
+			prep.childKeyHex, prep.entryHashes[idx],
+			chunk, prep.chunkMembers[idx],
+			dill, goodCached, ce.Diagnostics,
+		)
+		if isoErr != nil {
+			return chunkCompileResult{chunkIdx: idx, fatalError: isoErr}
+		}
+		return res
 	}
-	err = r.compileWithPackages(ctx, projectConfig, toolsConfig, lock, compile)
-	r.report.Compile = time.Since(t)
-	return err
+	return chunkCompileResult{chunkIdx: idx, fatalError: err}
 }
 
 func (r *runner) compileWithPackages(ctx context.Context, project, tools, lock string, compile func() error) error {
@@ -486,6 +903,10 @@ func (r *runner) writeErr(format string, args ...any) {
 }
 
 func (r *runner) args(events string) []string {
+	return r.argsWithConcurrency(events, r.opts.Concurrency)
+}
+
+func (r *runner) argsWithConcurrency(events string, concurrency int) []string {
 	a := []string{"--no-color", "-r", "silent", "--file-reporter=json:" + events, "--chain-stack-traces"}
 	if r.opts.Timeout != "" {
 		a = append(a, "--timeout", r.opts.Timeout)
@@ -493,8 +914,8 @@ func (r *runner) args(events string) []string {
 	if r.opts.IgnoreTimeouts {
 		a = append(a, "--ignore-timeouts")
 	}
-	if r.opts.Concurrency > 0 {
-		a = append(a, fmt.Sprintf("--concurrency=%d", r.opts.Concurrency))
+	if concurrency > 0 {
+		a = append(a, fmt.Sprintf("--concurrency=%d", concurrency))
 	}
 	for _, n := range r.opts.Names {
 		a = append(a, "--name", n)
@@ -529,6 +950,17 @@ type jobOutcome struct {
 }
 
 func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
+	r.runJobWithSem(ctx, j, allowRerun, nil)
+}
+
+func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem chan struct{}) {
+	if sem != nil {
+		select {
+		case sem <- struct{}{}:
+		case <-ctx.Done():
+			return
+		}
+	}
 	r.mu.Lock()
 	r.seq++
 	id := r.seq
@@ -539,6 +971,9 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 
 	began := time.Now()
 	out := r.execute(ctx, id, j, st)
+	if sem != nil {
+		<-sem
+	}
 	if ctx.Err() != nil && !r.stopped.Load() {
 		return
 	}
@@ -638,7 +1073,7 @@ func (r *runner) runJob(ctx context.Context, j Job, allowRerun bool) {
 	r.addResults(st.ObservedFailures(pathSet(missing)))
 	r.note(Rerun{Reason: reason, Files: missing})
 	for _, f := range missing {
-		r.runJob(ctx, Job{Files: []string{f}, Chunk: j.Chunk}, false)
+		r.runJobWithSem(ctx, Job{Files: []string{f}, Chunk: j.Chunk}, false, sem)
 	}
 }
 
@@ -659,7 +1094,9 @@ func (r *runner) note(rr Rerun) {
 // stopRun ends a fail-fast run: no new files start and running testers die.
 func (r *runner) stopRun() {
 	r.stopped.Store(true)
-	r.cancel()
+	if r.cancel != nil {
+		r.cancel()
+	}
 }
 
 type groupKey struct {
@@ -827,7 +1264,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	if r.env.ICUData != "" {
 		cmdArgs = append([]string{"--icu-data-file-path=" + r.env.ICUData}, cmdArgs...)
 	}
-	cmdArgs = append(cmdArgs, filepath.Join(r.dir, "root.dill"))
+	cmdArgs = append(cmdArgs, r.rootDillPath())
 	childSrc := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", j.Chunk))
 	cmd := exec.Command(r.env.Tester, cmdArgs...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
@@ -856,10 +1293,11 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
+	defer tail.close()
 	if r.merger != nil {
 		tail.stream = r.merger.Stream(time.Since(r.startedAt).Milliseconds())
 	}
-	tick := time.NewTicker(50 * time.Millisecond)
+	tick := time.NewTicker(25 * time.Millisecond)
 	defer tick.Stop()
 	last := time.Now()
 	for {
@@ -916,6 +1354,7 @@ func killProcessGroup(cmd *exec.Cmd) {
 // tailer feeds complete lines appended to a file into a ShardState.
 type tailer struct {
 	path   string
+	f      *os.File
 	state  *ShardState
 	stream *JSONStream
 	live   *liveReporter
@@ -924,17 +1363,26 @@ type tailer struct {
 	buf    []byte
 }
 
+func (t *tailer) close() {
+	if t.f != nil {
+		_ = t.f.Close()
+		t.f = nil
+	}
+}
+
 // poll reads new bytes and reports whether any arrived.
 func (t *tailer) poll() bool {
-	f, err := os.Open(t.path)
-	if err != nil {
+	if t.f == nil {
+		f, err := os.Open(t.path)
+		if err != nil {
+			return false
+		}
+		t.f = f
+	}
+	if _, err := t.f.Seek(t.offset, io.SeekStart); err != nil {
 		return false
 	}
-	defer f.Close()
-	if _, err := f.Seek(t.offset, io.SeekStart); err != nil {
-		return false
-	}
-	data, _ := io.ReadAll(f)
+	data, _ := io.ReadAll(t.f)
 	if len(data) == 0 {
 		return false
 	}

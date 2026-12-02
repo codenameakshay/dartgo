@@ -94,13 +94,16 @@ func findEnv(goos, goarch string) (Env, error) {
 }
 
 func (e Env) frontendArgs(packages, dill, script, initFrom string, defines []string) []string {
+	return e.frontendArgsFor(packages, dill, initFrom, defines, true)
+}
+
+func (e Env) frontendArgsFor(packages, dill, initFrom string, defines []string, trackWidgetCreation bool) []string {
 	s := func(k string) string { v, _ := e.Version[k].(string); return v }
 	args := []string{
 		e.Frontend,
 		"--sdk-root", e.PlatformDir,
 		"--target=flutter",
 		"--incremental",
-		"--no-print-incremental-dependencies",
 		"-DFLUTTER_VERSION=" + s("frameworkVersion"),
 		"-DFLUTTER_CHANNEL=" + s("channel"),
 		"-DFLUTTER_GIT_URL=" + s("repositoryUrl"),
@@ -112,10 +115,14 @@ func (e Env) frontendArgs(packages, dill, script, initFrom string, defines []str
 		"-Ddart.vm.profile=false",
 		"-Ddart.vm.product=false",
 		"--enable-asserts",
-		"--track-widget-creation",
+	}
+	if trackWidgetCreation {
+		args = append(args, "--track-widget-creation")
+	}
+	args = append(args,
 		"--verbosity=error",
 		"--enable-experiment=alternative-invalidation-strategy",
-	}
+	)
 	for _, d := range defines {
 		args = append(args, "-D"+d)
 	}
@@ -144,8 +151,14 @@ func parseFrontendOutput(out string) (diag string, errCount int, ok bool) {
 }
 
 func parseFrontendOutputForDill(out, expectedDill string) (diag, actualDill string, errCount int, ok bool) {
+	diag, actualDill, _, errCount, ok = parseFrontendOutputWithDeps(out, expectedDill)
+	return diag, actualDill, errCount, ok
+}
+
+func parseFrontendOutputWithDeps(out, expectedDill string) (diag, actualDill string, deps []string, errCount int, ok bool) {
 	lines := strings.Split(out, "\n")
 	key := ""
+	inDeps := false
 	var body []string
 	for _, l := range lines {
 		l = strings.TrimSuffix(l, "\r")
@@ -153,9 +166,10 @@ func parseFrontendOutputForDill(out, expectedDill string) (diag, actualDill stri
 		case key == "" && strings.HasPrefix(l, "result "):
 			key = strings.TrimSpace(strings.TrimPrefix(l, "result "))
 			if key == "" {
-				return strings.TrimSpace(out), "", 0, false
+				return strings.TrimSpace(out), "", nil, 0, false
 			}
 		case key != "" && l == key:
+			inDeps = true
 		case key != "" && strings.HasPrefix(l, key+" "):
 			rest := strings.TrimSpace(strings.TrimPrefix(l, key))
 			cut := strings.LastIndexFunc(rest, unicode.IsSpace)
@@ -165,20 +179,26 @@ func parseFrontendOutputForDill(out, expectedDill string) (diag, actualDill stri
 				var err error
 				errCount, err = strconv.Atoi(countText)
 				if err != nil || errCount < 0 {
-					return strings.TrimSpace(out), "", 0, false
+					return strings.TrimSpace(out), "", nil, 0, false
 				}
 				actualDill = pathText
 				if expectedDill != "" && !sameFilePath(actualDill, expectedDill) {
-					return strings.TrimSpace(out), actualDill, 0, false
+					return strings.TrimSpace(out), actualDill, nil, 0, false
 				}
-				return strings.TrimSpace(strings.Join(body, "\n")), actualDill, errCount, true
+				return strings.TrimSpace(strings.Join(body, "\n")), actualDill, deps, errCount, true
 			}
-			body = append(body, l)
+			if !inDeps {
+				body = append(body, l)
+			}
+		case key != "" && inDeps:
+			if strings.HasPrefix(l, "+") {
+				deps = append(deps, l[1:])
+			}
 		case key != "":
 			body = append(body, l)
 		}
 	}
-	return strings.TrimSpace(out), "", 0, false
+	return strings.TrimSpace(out), "", nil, 0, false
 }
 
 func sameFilePath(a, b string) bool {
@@ -218,16 +238,21 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 		return fmt.Errorf("remove stale compile output %s: %w", dill, err)
 	}
 	cached := filepath.Join(cacheDir, fmt.Sprintf("%s-%x", filepath.Base(dill), fingerprint[:8]))
+	keyHex := fmt.Sprintf("%x", fingerprint)
+	entryHash := fileHashHex(script)
+	if entryHash != "" && verifyDepCache(cached, keyHex, entryHash) {
+		return linkOrCopy(cached, dill)
+	}
 	initFrom := cached
 	if _, err := os.Stat(cached); err != nil {
 		initFrom = prev
 	}
-	err := e.compileAttempt(ctx, dir, packages, script, dill, initFrom, defines)
+	deps, err := e.compileAttemptWithDeps(ctx, dir, packages, script, dill, initFrom, defines, true)
 	if err != nil && initFrom != "" && ctx.Err() == nil {
 		if removeErr := os.Remove(dill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
 			return fmt.Errorf("remove failed warm compile output %s: %w", dill, removeErr)
 		}
-		err = e.compileAttempt(ctx, dir, packages, script, dill, "", defines)
+		deps, err = e.compileAttemptWithDeps(ctx, dir, packages, script, dill, "", defines, true)
 	}
 	if err != nil {
 		return err
@@ -236,11 +261,59 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 		return err
 	}
 	_ = os.Remove(cached)
-	return os.Link(dill, cached)
+	if err := os.Link(dill, cached); err != nil {
+		return err
+	}
+	saveDepManifest(cached, keyHex, entryHash, deps, dir)
+	return nil
+}
+
+// compileRoot compiles root.dart directly against flutter_tools' package_config.json
+// without --track-widget-creation, and caches the result globally under
+// os.UserCacheDir()/dartgo/test-cache/ so every project shares a 0ms cache hit.
+// It returns the path to the ready root.dill.
+func (e Env) compileRoot(ctx context.Context, dir, fallbackCacheDir, toolsConfig, rootSrc string) (string, error) {
+	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
+	defer cancel()
+	rootBytes, err := os.ReadFile(rootSrc)
+	if err != nil {
+		return "", err
+	}
+	entryHash := bytesHashHex(rootBytes)
+	keyHex, err := compileKeyHex(e, toolsConfig, nil, false)
+	if err != nil {
+		return "", err
+	}
+	// Combine config key + root.dart source hash so the global filename is
+	// uniquely keyed by SDK revision, platform dill, flutter_tools config, and root.dart.
+	cacheNameHash := bytesHashHex([]byte(keyHex + "\x00" + entryHash))
+	globalDir := globalRootCacheDir(fallbackCacheDir)
+	cached := filepath.Join(globalDir, fmt.Sprintf("root-%s.dill", cacheNameHash[:16]))
+	if verifyDepCache(cached, keyHex, entryHash) {
+		return cached, nil
+	}
+	tmpDill := filepath.Join(dir, "root.dill")
+	if err := os.Remove(tmpDill); err != nil && !errors.Is(err, os.ErrNotExist) {
+		return "", fmt.Errorf("remove stale compile output %s: %w", tmpDill, err)
+	}
+	deps, err := e.compileAttemptWithDeps(ctx, dir, toolsConfig, rootSrc, tmpDill, "", nil, false)
+	if err != nil {
+		return "", err
+	}
+	if err := saveCachedDillAtomic(tmpDill, cached); err == nil {
+		saveDepManifest(cached, keyHex, entryHash, deps, dir)
+		return cached, nil
+	}
+	return tmpDill, nil
 }
 
 func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, initFrom string, defines []string) error {
-	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgs(packages, dill, script, initFrom, defines)...)
+	_, err := e.compileAttemptWithDeps(ctx, dir, packages, script, dill, initFrom, defines, true)
+	return err
+}
+
+func (e Env) compileAttemptWithDeps(ctx context.Context, dir, packages, script, dill, initFrom string, defines []string, trackWidgetCreation bool) ([]string, error) {
+	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgsFor(packages, dill, initFrom, defines, trackWidgetCreation)...)
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Cancel = func() error {
 		killProcessGroup(cmd)
@@ -255,9 +328,9 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 	runErr := cmd.Run()
 	// The frontend can report diagnostic errors and still exit 0.
 	killProcessGroup(cmd)
-	diag, _, n, framed := parseFrontendOutputForDill(out.String(), dill)
+	diag, _, deps, n, framed := parseFrontendOutputWithDeps(out.String(), dill)
 	if ctx.Err() != nil {
-		return fmt.Errorf("compile of %s canceled: %w", script, ctx.Err())
+		return nil, fmt.Errorf("compile of %s canceled: %w", script, ctx.Err())
 	}
 	if runErr != nil {
 		if diag == "" {
@@ -266,19 +339,19 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 		if diag != "" {
 			diag += "\n"
 		}
-		return &CompileError{Script: script, Diagnostics: diag + runErr.Error()}
+		return nil, &CompileError{Script: script, Diagnostics: diag + runErr.Error()}
 	}
 	if !framed || n > 0 {
-		return &CompileError{Script: script, Diagnostics: diag}
+		return nil, &CompileError{Script: script, Diagnostics: diag}
 	}
 	st, err := os.Stat(dill)
 	if err != nil {
-		return &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
+		return nil, &CompileError{Script: script, Diagnostics: strings.TrimSpace(out.String())}
 	}
 	if !st.Mode().IsRegular() || st.Size() == 0 {
-		return &CompileError{Script: script, Diagnostics: fmt.Sprintf("frontend produced no usable dill at %s\n%s", dill, strings.TrimSpace(out.String()))}
+		return nil, &CompileError{Script: script, Diagnostics: fmt.Sprintf("frontend produced no usable dill at %s\n%s", dill, strings.TrimSpace(out.String()))}
 	}
-	return nil
+	return deps, nil
 }
 
 func compileFingerprint(e Env, packages string, defines []string, inputs ...string) ([32]byte, error) {
