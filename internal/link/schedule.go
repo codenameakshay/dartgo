@@ -5,6 +5,8 @@ import (
 	"fmt"
 	"runtime"
 	"runtime/debug"
+	"slices"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -82,7 +84,8 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 		}
 		outcomes[c] = o
 	}
-	sem := make(chan struct{}, runtime.GOMAXPROCS(0))
+	sem := &linkSlots{free: runtime.GOMAXPROCS(0)}
+	rank := cycleRanks(g.Cycles)
 	for _, c := range g.Cycles {
 		o := outcomes[c]
 		if o.reused {
@@ -100,8 +103,8 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 			if o.skipped {
 				return
 			}
-			sem <- struct{}{}
-			defer func() { <-sem }()
+			sem.acquire(rank[c])
+			defer sem.release()
 			cycleFactory := factory
 			if local[c] {
 				cycleFactory = contextFactory
@@ -174,4 +177,79 @@ func linkCycle(factory *Factory, c *libgraph.Cycle, parse ParseFunc) (_ []Librar
 		libs = append(libs, library)
 	}
 	return libs, nil
+}
+
+// cycleRanks gives each cycle the source bytes on its longest path to a cycle that
+// nothing depends on: an estimate of how much linking still waits on it.
+func cycleRanks(cycles []*libgraph.Cycle) map[*libgraph.Cycle]int {
+	dependents := make(map[*libgraph.Cycle][]*libgraph.Cycle, len(cycles))
+	for _, c := range cycles {
+		for _, d := range c.Deps {
+			dependents[d] = append(dependents[d], c)
+		}
+	}
+	rank := make(map[*libgraph.Cycle]int, len(cycles))
+	for i := len(cycles) - 1; i >= 0; i-- { // dependencies come first
+		c := cycles[i]
+		after := 0
+		for _, d := range dependents[c] {
+			after = max(after, rank[d])
+		}
+		cost := 0
+		for _, lib := range c.Libraries {
+			cost += 2048 + lib.Size // fixed per-library work plus its source
+			for _, part := range lib.Parts {
+				if f := part.SelectedURI().File; f != nil {
+					cost += f.Size
+				}
+			}
+		}
+		rank[c] = cost + after
+	}
+	return rank
+}
+
+// linkSlots limits how many cycles link at once and hands a freed slot to the
+// waiting cycle with the highest rank, so the chain that bounds the link's wall
+// time does not queue behind side branches.
+// ponytail: linear scan of the waiters; a heap if cycles reach the tens of thousands.
+type linkSlots struct {
+	mu    sync.Mutex
+	free  int
+	waits []linkWaiter
+}
+
+type linkWaiter struct {
+	rank  int
+	ready chan struct{}
+}
+
+func (s *linkSlots) acquire(rank int) {
+	s.mu.Lock()
+	if s.free > 0 {
+		s.free--
+		s.mu.Unlock()
+		return
+	}
+	ready := make(chan struct{})
+	s.waits = append(s.waits, linkWaiter{rank, ready})
+	s.mu.Unlock()
+	<-ready
+}
+
+func (s *linkSlots) release() {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	if len(s.waits) == 0 {
+		s.free++
+		return
+	}
+	best := 0
+	for i, w := range s.waits {
+		if w.rank > s.waits[best].rank {
+			best = i
+		}
+	}
+	close(s.waits[best].ready)
+	s.waits = slices.Delete(s.waits, best, best+1)
 }
