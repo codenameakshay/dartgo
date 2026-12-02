@@ -18,6 +18,7 @@ type MustCallSuperVerifier interface {
 type mustCallSuperVerifierObj struct {
 	self                  MustCallSuperVerifier
 	f__diagnosticReporter DiagnosticReporter
+	f_members             map[InterfaceElement]*declaredMembers
 }
 
 func (this *mustCallSuperVerifierObj) is_MustCallSuperVerifier() {}
@@ -126,21 +127,22 @@ func (this *mustCallSuperVerifierObj) _findOverriddenMemberWithMustCallSuper(ele
 			continue
 		}
 		var member ExecutableElement
+		declared := this.members(ancestor)
 		switch tsv := any(element).(type) {
 		case MethodElement:
 			_ = tsv
-			member = ancestor.GetMethod((*name))
+			member = declared.methods[*name]
 		case GetterElement:
 			_ = tsv
 			member = func() ExecutableElement {
-				if _v300 := ancestor.GetMethod((*name)); _v300 != nil {
+				if _v300 := declared.methods[*name]; _v300 != nil {
 					return _v300
 				}
-				return ancestor.GetGetter((*name))
+				return declared.getters[*name]
 			}()
 		case SetterElement:
 			_ = tsv
-			member = ancestor.GetSetter((*name))
+			member = declared.setters[*name]
 		}
 		if rtIs[MethodElement](member) && member.(MethodElement).Metadata().HasMustCallSuper() {
 			return member.(MethodElement)

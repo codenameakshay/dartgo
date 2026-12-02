@@ -729,7 +729,7 @@ func (this *_classVerifierObj) _checkIllegalConcreteEnumMemberInheritance() {
 	if this.f_implementsDartCoreEnum {
 		var checkSingle func(memberName string, filter func(ClassElement) bool)
 		checkSingle = func(memberName string, filter func(ClassElement) bool) {
-			var member ExecutableElement = this.f_classElement.GetInheritedConcreteMember(NewName(rtPtr(this.f_libraryUri), memberName))
+			var member ExecutableElement = inheritedConcreteMember(this.f_classElement, NewName(rtPtr(this.f_libraryUri), memberName))
 			if member != nil {
 				var enclosingClass Element = member.EnclosingElement()
 				if enclosingClass != nil {
