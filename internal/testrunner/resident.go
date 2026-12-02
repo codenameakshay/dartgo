@@ -59,6 +59,7 @@ type residentCompiler struct {
 	stderr       lockedBuffer
 	waitCh       chan error
 	started      bool
+	startedAt    time.Time // when the running (or last) process started
 	lastGoodDill string
 	sources      map[string]struct{}
 	seq          int
@@ -95,6 +96,7 @@ func (c *residentCompiler) start(initFrom string) error {
 	}
 	c.stderr.Reset()
 	cmd.Stderr = &c.stderr
+	c.startedAt = time.Now()
 	if err := cmd.Start(); err != nil {
 		return err
 	}
@@ -144,7 +146,11 @@ func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, ini
 		if !freshWithSeed {
 			retryInit = c.lastGoodDill
 		}
-		deps, _, err = c.compileOnce(ctx, scriptPath, outDill, retryInit)
+		deps, crashed, err = c.compileOnce(ctx, scriptPath, outDill, retryInit)
+	}
+	var ce *CompileError
+	if crashed && errors.As(err, &ce) {
+		ce.Crashed = true
 	}
 	if err == nil && outDill != "" {
 		c.lastGoodDill = outDill

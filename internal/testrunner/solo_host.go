@@ -12,6 +12,7 @@ import (
 	"path/filepath"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 )
@@ -37,6 +38,9 @@ type soloControlServer struct {
 	children map[string]*soloChild
 	closed   bool
 	startWG  sync.WaitGroup
+	// waiting counts /start requests queued for a tester slot. The host is
+	// silent meanwhile, which is not the same as idle.
+	waiting atomic.Int32
 }
 
 func newSoloControlServer(ctx context.Context, r *runner, pathToDill map[string]string, sem chan struct{}) (*soloControlServer, error) {
@@ -133,7 +137,10 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 		http.Error(w, "unknown test path: "+body.Path, http.StatusBadRequest)
 		return
 	}
-	if !sc.acquireSem(req.Context()) {
+	sc.waiting.Add(1)
+	acquired := sc.acquireSem(req.Context())
+	sc.waiting.Add(-1)
+	if !acquired {
 		http.Error(w, "canceled", http.StatusServiceUnavailable)
 		return
 	}
@@ -339,7 +346,7 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 	}
 	defer ctrl.close()
 
-	out := r.executeSoloHost(ctx, id, files, ctrl.baseURL, st)
+	out := r.executeSoloHost(ctx, id, files, ctrl, st)
 	ctrl.close()
 	if ctx.Err() != nil && !r.stopped.Load() {
 		return
@@ -440,7 +447,7 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 	}
 }
 
-func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ctrlURL string, st *ShardState) jobOutcome {
+func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ctrl *soloControlServer, st *ShardState) jobOutcome {
 	events := filepath.Join(r.dir, fmt.Sprintf("tester-%d.events.jsonl", id))
 	spec := filepath.Join(r.dir, fmt.Sprintf("tester-%d.spec.json", id))
 	logPath := filepath.Join(r.dir, fmt.Sprintf("tester-%d.log", id))
@@ -482,7 +489,7 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 	cmd.Stdout, cmd.Stderr = logf, logf
 	cmd.Env = append(os.Environ(),
 		"DARTGO_TEST_SPEC="+spec,
-		"DARTGO_SOLO_CTRL="+ctrlURL,
+		"DARTGO_SOLO_CTRL="+ctrl.baseURL,
 	)
 	if err := cmd.Start(); err != nil {
 		out.exitErr = err
@@ -519,6 +526,9 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 				if r.opts.FailFast && st.Counts().Failed > 0 {
 					r.stopRun()
 				}
+			}
+			if ctrl.waiting.Load() > 0 {
+				last = time.Now()
 			}
 			if r.opts.IdleTimeout > 0 && time.Since(last) > r.opts.IdleTimeout {
 				killProcessGroup(cmd)

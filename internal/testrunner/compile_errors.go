@@ -161,7 +161,9 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 	}, true
 }
 
-func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, goodItems []Item, failures []cachedCompileFailure) {
+// since is when the first compile of the chunk started. A source changed at or
+// after it may be newer than the diagnostics, so nothing is saved then.
+func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, goodItems []Item, failures []cachedCompileFailure, since time.Time) {
 	var extra []string
 	for _, f := range failures {
 		extra = append(extra, extractDiagPaths(r.opts.Root, f.Diagnostics)...)
@@ -170,10 +172,14 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	for i, it := range goodItems {
 		goodPaths[i] = it.Path
 	}
+	snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
+	if !since.IsZero() && newest >= since.UnixNano() {
+		return
+	}
 	ec := errorPartitionCache{
 		Key:            keyHex,
 		EntrypointHash: origEntryHash,
-		PkgSnapshot:    packageDartSnapshot(r.opts.Root, r.localDepRoots, extra),
+		PkgSnapshot:    snap,
 		ExtraPaths:     extra,
 		GoodPaths:      goodPaths,
 		Failures:       failures,
@@ -196,6 +202,7 @@ func (r *runner) isolateChunkCompileErrors(
 	members []TestFile,
 	dillPath, goodCachedDill string,
 	initialDiag string,
+	since time.Time,
 ) (chunkCompileResult, error) {
 	var mu sync.Mutex
 	goodSet := make(map[string]bool)
@@ -277,7 +284,7 @@ func (r *runner) isolateChunkCompileErrors(
 			return deps, "", true, nil
 		}
 		var ce *CompileError
-		if errors.As(err, &ce) {
+		if errors.As(err, &ce) && !ce.Crashed {
 			return nil, ce.Diagnostics, false, nil
 		}
 		return nil, "", false, err
@@ -472,6 +479,11 @@ func (r *runner) isolateChunkCompileErrors(
 	if err := partition(rc, members, initialDiag); err != nil {
 		return chunkCompileResult{}, err
 	}
+	// A cancel can end the probes early without an error; the files they never
+	// reached must not be reported, or cached, as failures.
+	if err := ctx.Err(); err != nil {
+		return chunkCompileResult{}, err
+	}
 
 	var goodMembers []TestFile
 	var goodItems []Item
@@ -506,12 +518,12 @@ func (r *runner) isolateChunkCompileErrors(
 		goodSrcPath := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
 		goodEntryHash := fileHashHex(goodSrcPath)
 		if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
-			saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir)
+			saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir, rc.startedAt)
 		}
 	}
 
 	if len(failures) > 0 {
-		r.saveErrorPartitionCache(cacheDir, chunkIdx, keyHex, origEntryHash, goodItems, failures)
+		r.saveErrorPartitionCache(cacheDir, chunkIdx, keyHex, origEntryHash, goodItems, failures, since)
 	}
 
 	return chunkCompileResult{
@@ -601,8 +613,19 @@ func (r *runner) emitCompileFailure(f cachedCompileFailure) {
 	if stream != nil {
 		stream.Flush(st.CompleteFiles())
 	}
-	r.addResults(st.Results(nil))
+	results := st.Results(nil)
+	r.mu.Lock()
+	r.compileFailures += len(results)
+	r.mu.Unlock()
+	r.addResults(results)
 	if r.opts.FailFast {
 		r.stopRun()
 	}
+}
+
+// emitCompileOnlyFailure also prints the diagnostics: a compile-only run has
+// no reporter to show them.
+func (r *runner) emitCompileOnlyFailure(f cachedCompileFailure) {
+	r.emitCompileFailure(f)
+	r.writeErr("Compilation failed for testPath=%s:\n%s\n", f.Path, strings.TrimSpace(f.Diagnostics))
 }

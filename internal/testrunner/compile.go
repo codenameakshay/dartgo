@@ -136,6 +136,9 @@ func (e Env) frontendArgsFor(packages, dill, initFrom string, defines []string, 
 type CompileError struct {
 	Script      string
 	Diagnostics string
+	// Crashed is set when the frontend server died or gave no usable answer:
+	// the text is then not a verdict on the source files.
+	Crashed bool
 }
 
 func (e *CompileError) Error() string {
@@ -247,6 +250,7 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 	if _, err := os.Stat(cached); err != nil {
 		initFrom = prev
 	}
+	since := time.Now()
 	deps, err := e.compileAttemptWithDeps(ctx, dir, packages, script, dill, initFrom, defines, true)
 	if err != nil && initFrom != "" && ctx.Err() == nil {
 		if removeErr := os.Remove(dill); removeErr != nil && !errors.Is(removeErr, os.ErrNotExist) {
@@ -264,7 +268,7 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 	if err := os.Link(dill, cached); err != nil {
 		return err
 	}
-	saveDepManifest(cached, keyHex, entryHash, deps, dir)
+	saveDepManifest(cached, keyHex, entryHash, deps, dir, since)
 	return nil
 }
 
@@ -296,12 +300,13 @@ func (e Env) compileRoot(ctx context.Context, dir, fallbackCacheDir, toolsConfig
 	if err := os.Remove(tmpDill); err != nil && !errors.Is(err, os.ErrNotExist) {
 		return "", fmt.Errorf("remove stale compile output %s: %w", tmpDill, err)
 	}
+	since := time.Now()
 	deps, err := e.compileAttemptWithDeps(ctx, dir, toolsConfig, rootSrc, tmpDill, "", nil, false)
 	if err != nil {
 		return "", err
 	}
 	if err := saveCachedDillAtomic(tmpDill, cached); err == nil {
-		saveDepManifest(cached, keyHex, entryHash, deps, dir)
+		saveDepManifest(cached, keyHex, entryHash, deps, dir, since)
 		return cached, nil
 	}
 	return tmpDill, nil

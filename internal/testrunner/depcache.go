@@ -15,12 +15,16 @@ import (
 	"strconv"
 	"strings"
 	"sync/atomic"
+	"time"
 )
 
 type depFile struct {
 	Path    string `json:"path"`
 	Size    int64  `json:"size"`
 	MtimeNs int64  `json:"mtimeNs"`
+	// CtimeNs catches an edit that keeps size and mtime (cp -p, rsync -t,
+	// touch -r): the inode change time cannot be set back.
+	CtimeNs int64 `json:"ctimeNs"`
 }
 
 type depManifest struct {
@@ -95,7 +99,8 @@ func depManifestPath(cachedDill string) string {
 }
 
 // verifyDepCache checks whether cachedDill is intact and every source file
-// recorded in its manifest still exists with identical size and mtime_ns.
+// recorded in its manifest still exists with identical size, mtime_ns and
+// ctime_ns.
 func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
 	st, err := os.Stat(cachedDill)
 	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
@@ -117,14 +122,20 @@ func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
 		if err != nil || !fst.Mode().IsRegular() {
 			return false
 		}
-		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs {
+		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs || ctimeNs(fst) != df.CtimeNs {
 			return false
 		}
 	}
 	return true
 }
 
-func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDir string) {
+// saveDepManifest records the sources behind cachedDill. since is when the
+// compiler that produced the dill started: a source changed at or after it may
+// have been read before the change, so the dill is then left without a
+// manifest and the next run compiles again. A zero since skips that check.
+// ponytail: compares file timestamps with the wall clock, so a filesystem with
+// coarse timestamps can miss an edit made within one tick of the start.
+func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDir string, since time.Time) {
 	manifestPath := depManifestPath(cachedDill)
 	if len(depURIs) == 0 {
 		_ = os.Remove(manifestPath)
@@ -164,10 +175,16 @@ func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDi
 			_ = os.Remove(manifestPath)
 			return
 		}
+		ctime := ctimeNs(st)
+		if !since.IsZero() && (!st.ModTime().Before(since) || ctime >= since.UnixNano()) {
+			_ = os.Remove(manifestPath)
+			return
+		}
 		files = append(files, depFile{
 			Path:    p,
 			Size:    st.Size(),
 			MtimeNs: st.ModTime().UnixNano(),
+			CtimeNs: ctime,
 		})
 	}
 	m := depManifest{
@@ -388,6 +405,12 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 }
 
 func packageDartSnapshot(root string, extraRoots, extraPaths []string) string {
+	snap, _ := packageDartSnapshotNewest(root, extraRoots, extraPaths)
+	return snap
+}
+
+// packageDartSnapshotNewest also returns the newest mtime it saw, in ns.
+func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (string, int64) {
 	type entry struct {
 		key     string
 		size    int64
@@ -453,8 +476,10 @@ func packageDartSnapshot(root string, extraRoots, extraPaths []string) string {
 	}
 	sort.Slice(entries, func(i, j int) bool { return entries[i].key < entries[j].key })
 	h := sha256.New()
+	var newest int64
 	for _, e := range entries {
 		_, _ = fmt.Fprintf(h, "%s\x00%d\x00%d\n", e.key, e.size, e.mtimeNs)
+		newest = max(newest, e.mtimeNs)
 	}
-	return hex.EncodeToString(h.Sum(nil))
+	return hex.EncodeToString(h.Sum(nil)), newest
 }

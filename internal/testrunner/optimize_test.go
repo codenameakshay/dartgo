@@ -111,7 +111,7 @@ func TestDepCacheValidatesAndInvalidatesOnSourceEdit(t *testing.T) {
 		t.Fatal(err)
 	}
 	uri := (&url.URL{Scheme: "file", Path: srcFile}).String()
-	saveDepManifest(cachedDill, "key1", "entry1", []string{uri}, "")
+	saveDepManifest(cachedDill, "key1", "entry1", []string{uri}, "", time.Time{})
 
 	if !verifyDepCache(cachedDill, "key1", "entry1") {
 		t.Fatal("dep cache should hit when all files and keys match")
@@ -130,7 +130,7 @@ func TestDepCacheValidatesAndInvalidatesOnSourceEdit(t *testing.T) {
 		t.Fatal("dep cache must miss after dependency edit")
 	}
 	// Re-save and verify deletion invalidates.
-	saveDepManifest(cachedDill, "key1", "entry1", []string{uri}, "")
+	saveDepManifest(cachedDill, "key1", "entry1", []string{uri}, "", time.Time{})
 	if !verifyDepCache(cachedDill, "key1", "entry1") {
 		t.Fatal("dep cache should hit after re-save")
 	}

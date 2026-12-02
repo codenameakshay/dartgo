@@ -159,6 +159,8 @@ type runner struct {
 	resultIndex map[groupKey][]int
 	setupError  string
 	noTestsNote string
+	// compileFailures counts the results emitCompileFailure added.
+	compileFailures int
 
 	cancel    context.CancelFunc
 	stopped   atomic.Bool
@@ -343,7 +345,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		for idx := range chunks {
 			if res, ok := prep.readyChunks[idx]; ok {
 				for _, f := range res.failures {
-					r.emitCompileFailure(f)
+					r.emitCompileOnlyFailure(f)
 				}
 			}
 		}
@@ -357,7 +359,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 					break
 				}
 				for _, f := range res.failures {
-					r.emitCompileFailure(f)
+					r.emitCompileOnlyFailure(f)
 				}
 			}
 		}
@@ -546,7 +548,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		rootChecked := false
 		dispatchChunk := func(res chunkCompileResult) bool {
 			if res.fatalError != nil {
-				compileFatal = res.fatalError
+				compileFatal = chunkFatal(ctx, res.fatalError)
 				return false
 			}
 			for _, f := range res.failures {
@@ -643,7 +645,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		return nil, rootFatal
 	}
-	if r.setupError != "" && len(r.report.Results) == 0 && r.report.Crashed == 0 {
+	if r.setupFailed() {
 		return nil, &PreflightError{errors.New(r.setupError)}
 	}
 	r.addResults(missingResults)
@@ -667,6 +669,22 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		fmt.Fprintln(opts.Err, r.noTestsNote)
 	}
 	return &r.report, nil
+}
+
+// chunkFatal is the error a failed chunk compile ends the run with. A compile
+// that this run canceled itself (fail-fast after a failure) is no error: the
+// run then reports the results it has.
+func chunkFatal(ctx context.Context, err error) error {
+	if ctx.Err() != nil {
+		return nil
+	}
+	return err
+}
+
+// setupFailed reports whether package:test rejected the run and no tester
+// produced a result. Compile failures don't count: they come from dartgo.
+func (r *runner) setupFailed() bool {
+	return r.setupError != "" && len(r.report.Results) == r.compileFailures && r.report.Crashed == 0
 }
 
 func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun, error) {
@@ -795,7 +813,7 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 	deps, err := rc.compile(ctx, prep.childSrcs[idx], dill, initFrom)
 	if err == nil {
 		if saveCachedDillAtomic(dill, cached) == nil {
-			saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir)
+			saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir, rc.startedAt)
 		}
 		return chunkCompileResult{
 			chunkIdx:  idx,
@@ -804,13 +822,14 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 		}
 	}
 	var ce *CompileError
-	if errors.As(err, &ce) && ctx.Err() == nil {
+	if errors.As(err, &ce) && !ce.Crashed && ctx.Err() == nil {
+		since := rc.startedAt
 		goodCached := filepath.Join(prep.cacheDir, fmt.Sprintf("child%d-good.dill-%s", idx, prep.childKeyHex[:16]))
 		res, isoErr := r.isolateChunkCompileErrors(
 			ctx, rc, prep.cacheDir, idx,
 			prep.childKeyHex, prep.entryHashes[idx],
 			chunk, prep.chunkMembers[idx],
-			dill, goodCached, ce.Diagnostics,
+			dill, goodCached, ce.Diagnostics, since,
 		)
 		if isoErr != nil {
 			return chunkCompileResult{chunkIdx: idx, fatalError: isoErr}
