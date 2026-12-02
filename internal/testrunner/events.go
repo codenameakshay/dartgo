@@ -392,13 +392,19 @@ func (s *ShardState) Results(files map[string]float64) []TestResult {
 	var out []TestResult
 	for _, id := range s.order {
 		t := s.tests[id].observed()
+		if _, ok := files[t.File]; files != nil && !ok {
+			continue
+		}
+		if len(t.Errors) > 0 {
+			t.Errors = append([]TestError(nil), t.Errors...)
+		}
+		if len(t.Prints) > 0 {
+			t.Prints = append([]string(nil), t.Prints...)
+		}
 		if t.Result == "" {
 			t.Result = "error"
 			t.synthetic = true
 			t.Errors = append(t.Errors, TestError{Message: "test did not finish"})
-		}
-		if _, ok := files[t.File]; files != nil && !ok {
-			continue
 		}
 		out = append(out, t)
 	}
@@ -418,6 +424,12 @@ func (s *ShardState) observedResults(files map[string]float64, failuresOnly bool
 	for _, id := range s.order {
 		t := s.tests[id].observed()
 		if _, ok := files[t.File]; ok && t.Result != "" && (!failuresOnly || t.Failed()) {
+			if len(t.Errors) > 0 {
+				t.Errors = append([]TestError(nil), t.Errors...)
+			}
+			if len(t.Prints) > 0 {
+				t.Prints = append([]string(nil), t.Prints...)
+			}
 			out = append(out, t)
 		}
 	}

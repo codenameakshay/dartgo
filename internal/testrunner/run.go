@@ -166,6 +166,7 @@ type runner struct {
 	compileDiags map[string]string
 	stockOrder   []string
 	stockFirst   string
+	stockReady   bool
 	firstLoad    *compileLoad
 	pendingExits int
 
@@ -259,7 +260,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		root = canonical
 	}
 	opts.Root = root
-	files, err := Discover(opts.Root, opts.Paths)
+	files, stockOrder, stockFirst, err := discoverWithOrder(opts.Root, opts.Paths)
 	if err != nil {
 		if len(opts.Paths) == 0 && errors.Is(err, os.ErrNotExist) {
 			return nil, &PreflightError{ErrNoTestFiles}
@@ -289,7 +290,14 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	// The generated sources go in a hidden directory, which dart format and the analyzer
 	// skip: in build/ they failed `dart format --set-exit-if-changed .` after a test run.
-	r := &runner{opts: opts, dir: GeneratedDir(opts.Root), timing: map[string]float64{}}
+	r := &runner{
+		opts:       opts,
+		dir:        GeneratedDir(opts.Root),
+		timing:     map[string]float64{},
+		stockOrder: stockOrder,
+		stockFirst: stockFirst,
+		stockReady: true,
+	}
 	_ = os.RemoveAll(filepath.Join(opts.Root, "build", "dartgo_test")) // the old location
 	r.report.Files = len(files)
 	missingResults := make([]TestResult, 0, len(missing))
@@ -350,36 +358,54 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if opts.CompileOnly {
 		var compileFatal error
 		for idx := range chunks {
+			if r.stopped.Load() {
+				break
+			}
 			if res, ok := prep.readyChunks[idx]; ok {
 				for _, f := range res.failures {
+					if r.stopped.Load() {
+						break
+					}
 					r.emitCompileOnlyFailure(f)
 				}
 			}
 		}
-		if len(prep.uncachedIdxs) > 0 {
+		if !r.stopped.Load() && len(prep.uncachedIdxs) > 0 {
 			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
 			defer rc.close()
 			for _, idx := range prep.uncachedIdxs {
+				if r.stopped.Load() || ctx.Err() != nil {
+					break
+				}
 				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
 				if res.fatalError != nil {
-					compileFatal = res.fatalError
+					compileFatal = chunkFatal(ctx, res.fatalError)
 					break
 				}
 				for _, f := range res.failures {
+					if r.stopped.Load() {
+						break
+					}
 					r.emitCompileOnlyFailure(f)
 				}
 			}
 		}
+		if r.stopped.Load() {
+			rootCancel()
+		}
 		<-rootDone
 		r.report.Compile = time.Since(compileStart)
+		if err := parent.Err(); err != nil {
+			return nil, err
+		}
 		if compileFatal != nil {
-			if parent.Err() == nil {
+			if len(r.report.Results) == 0 {
 				compileFatal = &PreflightError{compileFatal}
 			}
 			return nil, compileFatal
 		}
-		if rootErr != nil {
-			if parent.Err() == nil {
+		if rootErr != nil && !r.stopped.Load() {
+			if len(r.report.Results) == 0 {
 				rootErr = &PreflightError{rootErr}
 			}
 			return nil, rootErr
@@ -636,7 +662,6 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 
 	stop()
-	r.writeCompileDiagnostics()
 	r.report.Run = time.Since(start)
 	if err := parent.Err(); err != nil {
 		return nil, err
@@ -656,6 +681,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if r.setupFailed() {
 		return nil, &PreflightError{errors.New(r.setupError)}
 	}
+	r.writeCompileDiagnostics()
 	r.addResults(missingResults)
 	if err := SaveTimings(timingsPath, r.timing); err != nil {
 		fmt.Fprintf(opts.Err, "warning: saving timings: %v\n", err)

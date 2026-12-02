@@ -26,13 +26,24 @@ const configName = "flutter_test_config.dart"
 // Discover resolves args (files or directories, relative to root) into test
 // files. With no args it scans root/test.
 func Discover(root string, args []string) ([]TestFile, error) {
+	files, _, _, err := discoverWithOrder(root, args)
+	return files, err
+}
+
+func discoverWithOrder(root string, args []string) ([]TestFile, []string, string, error) {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
-	paths, missing, err := discoverPaths(root, args)
+	order, missing, err := stockPaths(root, args)
 	if err != nil {
-		return nil, err
+		return nil, nil, "", err
 	}
+	first := ""
+	if len(order) > 0 && !missing[order[0]] {
+		first = order[0]
+	}
+	paths := append([]string(nil), order...)
+	sort.Strings(paths)
 	fontPackages, _ := packageImportMap(root)
 	fontCache := map[string]*fontScan{}
 	files := make([]TestFile, 0, len(paths))
@@ -43,7 +54,7 @@ func Discover(root string, args []string) ([]TestFile, error) {
 		}
 		st, err := os.Stat(p)
 		if err != nil {
-			return nil, err
+			return nil, nil, "", err
 		}
 		files = append(files, TestFile{
 			Path:   p,
@@ -52,7 +63,7 @@ func Discover(root string, args []string) ([]TestFile, error) {
 			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache),
 		})
 	}
-	return files, nil
+	return files, order, first, nil
 }
 
 func discoverPaths(root string, args []string) ([]string, map[string]bool, error) {
@@ -65,6 +76,9 @@ func discoverPaths(root string, args []string) ([]string, map[string]bool, error
 // to package:test: arguments as given, and directories in raw readdir order
 // (Directory.listSync), unsorted.
 func stockPaths(root string, args []string) ([]string, map[string]bool, error) {
+	if canonical, err := filepath.EvalSymlinks(root); err == nil {
+		root = canonical
+	}
 	defaultSelection := len(args) == 0
 	if defaultSelection {
 		args = []string{"test"}

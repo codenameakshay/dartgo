@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"sort"
 	"strings"
 	"sync"
 	"time"
@@ -618,7 +619,7 @@ func (r *runner) emitCompileFailure(f cachedCompileFailure) {
 	r.compileFailures += len(results)
 	r.mu.Unlock()
 	r.addResults(results)
-	r.noteCompilerExit(f, compileLoad{id: id, path: f.Path, st: st, stream: stream})
+	r.noteCompilerExit(f, &compileLoad{id: id, path: f.Path, st: st, stream: stream})
 	if r.opts.FailFast {
 		r.stopRun()
 	}
@@ -626,6 +627,7 @@ func (r *runner) emitCompileFailure(f cachedCompileFailure) {
 
 // compileLoad is where emitCompileFailure reported a file's load test.
 type compileLoad struct {
+	mu     sync.Mutex
 	id     int
 	path   string
 	st     *ShardState
@@ -656,11 +658,14 @@ const (
 // frontend_server after each failed compile. When that first file is itself
 // broken, each broken file therefore adds one error to the first file's load
 // test, after it completed. When the first file compiles, there are none.
-func (r *runner) noteCompilerExit(f cachedCompileFailure, load compileLoad) {
+func (r *runner) noteCompilerExit(f cachedCompileFailure, load *compileLoad) {
 	r.mu.Lock()
 	if r.compileDiags == nil {
 		r.compileDiags = map[string]string{}
+	}
+	if !r.stockReady {
 		r.stockOrder, r.stockFirst = r.stockCompileOrder()
+		r.stockReady = true
 	}
 	diag := f.Diagnostics
 	if diag != "" && !strings.HasSuffix(diag, "\n") {
@@ -671,8 +676,8 @@ func (r *runner) noteCompilerExit(f cachedCompileFailure, load compileLoad) {
 	switch {
 	case r.firstLoad != nil:
 		n = 1
-	case f.Path == r.stockFirst:
-		r.firstLoad = &load
+	case r.stockFirst != "" && f.Path == r.stockFirst:
+		r.firstLoad = load
 		n = r.pendingExits + 1
 		r.pendingExits = 0
 	default:
@@ -711,6 +716,7 @@ func (r *runner) emitCompilerExit(load *compileLoad) {
 	if err != nil {
 		return
 	}
+	load.mu.Lock()
 	load.st.Feed(line)
 	if load.stream != nil {
 		load.stream.Feed(line)
@@ -718,10 +724,12 @@ func (r *runner) emitCompilerExit(load *compileLoad) {
 	if r.live != nil {
 		r.live.Feed(load.id, line)
 	}
+	load.mu.Unlock()
 	r.mu.Lock()
 	defer r.mu.Unlock()
 	for _, i := range r.resultIndex[groupKey{file: load.path, name: "loading " + load.path}] {
 		t := &r.report.Results[i]
+		t.errorAfterCompletion = true
 		t.Errors = append(t.Errors, TestError{Message: compilerExitError, Stack: compilerExitStack})
 	}
 }
@@ -731,11 +739,30 @@ func (r *runner) emitCompilerExit(load *compileLoad) {
 func (r *runner) writeCompileDiagnostics() {
 	r.mu.Lock()
 	order, diags := r.stockOrder, r.compileDiags
+	r.compileDiags = nil
 	r.mu.Unlock()
+	if len(diags) == 0 {
+		return
+	}
+	written := make(map[string]bool, len(diags))
 	for _, p := range order {
+		if written[p] {
+			continue
+		}
 		if d := diags[p]; d != "" {
 			r.writeErr("%s", d)
+			written[p] = true
 		}
+	}
+	var extra []string
+	for p, d := range diags {
+		if d != "" && !written[p] {
+			extra = append(extra, p)
+		}
+	}
+	sort.Strings(extra)
+	for _, p := range extra {
+		r.writeErr("%s", diags[p])
 	}
 }
 
