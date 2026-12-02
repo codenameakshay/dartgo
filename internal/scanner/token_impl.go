@@ -3,7 +3,7 @@
 package scanner
 
 func newStringTokenImpl(class tokenClass, typ *TokenType, value string, length int, charOffset int, precedingComments *Token) *Token {
-	t := &Token{Type: typ, Offset: charOffset, class: class, value: value, length: length}
+	t := &Token{Type: typ, Offset: charOffset, class: class, value: value, length: int32(length)}
 	t.SetPrecedingComments(precedingComments)
 	return t
 }
@@ -33,6 +33,6 @@ func NewDartDocTokenFromUtf8Bytes(typ *TokenType, data string, start, end int, a
 func NewLanguageVersionTokenImplFromUtf8Bytes(data string, start, end int, tokenStart int, major, minor int) *Token {
 	value, length := decodeString(data, start, end, true, false)
 	t := newStringTokenImpl(classLanguageVersion, TokenTypeSingleLineComment, value, length, tokenStart, nil)
-	t.version = &languageVersion{major, minor}
+	t.rare = &tokenRare{version: &languageVersion{major, minor}}
 	return t
 }

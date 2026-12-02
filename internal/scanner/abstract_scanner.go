@@ -1839,7 +1839,7 @@ func (s *Utf8BytesScanner) Unexpected(character int) int {
 			s.PrependErrorToken(errorToken)
 			s.PrependErrorToken(lowSurrogate)
 		} else {
-			identifier.WriteRune(rune(errorToken.err.character))
+			identifier.WriteRune(rune(errorToken.rare.err.character))
 			s.PrependErrorToken(errorToken)
 		}
 		next := s.AdvanceAfterError()

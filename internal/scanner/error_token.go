@@ -36,7 +36,7 @@ func (e *errorData) length(t *Token) int {
 }
 
 func newErrorToken(offset int, err *errorData) *Token {
-	return &Token{Type: TokenTypeBadInput, Offset: offset, class: classError, err: err}
+	return &Token{Type: TokenTypeBadInput, Offset: offset, class: classError, rare: &tokenRare{err: err}}
 }
 
 func BuildUnexpectedCharacterToken(character int, charOffset int) *Token {
@@ -87,40 +87,40 @@ func NewUnmatchedToken(begin *Token) *Token {
 }
 
 func (t *Token) IsNonAsciiIdentifierToken() bool {
-	return t.class == classError && t.err.kind == errNonAsciiIdentifier
+	return t.class == classError && t.rare.err.kind == errNonAsciiIdentifier
 }
 
 // ErrorCode is Dart's ErrorToken.errorCode.
-func (t *Token) ErrorCode() *Code { return t.err.code }
+func (t *Token) ErrorCode() *Code { return t.rare.err.code }
 
 // Character is Dart's ErrorToken.character; ok is false where Dart returns null.
 func (t *Token) Character() (character int, ok bool) {
-	switch t.err.kind {
+	switch t.rare.err.kind {
 	case errNonAsciiIdentifier, errNonAsciiWhitespace, errAsciiControlCharacter:
-		return t.err.character, true
+		return t.rare.err.character, true
 	}
 	return 0, false
 }
 
 // Start is Dart's ErrorToken.start; ok is false where Dart returns null.
 func (t *Token) Start() (start string, ok bool) {
-	if t.err.kind == errUnterminatedString {
-		return t.err.start, true
+	if t.rare.err.kind == errUnterminatedString {
+		return t.rare.err.start, true
 	}
 	return "", false
 }
 
 // EndOffset is Dart's ErrorToken.endOffset; ok is false where Dart returns null.
 func (t *Token) EndOffset() (endOffset int, ok bool) {
-	switch t.err.kind {
+	switch t.rare.err.kind {
 	case errUnterminatedString, errUnterminatedToken:
-		return t.err.endOffset, true
+		return t.rare.err.endOffset, true
 	}
 	return 0, false
 }
 
 // Begin is Dart's ErrorToken.begin.
-func (t *Token) Begin() *Token { return t.err.begin }
+func (t *Token) Begin() *Token { return t.rare.err.begin }
 
 // OperatorToken is the token of an UnsupportedOperator.
-func (t *Token) OperatorToken() *Token { return t.err.token }
+func (t *Token) OperatorToken() *Token { return t.rare.err.token }
