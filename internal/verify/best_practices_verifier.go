@@ -448,10 +448,10 @@ func (this *bestPracticesVerifierObj) VisitFieldDeclaration(node FieldDeclaratio
 					_ = name
 					var nameObj Name = NewName(rtPtr(this.f__currentLibrary.Uri()), name)
 					overriddenElement = func() ExecutableElement {
-						if _v93 := enclosingElement.(InterfaceElement).GetInheritedConcreteMember(nameObj); _v93 != nil {
+						if _v93 := inheritedConcreteMember(enclosingElement.(InterfaceElement), nameObj); _v93 != nil {
 							return _v93
 						}
-						return enclosingElement.(InterfaceElement).GetInheritedConcreteMember(nameObj.ForSetter())
+						return inheritedConcreteMember(enclosingElement.(InterfaceElement), nameObj.ForSetter())
 					}()
 				}
 			}
@@ -615,7 +615,7 @@ func (this *bestPracticesVerifierObj) VisitMethodDeclaration(node MethodDeclarat
 		}
 		var overriddenElement ExecutableElement = func() ExecutableElement {
 			if rtIs[InterfaceElement](enclosingElement) {
-				return enclosingElement.(InterfaceElement).GetInheritedConcreteMember(name)
+				return inheritedConcreteMember(enclosingElement.(InterfaceElement), name)
 			}
 			return nil
 		}()
