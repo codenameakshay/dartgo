@@ -214,8 +214,10 @@ bool readyToRun = false;
 
 // A prestarted tester (DARTGO_PRESTART set) boots while the tests compile:
 // it warms up test_core's metadata parser on the named test file, then waits
-// for a line on stdin. Its spec file, written before that line, also names
-// the child dill and URI. End of input means it got no work.
+// for a byte on stdin. Its spec file, written before that byte, also names
+// the child dill and URI. End of input means it got no work. The byte is read
+// in a helper isolate so the root isolate never listens on stdin, which tests
+// may read themselves.
 Future<bool> awaitGo() async {
   final String? warm = Platform.environment['DARTGO_PRESTART'];
   if (warm == null) {
@@ -226,12 +228,7 @@ Future<bool> awaitGo() async {
       parseMetadata(warm, File(warm).readAsStringSync(), <String>{});
     } catch (_) {}
   }
-  try {
-    await stdin.first;
-    return true;
-  } on StateError {
-    return false;
-  }
+  return await Isolate.run(() => stdin.readByteSync()) != -1;
 }
 
 Map<String, dynamic> readSpec() =>
