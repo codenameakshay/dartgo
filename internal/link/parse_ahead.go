@@ -31,7 +31,7 @@ type parseAhead struct {
 }
 
 // parseAheadBudget bounds held; a tree takes many times its source in memory.
-const parseAheadBudget = 16 << 20
+const parseAheadBudget = 4 << 20
 
 type aheadUnit struct {
 	once     sync.Once
