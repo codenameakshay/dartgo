@@ -3,13 +3,16 @@ package formatcli
 
 import (
 	"bytes"
+	"encoding/json"
 	"errors"
 	"fmt"
 	"net/url"
 	"os/exec"
 	"path/filepath"
+	"runtime"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
@@ -159,4 +162,122 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 		return "", errors.New("dart format returned invalid output")
 	}
 	return out, nil
+}
+
+type dartJSONEntry struct {
+	Path   string `json:"path"`
+	Source string `json:"source"`
+}
+
+const (
+	shortBatchMaxFiles = 200
+	shortBatchMaxBytes = 64 << 10
+)
+
+// formatBatchWithDart formats multiple short-style files in batched `dart format --output=json`
+// invocations so mixed tall/short runs pay one Dart VM startup instead of one per file.
+// Any file omitted from JSON output (for example due to a syntax error) is absent from the
+// returned map so the caller can fall back to per-file formatWithDart for exact error parity.
+func formatBatchWithDart(dart string, o options, paths []string) map[string]string {
+	if len(paths) == 0 {
+		return nil
+	}
+	if dart == "" {
+		dart = locateDart()
+	}
+	baseArgs := []string{"format", "--output=json"}
+	if o.langVersion != nil {
+		baseArgs = append(baseArgs, fmt.Sprintf("--language-version=%d.%d", o.langVersion.Major, o.langVersion.Minor))
+	}
+	if o.pageWidth > 0 {
+		baseArgs = append(baseArgs, "--page-width="+strconv.Itoa(o.pageWidth))
+	}
+	if o.indent > 0 {
+		baseArgs = append(baseArgs, "--indent="+strconv.Itoa(o.indent))
+	}
+	if o.commas != nil {
+		if *o.commas == format.TrailingCommasPreserve {
+			baseArgs = append(baseArgs, "--trailing-commas=preserve")
+		} else {
+			baseArgs = append(baseArgs, "--trailing-commas=automate")
+		}
+	}
+	for _, f := range o.experiments {
+		baseArgs = append(baseArgs, "--enable-experiment="+f)
+	}
+	baseArgs = append(baseArgs, "--")
+
+	var chunks [][]string
+	for start := 0; start < len(paths); {
+		end := start
+		size := 0
+		for end < len(paths) && end-start < shortBatchMaxFiles {
+			n := len(paths[end]) + 1
+			if end > start && size+n > shortBatchMaxBytes {
+				break
+			}
+			size += n
+			end++
+		}
+		chunks = append(chunks, paths[start:end])
+		start = end
+	}
+
+	if len(chunks) == 1 {
+		return formatBatchChunk(dart, baseArgs, chunks[0])
+	}
+
+	out := make(map[string]string, len(paths))
+	var mu sync.Mutex
+	var wg sync.WaitGroup
+	sem := make(chan struct{}, min(runtime.GOMAXPROCS(0), len(chunks)))
+	for _, chunk := range chunks {
+		wg.Add(1)
+		sem <- struct{}{}
+		go func(chunk []string) {
+			defer func() {
+				<-sem
+				wg.Done()
+			}()
+			got := formatBatchChunk(dart, baseArgs, chunk)
+			if len(got) == 0 {
+				return
+			}
+			mu.Lock()
+			for k, v := range got {
+				out[k] = v
+			}
+			mu.Unlock()
+		}(chunk)
+	}
+	wg.Wait()
+	return out
+}
+
+func formatBatchChunk(dart string, baseArgs, paths []string) map[string]string {
+	args := make([]string, 0, len(baseArgs)+len(paths))
+	args = append(args, baseArgs...)
+	args = append(args, paths...)
+	cmd, err := dartCommand(dart, args...)
+	if err != nil {
+		return nil
+	}
+	var stdout, stderr bytes.Buffer
+	cmd.Stdout, cmd.Stderr = &stdout, &stderr
+	if err := cmd.Run(); err != nil {
+		var ee *exec.ExitError
+		if !errors.As(err, &ee) || ee.ExitCode() != 65 {
+			return nil
+		}
+	}
+	out := make(map[string]string, len(paths))
+	dec := json.NewDecoder(bytes.NewReader(stdout.Bytes()))
+	for {
+		var entry dartJSONEntry
+		if err := dec.Decode(&entry); err != nil {
+			break
+		}
+		out[entry.Path] = entry.Source
+	}
+	return out
 }

@@ -22,6 +22,7 @@ import (
 	"unicode/utf16"
 	"unicode/utf8"
 
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -204,8 +205,24 @@ type job struct {
 	fo            format.Options
 	grp           *group
 	prev          *job // earlier job for the same file: wait until it has been written
+	precomputed   *jobResult
+	prefetched    *readResult
+	inShortBatch  bool
 	result        chan jobResult
 	emitted       chan struct{}
+}
+
+type readResult struct {
+	src      string
+	snapshot *fileSnapshot
+	err      error
+}
+
+type probeResult struct {
+	res        *jobResult
+	read       *readResult
+	shortStyle bool
+	shortVer   format.Version
 }
 
 type jobResult struct {
@@ -560,27 +577,261 @@ func (r *runner) formatPaths(paths []string) {
 		r.handoff = r.cache.handoff
 		return
 	}
-	// dart format would run once per short-style file; one dart format for the whole run
-	// is faster, and nothing has been written yet.
+	if len(jobs) == 0 {
+		r.formatJobs(steps, jobs)
+		return
+	}
+
+	shortByConfig := 0
 	for _, j := range jobs {
-		version := j.fo.LanguageVersion
-		if data, err := os.ReadFile(j.path); err == nil && utf8.Valid(data) {
-			scanner.ScanDirectives(data, &scanner.ScannerConfiguration{}, func(_ *scanner.Utf8BytesScanner, token *scanner.Token) {
-				v := format.Version{Major: token.Major(), Minor: token.Minor()}
-				if v.Major >= 0 && v.Minor >= 0 && v.Compare(latestVersion) <= 0 {
-					version = v
-				}
-			})
-		}
-		if format.ShortStyle(version) {
-			r.handoff = fmt.Sprintf("%s uses the short style (language version %d.%d, below 3.7), which is not ported", j.display, version.Major, version.Minor)
-			return
+		if format.ShortStyle(j.fo.LanguageVersion) {
+			shortByConfig++
 		}
 	}
-	r.formatJobs(steps, jobs)
+
+	var shortBatch []*job
+	switch {
+	case shortByConfig == 0:
+		// Fast path for Dart >= 3.7 repos: probe only the first job so tall-only runs
+		// avoid a double-read pre-scan. If it is tall, stream the rest immediately.
+		p0 := probeJob(jobs[0], r.o.output)
+		if !p0.shortStyle {
+			jobs[0].precomputed = p0.res
+		} else {
+			probes := probeJobsParallel(jobs[1:], r.o.output)
+			allShort := true
+			for _, pr := range probes {
+				if !pr.shortStyle {
+					allShort = false
+					break
+				}
+			}
+			if allShort {
+				r.handoff = shortStyleReason(jobs[0].display, p0.shortVer)
+				return
+			}
+			shortBatch = applyProbe(shortBatch, jobs[0], p0)
+			for i, pr := range probes {
+				shortBatch = applyProbe(shortBatch, jobs[i+1], pr)
+			}
+		}
+
+	case shortByConfig == len(jobs):
+		// All jobs are short-style by package_config / --language-version. Keep the
+		// single-process whole-run handoff unless a file overrides to >= 3.7.
+		probes := probeJobsParallel(jobs, r.o.output)
+		allShort := true
+		for _, pr := range probes {
+			if !pr.shortStyle {
+				allShort = false
+				break
+			}
+		}
+		if allShort {
+			r.handoff = shortStyleReason(jobs[0].display, probes[0].shortVer)
+			return
+		}
+		for i, pr := range probes {
+			shortBatch = applyProbe(shortBatch, jobs[i], pr)
+		}
+
+	default:
+		// Mixed tall + short by package_config (e.g. a 3.7+ repo with a <3.7 example/).
+		// Format tall files natively in parallel and batch only the short files into
+		// dart format unless every file turns out to be short-style.
+		var tallJobs, shortConfigJobs []*job
+		for _, j := range jobs {
+			if format.ShortStyle(j.fo.LanguageVersion) {
+				shortConfigJobs = append(shortConfigJobs, j)
+			} else {
+				tallJobs = append(tallJobs, j)
+			}
+		}
+		foundTall := false
+		var tallProbes []probeResult
+		p0 := probeJob(tallJobs[0], outputFor(tallJobs[0], r.o.output))
+		if !p0.shortStyle {
+			foundTall = true
+			tallProbes = []probeResult{p0}
+		} else {
+			rest := probeJobsParallel(tallJobs[1:], r.o.output)
+			tallProbes = make([]probeResult, len(tallJobs))
+			tallProbes[0] = p0
+			copy(tallProbes[1:], rest)
+			for _, pr := range rest {
+				if !pr.shortStyle {
+					foundTall = true
+					break
+				}
+			}
+		}
+		shortProbes := probeJobsParallel(shortConfigJobs, r.o.output)
+		if !foundTall {
+			for _, pr := range shortProbes {
+				if !pr.shortStyle {
+					foundTall = true
+					break
+				}
+			}
+		}
+		if !foundTall {
+			firstVer := tallProbes[0].shortVer
+			if jobs[0] == shortConfigJobs[0] {
+				firstVer = shortProbes[0].shortVer
+			}
+			r.handoff = shortStyleReason(jobs[0].display, firstVer)
+			return
+		}
+		for i, pr := range tallProbes {
+			shortBatch = applyProbe(shortBatch, tallJobs[i], pr)
+		}
+		for i, pr := range shortProbes {
+			shortBatch = applyProbe(shortBatch, shortConfigJobs[i], pr)
+		}
+	}
+
+	r.formatJobsWithShortBatch(steps, jobs, shortBatch)
+}
+
+func shortStyleReason(display string, version format.Version) string {
+	return fmt.Sprintf("%s uses the short style (language version %d.%d, below 3.7), which is not ported", display, version.Major, version.Minor)
+}
+
+func outputFor(j *job, output string) string {
+	if j.prev != nil {
+		return "none"
+	}
+	return output
+}
+
+func effectiveVersion(src string, base format.Version) format.Version {
+	version := base
+	maxVer := format.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
+	scanner.ScanDirectives([]byte(src), &scanner.ScannerConfiguration{}, func(_ *scanner.Utf8BytesScanner, token *scanner.Token) {
+		v := format.Version{Major: token.Major(), Minor: token.Minor()}
+		if v.Major >= 0 && v.Minor >= 0 && v.Compare(maxVer) <= 0 {
+			version = v
+		}
+	})
+	return version
+}
+
+func makeJobResult(src, out string, err error, snap *fileSnapshot, output string) jobResult {
+	res := jobResult{out: out, snapshot: snap, err: err}
+	if err == nil {
+		res.changed = src != out
+		if output == "none" {
+			res.out = ""
+		}
+	}
+	return res
+}
+
+func probeJob(j *job, output string) probeResult {
+	src, snap, err := j.read(output)
+	if err != nil {
+		if format.ShortStyle(j.fo.LanguageVersion) {
+			return probeResult{res: &jobResult{err: err}, shortStyle: true, shortVer: j.fo.LanguageVersion}
+		}
+		return probeResult{res: &jobResult{err: err}}
+	}
+	if format.ShortStyle(j.fo.LanguageVersion) {
+		v := effectiveVersion(src, j.fo.LanguageVersion)
+		if format.ShortStyle(v) {
+			return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+		}
+		out, ferr := FormatNative(src, j.fo)
+		nameSyntaxError(ferr, j.path)
+		res := makeJobResult(src, out, ferr, snap, output)
+		return probeResult{res: &res}
+	}
+	out, ferr := FormatNative(src, j.fo)
+	if errors.Is(ferr, format.ErrShortStyle) {
+		v := effectiveVersion(src, j.fo.LanguageVersion)
+		return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+	}
+	if ferr != nil {
+		if v := effectiveVersion(src, j.fo.LanguageVersion); format.ShortStyle(v) {
+			return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+		}
+		nameSyntaxError(ferr, j.path)
+	}
+	res := makeJobResult(src, out, ferr, snap, output)
+	return probeResult{res: &res}
+}
+
+func probeJobsParallel(jobs []*job, output string) []probeResult {
+	res := make([]probeResult, len(jobs))
+	if len(jobs) == 0 {
+		return res
+	}
+	workers := min(runtime.GOMAXPROCS(0), len(jobs))
+	if workers <= 1 || len(jobs) == 1 {
+		for i, j := range jobs {
+			res[i] = probeJob(j, outputFor(j, output))
+		}
+		return res
+	}
+	next := make(chan int)
+	var wg sync.WaitGroup
+	for range workers {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for i := range next {
+				res[i] = probeJob(jobs[i], outputFor(jobs[i], output))
+			}
+		}()
+	}
+	for i := range jobs {
+		next <- i
+	}
+	close(next)
+	wg.Wait()
+	return res
+}
+
+func applyProbe(shortBatch []*job, j *job, pr probeResult) []*job {
+	if j.prev != nil {
+		return shortBatch
+	}
+	if pr.res != nil {
+		j.precomputed = pr.res
+		return shortBatch
+	}
+	if pr.shortStyle && pr.read != nil {
+		j.prefetched = pr.read
+		j.inShortBatch = true
+		return append(shortBatch, j)
+	}
+	return shortBatch
 }
 
 func (r *runner) formatJobs(steps []step, jobs []*job) {
+	r.formatJobsWithShortBatch(steps, jobs, nil)
+}
+
+func (r *runner) formatJobsWithShortBatch(steps []step, jobs []*job, shortBatch []*job) {
+	var batchResults map[string]string
+	var batchDone chan struct{}
+	if len(shortBatch) >= 2 {
+		seen := make(map[string]bool, len(shortBatch))
+		paths := make([]string, 0, len(shortBatch))
+		for _, j := range shortBatch {
+			if !seen[j.path] {
+				seen[j.path] = true
+				paths = append(paths, j.path)
+			}
+		}
+		if len(paths) >= 2 {
+			batchDone = make(chan struct{})
+			go func() {
+				defer close(batchDone)
+				batchResults = formatBatchWithDart(r.dart, r.o, paths)
+			}()
+		}
+	}
+
 	next := make(chan *job)
 	workers := runtime.GOMAXPROCS(0)
 	// Let workers run ahead of slow files without retaining every result.
@@ -591,7 +842,7 @@ func (r *runner) formatJobs(steps []step, jobs []*job) {
 		go func() {
 			defer wg.Done()
 			for j := range next {
-				j.result <- j.format(r.o.output)
+				j.result <- j.formatWithBatch(r.o.output, batchDone, &batchResults)
 			}
 		}()
 	}
@@ -616,6 +867,9 @@ func (r *runner) formatJobs(steps []step, jobs []*job) {
 		}
 	}
 	wg.Wait()
+	if batchDone != nil {
+		<-batchDone
+	}
 }
 
 func resolvedPath(path string) (string, error) {
@@ -626,17 +880,14 @@ func resolvedPath(path string) (string, error) {
 	return filepath.Abs(target)
 }
 
-func (j *job) format(output string) jobResult {
-	if j.prev != nil {
-		<-j.prev.emitted // the same path was given twice: dart reads it after writing it
-	}
+func (j *job) read(output string) (string, *fileSnapshot, error) {
 	var raw string
+	var snap *fileSnapshot
 	var err error
-	var result jobResult
 	if output == "write" {
-		result.snapshot, err = snapshotFile(j.path)
+		snap, err = snapshotFile(j.path)
 		if err == nil {
-			raw = result.snapshot.raw
+			raw = snap.raw
 		}
 	} else {
 		var data []byte
@@ -647,15 +898,44 @@ func (j *job) format(output string) jobResult {
 		err = fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)
 	}
 	if err != nil {
+		return "", nil, err
+	}
+	return strings.TrimPrefix(raw, "\ufeff"), snap, nil
+}
+
+func (j *job) formatWithBatch(output string, batchDone <-chan struct{}, batchResults *map[string]string) jobResult {
+	if j.precomputed != nil {
+		res := *j.precomputed
+		j.precomputed = nil
+		return res
+	}
+	if j.prev != nil {
+		<-j.prev.emitted // the same path was given twice: dart reads it after writing it
+	}
+	var src string
+	var snap *fileSnapshot
+	var err error
+	if j.prefetched != nil {
+		src, snap, err = j.prefetched.src, j.prefetched.snapshot, j.prefetched.err
+		j.prefetched = nil
+	} else {
+		src, snap, err = j.read(output)
+	}
+	if err != nil {
 		return jobResult{err: err}
 	}
-	src := strings.TrimPrefix(raw, "\ufeff")
-	result.out, result.err = FormatNamed(src, j.path, j.fo)
-	result.changed = src != result.out
-	if output == "none" {
-		result.out = ""
+	if j.inShortBatch {
+		if batchDone != nil {
+			<-batchDone
+			if out, ok := (*batchResults)[j.path]; ok && utf8.ValidString(out) && format.EqualIgnoringWhitespace(src, out) {
+				return makeJobResult(src, out, nil, snap, output)
+			}
+		}
+		out, ferr := formatWithDart(src, j.path, j.fo)
+		return makeJobResult(src, out, ferr, snap, output)
 	}
-	return result
+	out, ferr := FormatNamed(src, j.path, j.fo)
+	return makeJobResult(src, out, ferr, snap, output)
 }
 
 func (r *runner) emit(j *job, result jobResult) {
