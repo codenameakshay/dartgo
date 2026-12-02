@@ -48,9 +48,14 @@ func MarkLinked(library LibraryElementImpl) {
 
 type prefixScopeLazy struct {
 	combinators [][]Combinator // per imported library
-	mu          sync.Mutex
-	byName      map[string]*prefixLookup
-	extOnce     sync.Once
+	// deprecated holds, per imported library whose cycle still linked when the scope
+	// was made, the names that came from a deprecated export at that moment. The
+	// analyzer's constructor copies the bits then, and resolving the export's
+	// metadata later changes them. nil: the library had linked, read the bits live.
+	deprecated []map[string]bool
+	mu         sync.Mutex
+	byName     map[string]*prefixLookup
+	extOnce    sync.Once
 }
 
 type prefixLookup struct {
@@ -58,19 +63,22 @@ type prefixLookup struct {
 	getterDeprecated, setterDeprecated bool
 }
 
-// forceDeprecatedExportFlags reads the deprecated-export bit of every entry the
-// analyzer's constructor would read while the imported library's cycle still links,
-// so those metadata flags are cached at the same moment as before.
-func (this *prefixScopeObj) forceDeprecatedExportFlags(importedLibrary LibraryElementImpl, combinators []Combinator) {
+// deprecatedExportFlags reads the deprecated-export bit of every entry the analyzer's
+// constructor would read while the imported library's cycle still links, so those
+// metadata flags are cached, and the bits are kept, as at that moment. It returns
+// nil for a library that has linked.
+func (this *prefixScopeObj) deprecatedExportFlags(importedLibrary LibraryElementImpl, combinators []Combinator) map[string]bool {
 	lib := importedLibrary.(*libraryElementImplObj)
 	if lib.linked.Load() {
-		return
+		return nil
 	}
+	flags := map[string]bool{}
 	for _, entry := range lib.f_exportEntries {
-		if entry.IsReExported() && CombinatorListExtension_allows(combinators, entry.Name()) {
-			importedLibrary.IsFromDeprecatedExport(entry)
+		if entry.IsReExported() && CombinatorListExtension_allows(combinators, entry.Name()) && importedLibrary.IsFromDeprecatedExport(entry) {
+			flags[entry.Name()] = true
 		}
 	}
+	return flags
 }
 
 func (this *prefixScopeObj) lookupImported(id string) *prefixLookup {
@@ -96,7 +104,10 @@ func (this *prefixScopeObj) lookupImported(id string) *prefixLookup {
 			if !this.self._shouldAdd(importedLibrary, element) {
 				continue
 			}
-			isFromDeprecatedExport := importedLibrary.IsFromDeprecatedExport(entry)
+			isFromDeprecatedExport := this.lazy.deprecated[i][entry.Name()]
+			if this.lazy.deprecated[i] == nil {
+				isFromDeprecatedExport = importedLibrary.IsFromDeprecatedExport(entry)
+			}
 			if rtIs[SetterElement](element) {
 				this.mergeInto(&r.setter, &r.setterDeprecated, element, isFromDeprecatedExport)
 			} else {

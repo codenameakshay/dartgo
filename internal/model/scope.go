@@ -1139,7 +1139,7 @@ func init_PrefixScope(this *prefixScopeObj, self PrefixScope, libraryFragment Li
 			this.f__importedLibraries = append(this.f__importedLibraries, importedLibrary)
 			var combinators []Combinator = NamespaceCombinatorListExtension_build(import_.Combinators())
 			this.lazy.combinators = append(this.lazy.combinators, combinators)
-			this.forceDeprecatedExportFlags(importedLibrary, combinators)
+			this.lazy.deprecated = append(this.lazy.deprecated, this.deprecatedExportFlags(importedLibrary, combinators))
 			{
 				_s417 := rtAsNil[PrefixFragmentImpl](import_.Prefix())
 				_ = _s417
