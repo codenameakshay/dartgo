@@ -108,6 +108,10 @@ func settledFlutterRoot(wrapper string) string {
 	if _, err := exec.LookPath("git"); err != nil {
 		return ""
 	}
+	// shared.sh runs git -C "$FLUTTER_ROOT" rev-parse HEAD, which GIT_DIR redirects to another repository.
+	if _, set := os.LookupEnv("GIT_DIR"); set {
+		return ""
+	}
 	rev := gitHead(filepath.Join(root, ".git"))
 	if rev == "" {
 		return ""

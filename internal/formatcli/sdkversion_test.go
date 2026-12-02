@@ -72,6 +72,8 @@ func flutterCheckout(t *testing.T, root, cachedVersion, wrapperVersion string) s
 
 func TestVersionFromFilesFlutterWrapper(t *testing.T) {
 	t.Setenv("FLUTTER_TOOL_ARGS", "")
+	t.Setenv("GIT_DIR", "")
+	os.Unsetenv("GIT_DIR")
 	root := filepath.Join(t.TempDir(), "flutter")
 	wrapper := flutterCheckout(t, root, DartSDKVersion, "3.0.1")
 	if got := versionFromFiles(wrapper); got != DartSDKVersion {
@@ -92,12 +94,15 @@ func TestVersionFromFilesFlutterWrapper(t *testing.T) {
 			future := time.Now().Add(time.Hour)
 			os.Chtimes(filepath.Join(root, "packages", "flutter_tools", "pubspec.yaml"), future, future)
 		},
+		"git dir":   func() { t.Setenv("GIT_DIR", t.TempDir()) },
 		"bootstrap": func() { write(t, filepath.Join(root, "bin", "internal", "bootstrap.sh"), "") },
 		"head":      func() { write(t, filepath.Join(root, ".git", "HEAD"), "ref: refs/heads/main\n") },
 	}
 	for name, change := range unsettle {
 		t.Run(name, func(t *testing.T) {
 			t.Setenv("FLUTTER_TOOL_ARGS", "")
+			t.Setenv("GIT_DIR", "")
+			os.Unsetenv("GIT_DIR")
 			root = filepath.Join(t.TempDir(), "flutter")
 			wrapper := flutterCheckout(t, root, DartSDKVersion, "3.0.1")
 			change()
