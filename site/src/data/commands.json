@@ -1,0 +1,165 @@
+[
+  {
+    "id": "test",
+    "command": "dartgo test [args]",
+    "replaces": "flutter test",
+    "tagline": "Parallel unit & widget test runner using multi-file chunked compilation and pooled flutter_tester workers.",
+    "docPath": "docs/test.md",
+    "whyFaster": "Compiles test files together in chunks of up to 30 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
+    "sdkRequirement": "Flutter 3.50.1 (Dart 3.14.0) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
+    "examples": [
+      "dartgo test",
+      "dartgo test test/models test/app_test.dart",
+      "dartgo test --no-pub -j 8 --exclude-tags golden",
+      "dartgo test --name 'cart' --file-reporter json:build/results.json"
+    ],
+    "flags": [
+      { "flag": "paths...", "notes": "Test files and directories (absolute or relative), including ?name= and ?full-name= query selectors on .dart files." },
+      { "flag": "--name, --plain-name", "notes": "Repeatable Dart regex or substring filters passed to package:test in every tester." },
+      { "flag": "-t, --tags, -x, --exclude-tags", "notes": "Repeatable tag selectors; dart_test.yaml tag definitions and boolean expressions behave like stock." },
+      { "flag": "-j, --concurrency", "notes": "Number of flutter_tester processes (each runs one test file at a time). Default: half of CPU cores." },
+      { "flag": "--update-goldens", "notes": "Updates golden image files during widget tests." },
+      { "flag": "--fail-fast", "notes": "First failure stops every tester; test execution order before stopping can differ from stock." },
+      { "flag": "--run-skipped", "notes": "Runs tests marked as skipped." },
+      { "flag": "--timeout, --ignore-timeouts", "notes": "Forwarded to package:test and disables dartgo's default idle watchdog." },
+      { "flag": "--test-randomize-ordering-seed", "notes": "Numeric seed or random; dartgo picks one seed across all workers and prints it (unless json)." },
+      { "flag": "-r, --reporter", "notes": "Supports compact, expanded, github, json, and silent (plus DART_TEST_REPORTER and dart_test.yaml)." },
+      { "flag": "--color, --no-color", "notes": "Accepted; reporter colors follow terminal capability as in flutter test." },
+      { "flag": "--file-reporter json:<path>", "notes": "Writes the merged package:test JSON event stream to a file." },
+      { "flag": "-D, --dart-define, --dart-define-from-file", "notes": "Repeatable key=value pairs, JSON files (string, bool, int), or .env files." },
+      { "flag": "--pub, --no-pub", "notes": "Pub enabled by default; checks resolution via dart pub check-resolution-up-to-date on matching SDK." },
+      { "flag": "--test-assets, --no-test-assets", "notes": "Natively builds and caches build/unit_test_assets in Go, including impellerc shaders." },
+      { "flag": "--track-widget-creation, --dds, --no-dds", "notes": "Accepted natively (--no-track-widget-creation hands off)." },
+      { "flag": "--dartgo-verbose", "notes": "Prints dartgo setup and phase timings (Flutter -v / --verbose hand off)." },
+      { "flag": "--dartgo-idle-timeout", "notes": "Overrides tester idle watchdog (e.g. 4m; 0s disables)." }
+    ],
+    "handoffExample": "dartgo test: handing the run to flutter test: unsupported option --coverage",
+    "handoffTriggers": [
+      "Unsupported flags: --coverage, --start-paused, --platform (non-tester), --machine, --no-track-widget-creation, devices, flavors, sharding, presets (-P / --preset), -h, or unknown flags.",
+      "Unsupported reporters (--reporter failures-only, non-json --file-reporter, unsupported DART_TEST_REPORTER) or unsupported JSON/env define files.",
+      "Integration tests, missing explicit files, :line suffixes, unexpanded globs, or unsupported/mixed path query keys.",
+      "Global or local dart_test.yaml (including include: chains) with unsupported keys (non-VM platforms, paths, filename, define_platforms, pause_after_load: true, add_presets, complex on_os).",
+      "Runs outside a package root, missing .dart_tool/package_config.json, or no test/ directory / test files.",
+      "--no-test-assets when transitive dependencies have native asset hooks (hook/build.dart or hook/link.dart).",
+      "Incomplete Flutter SDK, unfinished asset build, or Dart SDK version other than 3.14.0."
+    ],
+    "knownDifferences": [
+      "Files in one tester process share native process state (like cwd), though each file gets an isolated Dart isolate and engine; font-loading tests (FontLoader / loadFontFromList) run solo via a localhost WebSocket host.",
+      "Compiles chunks of up to 30 files with a resident frontend_server and pipelines chunk execution; caches root.dill globally and per-chunk .deps.json manifests.",
+      "Detects tester exit or 2-minute idle timeout and retries unfinished files one per process; crashed testers keep overall exit nonzero.",
+      "Compact/expanded progress lines can interleave differently; --fail-fast or crashes can leave partial text results absent from whole-file JSON output.",
+      "Does not generate a Dart plugin registrant on the fast path; avoid running concurrent dartgo test processes in the same checkout."
+    ],
+    "verificationChecks": [
+      { "label": "Drop-in gate (3 runs vs stock)", "command": "tool/testrunner-gate.sh <package>", "detail": "Normalizes JSON events with dartgo test-normalize and verifies stdout, stderr, and exit codes across 3 runs." },
+      { "label": "Regression suite", "command": "tool/testrunner-regressions.sh", "detail": "Covers compact reporter bytes, warm compiler cache edits, and exit code parity." },
+      { "label": "Go race & vet suite", "command": "go vet ./... && go test -race ./...", "detail": "All 28 Go test packages pass with race detection enabled." }
+    ],
+    "highlights": [
+      { "label": "Chunk size / tester cap", "value": "30 files / chunk, 20 / tester" },
+      { "label": "Event normalizer", "value": "dartgo test-normalize EVENTS.jsonl" },
+      { "label": "Upstream test_core pin", "value": "test 1.32.0 · test_core 0.6.20" },
+      { "label": "Asset builder", "value": "Native Go + impellerc shader cache" }
+    ]
+  },
+  {
+    "id": "analyze",
+    "command": "dartgo analyze [args]",
+    "replaces": "flutter analyze",
+    "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
+    "docPath": "docs/analyze.md",
+    "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead.",
+    "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1); hands off to flutter analyze on any other SDK.",
+    "examples": [
+      "dartgo analyze",
+      "dartgo analyze --no-pub --no-fatal-infos",
+      "dartgo analyze lib/src"
+    ],
+    "flags": [
+      { "flag": "--pub, --no-pub", "notes": "Pub on by default; runs flutter pub get inline before analysis when needed (including pub workspaces)." },
+      { "flag": "--fatal-infos, --fatal-warnings", "notes": "And --no- forms; same defaults as flutter analyze (both on)." },
+      { "flag": "--congratulate, --preamble, --current-package", "notes": "And --no- forms, matching stock terminal output." },
+      { "flag": "--plugins, --no-plugins", "notes": "--no-plugins skips new-style analyzer plugins natively." },
+      { "flag": "--write <file>", "notes": "Writes diagnostics to <file> in addition to stdout/stderr." },
+      { "flag": "[paths...]", "notes": "One or more files or directories within the package." }
+    ],
+    "handoffExample": "dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is not ported",
+    "handoffTriggers": [
+      "Dart SDK version is not 3.14.0.",
+      "analysis_options.yaml enables any of the 3 unported SDK-internal lint rules (analyzer_element_model_tracking, analyzer_public_api, erase_dart_type_extension_types), new-style analyzer plugins: (without --no-plugins), language experiments, or Chrome OS manifest checks.",
+      "Unsupported flags such as --watch, --machine, -v, or --suggestions.",
+      "Unreadable manifest or unported Flutter manifest check, explicit path excluded by analysis_options.yaml, or internal analyzer error.",
+      "Note: legacy custom_lint plugins do not trigger a hand-off (flutter analyze does not print their diagnostics either)."
+    ],
+    "knownDifferences": [
+      "Elapsed duration text in (ran in Xs) reflects native timing.",
+      "Ctrl-C interrupt exit code can differ from Flutter.",
+      "Keeps the whole program in memory while analyzing (1.3–4.1 GiB on v0.3.0 benchmarked repos); tune soft limit via GOMEMLIMIT (default 4,600 MiB)."
+    ],
+    "verificationChecks": [
+      { "label": "Diagnostic fixtures", "command": "tool/diags-sweep.sh", "detail": "9,379 of 9,382 Dart 3.14.0 analyzer diagnostic fixtures verified (remaining 3: 2 ++/-- fixed post-sweep, 1 experiment hand-off)." },
+      { "label": "Resolution & element gates", "command": "tool/resolved-gate.sh && tool/elements-gate.sh", "detail": "3,640/3,640 resolution fixtures and 948/948 element fixtures match the SDK oracle." },
+      { "label": "Lint rule fixtures", "command": "tool/lint-sweep.sh", "detail": "252 of 255 SDK lint rules ported; 5,160/5,160 lint fixtures pass." },
+      { "label": "YAML & public repo drop-in", "command": "tool/yamldiags-gate.sh && tool/ci-dropin.sh", "detail": "Zero differing diagnostic lines and identical exit codes across 22 public packages." }
+    ],
+    "highlights": [
+      { "label": "Ported lint rules", "value": "252 of 255 SDK rules" },
+      { "label": "Oracle fixture parity", "value": "19,127 / 19,130 fixtures" },
+      { "label": "Soft memory cap", "value": "GOMEMLIMIT (default 4,600 MiB)" },
+      { "label": "Output parity", "value": "Byte-identical redirected output" }
+    ]
+  },
+  {
+    "id": "format",
+    "command": "dartgo format [args]",
+    "replaces": "dart format",
+    "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact tall-style byte parity.",
+    "docPath": "docs/format.md",
+    "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (about 2× faster on tall-style projects).",
+    "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
+    "examples": [
+      "dartgo format .",
+      "dartgo format --output=none --set-exit-if-changed .",
+      "dartgo format --output=json --stdin-name=lib/main.dart < lib/main.dart"
+    ],
+    "flags": [
+      { "flag": "-o, --output=write|show|json|none", "notes": "Default write for paths, show for stdin. json emits path, source, and selection." },
+      { "flag": "--show=all|changed|none", "notes": "Controls which file names are printed." },
+      { "flag": "--summary=line|profile|none", "notes": "profile hands off to dart format; json output disallows --summary=line." },
+      { "flag": "--set-exit-if-changed", "notes": "Returns exit code 1 when any file changes." },
+      { "flag": "--language-version=<major.minor>|latest", "notes": "Defaults to package_config; files below 3.7 use short style and hand off to dart format." },
+      { "flag": "--enable-experiment=<name>", "notes": "Repeatable experiment flag." },
+      { "flag": "--page-width=<n>, -l, --line-length=<n>", "notes": "Defaults to formatter: page_width in nearest analysis_options.yaml, else 80." },
+      { "flag": "--trailing-commas=automate|preserve", "notes": "Defaults to formatter: trailing_commas, else automate." },
+      { "flag": "-i, --indent=<n>", "notes": "Leading indentation in spaces." },
+      { "flag": "--follow-links", "notes": "Follow symlinks to files and directories." },
+      { "flag": "--stdin-name=<path>, --selection=<start>:<length>", "notes": "Stdin diagnostics path and UTF-16 selection tracking through formatting." },
+      { "flag": "-v, --verbose, --version", "notes": "Prints pinned dart_style 3.1.14 version and language version info." }
+    ],
+    "handoffExample": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 2.12, below 3.7), which is not ported",
+    "handoffTriggers": [
+      "Dart SDK is not the pinned 3.14.0 (resolved via $DARTGO_DART, $FLUTTER_ROOT/bin/cache/dart-sdk, PATH, or ~/fvm/default/bin/dart).",
+      "--summary=profile is passed with paths.",
+      "Invalid YAML in analysis_options.yaml (or included file), YAML directive warning, or unreadable .dart_tool/package_config.json.",
+      "Stdin is invalid UTF-8, --selection is out of bounds, or stdin uses short style (<3.7) with JSON output or selection.",
+      "Overflows 64-bit integer in --language-version.",
+      "Short-style files (language version <3.7 via package config, --language-version, or // @dart=); mixed tall+short trees format tall files natively and batch short files to dart format (since v0.3.0)."
+    ],
+    "knownDifferences": [
+      "Invalid UTF-8 files print 'Hit a bug in the formatter when formatting <path>.' with exit 65 without the trailing Dart VM stack trace.",
+      "Cyclic include in analysis_options.yaml prints a package resolution warning and falls back to defaults instead of hanging.",
+      "Summary elapsed timing differs between runs; hand-offs incur ~0.02–0.4s dart format startup."
+    ],
+    "verificationChecks": [
+      { "label": "dart_style fixture suite", "command": "go test ./internal/format", "detail": "3,177 dart_style fixtures (45 with selection markers) pass in full." },
+      { "label": "CLI parity table", "command": "tool/format-cli-parity.sh", "detail": "296 CLI parity cases (flags, stdin, JSON, selections, links, read-only files, hand-offs) pass byte-for-byte." },
+      { "label": "Corpus & idempotency gates", "command": "tool/conformance.sh && tool/format-idem.sh", "detail": "Byte-for-byte parity at widths 80 & 120 and identical second-pass idempotency." }
+    ],
+    "highlights": [
+      { "label": "Pinned formatter", "value": "dart_style 3.1.14 (5a9534fa)" },
+      { "label": "Fixture suite", "value": "3,177 / 3,177 fixtures pass" },
+      { "label": "CLI parity cases", "value": "296 / 296 byte-identical" },
+      { "label": "File writes", "value": "Atomic replace (in-place fallback)" }
+    ]
+  }
+]
