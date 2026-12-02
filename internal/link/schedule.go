@@ -1,13 +1,18 @@
 package link
 
 import (
+	"context"
 	"errors"
 	"fmt"
+	"os"
 	"runtime"
 	"runtime/debug"
+	"runtime/pprof"
 	"slices"
 	"sync"
+	"time"
 
+	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
@@ -70,6 +75,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 		err     error
 		skipped bool
 		reused  bool
+		end     time.Duration
 	}
 	outcomes := map[*libgraph.Cycle]*outcome{}
 	for _, c := range g.Cycles {
@@ -85,7 +91,17 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 		outcomes[c] = o
 	}
 	sem := &linkSlots{free: runtime.GOMAXPROCS(0)}
+	timings := os.Getenv("DARTGO_CYCLE_TIMINGS") != ""
+	start := time.Now()
 	rank := cycleRanks(g.Cycles)
+	var toLink []*libgraph.Cycle
+	for _, c := range g.Cycles {
+		if !outcomes[c].reused {
+			toLink = append(toLink, c)
+		}
+	}
+	ahead := startParseAhead(parse, toLink, rank, sem, runtime.GOMAXPROCS(0))
+	parse = ahead.get
 	for _, c := range g.Cycles {
 		o := outcomes[c]
 		if o.reused {
@@ -93,9 +109,13 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 		}
 		go func() {
 			defer close(o.done)
+			var last *libgraph.Cycle
 			for _, d := range c.Deps {
 				od := outcomes[d]
 				<-od.done
+				if last == nil || od.end > outcomes[last].end {
+					last = d
+				}
 				if od.err != nil || od.skipped {
 					o.skipped = true
 				}
@@ -109,7 +129,28 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 			if local[c] {
 				cycleFactory = contextFactory
 			}
-			o.libs, o.err = linkCycle(cycleFactory, c, parse)
+			began := time.Since(start)
+			var parseTime time.Duration
+			timedParse := parse
+			if timings {
+				timedParse = func(f *libgraph.File) *ast.CompilationUnit {
+					t := time.Now()
+					defer func() { parseTime += time.Since(t) }()
+					return parse(f)
+				}
+			}
+			pprof.Do(context.Background(), pprof.Labels("cycle", c.Libraries[0].URIString()), func(context.Context) {
+				o.libs, o.err = linkCycle(cycleFactory, c, timedParse)
+			})
+			o.end = time.Since(start)
+			if timings {
+				// DARTGO_CYCLE_TIMINGS: one line per linked cycle, to find the chain that bounds the link's wall time.
+				after := ""
+				if last != nil {
+					after = last.Libraries[0].URIString()
+				}
+				fmt.Fprintf(os.Stderr, "dartgo cycle=%s libs=%d parse=%d start=%d end=%d after=%s\n", c.Libraries[0].URIString(), len(c.Libraries), parseTime.Milliseconds(), began.Milliseconds(), o.end.Milliseconds(), after)
+			}
 		}()
 	}
 	result := &Result{Libraries: map[string]LibraryElementImpl{}, Factory: contextFactory}
@@ -150,6 +191,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 			}
 		}
 	}
+	ahead.finish()
 	// The root maps stay read-only until every cycle stops using them.
 	contextFactory.removeFailedLibraries(failed)
 	factory.removeFailedLibraries(stableFailed)
