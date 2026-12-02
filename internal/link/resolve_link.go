@@ -244,6 +244,9 @@ func (this *libraryBuilderObj) resolveConstructor(interfaceElement InterfaceElem
 		libraryFragment := fragment.LibraryFragment().(LibraryFragmentImpl)
 		switch node := this.f_linker.GetLinkingNode(fragment).(type) {
 		case *ast.ConstructorDeclaration:
+			if !keepsResolvedInitializers(fragment.(ConstructorFragmentImpl), node) {
+				continue
+			}
 			localElementsVisitor := resolve.NewElementBindingVisitor_forPartialResolution(libraryFragment)
 			for _, initializer := range node.Initializers().Slice() {
 				localElementsVisitor.BindSubtree(fragment, initializer)
@@ -529,4 +532,21 @@ func (r *metadataResolver) VisitTypeParameter(node *ast.TypeParameter) {
 
 func (r *metadataResolver) VisitTypeParameterList(node *ast.TypeParameterList) {
 	r.accept(node.TypeParameters())
+}
+
+// keepsResolvedInitializers reports whether linking needs a constructor's
+// initializers resolved: a const or factory constructor keeps them as its constant
+// initializers, and a redirecting one records its target. Other initializers are
+// dropped with the linking syntax tree (a summary does not hold them either), and
+// analysis resolves its own libraries' constructors again from a full parse.
+func keepsResolvedInitializers(fragment ConstructorFragmentImpl, node *ast.ConstructorDeclaration) bool {
+	if fragment.IsConst() || node.FactoryKeyword() != nil || node.RedirectedConstructor() != nil {
+		return true
+	}
+	for _, initializer := range node.Initializers().Slice() {
+		if _, ok := initializer.(*ast.RedirectingConstructorInvocation); ok {
+			return true
+		}
+	}
+	return false
 }
