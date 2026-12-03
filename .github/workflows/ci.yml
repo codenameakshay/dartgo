@@ -41,3 +41,54 @@ jobs:
       - run: make install BINDIR="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: go test ./tool
       - run: tool/ci-dropin.sh
+
+  # The action's cache-build-runner input: the first job saves the compiled build script,
+  # the second restores it into a fresh checkout and checks build_runner did not recompile it.
+  # The save job salts its key with the run id, so it saves on every run, and leaves a marker.
+  # The restore job has no entry of its own, so it falls back to the newest entry of any job,
+  # and it only passes on the one this run's action-cache-save saved.
+  action-cache-save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+      # Salt the cache key with the run id (not run_attempt, so re-running failed jobs still hits).
+      - run: mkdir -p .github/build_runner_salt && echo "$GITHUB_RUN_ID" > .github/build_runner_salt/pubspec.lock
+      - uses: ./
+        with:
+          cache-build-runner: true
+      - working-directory: .github/build_runner_fixture
+        run: |
+          dart pub get
+          dart run build_runner build
+          echo "$GITHUB_RUN_ID" > .dart_tool/build/entrypoint/ci-run-id
+
+  action-cache-restore:
+    needs: action-cache-save
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: .github
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+      - uses: ./
+        with:
+          cache-build-runner: true
+      - working-directory: .github/build_runner_fixture
+        run: |
+          aot=.dart_tool/build/entrypoint/build.dart.aot
+          test -f "$aot" || { echo "::error::the cache did not restore $aot"; exit 1; }
+          [ "$(cat .dart_tool/build/entrypoint/ci-run-id 2>/dev/null)" = "$GITHUB_RUN_ID" ] || { echo "::error::the cache came from another run, not from action-cache-save"; exit 1; }
+          before=$(stat -c %Y "$aot")
+          dart pub get
+          dart run build_runner build
+          [ "$(stat -c %Y "$aot")" = "$before" ] || { echo "::error::build_runner recompiled the restored build script"; exit 1; }
+          git diff --exit-code lib
+          # Save nothing, so this job never has an entry of its own to restore on later runs.
+          rm -rf .dart_tool
