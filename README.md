@@ -94,6 +94,41 @@ The action downloads the release for the runner's OS and architecture, checks it
 checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (default
 `latest`).
 
+**build_runner.** If your job runs `dart run build_runner build`, set
+`cache-build-runner: true`. Most of a fresh build_runner run goes to compiling its build
+script, not to generating code. With this input, the action caches the compiled script
+between runs, and build_runner reuses it when nothing it depends on has changed. The
+numbers were measured with build_runner 2.16 and 2.17. Releases before 2.9 ignore the
+cache and compile as before:
+
+| Project | First run | With the cache |
+| --- | --- | --- |
+| [pana](https://github.com/dart-lang/pana) (json_serializable) | 22.9 s | **4.3 s** |
+| [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
+
+```yaml
+  - uses: codenameakshay/dartgo@v0.4.0
+    with:
+      cache-build-runner: true
+  - run: flutter pub get
+  - run: dart run build_runner build
+```
+
+- **Order:** set up Flutter before this step.
+- **Cache key:** the runner's OS and architecture, the Dart SDK, the workspace path,
+  the job's id and your `pubspec.lock` files. Each job keeps its own cache.
+- **Out-of-date cache:** when dependencies change, the cache is out of date.
+  build_runner notices and compiles again, so the output is still correct.
+- **No committed `pubspec.lock`:** run `flutter pub get` before this step, so the key
+  uses the lock it resolves. Otherwise the key never changes, and an exact hit is never
+  saved again. After dependencies change, every run compiles again.
+- **Path dependencies:** when only a builder's source in a path dependency changes,
+  the lock and the key stay the same. Every run compiles until the lock changes. The
+  output is still correct.
+- **Saving:** the cache is saved only when the job succeeds.
+- **More detail:** [docs/build_runner-cache.md](docs/build_runner-cache.md) has the
+  measurements.
+
 ### Other CI systems
 
 Install it with the script, then replace the commands:
