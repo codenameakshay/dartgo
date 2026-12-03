@@ -78,7 +78,7 @@ export function BenchmarksSection({
     if (view === 'analyze') {
       if (analyzeMode === 'cold') {
         const rssRange =
-          datasetId === 'v040' ? '1.2–3.8 GiB' : datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
+          datasetId === 'v040' ? '1.5–3.8 GiB' : datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
         return `Fresh ~/.dartServer cache cleared before stock runs. dartgo analyzes in one cold Go process (${rssRange} peak RSS).`;
       }
       return 'Warm local runs favor stock flutter analyze because its persistent Dart analysis server keeps a resident cache across invocations; dartgo runs fresh each time.';

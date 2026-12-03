@@ -33,12 +33,12 @@ same diagnostics and test results and exited with the same code as the stock com
 | [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | 15.5 s | **11.8 s** | 6.1 s | **2.0 s** | 0.09 s | **0.02 s** |
 | [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | **12.2 s** | 12.5 s | 8.8 s | **2.5 s** | 0.05 s | **0.01 s** |
 
-- **Test:** dartgo is faster on six of the eight projects with tests. On the first run in a
-  fresh checkout, which is what a CI job sees, it is 1.1x to 2.1x faster than `flutter test`
-  on those six. On lottie (0.92x) and testing_app (0.97x) the first run is not faster; each is one
-  sample per tool, so treat the gap as noise. On later runs, when dartgo's compiled test
-  programs are already cached, it is 1.2x to 4.6x faster (gallery: 23x). It needs 0.6 to
-  1.0 GiB of memory on the first run.
+- **Test:** On the first run in a fresh checkout, which is what a CI job sees, dartgo is
+  faster than `flutter test` on six of the eight projects with tests (1.1x to 2.1x). On
+  lottie (0.92x) and testing_app (0.97x) the first run is not faster; each is one sample
+  per tool, so treat the gap as noise. On later runs, when dartgo's compiled test programs
+  are already cached, it is faster on all eight (1.2x to 4.6x; gallery: 23x). It needs
+  0.6 to 1.0 GiB of memory on the first run.
 - **Analyze:** 1.7x to 3.5x faster than a cold `flutter analyze` on all nine projects. Cold
   is what a CI job sees without a cached `~/.dartServer`. dartgo keeps no cache, so once the
   analysis server's cache is warm, as on a developer machine, `flutter analyze` is faster

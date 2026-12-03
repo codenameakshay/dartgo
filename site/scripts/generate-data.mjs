@@ -442,14 +442,14 @@ function buildV040Dataset(v030) {
     recordCount: records.length,
     measuredPairCount: 114,
     summaryBullets: [
-      'Analyze: 1.72× to 3.49× faster than cold flutter analyze on all 9 projects (v0.3.0: 7 of 9), with identical diagnostics (1.2–3.8 GiB RSS).',
+      'Analyze: 1.72× to 3.49× faster than cold flutter analyze on all 9 projects (v0.3.0: 7 of 9), with identical diagnostics (1.5–3.8 GiB RSS).',
       'Test: first run in a fresh checkout 0.92× to 2.06× (single samples; test is unchanged from v0.3.0), repeat runs 1.16× to 4.58× (gallery: 22.76×).',
       'Format: 2.50× to 5.00× faster on current-style code; pre-3.7 short-style packages hand off to dart format.',
       'Correctness: 114/114 measured pairs exited identically with matching analyzer diagnostics, formatter output and normalized test results.',
     ],
     machine: {
       ...v030.machine,
-      goVersion: '1.27.4',
+      goVersion: '1.27.0',
       dartgoVersionOutput: 'dartgo v0.4.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)',
       binarySha256: '401e5142e48f7b474e7081d234928f88b03de670367b73c2d95fd230eae556a5',
     },

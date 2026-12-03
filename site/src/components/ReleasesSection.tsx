@@ -113,7 +113,24 @@ type MarkdownBlock =
   | { type: 'heading'; level: number; text: string }
   | { type: 'paragraph'; text: string }
   | { type: 'list'; items: string[] }
-  | { type: 'code'; lang: string; code: string };
+  | { type: 'code'; lang: string; code: string }
+  | { type: 'table'; headers: string[]; rows: string[][] };
+
+function splitTableRow(line: string): string[] {
+  return line
+    .trim()
+    .replace(/^\|/, '')
+    .replace(/\|$/, '')
+    .split('|')
+    .map((cell) => cell.trim());
+}
+
+function isTableSeparator(line: string): boolean {
+  const trimmed = line.trim();
+  if (!trimmed.includes('|')) return false;
+  const cells = splitTableRow(trimmed);
+  return cells.length > 0 && cells.every((cell) => /^:?-{3,}:?$/.test(cell));
+}
 
 function parseMarkdownBlocks(body: string): MarkdownBlock[] {
   const lines = body.replace(/\r\n/g, '\n').split('\n');
@@ -157,6 +174,26 @@ function parseMarkdownBlocks(body: string): MarkdownBlock[] {
       continue;
     }
 
+    if (
+      trimmed.includes('|') &&
+      i + 1 < lines.length &&
+      isTableSeparator(lines[i + 1])
+    ) {
+      const headers = splitTableRow(trimmed);
+      i += 2;
+      const rows: string[][] = [];
+      while (
+        i < lines.length &&
+        lines[i].trim() !== '' &&
+        lines[i].includes('|')
+      ) {
+        rows.push(splitTableRow(lines[i]));
+        i++;
+      }
+      blocks.push({ type: 'table', headers, rows });
+      continue;
+    }
+
     if (/^[-*]\s+/.test(trimmed)) {
       const items: string[] = [];
       while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
@@ -173,7 +210,12 @@ function parseMarkdownBlocks(body: string): MarkdownBlock[] {
       lines[i].trim() !== '' &&
       !lines[i].trim().startsWith('```') &&
       !/^#{1,4}\s+/.test(lines[i].trim()) &&
-      !/^[-*]\s+/.test(lines[i].trim())
+      !/^[-*]\s+/.test(lines[i].trim()) &&
+      !(
+        lines[i].includes('|') &&
+        i + 1 < lines.length &&
+        isTableSeparator(lines[i + 1])
+      )
     ) {
       paraLines.push(lines[i].trim());
       i++;
@@ -217,6 +259,53 @@ function MarkdownNotes({
                 </li>
               ))}
             </ul>
+          );
+        }
+        if (block.type === 'table') {
+          const numericCols = block.headers.map(
+            (_, colIdx) =>
+              block.rows.length > 0 &&
+              block.rows.every((row) => /^\d/.test(row[colIdx] ?? '')),
+          );
+          return (
+            <div key={key} className="bm-table-wrap">
+              <table className="bm-table">
+                <thead>
+                  <tr>
+                    {block.headers.map((cell, cellIdx) => (
+                      <th
+                        key={`${key}-th-${cellIdx}`}
+                        scope="col"
+                        className={
+                          numericCols[cellIdx] ? 'bm-table__num' : undefined
+                        }
+                      >
+                        {renderInlineMarkdown(cell, `${key}-th-${cellIdx}`)}
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {block.rows.map((row, rowIdx) => (
+                    <tr key={`${key}-tr-${rowIdx}`}>
+                      {block.headers.map((_, cellIdx) => (
+                        <td
+                          key={`${key}-td-${rowIdx}-${cellIdx}`}
+                          className={
+                            numericCols[cellIdx] ? 'bm-table__num' : undefined
+                          }
+                        >
+                          {renderInlineMarkdown(
+                            row[cellIdx] ?? '',
+                            `${key}-td-${rowIdx}-${cellIdx}`,
+                          )}
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           );
         }
         if (block.type === 'code') {
@@ -623,9 +712,10 @@ export function ReleasesSection({
               </h2>
               <p className="section-lead">
                 Engineering changes merged through <code>{latestTag}</code> on{' '}
-                <code>main</code> — resident test compiler, global{' '}
-                <code>root.dill</code> cache, native <code>fix_data</code>{' '}
-                validation, and compile-failure parity.
+                <code>main</code> — parallel analyze linking and GC tuning,
+                disk SDK-version checks in format, resident test compiler,
+                native <code>fix_data</code> validation, and compile-failure
+                parity.
               </p>
             </div>
             <a

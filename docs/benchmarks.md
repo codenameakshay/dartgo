@@ -22,7 +22,7 @@ In short:
 
 - Ubuntu 24.04.4 LTS, Linux 6.8.0-117-generic x86_64, Boat VM (`default` size). CPU model: AMD EPYC. `nproc`: **4**. RAM: **8,130,932 KiB** (7.75 GiB). This is the same VM size as the v0.3.0 run, but the host was faster: the stock commands took about 0.6 to 0.7 of their v0.3.0 time. Compare speed-ups, not seconds, across the two runs.
 - Flutter **3.50.1**, framework `ae9b586f34a8443573f82ef57c3bf914a908cbf7`, engine revision `4d35714800`; Dart **3.14.0** (linux_x64). Analytics disabled using `flutter config --no-analytics`.
-- Binary: the v0.4.0 release asset `dartgo-linux-amd64`, downloaded from the GitHub release. `dartgo version`: `dartgo v0.4.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)`. Binary SHA-256: `401e5142e48f7b474e7081d234928f88b03de670367b73c2d95fd230eae556a5`.
+- Binary: the `dartgo` binary from the v0.4.0 release archive `dartgo-linux-amd64.tar.gz`, downloaded from the GitHub release. `dartgo version`: `dartgo v0.4.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)`. Binary SHA-256: `401e5142e48f7b474e7081d234928f88b03de670367b73c2d95fd230eae556a5`.
 
 ```sh
 git clone --depth 1 -b 3.50.1 https://github.com/flutter/flutter.git ~/flutter-3.50.1
@@ -31,8 +31,8 @@ flutter --version
 flutter config --no-analytics
 dart --version
 mkdir -p ~/bin
-curl -fsSL -o ~/bin/dartgo https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-amd64
-chmod +x ~/bin/dartgo
+curl -fsSL https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-amd64.tar.gz \
+  | tar -xz -C ~/bin --strip-components=1 dartgo-linux-amd64/dartgo
 sha256sum ~/bin/dartgo
 dartgo version
 export DARTGO_SDK="$HOME/flutter-3.50.1/bin/cache/dart-sdk"
@@ -94,7 +94,7 @@ The four hand-off rows (provider, flutter_hooks, flutter_bloc, gallery) time `da
 | wonderous | 10.580 [10.58–10.58] | 2.460 [2.31–7.09] | 3.680 [3.50–4.04] | 2.88× | 0.67× | native | 3619.4 |
 | gallery | 14.680 [14.68–14.68] | 1.220 [1.13–1.35] | 8.530 [7.15–9.37] | 1.72× | 0.14× | native | 3857.8 |
 | lottie | 13.030 [13.03–13.03] | 3.070 [1.18–5.39] | 3.900 [3.64–4.67] | 3.34× | 0.79× | native | 3799.9 |
-| flutter_svg | 6.140 [6.14–6.14] | 4.830 [3.46–5.72] | 1.970 [1.95–2.02] | 3.12× | 2.45× | native | 1780.2 |
+| flutter_svg | 6.140 [6.14–6.14] | 4.830 [3.46–5.72] | 1.970 [1.95–2.02] | 3.12× | 2.45× | native | 1780.3 |
 | samples | 8.750 [8.75–8.75] | 7.740 [6.80–8.62] | 2.510 [2.31–2.83] | 3.49× | 3.08× | native | 2194.9 |
 
 Cold Flutter is one run per project. This run has no extra cold runs for Gallery.

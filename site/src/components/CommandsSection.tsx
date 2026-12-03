@@ -107,7 +107,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Write / summary', sub: 'stdout + exit code' },
     ],
     dartgoLabel: 'DARTGO FORMAT (NATIVE PATH)',
-    dartgoNote: 'All-core tall-style Go port (~2× faster)',
+    dartgoNote: 'All-core tall-style Go port (2.5–5× faster)',
     dartgoNodes: [
       { title: 'SDK & config scan', sub: 'page_width & @dart' },
       { title: 'All-core Go workers', sub: 'dart_style 3.1.14 tall' },
