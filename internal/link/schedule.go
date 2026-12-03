@@ -110,6 +110,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 		}
 		go func() {
 			defer close(o.done)
+			defer ahead.drop(c) // the trees of a skipped or failed cycle
 			var last *libgraph.Cycle
 			for _, d := range c.Deps {
 				od := outcomes[d]

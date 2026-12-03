@@ -2,6 +2,7 @@ package link
 
 import (
 	"cmp"
+	"runtime/debug"
 	"slices"
 	"sync"
 	"sync/atomic"
@@ -37,9 +38,9 @@ type aheadUnit struct {
 	once     sync.Once
 	taken    atomic.Bool
 	unit     *ast.CompilationUnit
-	panicked any  // what parse panicked with, raised again in the cycle that wants the tree
-	counted  bool // in held; under parseAhead.mu
-	released bool // taken by the linker; under parseAhead.mu
+	panicked *parallelPanic // what parse panicked with and where, raised again in the cycle that wants the tree
+	counted  bool           // in held; under parseAhead.mu
+	released bool           // taken by the linker; under parseAhead.mu
 }
 
 // parse parses f once and reports whether this call did it.
@@ -48,7 +49,7 @@ func (u *aheadUnit) parse(parse ParseFunc, f *libgraph.File) (ran bool) {
 		ran = true
 		defer func() {
 			if r := recover(); r != nil {
-				u.panicked = r
+				u.panicked = &parallelPanic{value: r, stack: debug.Stack()}
 			}
 		}()
 		u.unit = parse(f)
@@ -130,19 +131,46 @@ func (p *parseAhead) get(f *libgraph.File) *ast.CompilationUnit {
 		return p.parse(f)
 	}
 	u.parse(p.parse, f)
-	if u.panicked != nil {
-		panic(u.panicked)
-	}
-	unit := u.unit
+	unit, panicked := u.unit, u.panicked
 	u.unit = nil
+	p.release(u, f)
+	if panicked != nil {
+		panic(panicked)
+	}
+	return unit
+}
+
+// drop gives back the trees of c the linker did not take, because c was skipped
+// or failed partway.
+func (p *parseAhead) drop(c *libgraph.Cycle) {
+	for _, lib := range c.Libraries {
+		p.dropFile(lib)
+		for _, part := range lib.Parts {
+			p.dropFile(libgraph.IncludedPart(lib, part))
+		}
+	}
+}
+
+func (p *parseAhead) dropFile(f *libgraph.File) {
+	u := p.units[f]
+	if u == nil || u.taken.Swap(true) {
+		return
+	}
+	u.once.Do(func() {}) // waits for a parse in progress, or stops one from starting
+	u.unit, u.panicked = nil, nil
+	p.release(u, f)
+}
+
+// release gives back the budget of f's tree, which the linker has taken or dropped.
+func (p *parseAhead) release(u *aheadUnit, f *libgraph.File) {
 	p.mu.Lock()
 	u.released = true
 	if u.counted {
+		u.counted = false
 		p.held -= f.Size
 		p.freed.Broadcast()
 	}
 	p.mu.Unlock()
-	return unit
 }
 
 // finish stops the workers and waits for them.

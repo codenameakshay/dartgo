@@ -145,3 +145,40 @@ func TestParseAheadCountsAFileBeforeParsingIt(t *testing.T) {
 		t.Errorf("held = %d after every file was taken, want 0", p.held)
 	}
 }
+
+func TestParseAheadReleasesPanickedAndDroppedFiles(t *testing.T) {
+	broken := &libgraph.File{Size: 100}
+	skipped := &libgraph.File{Size: 200}
+	p := newParseAhead(func(f *libgraph.File) *ast.CompilationUnit {
+		if f == broken {
+			panic("bad file")
+		}
+		return nil
+	}, []*libgraph.Cycle{{Libraries: []*libgraph.File{broken}}, {Libraries: []*libgraph.File{skipped}}}, nil)
+	p.start(&linkSlots{free: 2}, 2)
+	for deadline := time.Now().Add(5 * time.Second); ; time.Sleep(time.Millisecond) {
+		p.mu.Lock()
+		held := p.held
+		p.mu.Unlock()
+		if held == 300 && p.next.Load() >= 2 {
+			break
+		}
+		if time.Now().After(deadline) {
+			t.Fatalf("held = %d, want both files parsed ahead", held)
+		}
+	}
+	func() {
+		defer func() {
+			pp, _ := recover().(*parallelPanic)
+			if pp == nil || pp.value != "bad file" || !strings.Contains(string(pp.stack), "TestParseAheadReleasesPanickedAndDroppedFiles") {
+				t.Errorf("get raised %v, want the parse's panic with its stack", pp)
+			}
+		}()
+		p.get(broken)
+	}()
+	p.drop(&libgraph.Cycle{Libraries: []*libgraph.File{skipped}})
+	p.finish()
+	if p.held != 0 {
+		t.Errorf("held = %d after a panicked and a dropped file, want 0", p.held)
+	}
+}
