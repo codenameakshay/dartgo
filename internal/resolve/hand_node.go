@@ -40,6 +40,9 @@ func replaceWith(node ast.Node, newNode ast.Node) {
 
 // resolveExpression is ExpressionImpl.resolveExpression: resolver.visit<Kind>(node, contextType).
 func resolveExpression(node ast.Expression, resolver ResolverVisitor, contextType TypeImpl) {
+	if dispatchExpression(node, resolver, contextType) {
+		return
+	}
 	m := reflect.ValueOf(resolver).MethodByName("Visit" + node.NodeKind().String())
 	if !m.IsValid() {
 		panic("resolve: no visit method for " + node.NodeKind().String())
@@ -63,8 +66,10 @@ func resolveElement(element ast.CollectionElement, resolver ResolverVisitor, con
 		resolver.AnalyzeExpression(e, NewSharedTypeSchemaView(contextType), false, false, false)
 		return
 	}
-	m := reflect.ValueOf(resolver).MethodByName("Visit" + element.NodeKind().String())
-	m.Call([]reflect.Value{reflect.ValueOf(element), reflect.ValueOf(&context).Elem()})
+	if !dispatchElement(element, resolver, context) {
+		m := reflect.ValueOf(resolver).MethodByName("Visit" + element.NodeKind().String())
+		m.Call([]reflect.Value{reflect.ValueOf(element), reflect.ValueOf(&context).Elem()})
+	}
 	resolver.PushRewrite(nil)
 }
 

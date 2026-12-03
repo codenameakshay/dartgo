@@ -64,20 +64,47 @@ func primaryConstructorParametersInScope(element PropertyInducingElementImpl) []
 // resolveConstantInitializers is ConstantInitializersResolver.perform.
 func resolveConstantInitializers(linker *linkerObj) {
 	for _, builder := range linker.f_builderList {
-		analysisOptions := analysisOptionsOf(builder)
+		resolvers := astResolvers{linker: linker.self, options: analysisOptionsOf(builder)}
 		library := builder.Element()
 		for _, instance := range instanceElementsOf(library) {
 			for _, field := range instance.Fields() {
-				resolveConstantVariable(linker, analysisOptions, field.(PropertyInducingElementImpl))
+				resolveConstantVariable(linker, &resolvers, field.(PropertyInducingElementImpl))
 			}
 		}
 		for _, variable := range library.TopLevelVariables() {
-			resolveConstantVariable(linker, analysisOptions, variable.(PropertyInducingElementImpl))
+			resolveConstantVariable(linker, &resolvers, variable.(PropertyInducingElementImpl))
 		}
 	}
 }
 
-func resolveConstantVariable(linker *linkerObj, analysisOptions resolve.AnalysisOptions, element PropertyInducingElementImpl) {
+// astResolvers reuses one AstResolver per unit and scope for expressions with no
+// enclosing class or executable, as the analyzer's resolver serves a whole library.
+// Building one per annotation or initializer was a large share of link allocations.
+type astResolvers struct {
+	linker  Linker
+	options resolve.AnalysisOptions
+	byScope map[astResolverKey]resolve.AstResolver
+}
+
+type astResolverKey struct {
+	fragment LibraryFragmentImpl
+	scope    Scope
+}
+
+func (r *astResolvers) get(fragment LibraryFragmentImpl, scope Scope) resolve.AstResolver {
+	key := astResolverKey{fragment, scope}
+	if a, ok := r.byScope[key]; ok {
+		return a
+	}
+	if r.byScope == nil {
+		r.byScope = map[astResolverKey]resolve.AstResolver{}
+	}
+	a := resolve.NewAstResolver(r.linker, fragment, scope, r.options, nil, nil)
+	r.byScope[key] = a
+	return a
+}
+
+func resolveConstantVariable(linker *linkerObj, resolvers *astResolvers, element PropertyInducingElementImpl) {
 	if field, ok := element.(FieldElementImpl); ok && field.IsEnumConstant() {
 		return
 	}
@@ -88,7 +115,7 @@ func resolveConstantVariable(linker *linkerObj, analysisOptions resolve.Analysis
 	fragment := constantInitializer.Fragment()
 	node := linker.GetLinkingNode(fragment.(FragmentImpl)).(*ast.VariableDeclaration)
 	if !element.IsTypeInferredFromInitializer() {
-		astResolver := resolve.NewAstResolver(linker.self, fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope(), analysisOptions, nil, nil)
+		astResolver := resolvers.get(fragment.LibraryFragment().(LibraryFragmentImpl), node.InitializerScope())
 		astResolver.ResolveExpression(func() ast.Expression { return node.Initializer() }, element.Type().(TypeImpl), primaryConstructorParametersInScope(element))
 	}
 	fragment.SetConstantInitializer(node.Initializer())
@@ -217,6 +244,9 @@ func (this *libraryBuilderObj) resolveConstructor(interfaceElement InterfaceElem
 		libraryFragment := fragment.LibraryFragment().(LibraryFragmentImpl)
 		switch node := this.f_linker.GetLinkingNode(fragment).(type) {
 		case *ast.ConstructorDeclaration:
+			if !keepsResolvedInitializers(fragment.(ConstructorFragmentImpl), node) {
+				continue
+			}
 			localElementsVisitor := resolve.NewElementBindingVisitor_forPartialResolution(libraryFragment)
 			for _, initializer := range node.Initializers().Slice() {
 				localElementsVisitor.BindSubtree(fragment, initializer)
@@ -292,7 +322,8 @@ func (this *libraryBuilderObj) resolveDefaultValuesOf(element ExecutableElementI
 func (this *libraryBuilderObj) ResolveMetadata() {
 	for _, unit := range this.f_units {
 		fragment := unit.Fragment()
-		resolver := &metadataResolver{linker: this.f_linker, builder: this.self, libraryFragment: fragment, containerScope: fragment.Scope()}
+		resolver := &metadataResolver{linker: this.f_linker, builder: this.self, libraryFragment: fragment, containerScope: fragment.Scope(),
+			resolvers: astResolvers{linker: this.f_linker, options: analysisOptionsOf(this.self)}}
 		resolver.scope = resolver.containerScope
 		acceptNode(resolver, unit.Node())
 	}
@@ -305,6 +336,7 @@ type metadataResolver struct {
 	libraryFragment LibraryFragmentImpl
 	containerScope  Scope
 	scope           Scope
+	resolvers       astResolvers
 }
 
 func (r *metadataResolver) accept(x any) { acceptNode(r, x) }
@@ -323,7 +355,7 @@ func (r *metadataResolver) primaryConstructorParameters(namePart ast.ClassNamePa
 
 func (r *metadataResolver) VisitAnnotation(node *ast.Annotation) {
 	if _, ok := node.ElementAnnotation().(ElementAnnotationImpl); ok {
-		resolve.NewAstResolver(r.linker, r.libraryFragment, r.scope, analysisOptionsOf(r.builder), nil, nil).ResolveAnnotation(node)
+		r.resolvers.get(r.libraryFragment, r.scope).ResolveAnnotation(node)
 	}
 }
 
@@ -500,4 +532,21 @@ func (r *metadataResolver) VisitTypeParameter(node *ast.TypeParameter) {
 
 func (r *metadataResolver) VisitTypeParameterList(node *ast.TypeParameterList) {
 	r.accept(node.TypeParameters())
+}
+
+// keepsResolvedInitializers reports whether linking needs a constructor's
+// initializers resolved: a const or factory constructor keeps them as its constant
+// initializers, and a redirecting one records its target. Other initializers are
+// dropped with the linking syntax tree (a summary does not hold them either), and
+// analysis resolves its own libraries' constructors again from a full parse.
+func keepsResolvedInitializers(fragment ConstructorFragmentImpl, node *ast.ConstructorDeclaration) bool {
+	if fragment.IsConst() || node.FactoryKeyword() != nil || node.RedirectedConstructor() != nil {
+		return true
+	}
+	for _, initializer := range node.Initializers().Slice() {
+		if _, ok := initializer.(*ast.RedirectingConstructorInvocation); ok {
+			return true
+		}
+	}
+	return false
 }

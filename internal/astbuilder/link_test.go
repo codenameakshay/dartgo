@@ -89,6 +89,20 @@ func compareTrees(full, link ast.Node, path string, skipped bool) error {
 		}
 		return nil
 	}
+	if fc, ok := full.(*ast.Comment); ok && len(fc.DocImports()) == 0 {
+		// Link mode keeps a comment's tokens and skips its references.
+		lc := link.(*ast.Comment)
+		ft, lt := fc.Tokens(), lc.Tokens()
+		if len(ft) != len(lt) || len(lc.References().Slice()) != 0 || len(lc.DocImports()) != 0 {
+			return fmt.Errorf("%s: link comment is not the full one's tokens", path)
+		}
+		for i := range ft {
+			if !sameTok(ft[i], lt[i]) {
+				return fmt.Errorf("%s: comment token %d differs", path, i)
+			}
+		}
+		return nil
+	}
 	fe, le := ast.SyntacticEntities(full), ast.SyntacticEntities(link)
 	if len(fe) != len(le) {
 		return fmt.Errorf("%s: %d vs %d children", path, len(fe), len(le))
@@ -206,4 +220,15 @@ func TestParseLinkSpeed(t *testing.T) {
 	}
 	f, l := run(false), run(true)
 	t.Logf("%d files: full %v, link %v, link/full %.2f", len(srcs), f, l, float64(l)/float64(f))
+}
+
+func TestUnitLineStartsDropsSpareRoom(t *testing.T) {
+	spare := append(make([]int, 0, 100), 0, 10, 20)
+	if got := unitLineStarts(spare); len(got) != 2 || &got[0] == &spare[0] {
+		t.Errorf("kept the scanner's array of capacity %d for 2 line starts", cap(spare))
+	}
+	tight := []int{0, 10, 20}
+	if got := unitLineStarts(tight); len(got) != 2 || &got[0] != &tight[0] || cap(got) != 2 {
+		t.Errorf("copied a tight array, or left room to append into it")
+	}
 }

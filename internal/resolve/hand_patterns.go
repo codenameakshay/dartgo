@@ -16,6 +16,9 @@ type sharedMatchContext = MatchContext[ASTAstNodeImpl, ASTExpressionImpl, DartPa
 
 // resolveBody is FunctionBodyImpl.resolve: resolver.visit<Kind>(body, imposedType).
 func resolveBody(body ast.Node, resolver ResolverVisitor, imposedType TypeImpl) TypeImpl {
+	if t, ok := dispatchBody(body, resolver, imposedType); ok {
+		return t
+	}
 	m := reflect.ValueOf(resolver).MethodByName("Visit" + body.NodeKind().String())
 	out := m.Call([]reflect.Value{reflect.ValueOf(body), reflect.ValueOf(&imposedType).Elem()})
 	t, _ := out[0].Interface().(TypeImpl)

@@ -3,6 +3,7 @@ package astbuilder
 import (
 	"os"
 	"runtime/debug"
+	"slices"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -135,6 +136,7 @@ func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg featur
 // ParseLink is ParseFile for linking: declaration-level block function bodies outside
 // mixins are empty blocks that keep their async and star keywords and brace tokens.
 // Methods with super references and files with scanner errors are parsed in full.
+// Doc comments keep only their tokens, and their doc imports when they have any.
 func ParseLink(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
 	return parseWith(source, forOverriding, fs, pkg, true)
 }
@@ -167,11 +169,8 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 			sc.SetConfiguration(scannerConfiguration(fs))
 		}
 	}
-	result := scanner.Scan([]byte(source), scannerConfiguration(fs), true, changed, false)
-	starts := make([]int, 0, result.LineStarts.Length())
-	for i := 0; i < result.LineStarts.Length()-1; i++ {
-		starts = append(starts, result.LineStarts.At(i))
-	}
+	result := scanner.ScanString(source, scannerConfiguration(fs), true, changed, false)
+	starts := unitLineStarts(result.LineStarts.Slice())
 	res.Version = features.LibraryLanguageVersion{Package: pkg, Override: override}
 	lineInfo := &ast.LineInfo{LineStarts: starts}
 	builder := NewAstBuilder(reporter, "", true, fs, res.Version, lineInfo, nil)
@@ -179,7 +178,19 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 	p.SetSkipDeclarationBodies(link && !result.HasErrors)
 	builder.SetParser(p)
 	builder.SetAllowNativeClause(true)
+	builder.linkDocComments = link
 	p.ParseUnit(result.Tokens)
 	res.Unit = cast[*ast.CompilationUnit](builder.Pop(nil))
 	return res
+}
+
+// unitLineStarts is the scanner's line starts without the last, which is its end of
+// input. The unit keeps them for the whole run, so they share the scanner's array
+// only when it has little spare room.
+func unitLineStarts(all []int) []int {
+	starts := all[: len(all)-1 : len(all)-1]
+	if cap(all) > len(all)+len(all)/8 {
+		return slices.Clone(starts)
+	}
+	return starts
 }

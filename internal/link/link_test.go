@@ -248,3 +248,58 @@ typedef Alias<T extends num> = B<T>;
 	}
 	t.Fatal("redirect.dart did not link")
 }
+
+// An import scope made while the imported library's cycle still links keeps the
+// deprecated-export bits of that moment, before the export's metadata is resolved.
+func TestLinkProjectImportScopeKeepsDeprecatedExportBitsOfItsCycle(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"a.dart": "import 'b.dart'; void f() { foo(); }",
+		"b.dart": "import 'a.dart'; @deprecated export 'c.dart'; void g() { f(); }",
+		"c.dart": "void foo() {}",
+	}, "a.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		if !strings.HasSuffix(uri, "/a.dart") {
+			continue
+		}
+		r, ok := lib.FirstFragment().(model.LibraryFragmentImpl).Scope().Lookup("foo").(model.PrefixScopeLookupResult)
+		if !ok || r.Getter() == nil {
+			t.Fatalf("foo not found through the import of b.dart: %v", r)
+		}
+		if r.GetterIsFromDeprecatedExport() {
+			t.Error("foo is from a deprecated export, want the bit read while the cycle linked: false")
+		}
+		return
+	}
+	t.Fatal("a.dart not linked")
+}
+
+// The analyzer keys imported names by display name, which drops a setter's "=", so
+// looking up "x=" finds nothing; "x" finds the setter.
+func TestLinkProjectImportScopeLooksUpSettersByDisplayName(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"a.dart": "import 'c.dart';",
+		"c.dart": "set x(int v) {}",
+	}, "a.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		if !strings.HasSuffix(uri, "/a.dart") {
+			continue
+		}
+		scope := lib.FirstFragment().(model.LibraryFragmentImpl).Scope()
+		if r := scope.Lookup("x"); r.Setter() == nil {
+			t.Error(`"x" did not find the imported setter`)
+		}
+		if r := scope.Lookup("x="); r.Getter() != nil || r.Setter() != nil {
+			t.Errorf(`"x=" found %v / %v, want nothing`, r.Getter(), r.Setter())
+		}
+		return
+	}
+	t.Fatal("a.dart not linked")
+}

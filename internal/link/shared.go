@@ -99,31 +99,44 @@ func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
 }
 
 // factoryFor is the shared factory when g can use it: its SDK and declared variables
-// match the store's and none of its library URIs is already linked from other sources.
-// Otherwise it is a private one, and nothing of g is recorded.
-func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, bool) {
-	if !canShareSDK(g.Cycles, local) {
-		return NewFactory(g.Ctx.Declared), false
-	}
+// match the store's. Cycles whose libraries the store already holds from other
+// sources, and the cycles that depend on them, are added to local: they link into a
+// private copy of the reference tree and are not stored. Otherwise it is a private
+// factory, and nothing of g is recorded.
+func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, map[*libgraph.Cycle]bool, bool) {
 	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
-	if s.factory == nil {
-		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
-		return s.factory, true
+	if s.factory != nil && (s.declared != declared || s.sdk != sdk) {
+		return NewFactory(g.Ctx.Declared), local, false
 	}
-	if s.declared != declared || s.sdk != sdk {
-		return NewFactory(g.Ctx.Declared), false
-	}
+	shared, cloned := local, false
 	for _, c := range g.Cycles {
-		if local[c] {
+		if shared[c] {
 			continue
 		}
+		conflict := false
 		for _, lib := range c.Libraries {
 			if k, ok := s.uriKey[lib.URIString()]; ok && k != keys[c] {
-				return NewFactory(g.Ctx.Declared), false
+				conflict = true
 			}
 		}
+		for _, dep := range c.Deps {
+			conflict = conflict || shared[dep]
+		}
+		if conflict {
+			if !cloned {
+				shared, cloned = make(map[*libgraph.Cycle]bool, len(local)+1), true
+				maps.Copy(shared, local)
+			}
+			shared[c] = true
+		}
 	}
-	return s.factory, true
+	if !canShareSDK(g.Cycles, shared) {
+		return NewFactory(g.Ctx.Declared), local, false
+	}
+	if s.factory == nil {
+		s.factory, s.declared, s.sdk = NewFactory(g.Ctx.Declared), declared, sdk
+	}
+	return s.factory, shared, true
 }
 
 // The factory initializes types from dart:core and dart:async. Reuse must

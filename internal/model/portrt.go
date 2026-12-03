@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"math"
 	"reflect"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -464,8 +465,16 @@ func rtConvHashMap[K rtHashable, To, From any](m *rtHashMap[K, From]) *rtHashMap
 	if m == nil {
 		return nil
 	}
-	r := rtNewHashMap[K, To]()
-	m.ForEach(func(k K, v From) { r.Put(k, any(v).(To)) })
+	// Same keys, hashes and order, so copy the table instead of re-inserting every entry.
+	r := &rtHashMap[K, To]{tab: slices.Clone(m.tab), shift: m.shift, n: m.n}
+	if m.ents != nil {
+		r.ents = make([]rtHashEntry[K, To], len(m.ents))
+	}
+	for i := range m.ents {
+		if e := &m.ents[i]; e.live {
+			r.ents[i] = rtHashEntry[K, To]{e.k, any(e.v).(To), e.h, true}
+		}
+	}
 	return r
 }
 

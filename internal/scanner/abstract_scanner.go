@@ -1839,7 +1839,7 @@ func (s *Utf8BytesScanner) Unexpected(character int) int {
 			s.PrependErrorToken(errorToken)
 			s.PrependErrorToken(lowSurrogate)
 		} else {
-			identifier.WriteRune(rune(errorToken.err.character))
+			identifier.WriteRune(rune(errorToken.rare.err.character))
 			s.PrependErrorToken(errorToken)
 		}
 		next := s.AdvanceAfterError()
@@ -1918,6 +1918,9 @@ func (l *LineStarts) IsEmpty() bool { return len(l.array) == 0 }
 func (l *LineStarts) At(index int) int { return l.array[index] }
 
 func (l *LineStarts) Last() int { return l.array[len(l.array)-1] }
+
+// Slice is the line starts; the scanner no longer adds to them once it is done.
+func (l *LineStarts) Slice() []int { return l.array }
 
 // ScannerConfiguration contains information for configuring which tokens the
 // scanner produces based upon the Dart language level.

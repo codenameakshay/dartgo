@@ -18,7 +18,11 @@ func ScanDirectives(bytes []byte, configuration *ScannerConfiguration, languageV
 
 // Scan scans/tokenizes the given UTF-8 bytes.
 func Scan(bytes []byte, configuration *ScannerConfiguration, includeComments bool, languageVersionChanged LanguageVersionChanged, allowLazyStrings bool) ScannerResult {
-	data := string(bytes)
+	return ScanString(string(bytes), configuration, includeComments, languageVersionChanged, allowLazyStrings)
+}
+
+// ScanString is Scan of UTF-8 text held in a string, which it does not copy.
+func ScanString(data string, configuration *ScannerConfiguration, includeComments bool, languageVersionChanged LanguageVersionChanged, allowLazyStrings bool) ScannerResult {
 	scanner := NewUtf8BytesScanner(data, configuration, includeComments, languageVersionChanged, allowLazyStrings)
 	tokens := scanner.Tokenize()
 	if scanner.hasErrors {
