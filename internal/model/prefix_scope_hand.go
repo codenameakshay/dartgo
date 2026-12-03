@@ -81,7 +81,14 @@ func (this *prefixScopeObj) deprecatedExportFlags(importedLibrary LibraryElement
 	return flags
 }
 
+// noImported is the lookup of a name no import has. Callers only read it.
+var noImported = &prefixLookup{}
+
 func (this *prefixScopeObj) lookupImported(id string) *prefixLookup {
+	if strings.HasSuffix(id, "=") {
+		// The analyzer keys names by display name, which has no "=".
+		return noImported
+	}
 	this.lazy.mu.Lock()
 	defer this.lazy.mu.Unlock()
 	if r, ok := this.lazy.byName[id]; ok {

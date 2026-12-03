@@ -276,3 +276,30 @@ func TestLinkProjectImportScopeKeepsDeprecatedExportBitsOfItsCycle(t *testing.T)
 	}
 	t.Fatal("a.dart not linked")
 }
+
+// The analyzer keys imported names by display name, which drops a setter's "=", so
+// looking up "x=" finds nothing; "x" finds the setter.
+func TestLinkProjectImportScopeLooksUpSettersByDisplayName(t *testing.T) {
+	g := projectFromSources(t, map[string]string{
+		"a.dart": "import 'c.dart';",
+		"c.dart": "set x(int v) {}",
+	}, "a.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for uri, lib := range res.Libraries {
+		if !strings.HasSuffix(uri, "/a.dart") {
+			continue
+		}
+		scope := lib.FirstFragment().(model.LibraryFragmentImpl).Scope()
+		if r := scope.Lookup("x"); r.Setter() == nil {
+			t.Error(`"x" did not find the imported setter`)
+		}
+		if r := scope.Lookup("x="); r.Getter() != nil || r.Setter() != nil {
+			t.Errorf(`"x=" found %v / %v, want nothing`, r.Getter(), r.Setter())
+		}
+		return
+	}
+	t.Fatal("a.dart not linked")
+}
