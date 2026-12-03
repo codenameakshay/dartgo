@@ -94,7 +94,7 @@
     "knownDifferences": [
       "Elapsed duration text in (ran in Xs) reflects native timing.",
       "Ctrl-C interrupt exit code can differ from Flutter.",
-      "Keeps the whole program in memory while analyzing (1.3–4.1 GiB on v0.3.0 benchmarked repos); tune soft limit via GOMEMLIMIT (default 4,600 MiB)."
+      "Keeps the whole program in memory while analyzing (1.2–3.8 GiB on v0.4.0 benchmarked repos); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
     ],
     "verificationChecks": [
       { "label": "Diagnostic fixtures", "command": "tool/diags-sweep.sh", "detail": "9,379 of 9,382 Dart 3.14.0 analyzer diagnostic fixtures verified (remaining 3: 2 ++/-- fixed post-sweep, 1 experiment hand-off)." },
@@ -105,7 +105,7 @@
     "highlights": [
       { "label": "Ported lint rules", "value": "252 of 255 SDK rules" },
       { "label": "Oracle fixture parity", "value": "19,127 / 19,130 fixtures" },
-      { "label": "Soft memory cap", "value": "GOMEMLIMIT (default 4,600 MiB)" },
+      { "label": "Soft memory cap", "value": "GOMEMLIMIT (default 4,600 MiB; on Linux at most 60% of RAM or the cgroup limit)" },
       { "label": "Output parity", "value": "Byte-identical redirected output" }
     ]
   },

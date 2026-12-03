@@ -1,5 +1,238 @@
 [
   {
+    "prNumber": 10,
+    "title": "Faster analyze and format; v0.4.0 benchmarks",
+    "url": "https://github.com/codenameakshay/dartgo/pull/10",
+    "mergedAt": "2026-12-03T05:59:23Z",
+    "scope": "dartgo analyze, dartgo format (shipped in v0.4.0)",
+    "highlights": [
+      "Link scheduling by rank, parse-ahead on idle workers, and per-library parallel linking inside large library cycles.",
+      "Lazy import-prefix scopes, interfaces published once per class, and quadratic member lookups removed.",
+      "dartgo format reads the SDK version from disk instead of running dart --version."
+    ],
+    "benchmarkHighlights": [
+      {
+        "project": "Analyze (all 9 projects, Linux 4-vCPU)",
+        "detail": "1.72×–3.49× faster than cold flutter analyze; v0.3.0 was 0.86×–2.20×."
+      },
+      {
+        "project": "flutter_bloc (analyze)",
+        "detail": "1.54s vs 4.91s cold stock (3.19×); v0.3.0 was slower than stock (0.91×)."
+      },
+      {
+        "project": "gallery (analyze)",
+        "detail": "8.53s vs 14.68s cold stock (1.72×) with 687 identical diagnostics; v0.3.0 was 0.86×."
+      }
+    ],
+    "commits": [
+      {
+        "date": "2026-12-03T05:47:13Z",
+        "headline": "docs: point the install snippets at v0.4.0",
+        "sha": "fbbcce8"
+      },
+      {
+        "date": "2026-12-03T05:26:04Z",
+        "headline": "model: find no imported name for a lookup that ends in =",
+        "sha": "b057561"
+      },
+      {
+        "date": "2026-12-03T05:25:16Z",
+        "headline": "analyze: read cgroup v1 and parent cgroup memory limits",
+        "sha": "30c8fb0"
+      },
+      {
+        "date": "2026-12-03T05:24:24Z",
+        "headline": "astbuilder: copy line starts when the scanner's array has spare room",
+        "sha": "d9bbdc9"
+      },
+      {
+        "date": "2026-12-03T05:23:16Z",
+        "headline": "link: give back parse-ahead budget on panics and skipped cycles",
+        "sha": "3f956b7"
+      },
+      {
+        "date": "2026-12-03T05:21:10Z",
+        "headline": "model: keep a manager's own interface over the published one",
+        "sha": "190ec2a"
+      },
+      {
+        "date": "2026-12-02T21:29:34Z",
+        "headline": "docs: describe analyze's GC settings",
+        "sha": "9ee537f"
+      },
+      {
+        "date": "2026-12-02T21:27:36Z",
+        "headline": "test: drop the asset-build overlap and prestarted testers",
+        "sha": "711a1df"
+      },
+      {
+        "date": "2026-12-02T21:26:48Z",
+        "headline": "format: run dart for its version when GIT_DIR is set",
+        "sha": "cb5cc47"
+      },
+      {
+        "date": "2026-12-02T21:26:47Z",
+        "headline": "fix(test): read the go byte of a prestarted tester without a stdin li…",
+        "sha": "966b2cd"
+      },
+      {
+        "date": "2026-12-02T21:26:47Z",
+        "headline": "fix(test): create the report file after the asset build",
+        "sha": "c8c340f"
+      },
+      {
+        "date": "2026-12-02T21:26:47Z",
+        "headline": "link: raise the lowest index's panic and count parsed-ahead files up …",
+        "sha": "0269015"
+      },
+      {
+        "date": "2026-12-02T21:26:46Z",
+        "headline": "model: keep the deprecated-export bits an import scope read while its…",
+        "sha": "80378ec"
+      },
+      {
+        "date": "2026-12-02T20:50:49Z",
+        "headline": "Merge branch 'akshay/shorten-analyze-link-critical-path' into akshay/…",
+        "sha": "75afaf5"
+      },
+      {
+        "date": "2026-12-02T20:43:19Z",
+        "headline": "link: hold at most 4 MiB of source parsed ahead",
+        "sha": "1056872"
+      },
+      {
+        "date": "2026-12-02T20:41:10Z",
+        "headline": "link: test that parallel runs each index once and raises panics",
+        "sha": "af17782"
+      },
+      {
+        "date": "2026-12-02T20:40:51Z",
+        "headline": "link: build elements and resolve types of a cycle's libraries in para…",
+        "sha": "12f1774"
+      },
+      {
+        "date": "2026-12-02T20:32:42Z",
+        "headline": "Merge branch 'akshay/start-testers-during-compile' into akshay/dartgo…",
+        "sha": "efc9b87"
+      },
+      {
+        "date": "2026-12-02T20:28:40Z",
+        "headline": "link: parse the files of waiting cycles in idle link slots",
+        "sha": "2175c3e"
+      },
+      {
+        "date": "2026-12-02T20:28:02Z",
+        "headline": "model: share the interfaces of classes whose cycle has linked",
+        "sha": "52d68ef"
+      },
+      {
+        "date": "2026-12-02T20:25:54Z",
+        "headline": "Merge branch 'akshay/optimize-analyze-parse-resolve' into akshay/dart…",
+        "sha": "5ce3283"
+      },
+      {
+        "date": "2026-12-02T20:24:57Z",
+        "headline": "perf(test): start testers while the tests compile",
+        "sha": "4aa1d46"
+      },
+      {
+        "date": "2026-12-02T20:23:53Z",
+        "headline": "astbuilder: scan the source string without copying it twice",
+        "sha": "9fb9848"
+      },
+      {
+        "date": "2026-12-02T20:19:55Z",
+        "headline": "model: look up imported names on demand in PrefixScope",
+        "sha": "36baa86"
+      },
+      {
+        "date": "2026-12-02T20:17:16Z",
+        "headline": "scanner: move rarely set token fields aside to shrink Token to 96 bytes",
+        "sha": "89cfa55"
+      },
+      {
+        "date": "2026-12-02T20:10:06Z",
+        "headline": "resolve: dispatch resolveExpression, resolveElement and resolveBody s…",
+        "sha": "13fe786"
+      },
+      {
+        "date": "2026-12-02T20:10:06Z",
+        "headline": "astbuilder: keep only tokens of doc comments when parsing for link",
+        "sha": "d0d180a"
+      },
+      {
+        "date": "2026-12-02T20:02:48Z",
+        "headline": "perf(test): build test assets while the tests compile",
+        "sha": "6a3c7e4"
+      },
+      {
+        "date": "2026-12-02T19:59:38Z",
+        "headline": "flow: read earlier promotions without building fresh models",
+        "sha": "37ae483"
+      },
+      {
+        "date": "2026-12-02T19:59:13Z",
+        "headline": "Merge branch 'akshay/speed-up-analyze-gc' into akshay/dartgo-handoff-…",
+        "sha": "869d3d7"
+      },
+      {
+        "date": "2026-12-02T19:59:12Z",
+        "headline": "Merge branch 'akshay/speed-up-analyze' into akshay/dartgo-handoff-per…",
+        "sha": "fd0622f"
+      },
+      {
+        "date": "2026-12-02T19:48:26Z",
+        "headline": "Use GOGC 400 for analysis",
+        "sha": "af5624d"
+      },
+      {
+        "date": "2026-12-02T19:40:49Z",
+        "headline": "Link the longest remaining chain of cycles first",
+        "sha": "5baf9ff"
+      },
+      {
+        "date": "2026-12-02T19:23:34Z",
+        "headline": "Skip link-time resolution of initializers nothing keeps",
+        "sha": "60c7ac5"
+      },
+      {
+        "date": "2026-12-02T19:08:12Z",
+        "headline": "Reuse one AstResolver per scope for link-time annotations and constants",
+        "sha": "31e1c50"
+      },
+      {
+        "date": "2026-12-02T19:04:33Z",
+        "headline": "Tune the collector for analysis: GOGC 800, limit capped by RAM",
+        "sha": "45bdb06"
+      },
+      {
+        "date": "2026-12-02T19:03:51Z",
+        "headline": "Share unaffected link cycles with contexts that conflict",
+        "sha": "40ca148"
+      },
+      {
+        "date": "2026-12-02T18:54:43Z",
+        "headline": "Avoid quadratic member lookups in verify for large classes",
+        "sha": "4c9a290"
+      },
+      {
+        "date": "2026-12-02T18:48:38Z",
+        "headline": "Look up inherited concrete members without copying the map",
+        "sha": "75e9e64"
+      },
+      {
+        "date": "2026-12-02T18:45:51Z",
+        "headline": "gofmt sdkversion_test.go",
+        "sha": "4b75b8a"
+      },
+      {
+        "date": "2026-12-02T18:45:44Z",
+        "headline": "Read the Dart SDK version from disk in format's version check",
+        "sha": "005c499"
+      }
+    ]
+  },
+  {
     "prNumber": 8,
     "title": "Match stock compile-failure output; v0.3.0 benchmarks",
     "url": "https://github.com/codenameakshay/dartgo/pull/8",

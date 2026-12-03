@@ -342,7 +342,7 @@ function ArchitectureDiagram({ commandId }: { commandId: CommandName }) {
 export function CommandsSection({
   commands,
   supportedSdk,
-  latestTag = 'v0.3.0',
+  latestTag = 'v0.4.0',
   repoUrl,
 }: CommandsSectionProps) {
   const [activeId, setActiveId] = useState<CommandName>('test');

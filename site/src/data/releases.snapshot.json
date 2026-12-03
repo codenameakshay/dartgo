@@ -1,10 +1,66 @@
 [
   {
+    "tag": "v0.4.0",
+    "name": "dartgo v0.4.0",
+    "publishedAt": "2026-12-03T06:05:11Z",
+    "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.4.0",
+    "isLatest": true,
+    "sdkTarget": {
+      "flutter": "3.50.1",
+      "dart": "3.14.0",
+      "dartStyle": "3.1.14"
+    },
+    "headline": "dartgo analyze is 1.7x to 3.5x faster than a cold flutter analyze on all nine benchmarked projects, and 1.7x to 3.4x faster than dartgo v0.3.0. Output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).",
+    "highlights": [
+      "Analyze: library cycles with the most work waiting on them link first, idle workers parse ahead, and large cycles link each library in parallel.",
+      "Analyze: a nested package such as example/ relinks only its conflicting cycles instead of the whole SDK.",
+      "Analyze: import prefixes resolve names lazily, class interfaces are computed once, and quadratic member lookups are gone.",
+      "Analyze: GOGC=400 and a soft memory limit of 4,600 MiB, or 60% of RAM or the cgroup limit on Linux.",
+      "Format: reads the Dart SDK version from disk instead of running dart --version (about 50 ms through the Flutter wrapper).",
+      "Test: unchanged from v0.3.0; the first run is bound by the compile of package:flutter."
+    ],
+    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.4.0",
+    "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.0 sh",
+    "body": "**`dartgo analyze` is 1.7x to 3.4x faster than dartgo v0.3.0.** The output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.4.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers\n\nThese numbers come from a 4-core ARM Linux machine with Flutter 3.50.1. Each is the median of 3 alternating runs of v0.3.0 and v0.4.0. The README and [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) still show the v0.3.0 numbers from the x86 VM.\n\n| Project | v0.3.0 analyze | v0.4.0 analyze | Speed-up |\n|---|---|---|---|\n| flutter_bloc | 9.52 s | 2.81 s | 3.39x |\n| gallery | 32.47 s | 14.78 s | 2.20x |\n| samples | 7.96 s | 4.13 s | 1.93x |\n| go_router | 10.51 s | 5.57 s | 1.89x |\n| flutter_svg | 5.50 s | 3.07 s | 1.79x |\n| provider | 8.61 s | 4.95 s | 1.74x |\n\nOn the nine bench projects, the stdout, stderr and exit code of `dartgo analyze` are byte-identical to v0.3.0.\n\n## Faster analyze\n\n- The library cycle with the most work waiting on it is linked first. Idle workers parse files for the next cycles ahead of time, up to 4 MiB. Inside a large cycle, each library is linked in parallel.\n- A nested package such as `example/` that resolves a package to a different path relinks only the cycles that conflict. Before, it relinked the whole SDK.\n- Import prefixes look names up only when asked for them. A class's interface is computed once and reused by later cycles and by the analysis.\n- Some member lookups did work that grew with the square of the code size. This work is removed. Gallery's localization classes hit it.\n- Parsing dependencies does less work and uses less memory.\n- The Go garbage collector runs less often (`GOGC=400`). The soft memory limit is 60% of RAM, or of the cgroup limit on Linux. It is set only when you have not set `GOGC` or `GOMEMLIMIT` yourself.\n\n## Faster format\n\n`dartgo format` no longer runs `dart --version` (about 50 ms through Flutter's `bin/dart` wrapper) when the SDK version can be read from disk. This also applies to runs that are handed off to `dart format`.\n\n## Unchanged\n\n- `dartgo test`: the first run in a fresh checkout is bound by the compile of package:flutter, and takes the same time as in v0.3.0.\n- Hand-offs: code in the pre-3.7 short style is still handed off to `dart format`. This includes provider, flutter_hooks, flutter_bloc and gallery.\n",
+    "assets": [
+      {
+        "name": "checksums.txt",
+        "sizeBytes": 370,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/checksums.txt",
+        "platform": "SHA-256 checksums"
+      },
+      {
+        "name": "dartgo-darwin-amd64.tar.gz",
+        "sizeBytes": 12806783,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-darwin-amd64.tar.gz",
+        "platform": "macOS x86-64"
+      },
+      {
+        "name": "dartgo-darwin-arm64.tar.gz",
+        "sizeBytes": 11615283,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-darwin-arm64.tar.gz",
+        "platform": "macOS arm64"
+      },
+      {
+        "name": "dartgo-linux-amd64.tar.gz",
+        "sizeBytes": 12517787,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-amd64.tar.gz",
+        "platform": "Linux x86-64"
+      },
+      {
+        "name": "dartgo-linux-arm64.tar.gz",
+        "sizeBytes": 11030582,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-arm64.tar.gz",
+        "platform": "Linux arm64"
+      }
+    ]
+  },
+  {
     "tag": "v0.3.0",
     "name": "dartgo v0.3.0",
     "publishedAt": "2026-12-02T16:38:39Z",
     "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.3.0",
-    "isLatest": true,
+    "isLatest": false,
     "sdkTarget": {
       "flutter": "3.50.1",
       "dart": "3.14.0",

@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-02T17:48:16.491Z",
+  "generatedAt": "2026-12-03T06:49:06.182Z",
   "repoUrl": "https://github.com/codenameakshay/dartgo",
-  "latestTag": "v0.3.0",
+  "latestTag": "v0.4.0",
   "supportedSdk": {
     "flutter": "3.50.1",
     "dart": "3.14.0",
@@ -17,10 +17,3307 @@
     "unsupportedNote": "With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical."
   },
   "benchmarks": {
+    "v040": {
+      "id": "v040",
+      "tag": "v0.4.0",
+      "label": "v0.4.0 (Flutter 3.50.1 · Current)",
+      "sdkTarget": {
+        "flutter": "3.50.1",
+        "dart": "3.14.0",
+        "dartStyle": "3.1.14"
+      },
+      "sourceFile": "docs/benchmarks/v0.4.0-linux.jsonl",
+      "recordCount": 237,
+      "measuredPairCount": 114,
+      "summaryBullets": [
+        "Analyze: 1.72× to 3.49× faster than cold flutter analyze on all 9 projects (v0.3.0: 7 of 9), with identical diagnostics (1.2–3.8 GiB RSS).",
+        "Test: first run in a fresh checkout 0.92× to 2.06× (single samples; test is unchanged from v0.3.0), repeat runs 1.16× to 4.58× (gallery: 22.76×).",
+        "Format: 2.50× to 5.00× faster on current-style code; pre-3.7 short-style packages hand off to dart format.",
+        "Correctness: 114/114 measured pairs exited identically with matching analyzer diagnostics, formatter output and normalized test results."
+      ],
+      "machine": {
+        "os": "Ubuntu 24.04.4 LTS",
+        "kernel": "Linux 6.8.0-117-generic x86_64 (Boat VM, default size)",
+        "cpu": "AMD EPYC",
+        "vcpus": 4,
+        "ramKiB": 8130932,
+        "ramGiB": 7.75,
+        "swap": "default",
+        "goVersion": "1.27.4",
+        "flutterSha": "ae9b586f34a8443573f82ef57c3bf914a908cbf7",
+        "engineSha": "4d35714800",
+        "dartgoVersionOutput": "dartgo v0.4.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)",
+        "binarySha256": "401e5142e48f7b474e7081d234928f88b03de670367b73c2d95fd230eae556a5"
+      },
+      "methodology": {
+        "summary": "Sequential single-project runs via tool/bench-public.sh on a 4-vCPU Linux VM with the published v0.4.0 linux-amd64 release binary and ~/.cache/dartgo cleared before each project.",
+        "formatProtocol": "One unrecorded warm-up pair, followed by 5 alternating dart format / dartgo format pairs.",
+        "analyzeProtocol": "One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, then 5 alternating warm-stock / dartgo pairs.",
+        "testProtocol": "~/.cache/dartgo deleted before each project; 3 alternating flutter test / dartgo test pairs at -j 2 with JSON file reporter.",
+        "reproduceSnippet": "git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider",
+        "caveats": [
+          "This host was faster than the v0.3.0 run’s host (stock commands took about 0.6–0.7× as long), so compare speed-ups rather than raw seconds across releases.",
+          "Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.",
+          "Test run 1 is a single sample per tool; lottie (0.92×) and samples (0.97×) fall within run-to-run noise.",
+          "RSS is maximum observed peak MiB across measured runs via GNU time (including child processes / hand-offs), not Go heap size."
+        ]
+      },
+      "projects": [
+        {
+          "name": "provider",
+          "repo": "rrousselGit/provider",
+          "repoUrl": "https://github.com/rrousselGit/provider",
+          "sha": "3ed4c6d6b1700c08256f25a034bb93f943bd7236",
+          "packagePath": "packages/provider",
+          "suiteNote": "Inherited analyzer failure (7 diagnostics, exit 1 on both tools)."
+        },
+        {
+          "name": "flutter_hooks",
+          "repo": "rrousselGit/flutter_hooks",
+          "repoUrl": "https://github.com/rrousselGit/flutter_hooks",
+          "sha": "1c47821832bdc45a04b61248d99725e9f45690b7",
+          "packagePath": "packages/flutter_hooks"
+        },
+        {
+          "name": "flutter_bloc",
+          "repo": "felangel/bloc",
+          "repoUrl": "https://github.com/felangel/bloc",
+          "sha": "3a123e219e9e6cc21483acece82d49504119cd70",
+          "packagePath": "packages/flutter_bloc",
+          "suiteNote": "Inherited analyzer failure (10 diagnostics, exit 1 on both tools)."
+        },
+        {
+          "name": "go_router",
+          "repo": "flutter/packages",
+          "repoUrl": "https://github.com/flutter/packages/tree/main/packages/go_router",
+          "sha": "8783af41acdbd89dd3acb44f76988c6e45363de6",
+          "packagePath": "packages/go_router",
+          "suiteNote": "Analyzed natively in v0.3.0 (v0.2.0 handed off due to fix_data.yaml)."
+        },
+        {
+          "name": "wonderous",
+          "repo": "gskinnerTeam/flutter-wonderous-app",
+          "repoUrl": "https://github.com/gskinnerTeam/flutter-wonderous-app",
+          "sha": "30ccc36a276223ebbb85dbb290d6ff2facf001ed",
+          "packagePath": ".",
+          "suiteNote": "No test/*_test.dart directory; format exits 1 (changes needed) and analyze exits 1 (35 diagnostics) on both tools."
+        },
+        {
+          "name": "gallery",
+          "repo": "flutter/gallery",
+          "repoUrl": "https://github.com/flutter/gallery",
+          "sha": "d12640d4b08ee6e706fd8c64a83fba0620c9aa8d",
+          "packagePath": ".",
+          "suiteNote": "687 analyzer diagnostics (exit 1); 5 of 7 test files fail to compile on Flutter 3.50.1 (2 successes, 5 errors; 5,892 compiler stderr lines matched identically on both tools)."
+        },
+        {
+          "name": "lottie",
+          "repo": "xvrh/lottie-flutter",
+          "repoUrl": "https://github.com/xvrh/lottie-flutter",
+          "sha": "ccd33cf015f07f546a8ba96cba969a459ecd2bbd",
+          "packagePath": ".",
+          "suiteNote": "1,583 test successes and 34 golden-image errors per run (exit 1) on both tools; files load fonts so each runs in a solo tester."
+        },
+        {
+          "name": "flutter_svg",
+          "repo": "flutter/packages",
+          "repoUrl": "https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg",
+          "sha": "6944234080980b32f2c12afb98b693d3a55a01e7",
+          "packagePath": "third_party/packages/flutter_svg"
+        },
+        {
+          "name": "samples",
+          "repo": "flutter/samples",
+          "repoUrl": "https://github.com/flutter/samples/tree/main/testing_app",
+          "sha": "a5bccd247163b1017d2eb9320cf3b94a95ccfb5e",
+          "packagePath": "testing_app"
+        }
+      ],
+      "format": [
+        {
+          "project": "provider",
+          "path": "hand-off",
+          "stock": {
+            "median": 0.13,
+            "min": 0.09,
+            "max": 0.16,
+            "count": 5,
+            "peakMb": 69.5,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.09,
+                "peakMb": 69.5,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.13,
+                "peakMb": 69.25,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.16,
+                "peakMb": 69.375,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.13,
+                "peakMb": 69.25,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.1,
+                "peakMb": 69.25,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.14,
+            "min": 0.11,
+            "max": 0.15,
+            "count": 5,
+            "peakMb": 69.5,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.12,
+                "peakMb": 69.5,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.14,
+                "peakMb": 69.125,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.15,
+                "peakMb": 69,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.15,
+                "peakMb": 69.5,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.11,
+                "peakMb": 69.25,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 0.93
+        },
+        {
+          "project": "flutter_hooks",
+          "path": "hand-off",
+          "stock": {
+            "median": 0.08,
+            "min": 0.08,
+            "max": 0.09,
+            "count": 5,
+            "peakMb": 70.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.08,
+                "peakMb": 70.75,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.09,
+                "peakMb": 70.875,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.08,
+                "peakMb": 70.5,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.08,
+                "peakMb": 70.75,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.08,
+                "peakMb": 70.625,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.08,
+            "min": 0.08,
+            "max": 0.09,
+            "count": 5,
+            "peakMb": 70.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.09,
+                "peakMb": 70.75,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.09,
+                "peakMb": 70.875,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.08,
+                "peakMb": 70.75,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.08,
+                "peakMb": 70.875,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.08,
+                "peakMb": 70.75,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 1
+        },
+        {
+          "project": "flutter_bloc",
+          "path": "hand-off",
+          "stock": {
+            "median": 0.05,
+            "min": 0.05,
+            "max": 0.05,
+            "count": 5,
+            "peakMb": 46.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.05,
+                "peakMb": 46,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.05,
+                "peakMb": 46,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.06,
+            "min": 0.05,
+            "max": 0.07,
+            "count": 5,
+            "peakMb": 46.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.05,
+                "peakMb": 46,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.06,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.07,
+                "peakMb": 45.875,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.06,
+                "peakMb": 46,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.06,
+                "peakMb": 46,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 0.83
+        },
+        {
+          "project": "go_router",
+          "path": "native",
+          "stock": {
+            "median": 0.43,
+            "min": 0.41,
+            "max": 0.46,
+            "count": 5,
+            "peakMb": 96.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.46,
+                "peakMb": 96.105,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.43,
+                "peakMb": 95.535,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.42,
+                "peakMb": 95.473,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.41,
+                "peakMb": 95.602,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.45,
+                "peakMb": 95.602,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.16,
+            "min": 0.16,
+            "max": 0.19,
+            "count": 5,
+            "peakMb": 124.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.16,
+                "peakMb": 95.125,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.16,
+                "peakMb": 124.125,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.17,
+                "peakMb": 102.625,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.16,
+                "peakMb": 94,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.19,
+                "peakMb": 98.625,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 2.69
+        },
+        {
+          "project": "wonderous",
+          "path": "native",
+          "stock": {
+            "median": 0.3,
+            "min": 0.29,
+            "max": 0.32,
+            "count": 5,
+            "peakMb": 81.4,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.3,
+                "peakMb": 81.426,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 0.3,
+                "peakMb": 81.426,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 0.29,
+                "peakMb": 81.41,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 0.32,
+                "peakMb": 80.957,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 0.31,
+                "peakMb": 80.969,
+                "exit": 1
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.11,
+            "min": 0.1,
+            "max": 0.12,
+            "count": 5,
+            "peakMb": 98.5,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.11,
+                "peakMb": 91.625,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 0.12,
+                "peakMb": 81.5,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 0.12,
+                "peakMb": 90.875,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 0.11,
+                "peakMb": 98.5,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 0.1,
+                "peakMb": 95.125,
+                "exit": 1
+              }
+            ]
+          },
+          "speedup": 2.73
+        },
+        {
+          "project": "gallery",
+          "path": "hand-off",
+          "stock": {
+            "median": 2.38,
+            "min": 2.02,
+            "max": 2.63,
+            "count": 5,
+            "peakMb": 437,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.02,
+                "peakMb": 436.559,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 2.38,
+                "peakMb": 415.555,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 2.63,
+                "peakMb": 370.352,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 2.4,
+                "peakMb": 392.32,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 2.3,
+                "peakMb": 436.98,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 2.27,
+            "min": 2.22,
+            "max": 2.49,
+            "count": 5,
+            "peakMb": 441.6,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.47,
+                "peakMb": 436.371,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 2.49,
+                "peakMb": 369.484,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 2.26,
+                "peakMb": 438.559,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 2.27,
+                "peakMb": 378.051,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 2.22,
+                "peakMb": 441.59,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 1.05
+        },
+        {
+          "project": "lottie",
+          "path": "native",
+          "stock": {
+            "median": 0.3,
+            "min": 0.3,
+            "max": 0.35,
+            "count": 5,
+            "peakMb": 75.7,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.35,
+                "peakMb": 75.68,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.3,
+                "peakMb": 75.488,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.3,
+                "peakMb": 75.691,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.3,
+                "peakMb": 75.359,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.3,
+                "peakMb": 75.238,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.12,
+            "min": 0.11,
+            "max": 0.14,
+            "count": 5,
+            "peakMb": 69.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.12,
+                "peakMb": 69.375,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.11,
+                "peakMb": 64.25,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.14,
+                "peakMb": 69.875,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.13,
+                "peakMb": 69.75,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.12,
+                "peakMb": 64.75,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 2.5
+        },
+        {
+          "project": "flutter_svg",
+          "path": "native",
+          "stock": {
+            "median": 0.09,
+            "min": 0.08,
+            "max": 0.09,
+            "count": 5,
+            "peakMb": 59.6,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.09,
+                "peakMb": 59.625,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.09,
+                "peakMb": 59,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.08,
+                "peakMb": 59,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.09,
+                "peakMb": 58.875,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.08,
+                "peakMb": 59.625,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.02,
+            "min": 0.02,
+            "max": 0.03,
+            "count": 5,
+            "peakMb": 39.8,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.03,
+                "peakMb": 39.125,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.02,
+                "peakMb": 39.75,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.03,
+                "peakMb": 39,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.02,
+                "peakMb": 38.875,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.02,
+                "peakMb": 39.125,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 4.5
+        },
+        {
+          "project": "samples",
+          "path": "native",
+          "stock": {
+            "median": 0.05,
+            "min": 0.05,
+            "max": 0.05,
+            "count": 5,
+            "peakMb": 46.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.05,
+                "peakMb": 46.125,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.05,
+                "peakMb": 46,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.05,
+                "peakMb": 46,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 0.01,
+            "min": 0.01,
+            "max": 0.01,
+            "count": 5,
+            "peakMb": 24.6,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 0.01,
+                "peakMb": 24.375,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.01,
+                "peakMb": 24.375,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.01,
+                "peakMb": 24.125,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.01,
+                "peakMb": 24.625,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.01,
+                "peakMb": 24.375,
+                "exit": 0
+              }
+            ]
+          },
+          "speedup": 5
+        }
+      ],
+      "analyze": [
+        {
+          "project": "provider",
+          "path": "native",
+          "coldStock": {
+            "median": 9.13,
+            "min": 9.13,
+            "max": 9.13,
+            "count": 1,
+            "peakMb": 89.3,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 9.13,
+                "peakMb": 89.324,
+                "exit": 1
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 5.75,
+            "min": 5.71,
+            "max": 6.64,
+            "count": 5,
+            "peakMb": 89.4,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 6.64,
+                "peakMb": 89.387,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 5.74,
+                "peakMb": 89.09,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 5.71,
+                "peakMb": 89.266,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 5.75,
+                "peakMb": 88.73,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 6.3,
+                "peakMb": 89.434,
+                "exit": 1
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 3.11,
+            "min": 2.74,
+            "max": 3.66,
+            "count": 5,
+            "peakMb": 2200.2,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.74,
+                "peakMb": 2142.184,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 2.98,
+                "peakMb": 2200.203,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 3.11,
+                "peakMb": 2172.988,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 3.66,
+                "peakMb": 2179.012,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 3.19,
+                "peakMb": 2147.5,
+                "exit": 1
+              }
+            ]
+          },
+          "vsColdSpeedup": 2.94,
+          "vsWarmSpeedup": 1.85
+        },
+        {
+          "project": "flutter_hooks",
+          "path": "native",
+          "coldStock": {
+            "median": 7.7,
+            "min": 7.7,
+            "max": 7.7,
+            "count": 1,
+            "peakMb": 89,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 7.7,
+                "peakMb": 89.043,
+                "exit": 0
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 3.67,
+            "min": 1.27,
+            "max": 4.38,
+            "count": 5,
+            "peakMb": 90.3,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 4.38,
+                "peakMb": 88.891,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 3.99,
+                "peakMb": 88.809,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 3.67,
+                "peakMb": 88.926,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 1.86,
+                "peakMb": 88.859,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 1.27,
+                "peakMb": 90.258,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 2.7,
+            "min": 2.55,
+            "max": 2.72,
+            "count": 5,
+            "peakMb": 2271,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.68,
+                "peakMb": 2270.98,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 2.71,
+                "peakMb": 2227.219,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 2.55,
+                "peakMb": 2187.98,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 2.72,
+                "peakMb": 2068.254,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 2.7,
+                "peakMb": 2242.367,
+                "exit": 0
+              }
+            ]
+          },
+          "vsColdSpeedup": 2.85,
+          "vsWarmSpeedup": 1.36
+        },
+        {
+          "project": "flutter_bloc",
+          "path": "native",
+          "coldStock": {
+            "median": 4.91,
+            "min": 4.91,
+            "max": 4.91,
+            "count": 1,
+            "peakMb": 89.5,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 4.91,
+                "peakMb": 89.496,
+                "exit": 1
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 4.18,
+            "min": 3.58,
+            "max": 4.48,
+            "count": 5,
+            "peakMb": 91.9,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 4.42,
+                "peakMb": 89.016,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 4.48,
+                "peakMb": 91.949,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 4.18,
+                "peakMb": 88.684,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 4.11,
+                "peakMb": 88.961,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 3.58,
+                "peakMb": 89.789,
+                "exit": 1
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 1.54,
+            "min": 1.41,
+            "max": 1.78,
+            "count": 5,
+            "peakMb": 1575.8,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 1.65,
+                "peakMb": 1248.18,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 1.54,
+                "peakMb": 1230.406,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 1.5,
+                "peakMb": 1280.758,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 1.78,
+                "peakMb": 1575.809,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 1.41,
+                "peakMb": 1200.512,
+                "exit": 1
+              }
+            ]
+          },
+          "vsColdSpeedup": 3.19,
+          "vsWarmSpeedup": 2.71
+        },
+        {
+          "project": "go_router",
+          "path": "native",
+          "coldStock": {
+            "median": 8.47,
+            "min": 8.47,
+            "max": 8.47,
+            "count": 1,
+            "peakMb": 89.1,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 8.47,
+                "peakMb": 89.137,
+                "exit": 0
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 0.96,
+            "min": 0.91,
+            "max": 1.4,
+            "count": 5,
+            "peakMb": 89.6,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 1.4,
+                "peakMb": 89.223,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 0.96,
+                "peakMb": 89.602,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 0.96,
+                "peakMb": 89.008,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 0.99,
+                "peakMb": 88.723,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 0.91,
+                "peakMb": 89.387,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 3.39,
+            "min": 2.87,
+            "max": 3.43,
+            "count": 5,
+            "peakMb": 2984.2,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 3.39,
+                "peakMb": 2753.355,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 3.43,
+                "peakMb": 2984.227,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 3.4,
+                "peakMb": 2737.035,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 3.05,
+                "peakMb": 2481.207,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 2.87,
+                "peakMb": 2790.238,
+                "exit": 0
+              }
+            ]
+          },
+          "vsColdSpeedup": 2.5,
+          "vsWarmSpeedup": 0.28
+        },
+        {
+          "project": "wonderous",
+          "path": "native",
+          "coldStock": {
+            "median": 10.58,
+            "min": 10.58,
+            "max": 10.58,
+            "count": 1,
+            "peakMb": 89.1,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 10.58,
+                "peakMb": 89.109,
+                "exit": 1
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 2.46,
+            "min": 2.31,
+            "max": 7.09,
+            "count": 5,
+            "peakMb": 89.9,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 7.09,
+                "peakMb": 89.945,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 3.75,
+                "peakMb": 89.223,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 2.35,
+                "peakMb": 89.441,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 2.31,
+                "peakMb": 89.719,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 2.46,
+                "peakMb": 89.422,
+                "exit": 1
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 3.68,
+            "min": 3.5,
+            "max": 4.04,
+            "count": 5,
+            "peakMb": 3619.4,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 3.84,
+                "peakMb": 3303.312,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 4.04,
+                "peakMb": 3087.633,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 3.53,
+                "peakMb": 2869.363,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 3.5,
+                "peakMb": 3619.426,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 3.68,
+                "peakMb": 3378.004,
+                "exit": 1
+              }
+            ]
+          },
+          "vsColdSpeedup": 2.88,
+          "vsWarmSpeedup": 0.67
+        },
+        {
+          "project": "gallery",
+          "path": "native",
+          "coldStock": {
+            "median": 14.68,
+            "min": 14.68,
+            "max": 14.68,
+            "count": 1,
+            "peakMb": 91.3,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 14.68,
+                "peakMb": 91.316,
+                "exit": 1
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 1.22,
+            "min": 1.13,
+            "max": 1.35,
+            "count": 5,
+            "peakMb": 296.1,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 1.13,
+                "peakMb": 296.141,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 1.22,
+                "peakMb": 290.777,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 1.35,
+                "peakMb": 290.863,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 1.28,
+                "peakMb": 291.125,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 1.18,
+                "peakMb": 291.887,
+                "exit": 1
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 8.53,
+            "min": 7.15,
+            "max": 9.37,
+            "count": 5,
+            "peakMb": 3857.8,
+            "exitCodes": [
+              1
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 8.53,
+                "peakMb": 3663.133,
+                "exit": 1
+              },
+              {
+                "run": "2",
+                "seconds": 9.37,
+                "peakMb": 3709.098,
+                "exit": 1
+              },
+              {
+                "run": "3",
+                "seconds": 8.96,
+                "peakMb": 3744.348,
+                "exit": 1
+              },
+              {
+                "run": "4",
+                "seconds": 7.33,
+                "peakMb": 3857.812,
+                "exit": 1
+              },
+              {
+                "run": "5",
+                "seconds": 7.15,
+                "peakMb": 3824.566,
+                "exit": 1
+              }
+            ]
+          },
+          "vsColdSpeedup": 1.72,
+          "vsWarmSpeedup": 0.14
+        },
+        {
+          "project": "lottie",
+          "path": "native",
+          "coldStock": {
+            "median": 13.03,
+            "min": 13.03,
+            "max": 13.03,
+            "count": 1,
+            "peakMb": 90.3,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 13.03,
+                "peakMb": 90.301,
+                "exit": 0
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 3.07,
+            "min": 1.18,
+            "max": 5.39,
+            "count": 5,
+            "peakMb": 90.7,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 5.39,
+                "peakMb": 90.145,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 3.83,
+                "peakMb": 90.723,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 3.04,
+                "peakMb": 89.32,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 3.07,
+                "peakMb": 90.207,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 1.18,
+                "peakMb": 89.961,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 3.9,
+            "min": 3.64,
+            "max": 4.67,
+            "count": 5,
+            "peakMb": 3799.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 4.67,
+                "peakMb": 3799.859,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 4.56,
+                "peakMb": 3618.801,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 3.9,
+                "peakMb": 3629.926,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 3.73,
+                "peakMb": 3699.371,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 3.64,
+                "peakMb": 3680.359,
+                "exit": 0
+              }
+            ]
+          },
+          "vsColdSpeedup": 3.34,
+          "vsWarmSpeedup": 0.79
+        },
+        {
+          "project": "flutter_svg",
+          "path": "native",
+          "coldStock": {
+            "median": 6.14,
+            "min": 6.14,
+            "max": 6.14,
+            "count": 1,
+            "peakMb": 89.7,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 6.14,
+                "peakMb": 89.656,
+                "exit": 0
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 4.83,
+            "min": 3.46,
+            "max": 5.72,
+            "count": 5,
+            "peakMb": 89.6,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 5.19,
+                "peakMb": 89.633,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 5.72,
+                "peakMb": 88.922,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 4.83,
+                "peakMb": 89.395,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 4.4,
+                "peakMb": 89.527,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 3.46,
+                "peakMb": 89.281,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 1.97,
+            "min": 1.95,
+            "max": 2.02,
+            "count": 5,
+            "peakMb": 1780.3,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.02,
+                "peakMb": 1485.027,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 1.97,
+                "peakMb": 1528.375,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 1.99,
+                "peakMb": 1577.523,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 1.95,
+                "peakMb": 1507.406,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 1.95,
+                "peakMb": 1780.25,
+                "exit": 0
+              }
+            ]
+          },
+          "vsColdSpeedup": 3.12,
+          "vsWarmSpeedup": 2.45
+        },
+        {
+          "project": "samples",
+          "path": "native",
+          "coldStock": {
+            "median": 8.75,
+            "min": 8.75,
+            "max": 8.75,
+            "count": 1,
+            "peakMb": 88.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "cold",
+                "seconds": 8.75,
+                "peakMb": 88.926,
+                "exit": 0
+              }
+            ]
+          },
+          "warmStock": {
+            "median": 7.74,
+            "min": 6.8,
+            "max": 8.62,
+            "count": 5,
+            "peakMb": 90.5,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 7.9,
+                "peakMb": 89.07,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 8.62,
+                "peakMb": 88.754,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 7.74,
+                "peakMb": 89.172,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 6.97,
+                "peakMb": 90.527,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 6.8,
+                "peakMb": 88.977,
+                "exit": 0
+              }
+            ]
+          },
+          "dartgo": {
+            "median": 2.51,
+            "min": 2.31,
+            "max": 2.83,
+            "count": 5,
+            "peakMb": 2194.9,
+            "exitCodes": [
+              0
+            ],
+            "samples": [
+              {
+                "run": "1",
+                "seconds": 2.83,
+                "peakMb": 2194.914,
+                "exit": 0
+              },
+              {
+                "run": "2",
+                "seconds": 2.51,
+                "peakMb": 2072.625,
+                "exit": 0
+              },
+              {
+                "run": "3",
+                "seconds": 2.52,
+                "peakMb": 2039.105,
+                "exit": 0
+              },
+              {
+                "run": "4",
+                "seconds": 2.31,
+                "peakMb": 2083.164,
+                "exit": 0
+              },
+              {
+                "run": "5",
+                "seconds": 2.38,
+                "peakMb": 2077.969,
+                "exit": 0
+              }
+            ]
+          },
+          "vsColdSpeedup": 3.49,
+          "vsWarmSpeedup": 3.08
+        }
+      ],
+      "test": [
+        {
+          "project": "provider",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 19.1,
+              "min": 19.1,
+              "max": 19.1,
+              "count": 1,
+              "peakMb": 918.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 19.1,
+                  "peakMb": 918.516,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 13.2,
+              "min": 13.2,
+              "max": 13.2,
+              "count": 1,
+              "peakMb": 1023.9,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 13.2,
+                  "peakMb": 1023.941,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.45
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 9.965,
+              "min": 9.94,
+              "max": 9.99,
+              "count": 2,
+              "peakMb": 634.1,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 9.99,
+                  "peakMb": 634.09,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 9.94,
+                  "peakMb": 631.469,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 3.18,
+              "min": 3.13,
+              "max": 3.23,
+              "count": 2,
+              "peakMb": 458.7,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 3.13,
+                  "peakMb": 455.77,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.23,
+                  "peakMb": 458.656,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 3.13
+          },
+          "allRuns": {
+            "stock": {
+              "median": 9.99,
+              "min": 9.94,
+              "max": 19.1,
+              "count": 3,
+              "peakMb": 918.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 19.1,
+                  "peakMb": 918.516,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 9.99,
+                  "peakMb": 634.09,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 9.94,
+                  "peakMb": 631.469,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 3.23,
+              "min": 3.13,
+              "max": 13.2,
+              "count": 3,
+              "peakMb": 1023.9,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 13.2,
+                  "peakMb": 1023.941,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 3.13,
+                  "peakMb": 455.77,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.23,
+                  "peakMb": 458.656,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 3.09
+          }
+        },
+        {
+          "project": "flutter_hooks",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 24.25,
+              "min": 24.25,
+              "max": 24.25,
+              "count": 1,
+              "peakMb": 1081.9,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 24.25,
+                  "peakMb": 1081.895,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 11.75,
+              "min": 11.75,
+              "max": 11.75,
+              "count": 1,
+              "peakMb": 967.2,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.75,
+                  "peakMb": 967.207,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 2.06
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 15.78,
+              "min": 14.93,
+              "max": 16.63,
+              "count": 2,
+              "peakMb": 663.8,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 16.63,
+                  "peakMb": 663.828,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 14.93,
+                  "peakMb": 644.223,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 3.445,
+              "min": 3.23,
+              "max": 3.66,
+              "count": 2,
+              "peakMb": 338.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 3.66,
+                  "peakMb": 338.449,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.23,
+                  "peakMb": 312.027,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 4.58
+          },
+          "allRuns": {
+            "stock": {
+              "median": 16.63,
+              "min": 14.93,
+              "max": 24.25,
+              "count": 3,
+              "peakMb": 1081.9,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 24.25,
+                  "peakMb": 1081.895,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 16.63,
+                  "peakMb": 663.828,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 14.93,
+                  "peakMb": 644.223,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 3.66,
+              "min": 3.23,
+              "max": 11.75,
+              "count": 3,
+              "peakMb": 967.2,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.75,
+                  "peakMb": 967.207,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 3.66,
+                  "peakMb": 338.449,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.23,
+                  "peakMb": 312.027,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 4.54
+          }
+        },
+        {
+          "project": "flutter_bloc",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 11.23,
+              "min": 11.23,
+              "max": 11.23,
+              "count": 1,
+              "peakMb": 708.7,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.23,
+                  "peakMb": 708.688,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 8.54,
+              "min": 8.54,
+              "max": 8.54,
+              "count": 1,
+              "peakMb": 641.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 8.54,
+                  "peakMb": 641.371,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.31
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 6.22,
+              "min": 6.01,
+              "max": 6.43,
+              "count": 2,
+              "peakMb": 424.1,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 6.43,
+                  "peakMb": 423.449,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 6.01,
+                  "peakMb": 424.129,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 2.205,
+              "min": 2.19,
+              "max": 2.22,
+              "count": 2,
+              "peakMb": 269.3,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 2.19,
+                  "peakMb": 269.281,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 2.22,
+                  "peakMb": 268.586,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 2.82
+          },
+          "allRuns": {
+            "stock": {
+              "median": 6.43,
+              "min": 6.01,
+              "max": 11.23,
+              "count": 3,
+              "peakMb": 708.7,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.23,
+                  "peakMb": 708.688,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 6.43,
+                  "peakMb": 423.449,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 6.01,
+                  "peakMb": 424.129,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 2.22,
+              "min": 2.19,
+              "max": 8.54,
+              "count": 3,
+              "peakMb": 641.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 8.54,
+                  "peakMb": 641.371,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 2.19,
+                  "peakMb": 269.281,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 2.22,
+                  "peakMb": 268.586,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 2.9
+          }
+        },
+        {
+          "project": "go_router",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 41.26,
+              "min": 41.26,
+              "max": 41.26,
+              "count": 1,
+              "peakMb": 1187.1,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 41.26,
+                  "peakMb": 1187.133,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 21.74,
+              "min": 21.74,
+              "max": 21.74,
+              "count": 1,
+              "peakMb": 1023.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 21.74,
+                  "peakMb": 1023.367,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.9
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 26.13,
+              "min": 25.02,
+              "max": 27.24,
+              "count": 2,
+              "peakMb": 671.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 27.24,
+                  "peakMb": 671.379,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 25.02,
+                  "peakMb": 653.156,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 14.25,
+              "min": 12.83,
+              "max": 15.67,
+              "count": 2,
+              "peakMb": 441.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 12.83,
+                  "peakMb": 435.176,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 15.67,
+                  "peakMb": 441.398,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.83
+          },
+          "allRuns": {
+            "stock": {
+              "median": 27.24,
+              "min": 25.02,
+              "max": 41.26,
+              "count": 3,
+              "peakMb": 1187.1,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 41.26,
+                  "peakMb": 1187.133,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 27.24,
+                  "peakMb": 671.379,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 25.02,
+                  "peakMb": 653.156,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 15.67,
+              "min": 12.83,
+              "max": 21.74,
+              "count": 3,
+              "peakMb": 1023.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 21.74,
+                  "peakMb": 1023.367,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 12.83,
+                  "peakMb": 435.176,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 15.67,
+                  "peakMb": 441.398,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.74
+          }
+        },
+        {
+          "project": "wonderous",
+          "path": "not run",
+          "note": "Wonderous has no test/*_test.dart; the harness skips tests (not a measured hand-off).",
+          "run1": null,
+          "warmRuns": null,
+          "allRuns": null
+        },
+        {
+          "project": "gallery",
+          "path": "native",
+          "note": "5 of 7 files fail to compile on Flutter 3.50.1 in both tools; dartgo emits identical compiler stderr and caches the error partition on warm runs (22.76×).",
+          "run1": {
+            "stock": {
+              "median": 26.6,
+              "min": 26.6,
+              "max": 26.6,
+              "count": 1,
+              "peakMb": 691,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 26.6,
+                  "peakMb": 691.031,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 24.21,
+              "min": 24.21,
+              "max": 24.21,
+              "count": 1,
+              "peakMb": 781.7,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 24.21,
+                  "peakMb": 781.66,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 1.1
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 15.93,
+              "min": 15.92,
+              "max": 15.94,
+              "count": 2,
+              "peakMb": 672.3,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 15.92,
+                  "peakMb": 672.285,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 15.94,
+                  "peakMb": 668.551,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 0.7,
+              "min": 0.68,
+              "max": 0.72,
+              "count": 2,
+              "peakMb": 188.8,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 0.68,
+                  "peakMb": 187.957,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 0.72,
+                  "peakMb": 188.832,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 22.76
+          },
+          "allRuns": {
+            "stock": {
+              "median": 15.94,
+              "min": 15.92,
+              "max": 26.6,
+              "count": 3,
+              "peakMb": 691,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 26.6,
+                  "peakMb": 691.031,
+                  "exit": 1
+                },
+                {
+                  "run": "2",
+                  "seconds": 15.92,
+                  "peakMb": 672.285,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 15.94,
+                  "peakMb": 668.551,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 0.72,
+              "min": 0.68,
+              "max": 24.21,
+              "count": 3,
+              "peakMb": 781.7,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 24.21,
+                  "peakMb": 781.66,
+                  "exit": 1
+                },
+                {
+                  "run": "2",
+                  "seconds": 0.68,
+                  "peakMb": 187.957,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 0.72,
+                  "peakMb": 188.832,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 22.14
+          }
+        },
+        {
+          "project": "lottie",
+          "path": "native",
+          "note": "Every test file loads fonts via FontLoader, so each runs in its own solo flutter_tester process. Single-sample first runs: 0.92× here is within run-to-run noise (v0.4.0 has no test changes).",
+          "run1": {
+            "stock": {
+              "median": 52.95,
+              "min": 52.95,
+              "max": 52.95,
+              "count": 1,
+              "peakMb": 1072.2,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 52.95,
+                  "peakMb": 1072.156,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 57.63,
+              "min": 57.63,
+              "max": 57.63,
+              "count": 1,
+              "peakMb": 1065.9,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 57.63,
+                  "peakMb": 1065.926,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 0.92
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 46.38,
+              "min": 42.47,
+              "max": 50.29,
+              "count": 2,
+              "peakMb": 693.6,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 50.29,
+                  "peakMb": 693.586,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 42.47,
+                  "peakMb": 678.012,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 40.105,
+              "min": 39.76,
+              "max": 40.45,
+              "count": 2,
+              "peakMb": 535.3,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 39.76,
+                  "peakMb": 521.473,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 40.45,
+                  "peakMb": 535.297,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 1.16
+          },
+          "allRuns": {
+            "stock": {
+              "median": 50.29,
+              "min": 42.47,
+              "max": 52.95,
+              "count": 3,
+              "peakMb": 1072.2,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 52.95,
+                  "peakMb": 1072.156,
+                  "exit": 1
+                },
+                {
+                  "run": "2",
+                  "seconds": 50.29,
+                  "peakMb": 693.586,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 42.47,
+                  "peakMb": 678.012,
+                  "exit": 1
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 40.45,
+              "min": 39.76,
+              "max": 57.63,
+              "count": 3,
+              "peakMb": 1065.9,
+              "exitCodes": [
+                1
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 57.63,
+                  "peakMb": 1065.926,
+                  "exit": 1
+                },
+                {
+                  "run": "2",
+                  "seconds": 39.76,
+                  "peakMb": 521.473,
+                  "exit": 1
+                },
+                {
+                  "run": "3",
+                  "seconds": 40.45,
+                  "peakMb": 535.297,
+                  "exit": 1
+                }
+              ]
+            },
+            "speedup": 1.24
+          }
+        },
+        {
+          "project": "flutter_svg",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 15.48,
+              "min": 15.48,
+              "max": 15.48,
+              "count": 1,
+              "peakMb": 795.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 15.48,
+                  "peakMb": 795.469,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 11.77,
+              "min": 11.77,
+              "max": 11.77,
+              "count": 1,
+              "peakMb": 651.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.77,
+                  "peakMb": 651.43,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.32
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 7.69,
+              "min": 7.64,
+              "max": 7.74,
+              "count": 2,
+              "peakMb": 485.3,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 7.64,
+                  "peakMb": 450.609,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 7.74,
+                  "peakMb": 485.277,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 5.735,
+              "min": 5.7,
+              "max": 5.77,
+              "count": 2,
+              "peakMb": 502.8,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 5.77,
+                  "peakMb": 495.238,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 5.7,
+                  "peakMb": 502.793,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.34
+          },
+          "allRuns": {
+            "stock": {
+              "median": 7.74,
+              "min": 7.64,
+              "max": 15.48,
+              "count": 3,
+              "peakMb": 795.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 15.48,
+                  "peakMb": 795.469,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 7.64,
+                  "peakMb": 450.609,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 7.74,
+                  "peakMb": 485.277,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 5.77,
+              "min": 5.7,
+              "max": 11.77,
+              "count": 3,
+              "peakMb": 651.4,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 11.77,
+                  "peakMb": 651.43,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 5.77,
+                  "peakMb": 495.238,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 5.7,
+                  "peakMb": 502.793,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.34
+          }
+        },
+        {
+          "project": "samples",
+          "path": "native",
+          "run1": {
+            "stock": {
+              "median": 12.18,
+              "min": 12.18,
+              "max": 12.18,
+              "count": 1,
+              "peakMb": 1109.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 12.18,
+                  "peakMb": 1109.453,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 12.53,
+              "min": 12.53,
+              "max": 12.53,
+              "count": 1,
+              "peakMb": 981.2,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 12.53,
+                  "peakMb": 981.184,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 0.97
+          },
+          "warmRuns": {
+            "stock": {
+              "median": 3.8,
+              "min": 3.8,
+              "max": 3.8,
+              "count": 2,
+              "peakMb": 621.6,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 3.8,
+                  "peakMb": 621.629,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.8,
+                  "peakMb": 618.648,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 1.865,
+              "min": 1.74,
+              "max": 1.99,
+              "count": 2,
+              "peakMb": 331,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "2",
+                  "seconds": 1.74,
+                  "peakMb": 329.93,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 1.99,
+                  "peakMb": 330.98,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 2.04
+          },
+          "allRuns": {
+            "stock": {
+              "median": 3.8,
+              "min": 3.8,
+              "max": 12.18,
+              "count": 3,
+              "peakMb": 1109.5,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 12.18,
+                  "peakMb": 1109.453,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 3.8,
+                  "peakMb": 621.629,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 3.8,
+                  "peakMb": 618.648,
+                  "exit": 0
+                }
+              ]
+            },
+            "dartgo": {
+              "median": 1.99,
+              "min": 1.74,
+              "max": 12.53,
+              "count": 3,
+              "peakMb": 981.2,
+              "exitCodes": [
+                0
+              ],
+              "samples": [
+                {
+                  "run": "1",
+                  "seconds": 12.53,
+                  "peakMb": 981.184,
+                  "exit": 0
+                },
+                {
+                  "run": "2",
+                  "seconds": 1.74,
+                  "peakMb": 329.93,
+                  "exit": 0
+                },
+                {
+                  "run": "3",
+                  "seconds": 1.99,
+                  "peakMb": 330.98,
+                  "exit": 0
+                }
+              ]
+            },
+            "speedup": 1.91
+          }
+        }
+      ],
+      "parity": [
+        {
+          "project": "provider",
+          "formatExits": "0/0",
+          "analyzeExits": "1/1",
+          "diagnosticLines": "7/7",
+          "testExits": "0/0",
+          "normalizedTestRecords": "280/280, 280/280, 280/280"
+        },
+        {
+          "project": "flutter_hooks",
+          "formatExits": "0/0",
+          "analyzeExits": "0/0",
+          "diagnosticLines": "0/0",
+          "testExits": "0/0",
+          "normalizedTestRecords": "224/224, 224/224, 224/224"
+        },
+        {
+          "project": "flutter_bloc",
+          "formatExits": "0/0",
+          "analyzeExits": "1/1",
+          "diagnosticLines": "10/10",
+          "testExits": "0/0",
+          "normalizedTestRecords": "94/94, 94/94, 94/94"
+        },
+        {
+          "project": "go_router",
+          "formatExits": "0/0",
+          "analyzeExits": "0/0",
+          "diagnosticLines": "0/0",
+          "testExits": "0/0",
+          "normalizedTestRecords": "482/482, 482/482, 482/482",
+          "note": "Native analyze & test (0 hand-offs)"
+        },
+        {
+          "project": "wonderous",
+          "formatExits": "1/1",
+          "analyzeExits": "1/1",
+          "diagnosticLines": "35/35",
+          "testExits": "not run",
+          "normalizedTestRecords": "not run"
+        },
+        {
+          "project": "gallery",
+          "formatExits": "0/0",
+          "analyzeExits": "1/1",
+          "diagnosticLines": "687/687",
+          "testExits": "1/1",
+          "normalizedTestRecords": "7/7, 7/7, 7/7",
+          "note": "2 successes, 5 compile errors; 5,892 identical stderr lines"
+        },
+        {
+          "project": "lottie",
+          "formatExits": "0/0",
+          "analyzeExits": "0/0",
+          "diagnosticLines": "0/0",
+          "testExits": "1/1",
+          "normalizedTestRecords": "1617/1617, 1617/1617, 1617/1617",
+          "note": "1,583 successes, 34 golden mismatches"
+        },
+        {
+          "project": "flutter_svg",
+          "formatExits": "0/0",
+          "analyzeExits": "0/0",
+          "diagnosticLines": "0/0",
+          "testExits": "0/0",
+          "normalizedTestRecords": "95/95, 95/95, 95/95"
+        },
+        {
+          "project": "samples",
+          "formatExits": "0/0",
+          "analyzeExits": "0/0",
+          "diagnosticLines": "0/0",
+          "testExits": "0/0",
+          "normalizedTestRecords": "9/9, 9/9, 9/9"
+        }
+      ],
+      "handoffs": [
+        {
+          "project": "provider",
+          "command": "format",
+          "occurrences": 6,
+          "files": [
+            "format-dartgo-0.stderr",
+            "format-dartgo-1.stderr",
+            "format-dartgo-2.stderr",
+            "format-dartgo-3.stderr",
+            "format-dartgo-4.stderr",
+            "format-dartgo-5.stderr"
+          ],
+          "stderrLine": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 2.12, below 3.7), which is not ported"
+        },
+        {
+          "project": "flutter_hooks",
+          "command": "format",
+          "occurrences": 6,
+          "files": [
+            "format-dartgo-0.stderr",
+            "format-dartgo-1.stderr",
+            "format-dartgo-2.stderr",
+            "format-dartgo-3.stderr",
+            "format-dartgo-4.stderr",
+            "format-dartgo-5.stderr"
+          ],
+          "stderrLine": "dartgo: handing off to dart format: example/lib/custom_hook_function.dart uses the short style (language version 3.6, below 3.7), which is not ported"
+        },
+        {
+          "project": "flutter_bloc",
+          "command": "format",
+          "occurrences": 6,
+          "files": [
+            "format-dartgo-0.stderr",
+            "format-dartgo-1.stderr",
+            "format-dartgo-2.stderr",
+            "format-dartgo-3.stderr",
+            "format-dartgo-4.stderr",
+            "format-dartgo-5.stderr"
+          ],
+          "stderrLine": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 3.0, below 3.7), which is not ported"
+        },
+        {
+          "project": "gallery",
+          "command": "format",
+          "occurrences": 6,
+          "files": [
+            "format-dartgo-0.stderr",
+            "format-dartgo-1.stderr",
+            "format-dartgo-2.stderr",
+            "format-dartgo-3.stderr",
+            "format-dartgo-4.stderr",
+            "format-dartgo-5.stderr"
+          ],
+          "stderrLine": "dartgo: handing off to dart format: lib/codeviewer/code_displayer.dart uses the short style (language version 3.1, below 3.7), which is not ported"
+        }
+      ]
+    },
     "v030": {
       "id": "v030",
       "tag": "v0.3.0",
-      "label": "v0.3.0 (Flutter 3.50.1 · Current)",
+      "label": "v0.3.0 (Flutter 3.50.1 · Previous)",
       "sdkTarget": {
         "flutter": "3.50.1",
         "dart": "3.14.0",
@@ -9851,7 +13148,7 @@
       "knownDifferences": [
         "Elapsed duration text in (ran in Xs) reflects native timing.",
         "Ctrl-C interrupt exit code can differ from Flutter.",
-        "Keeps the whole program in memory while analyzing (1.3–4.1 GiB on v0.3.0 benchmarked repos); tune soft limit via GOMEMLIMIT (default 4,600 MiB)."
+        "Keeps the whole program in memory while analyzing (1.2–3.8 GiB on v0.4.0 benchmarked repos); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
       ],
       "verificationChecks": [
         {
@@ -9886,7 +13183,7 @@
         },
         {
           "label": "Soft memory cap",
-          "value": "GOMEMLIMIT (default 4,600 MiB)"
+          "value": "GOMEMLIMIT (default 4,600 MiB; on Linux at most 60% of RAM or the cgroup limit)"
         },
         {
           "label": "Output parity",
@@ -10010,11 +13307,67 @@
   ],
   "releases": [
     {
+      "tag": "v0.4.0",
+      "name": "dartgo v0.4.0",
+      "publishedAt": "2026-12-03T06:05:11Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.4.0",
+      "isLatest": true,
+      "sdkTarget": {
+        "flutter": "3.50.1",
+        "dart": "3.14.0",
+        "dartStyle": "3.1.14"
+      },
+      "headline": "dartgo analyze is 1.7x to 3.5x faster than a cold flutter analyze on all nine benchmarked projects, and 1.7x to 3.4x faster than dartgo v0.3.0. Output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).",
+      "highlights": [
+        "Analyze: library cycles with the most work waiting on them link first, idle workers parse ahead, and large cycles link each library in parallel.",
+        "Analyze: a nested package such as example/ relinks only its conflicting cycles instead of the whole SDK.",
+        "Analyze: import prefixes resolve names lazily, class interfaces are computed once, and quadratic member lookups are gone.",
+        "Analyze: GOGC=400 and a soft memory limit of 4,600 MiB, or 60% of RAM or the cgroup limit on Linux.",
+        "Format: reads the Dart SDK version from disk instead of running dart --version (about 50 ms through the Flutter wrapper).",
+        "Test: unchanged from v0.3.0; the first run is bound by the compile of package:flutter."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.4.0",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.0 sh",
+      "body": "**`dartgo analyze` is 1.7x to 3.4x faster than dartgo v0.3.0.** The output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.4.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers\n\nThese numbers come from a 4-core ARM Linux machine with Flutter 3.50.1. Each is the median of 3 alternating runs of v0.3.0 and v0.4.0. The README and [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) still show the v0.3.0 numbers from the x86 VM.\n\n| Project | v0.3.0 analyze | v0.4.0 analyze | Speed-up |\n|---|---|---|---|\n| flutter_bloc | 9.52 s | 2.81 s | 3.39x |\n| gallery | 32.47 s | 14.78 s | 2.20x |\n| samples | 7.96 s | 4.13 s | 1.93x |\n| go_router | 10.51 s | 5.57 s | 1.89x |\n| flutter_svg | 5.50 s | 3.07 s | 1.79x |\n| provider | 8.61 s | 4.95 s | 1.74x |\n\nOn the nine bench projects, the stdout, stderr and exit code of `dartgo analyze` are byte-identical to v0.3.0.\n\n## Faster analyze\n\n- The library cycle with the most work waiting on it is linked first. Idle workers parse files for the next cycles ahead of time, up to 4 MiB. Inside a large cycle, each library is linked in parallel.\n- A nested package such as `example/` that resolves a package to a different path relinks only the cycles that conflict. Before, it relinked the whole SDK.\n- Import prefixes look names up only when asked for them. A class's interface is computed once and reused by later cycles and by the analysis.\n- Some member lookups did work that grew with the square of the code size. This work is removed. Gallery's localization classes hit it.\n- Parsing dependencies does less work and uses less memory.\n- The Go garbage collector runs less often (`GOGC=400`). The soft memory limit is 60% of RAM, or of the cgroup limit on Linux. It is set only when you have not set `GOGC` or `GOMEMLIMIT` yourself.\n\n## Faster format\n\n`dartgo format` no longer runs `dart --version` (about 50 ms through Flutter's `bin/dart` wrapper) when the SDK version can be read from disk. This also applies to runs that are handed off to `dart format`.\n\n## Unchanged\n\n- `dartgo test`: the first run in a fresh checkout is bound by the compile of package:flutter, and takes the same time as in v0.3.0.\n- Hand-offs: code in the pre-3.7 short style is still handed off to `dart format`. This includes provider, flutter_hooks, flutter_bloc and gallery.\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 12806783,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 11615283,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 12517787,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 11030582,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.0/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
       "tag": "v0.3.0",
       "name": "dartgo v0.3.0",
       "publishedAt": "2026-12-02T16:38:39Z",
       "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.3.0",
-      "isLatest": true,
+      "isLatest": false,
       "sdkTarget": {
         "flutter": "3.50.1",
         "dart": "3.14.0",
@@ -10328,6 +13681,239 @@
     }
   ],
   "updates": [
+    {
+      "prNumber": 10,
+      "title": "Faster analyze and format; v0.4.0 benchmarks",
+      "url": "https://github.com/codenameakshay/dartgo/pull/10",
+      "mergedAt": "2026-12-03T05:59:23Z",
+      "scope": "dartgo analyze, dartgo format (shipped in v0.4.0)",
+      "highlights": [
+        "Link scheduling by rank, parse-ahead on idle workers, and per-library parallel linking inside large library cycles.",
+        "Lazy import-prefix scopes, interfaces published once per class, and quadratic member lookups removed.",
+        "dartgo format reads the SDK version from disk instead of running dart --version."
+      ],
+      "benchmarkHighlights": [
+        {
+          "project": "Analyze (all 9 projects, Linux 4-vCPU)",
+          "detail": "1.72×–3.49× faster than cold flutter analyze; v0.3.0 was 0.86×–2.20×."
+        },
+        {
+          "project": "flutter_bloc (analyze)",
+          "detail": "1.54s vs 4.91s cold stock (3.19×); v0.3.0 was slower than stock (0.91×)."
+        },
+        {
+          "project": "gallery (analyze)",
+          "detail": "8.53s vs 14.68s cold stock (1.72×) with 687 identical diagnostics; v0.3.0 was 0.86×."
+        }
+      ],
+      "commits": [
+        {
+          "date": "2026-12-03T05:47:13Z",
+          "headline": "docs: point the install snippets at v0.4.0",
+          "sha": "fbbcce8"
+        },
+        {
+          "date": "2026-12-03T05:26:04Z",
+          "headline": "model: find no imported name for a lookup that ends in =",
+          "sha": "b057561"
+        },
+        {
+          "date": "2026-12-03T05:25:16Z",
+          "headline": "analyze: read cgroup v1 and parent cgroup memory limits",
+          "sha": "30c8fb0"
+        },
+        {
+          "date": "2026-12-03T05:24:24Z",
+          "headline": "astbuilder: copy line starts when the scanner's array has spare room",
+          "sha": "d9bbdc9"
+        },
+        {
+          "date": "2026-12-03T05:23:16Z",
+          "headline": "link: give back parse-ahead budget on panics and skipped cycles",
+          "sha": "3f956b7"
+        },
+        {
+          "date": "2026-12-03T05:21:10Z",
+          "headline": "model: keep a manager's own interface over the published one",
+          "sha": "190ec2a"
+        },
+        {
+          "date": "2026-12-02T21:29:34Z",
+          "headline": "docs: describe analyze's GC settings",
+          "sha": "9ee537f"
+        },
+        {
+          "date": "2026-12-02T21:27:36Z",
+          "headline": "test: drop the asset-build overlap and prestarted testers",
+          "sha": "711a1df"
+        },
+        {
+          "date": "2026-12-02T21:26:48Z",
+          "headline": "format: run dart for its version when GIT_DIR is set",
+          "sha": "cb5cc47"
+        },
+        {
+          "date": "2026-12-02T21:26:47Z",
+          "headline": "fix(test): read the go byte of a prestarted tester without a stdin li…",
+          "sha": "966b2cd"
+        },
+        {
+          "date": "2026-12-02T21:26:47Z",
+          "headline": "fix(test): create the report file after the asset build",
+          "sha": "c8c340f"
+        },
+        {
+          "date": "2026-12-02T21:26:47Z",
+          "headline": "link: raise the lowest index's panic and count parsed-ahead files up …",
+          "sha": "0269015"
+        },
+        {
+          "date": "2026-12-02T21:26:46Z",
+          "headline": "model: keep the deprecated-export bits an import scope read while its…",
+          "sha": "80378ec"
+        },
+        {
+          "date": "2026-12-02T20:50:49Z",
+          "headline": "Merge branch 'akshay/shorten-analyze-link-critical-path' into akshay/…",
+          "sha": "75afaf5"
+        },
+        {
+          "date": "2026-12-02T20:43:19Z",
+          "headline": "link: hold at most 4 MiB of source parsed ahead",
+          "sha": "1056872"
+        },
+        {
+          "date": "2026-12-02T20:41:10Z",
+          "headline": "link: test that parallel runs each index once and raises panics",
+          "sha": "af17782"
+        },
+        {
+          "date": "2026-12-02T20:40:51Z",
+          "headline": "link: build elements and resolve types of a cycle's libraries in para…",
+          "sha": "12f1774"
+        },
+        {
+          "date": "2026-12-02T20:32:42Z",
+          "headline": "Merge branch 'akshay/start-testers-during-compile' into akshay/dartgo…",
+          "sha": "efc9b87"
+        },
+        {
+          "date": "2026-12-02T20:28:40Z",
+          "headline": "link: parse the files of waiting cycles in idle link slots",
+          "sha": "2175c3e"
+        },
+        {
+          "date": "2026-12-02T20:28:02Z",
+          "headline": "model: share the interfaces of classes whose cycle has linked",
+          "sha": "52d68ef"
+        },
+        {
+          "date": "2026-12-02T20:25:54Z",
+          "headline": "Merge branch 'akshay/optimize-analyze-parse-resolve' into akshay/dart…",
+          "sha": "5ce3283"
+        },
+        {
+          "date": "2026-12-02T20:24:57Z",
+          "headline": "perf(test): start testers while the tests compile",
+          "sha": "4aa1d46"
+        },
+        {
+          "date": "2026-12-02T20:23:53Z",
+          "headline": "astbuilder: scan the source string without copying it twice",
+          "sha": "9fb9848"
+        },
+        {
+          "date": "2026-12-02T20:19:55Z",
+          "headline": "model: look up imported names on demand in PrefixScope",
+          "sha": "36baa86"
+        },
+        {
+          "date": "2026-12-02T20:17:16Z",
+          "headline": "scanner: move rarely set token fields aside to shrink Token to 96 bytes",
+          "sha": "89cfa55"
+        },
+        {
+          "date": "2026-12-02T20:10:06Z",
+          "headline": "resolve: dispatch resolveExpression, resolveElement and resolveBody s…",
+          "sha": "13fe786"
+        },
+        {
+          "date": "2026-12-02T20:10:06Z",
+          "headline": "astbuilder: keep only tokens of doc comments when parsing for link",
+          "sha": "d0d180a"
+        },
+        {
+          "date": "2026-12-02T20:02:48Z",
+          "headline": "perf(test): build test assets while the tests compile",
+          "sha": "6a3c7e4"
+        },
+        {
+          "date": "2026-12-02T19:59:38Z",
+          "headline": "flow: read earlier promotions without building fresh models",
+          "sha": "37ae483"
+        },
+        {
+          "date": "2026-12-02T19:59:13Z",
+          "headline": "Merge branch 'akshay/speed-up-analyze-gc' into akshay/dartgo-handoff-…",
+          "sha": "869d3d7"
+        },
+        {
+          "date": "2026-12-02T19:59:12Z",
+          "headline": "Merge branch 'akshay/speed-up-analyze' into akshay/dartgo-handoff-per…",
+          "sha": "fd0622f"
+        },
+        {
+          "date": "2026-12-02T19:48:26Z",
+          "headline": "Use GOGC 400 for analysis",
+          "sha": "af5624d"
+        },
+        {
+          "date": "2026-12-02T19:40:49Z",
+          "headline": "Link the longest remaining chain of cycles first",
+          "sha": "5baf9ff"
+        },
+        {
+          "date": "2026-12-02T19:23:34Z",
+          "headline": "Skip link-time resolution of initializers nothing keeps",
+          "sha": "60c7ac5"
+        },
+        {
+          "date": "2026-12-02T19:08:12Z",
+          "headline": "Reuse one AstResolver per scope for link-time annotations and constants",
+          "sha": "31e1c50"
+        },
+        {
+          "date": "2026-12-02T19:04:33Z",
+          "headline": "Tune the collector for analysis: GOGC 800, limit capped by RAM",
+          "sha": "45bdb06"
+        },
+        {
+          "date": "2026-12-02T19:03:51Z",
+          "headline": "Share unaffected link cycles with contexts that conflict",
+          "sha": "40ca148"
+        },
+        {
+          "date": "2026-12-02T18:54:43Z",
+          "headline": "Avoid quadratic member lookups in verify for large classes",
+          "sha": "4c9a290"
+        },
+        {
+          "date": "2026-12-02T18:48:38Z",
+          "headline": "Look up inherited concrete members without copying the map",
+          "sha": "75e9e64"
+        },
+        {
+          "date": "2026-12-02T18:45:51Z",
+          "headline": "gofmt sdkversion_test.go",
+          "sha": "4b75b8a"
+        },
+        {
+          "date": "2026-12-02T18:45:44Z",
+          "headline": "Read the Dart SDK version from disk in format's version check",
+          "sha": "005c499"
+        }
+      ]
+    },
     {
       "prNumber": 8,
       "title": "Match stock compile-failure output; v0.3.0 benchmarks",

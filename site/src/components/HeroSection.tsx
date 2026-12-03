@@ -5,7 +5,7 @@ import { InstallPanel } from './InstallPanel';
 import './HeroSection.css';
 
 export function HeroSection({ data }: { data: GeneratedSiteData }) {
-  const latestDataset = data.benchmarks.v030;
+  const latestDataset = data.benchmarks.v040;
 
   return (
     <section id="top" className="section section--hero">

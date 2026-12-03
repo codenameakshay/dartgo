@@ -148,7 +148,7 @@ export interface BenchmarkMachineMeta {
 }
 
 export interface BenchmarkDataset {
-  id: 'v030' | 'v020rc1' | 'v010';
+  id: 'v040' | 'v030' | 'v020rc1' | 'v010';
   tag: string;
   label: string;
   sdkTarget: {
@@ -271,6 +271,7 @@ export interface GeneratedSiteData {
   latestTag: string;
   supportedSdk: SupportedSdkInfo;
   benchmarks: {
+    v040: BenchmarkDataset;
     v030: BenchmarkDataset;
     v020rc1: BenchmarkDataset;
     v010: BenchmarkDataset;

@@ -358,7 +358,7 @@ function buildV030Dataset() {
   return {
     id: 'v030',
     tag: 'v0.3.0',
-    label: 'v0.3.0 (Flutter 3.50.1 · Current)',
+    label: 'v0.3.0 (Flutter 3.50.1 · Previous)',
     sdkTarget: {
       flutter: '3.50.1',
       dart: '3.14.0',
@@ -409,6 +409,69 @@ function buildV030Dataset() {
     test,
     parity,
     handoffs,
+  };
+}
+
+// v0.4.0 reran the v0.3.0 harness on the same pinned projects and VM size, so it reuses
+// that dataset's project list, parity ledger and hand-off lines (all unchanged).
+function buildV040Dataset(v030) {
+  const sourceFile = 'docs/benchmarks/v0.4.0-linux.jsonl';
+  const records = readJsonl(sourceFile);
+  const projectOrder = v030.projects.map((p) => p.name);
+
+  const format = buildFormatRows(
+    records,
+    projectOrder,
+    new Set(['provider', 'flutter_hooks', 'flutter_bloc', 'gallery']),
+  );
+  const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '');
+  const test = buildTestRows(records, projectOrder, new Set(), {
+    wonderous: 'Wonderous has no test/*_test.dart; the harness skips tests (not a measured hand-off).',
+    gallery:
+      '5 of 7 files fail to compile on Flutter 3.50.1 in both tools; dartgo emits identical compiler stderr and caches the error partition on warm runs (22.76×).',
+    lottie:
+      'Every test file loads fonts via FontLoader, so each runs in its own solo flutter_tester process. Single-sample first runs: 0.92× here is within run-to-run noise (v0.4.0 has no test changes).',
+  });
+
+  return {
+    id: 'v040',
+    tag: 'v0.4.0',
+    label: 'v0.4.0 (Flutter 3.50.1 · Current)',
+    sdkTarget: v030.sdkTarget,
+    sourceFile,
+    recordCount: records.length,
+    measuredPairCount: 114,
+    summaryBullets: [
+      'Analyze: 1.72× to 3.49× faster than cold flutter analyze on all 9 projects (v0.3.0: 7 of 9), with identical diagnostics (1.2–3.8 GiB RSS).',
+      'Test: first run in a fresh checkout 0.92× to 2.06× (single samples; test is unchanged from v0.3.0), repeat runs 1.16× to 4.58× (gallery: 22.76×).',
+      'Format: 2.50× to 5.00× faster on current-style code; pre-3.7 short-style packages hand off to dart format.',
+      'Correctness: 114/114 measured pairs exited identically with matching analyzer diagnostics, formatter output and normalized test results.',
+    ],
+    machine: {
+      ...v030.machine,
+      goVersion: '1.27.4',
+      dartgoVersionOutput: 'dartgo v0.4.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)',
+      binarySha256: '401e5142e48f7b474e7081d234928f88b03de670367b73c2d95fd230eae556a5',
+    },
+    methodology: {
+      ...v030.methodology,
+      summary:
+        'Sequential single-project runs via tool/bench-public.sh on a 4-vCPU Linux VM with the published v0.4.0 linux-amd64 release binary and ~/.cache/dartgo cleared before each project.',
+      analyzeProtocol:
+        'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, then 5 alternating warm-stock / dartgo pairs.',
+      caveats: [
+        'This host was faster than the v0.3.0 run’s host (stock commands took about 0.6–0.7× as long), so compare speed-ups rather than raw seconds across releases.',
+        'Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.',
+        'Test run 1 is a single sample per tool; lottie (0.92×) and samples (0.97×) fall within run-to-run noise.',
+        'RSS is maximum observed peak MiB across measured runs via GNU time (including child processes / hand-offs), not Go heap size.',
+      ],
+    },
+    projects: v030.projects,
+    format,
+    analyze,
+    test,
+    parity: v030.parity,
+    handoffs: v030.handoffs,
   };
 }
 
@@ -865,7 +928,7 @@ function detectAssetPlatform(name) {
 }
 
 function detectSdkTarget(tag, body) {
-  if (tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
+  if (tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
     return { flutter: '3.50.1', dart: '3.14.0', dartStyle: '3.1.14' };
   }
   if (tag === 'v0.1.0') {
@@ -952,13 +1015,14 @@ async function loadReleases() {
 
 async function main() {
   const v030 = buildV030Dataset();
+  const v040 = buildV040Dataset(v030);
   const v020rc1 = buildV020Dataset();
   const v010 = buildV010Dataset();
   const commands = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'commands.json'), 'utf8'));
   const updates = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'updates.snapshot.json'), 'utf8'));
   const releases = await loadReleases();
 
-  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.3.0';
+  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.4.0';
 
   const output = {
     generatedAt: new Date().toISOString(),
@@ -975,6 +1039,7 @@ async function main() {
         'With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical.',
     },
     benchmarks: {
+      v040,
       v030,
       v020rc1,
       v010,
@@ -988,7 +1053,7 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
   console.log(
-    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
+    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
   );
 }
 
