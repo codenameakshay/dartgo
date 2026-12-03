@@ -17,6 +17,7 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
+          cache: false
       - run: make dist VERSION="$GITHUB_REF_NAME"
       # A release made by hand for this tag (for example a published draft) gets the
       # archives; otherwise the workflow creates it.

@@ -16,7 +16,7 @@ jobs:
       - run: go vet ./cmd/... ./internal/... ./tool
       - run: make dist
       # Packages whose tests need the reference checkouts (tool/dev-setup.sh) skip them.
-      - run: go test ./cmd/... ./internal/... ./tool
+      - run: go test -count=1 ./cmd/... ./internal/... ./tool
 
   dropin:
     strategy:
@@ -39,7 +39,7 @@ jobs:
         with:
           flutter-version: 3.50.1
       - run: make install BINDIR="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
-      - run: go test ./tool
+      - run: go test -count=1 ./tool
       - run: tool/ci-dropin.sh
 
   # The action's cache-build-runner input: the first job saves the compiled build script,
