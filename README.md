@@ -60,7 +60,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.4.0`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.4.1`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -80,11 +80,11 @@ correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `d
 
 ```yaml
 steps:
-  - uses: actions/checkout@v4
+  - uses: actions/checkout@v7
   - uses: subosito/flutter-action@v2
     with:
       flutter-version: 3.50.1
-  - uses: codenameakshay/dartgo@v0.4.0
+  - uses: codenameakshay/dartgo@v0.4.1
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -113,16 +113,15 @@ cache and compile as before:
 | [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
 
 ```yaml
-  - uses: codenameakshay/dartgo@main
+  - uses: codenameakshay/dartgo@v0.4.1
     with:
       cache-build-runner: true
   - run: flutter pub get
   - run: dart run build_runner build
 ```
 
-- **Version:** v0.4.0 does not have this input, so this example uses `@main` until the
-  next release. With `@v0.4.0`, GitHub warns about an unexpected input and nothing is
-  cached.
+- **Version:** the input is new in v0.4.1. With an older release, GitHub warns about an
+  unexpected input and nothing is cached.
 - **Order:** set up Flutter before this step.
 - **Cache key:** the runner's OS and architecture, the Dart SDK, the workspace path,
   the job's id and your `pubspec.lock` files. Each job keeps its own cache, and a job
@@ -145,7 +144,7 @@ cache and compile as before:
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.0 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.1 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -198,7 +197,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.4.0  # release archives in dist/
+make dist VERSION=v0.4.1  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.
