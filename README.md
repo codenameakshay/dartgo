@@ -116,7 +116,8 @@ cache and compile as before:
 
 - **Order:** set up Flutter before this step.
 - **Cache key:** the runner's OS and architecture, the Dart SDK, the workspace path,
-  the job's id and your `pubspec.lock` files. Each job keeps its own cache.
+  the job's id and your `pubspec.lock` files. Each job keeps its own cache, and a job
+  with no cache of its own starts from another job's.
 - **Out-of-date cache:** when dependencies change, the cache is out of date.
   build_runner notices and compiles again, so the output is still correct.
 - **No committed `pubspec.lock`:** run `flutter pub get` before this step, so the key

@@ -70,13 +70,17 @@ runs:
         [ -n "$sdk" ] || { echo "::error::dart --version printed nothing, so the SDK cannot be keyed"; exit 1; }
         sdk=$(printf '%s\n' "$sdk" | shasum -a 256 | cut -c1-16)
         workspace=$(printf %s "$GITHUB_WORKSPACE" | shasum -a 256 | cut -c1-16)
-        echo "prefix=dartgo-build-runner-$RUNNER_OS-$RUNNER_ARCH-$sdk-$workspace-$GITHUB_JOB-" >> "$GITHUB_OUTPUT"
+        echo "prefix=dartgo-build-runner-$RUNNER_OS-$RUNNER_ARCH-$sdk-$workspace-" >> "$GITHUB_OUTPUT"
     - if: inputs.cache-build-runner == 'true'
       uses: actions/cache@v4
       with:
         path: |
           **/.dart_tool/build/entrypoint
           **/.dart_tool/dartdev
-        key: ${{ steps.build-runner-key.outputs.prefix }}${{ hashFiles('**/pubspec.lock') }}
-        # A stale build script is safe: build_runner sees the changed inputs and recompiles.
-        restore-keys: ${{ steps.build-runner-key.outputs.prefix }}
+        # Each job saves its own entry, so jobs that build different packages don't share one.
+        # A job with no entry yet starts from another job's: a stale build script is safe,
+        # because build_runner sees the changed inputs and recompiles.
+        key: ${{ steps.build-runner-key.outputs.prefix }}${{ github.job }}-${{ hashFiles('**/pubspec.lock') }}
+        restore-keys: |
+          ${{ steps.build-runner-key.outputs.prefix }}${{ github.job }}-
+          ${{ steps.build-runner-key.outputs.prefix }}

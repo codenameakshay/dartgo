@@ -44,8 +44,9 @@ jobs:
 
   # The action's cache-build-runner input: the first job saves the compiled build script,
   # the second restores it into a fresh checkout and checks build_runner did not recompile it.
-  # Each run salts the key with its run id and the save job leaves a marker, so the restore
-  # job only passes on the entry saved by this run's action-cache-save.
+  # The save job salts its key with the run id, so it saves on every run, and leaves a marker.
+  # The restore job has no entry of its own, so it falls back to the newest entry of any job,
+  # and it only passes on the one this run's action-cache-save saved.
   action-cache-save:
     runs-on: ubuntu-latest
     steps:
@@ -76,8 +77,6 @@ jobs:
       - uses: subosito/flutter-action@v2
         with:
           flutter-version: 3.50.1
-      # Salt the cache key with the run id (not run_attempt, so re-running failed jobs still hits).
-      - run: mkdir -p .github/build_runner_salt && echo "$GITHUB_RUN_ID" > .github/build_runner_salt/pubspec.lock
       - uses: ./
         with:
           cache-build-runner: true
@@ -91,3 +90,5 @@ jobs:
           dart run build_runner build
           [ "$(stat -c %Y "$aot")" = "$before" ] || { echo "::error::build_runner recompiled the restored build script"; exit 1; }
           git diff --exit-code lib
+          # Save nothing, so this job never has an entry of its own to restore on later runs.
+          rm -rf .dart_tool
