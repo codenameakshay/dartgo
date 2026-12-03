@@ -72,7 +72,7 @@ runs:
         workspace=$(printf %s "$GITHUB_WORKSPACE" | shasum -a 256 | cut -c1-16)
         echo "prefix=dartgo-build-runner-$RUNNER_OS-$RUNNER_ARCH-$sdk-$workspace-" >> "$GITHUB_OUTPUT"
     - if: inputs.cache-build-runner == 'true'
-      uses: actions/cache@v4
+      uses: actions/cache@v6
       with:
         path: |
           **/.dart_tool/build/entrypoint

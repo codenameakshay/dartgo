@@ -95,6 +95,11 @@ The action downloads the release for the runner's OS and architecture, checks it
 checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (default
 `latest`).
 
+**Runner version.** The action runs `actions/cache@v6`, which needs Node 24 and so
+Actions runner 2.327.1 or newer. GitHub-hosted runners have it. The runner loads that
+step when the job starts, even with `cache-build-runner` off, so update older self-hosted
+runners first.
+
 **build_runner.** If your job runs `dart run build_runner build`, set
 `cache-build-runner: true`. Most of a fresh build_runner run goes to compiling its build
 script, not to generating code. With this input, the action caches the compiled script
@@ -127,7 +132,8 @@ cache and compile as before:
 - **Path dependencies:** when only a builder's source in a path dependency changes,
   the lock and the key stay the same. Every run compiles until the lock changes. The
   output is still correct.
-- **Saving:** the cache is saved only when the job succeeds.
+- **Saving:** the cache is saved only when the job succeeds. Runs with read-only cache
+  access, such as pull requests from forks, restore it but may not save.
 - **More detail:** [docs/build_runner-cache.md](docs/build_runner-cache.md) has the
   measurements.
 
