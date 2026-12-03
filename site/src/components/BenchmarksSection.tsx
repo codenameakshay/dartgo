@@ -14,7 +14,7 @@ import { ParityMatrix } from './ParityMatrix';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 type ObservatoryView = 'analyze' | 'format' | 'test' | 'parity';
-type DatasetId = 'v030' | 'v020rc1' | 'v010';
+type DatasetId = 'v040' | 'v030' | 'v020rc1' | 'v010';
 
 export interface BenchmarksSectionProps {
   benchmarks: GeneratedSiteData['benchmarks'];
@@ -22,7 +22,8 @@ export interface BenchmarksSectionProps {
 }
 
 const DATASET_OPTIONS: readonly SegmentedOption<DatasetId>[] = [
-  { value: 'v030', label: 'v0.3.0 · Latest' },
+  { value: 'v040', label: 'v0.4.0 · Latest' },
+  { value: 'v030', label: 'v0.3.0' },
   { value: 'v020rc1', label: 'v0.2.0-rc1' },
   { value: 'v010', label: 'v0.1.0 · 3.47' },
 ];
@@ -47,7 +48,7 @@ export function BenchmarksSection({
   repoUrl,
 }: BenchmarksSectionProps) {
   const [view, setView] = useState<ObservatoryView>('analyze');
-  const [datasetId, setDatasetId] = useState<DatasetId>('v030');
+  const [datasetId, setDatasetId] = useState<DatasetId>('v040');
   const [analyzeMode, setAnalyzeMode] = useState<AnalyzeMode>('cold');
   const [testMode, setTestMode] = useState<TestMode>('warm');
   const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
@@ -76,14 +77,15 @@ export function BenchmarksSection({
   const contextNote = useMemo(() => {
     if (view === 'analyze') {
       if (analyzeMode === 'cold') {
-        const rssRange = datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
+        const rssRange =
+          datasetId === 'v040' ? '1.5–3.8 GiB' : datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
         return `Fresh ~/.dartServer cache cleared before stock runs. dartgo analyzes in one cold Go process (${rssRange} peak RSS).`;
       }
       return 'Warm local runs favor stock flutter analyze because its persistent Dart analysis server keeps a resident cache across invocations; dartgo runs fresh each time.';
     }
     if (view === 'test') {
       if (testMode === 'run1') {
-        return datasetId === 'v030'
+        return datasetId === 'v040' || datasetId === 'v030'
           ? 'First run in a fresh checkout with ~/.cache/dartgo cleared; dartgo batches up to 30 tests via a resident frontend_server and native Go asset builder.'
           : 'First run in a fresh checkout includes initial kernel compilation; dartgo batches up to 30 tests per frontend_server invocation.';
       }
@@ -92,6 +94,9 @@ export function BenchmarksSection({
     if (view === 'format') {
       if (formatFilter === 'native') {
         return 'Packages on Dart >= 3.7 tall style run natively in parallel across all CPU cores.';
+      }
+      if (datasetId === 'v040') {
+        return 'Pre-3.7 short-style packages hand off to dart format (0–0.01s overhead on small packages).';
       }
       return datasetId === 'v030'
         ? 'Pre-3.7 short-style packages hand off to dart format (~0.07s overhead on small packages).'
@@ -201,7 +206,7 @@ export function BenchmarksSection({
           )}
         </div>
 
-        {datasetId !== 'v030' &&
+        {datasetId !== 'v040' &&
           dataset.corrections &&
           dataset.corrections.length > 0 && (
             <div
@@ -244,7 +249,7 @@ export function BenchmarksSection({
           <ParityMatrix
             dataset={dataset}
             onSwitchToCurrent={
-              datasetId !== 'v030' ? () => setDatasetId('v030') : undefined
+              datasetId !== 'v040' ? () => setDatasetId('v040') : undefined
             }
           />
         ) : (
