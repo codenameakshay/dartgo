@@ -335,10 +335,8 @@ func (this *inheritanceManager3Obj) GetInheritedMap(element InterfaceElement) *r
 
 func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Interface {
 	el := element.(InterfaceElementImpl)
-	final := el.(imCached).finalInterface()
-	if e := final.Load(); e != nil {
-		return e.r
-	}
+	// A manager keeps returning the interface it already handed out, so its own
+	// cache comes before the published one.
 	cache := el.(imCached).imCache()
 	if e := cache.Load(); e != nil && e.mgr == this {
 		return e.r
@@ -348,6 +346,10 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	this.mu.RUnlock()
 	if r != nil {
 		return r
+	}
+	final := el.(imCached).finalInterface()
+	if e := final.Load(); e != nil {
+		return e.r
 	}
 	g := goroutineID()
 	this.mu.Lock()
@@ -384,13 +386,16 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	if existing := this.f__interfaces.Get(el); existing != nil {
 		return existing
 	}
-	this.f__interfaces.Put(el, r)
-	cache.Store(&imEntry{mgr: this, r: r})
 	if el.Library().(*libraryElementImplObj).linked.Load() {
 		// The element's cycle has linked, so every manager computes the same
-		// interface: later cycles and the analysis share this one.
-		final.CompareAndSwap(nil, &imEntry{r: r})
+		// interface: later cycles and the analysis share this one. A manager
+		// that loses the race to publish takes the winner's.
+		if !final.CompareAndSwap(nil, &imEntry{r: r}) {
+			r = final.Load().r
+		}
 	}
+	this.f__interfaces.Put(el, r)
+	cache.Store(&imEntry{mgr: this, r: r})
 	return r
 }
 
