@@ -221,3 +221,14 @@ func TestParseLinkSpeed(t *testing.T) {
 	f, l := run(false), run(true)
 	t.Logf("%d files: full %v, link %v, link/full %.2f", len(srcs), f, l, float64(l)/float64(f))
 }
+
+func TestUnitLineStartsDropsSpareRoom(t *testing.T) {
+	spare := append(make([]int, 0, 100), 0, 10, 20)
+	if got := unitLineStarts(spare); len(got) != 2 || &got[0] == &spare[0] {
+		t.Errorf("kept the scanner's array of capacity %d for 2 line starts", cap(spare))
+	}
+	tight := []int{0, 10, 20}
+	if got := unitLineStarts(tight); len(got) != 2 || &got[0] != &tight[0] || cap(got) != 2 {
+		t.Errorf("copied a tight array, or left room to append into it")
+	}
+}

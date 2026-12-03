@@ -3,6 +3,7 @@ package astbuilder
 import (
 	"os"
 	"runtime/debug"
+	"slices"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -169,9 +170,7 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 		}
 	}
 	result := scanner.ScanString(source, scannerConfiguration(fs), true, changed, false)
-	// The scanner's last line start is its end of input; the unit does not keep it.
-	all := result.LineStarts.Slice()
-	starts := all[: len(all)-1 : len(all)-1]
+	starts := unitLineStarts(result.LineStarts.Slice())
 	res.Version = features.LibraryLanguageVersion{Package: pkg, Override: override}
 	lineInfo := &ast.LineInfo{LineStarts: starts}
 	builder := NewAstBuilder(reporter, "", true, fs, res.Version, lineInfo, nil)
@@ -183,4 +182,15 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 	p.ParseUnit(result.Tokens)
 	res.Unit = cast[*ast.CompilationUnit](builder.Pop(nil))
 	return res
+}
+
+// unitLineStarts is the scanner's line starts without the last, which is its end of
+// input. The unit keeps them for the whole run, so they share the scanner's array
+// only when it has little spare room.
+func unitLineStarts(all []int) []int {
+	starts := all[: len(all)-1 : len(all)-1]
+	if cap(all) > len(all)+len(all)/8 {
+		return slices.Clone(starts)
+	}
+	return starts
 }
