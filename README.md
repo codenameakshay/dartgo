@@ -113,13 +113,16 @@ cache and compile as before:
 | [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.4.0
+  - uses: codenameakshay/dartgo@main
     with:
       cache-build-runner: true
   - run: flutter pub get
   - run: dart run build_runner build
 ```
 
+- **Version:** v0.4.0 does not have this input, so this example uses `@main` until the
+  next release. With `@v0.4.0`, GitHub warns about an unexpected input and nothing is
+  cached.
 - **Order:** set up Flutter before this step.
 - **Cache key:** the runner's OS and architecture, the Dart SDK, the workspace path,
   the job's id and your `pubspec.lock` files. Each job keeps its own cache, and a job
