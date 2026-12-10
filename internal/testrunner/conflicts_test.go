@@ -1,10 +1,13 @@
 package testrunner
 
 import (
+	"context"
 	"encoding/json"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"testing"
 )
 
@@ -197,4 +200,64 @@ func TestMarkConflictsWithThePubCacheInsideTheProject(t *testing.T) {
 	if !files[0].Conflicts {
 		t.Fatal("missed a conflict package that lives under the project root")
 	}
+}
+
+func rootlessTester(t *testing.T) (tester, calls string) {
+	t.Helper()
+	calls = filepath.Join(t.TempDir(), "calls")
+	return writeTester(t, fmt.Sprintf(`
+if [ -n "${DARTGO_SOLO_CTRL:-}" ]; then echo host >> %[1]q; exit 1; fi
+echo root >> %[1]q
+echo "error: Unable to use class Library:'package:a/a.dart' Class: A which is not loaded yet."
+exit 255
+`, calls)), calls
+}
+
+func testerCalls(t *testing.T, calls string) []string {
+	t.Helper()
+	b, err := os.ReadFile(calls)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return strings.Fields(string(b))
+}
+
+func TestSoloRerunsOfConflictFilesStayOutOfRoot(t *testing.T) {
+	tester, calls := rootlessTester(t)
+	r := runtimeRunner(t, tester)
+	files := []string{"/p/a_test.dart", "/p/b_test.dart"}
+	r.fileByPath = map[string]TestFile{files[0]: {Path: files[0], Conflicts: true}, files[1]: {Path: files[1], Conflicts: true}}
+	r.runSoloGroup(context.Background(), files, map[string]string{files[0]: r.dills[0], files[1]: r.dills[0]}, nil, true)
+	if got := testerCalls(t, calls); !reflect.DeepEqual(got, []string{"host", "host", "host"}) {
+		t.Fatalf("tester calls = %v, want three solo hosts and no root", got)
+	}
+	for _, f := range files {
+		if !hasCrash(r.report.Results, f) {
+			t.Errorf("no crash result for %s: %+v", f, r.report.Results)
+		}
+	}
+}
+
+func TestConflictAbortFallbackKeepsItsFilesOutOfRoot(t *testing.T) {
+	tester, calls := rootlessTester(t)
+	r := runtimeRunner(t, tester)
+	files := []string{"/p/a_test.dart", "/p/b_test.dart"}
+	r.runJobWithSem(context.Background(), Job{Files: files}, true, nil)
+	if got := testerCalls(t, calls); !reflect.DeepEqual(got, []string{"root", "host", "host", "host"}) {
+		t.Fatalf("tester calls = %v, want one root tester, then solo hosts only", got)
+	}
+	for _, f := range files {
+		if !hasCrash(r.report.Results, f) {
+			t.Errorf("no crash result for %s: %+v", f, r.report.Results)
+		}
+	}
+}
+
+func hasCrash(results []TestResult, file string) bool {
+	for _, res := range results {
+		if res.File == file && res.Name == "(tester crashed)" {
+			return true
+		}
+	}
+	return false
 }

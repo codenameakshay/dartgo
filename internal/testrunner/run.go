@@ -147,7 +147,10 @@ type runner struct {
 	rootDill      string
 	dills         []string
 	fileByPath    map[string]TestFile
-	pathToChunk   map[string]int
+	// rootless holds files found at run time to abort in root's isolate
+	// group; guarded by mu.
+	rootless    map[string]bool
+	pathToChunk map[string]int
 
 	start       time.Time
 	mu          sync.Mutex
@@ -175,6 +178,24 @@ type runner struct {
 	merger    *JSONMerger
 	live      *liveReporter
 	startedAt time.Time
+}
+
+// isRootless reports whether path must never load into root's isolate group.
+func (r *runner) isRootless(path string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.fileByPath[path].Conflicts || r.rootless[path]
+}
+
+func (r *runner) markRootless(paths []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.rootless == nil {
+		r.rootless = map[string]bool{}
+	}
+	for _, p := range paths {
+		r.rootless[p] = true
+	}
 }
 
 func (r *runner) rootDillPath() string {
@@ -519,7 +540,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 					wg.Add(1)
 					go func() {
 						defer wg.Done()
-						r.runSoloGroup(ctx, soloFiles, soloDills, sem)
+						r.runSoloGroup(ctx, soloFiles, soloDills, sem, true)
 					}()
 				}
 				wg.Wait()
@@ -627,7 +648,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 				execWG.Add(1)
 				go func(files []string, dills map[string]string) {
 					defer execWG.Done()
-					r.runSoloGroup(ctx, files, dills, sem)
+					r.runSoloGroup(ctx, files, dills, sem, true)
 				}(soloFiles, soloDills)
 			}
 			return true
@@ -1045,7 +1066,8 @@ func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem 
 		for _, f := range missing {
 			dills[f] = r.dills[j.Chunk]
 		}
-		r.runSoloGroup(ctx, missing, dills, sem)
+		r.markRootless(missing)
+		r.runSoloGroup(ctx, missing, dills, sem, true)
 		return
 	}
 

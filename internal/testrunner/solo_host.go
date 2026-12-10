@@ -322,7 +322,7 @@ func (sc *soloControlServer) handleWait(w http.ResponseWriter, req *http.Request
 // direct-boot flutter_tester process running child{k}.dill without root.dill)
 // coordinated by a single host-side package:test_core process over localhost
 // WebSockets.
-func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill map[string]string, sem chan struct{}) {
+func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill map[string]string, sem chan struct{}, allowRerun bool) {
 	if len(files) == 0 || ctx.Err() != nil {
 		return
 	}
@@ -436,11 +436,21 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 		r.note(Rerun{Reason: reason + " (all files had finished)"})
 		return
 	}
+	if !allowRerun {
+		r.addResults(st.Results(pathSet(missing)))
+		r.addResults([]TestResult{{File: missing[0], Name: "(tester crashed)", Result: "error",
+			synthetic: true, Errors: []TestError{{Message: reason + exitNote(out.exitErr) + "\n" + tailFile(out.logPath, 30)}}}})
+		return
+	}
 	r.addResults(st.ObservedFailures(pathSet(missing)))
 	r.note(Rerun{Reason: reason, Files: missing})
 	for _, f := range missing {
 		if ctx.Err() != nil {
 			return
+		}
+		if r.isRootless(f) {
+			r.runSoloGroup(ctx, []string{f}, pathToDill, sem, false)
+			continue
 		}
 		chunkIdx := r.pathToChunk[f]
 		r.runJobWithSem(ctx, Job{Files: []string{f}, Chunk: chunkIdx, Solo: true}, false, sem)
