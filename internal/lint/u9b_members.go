@@ -118,7 +118,7 @@ func init() {
 		}
 	})
 	defineNode(codeAvoidJsRoundedInts, func(c *context, n *ast.IntegerLiteral) {
-		if n.Value() != nil && int(float64(*n.Value())) != *n.Value() {
+		if n.Value() != nil && dartToInt(float64(*n.Value())) != *n.Value() {
 			c.report(codeAvoidJsRoundedInts, n)
 		}
 	})

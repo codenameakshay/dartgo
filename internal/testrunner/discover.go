@@ -19,6 +19,9 @@ type TestFile struct {
 	Config  string
 	Fonts   bool
 	Missing bool
+	// Conflicts marks a file that reaches a package root.dill holds at an
+	// incompatible version, so it must run outside root's isolate group.
+	Conflicts bool
 }
 
 const configName = "flutter_test_config.dart"

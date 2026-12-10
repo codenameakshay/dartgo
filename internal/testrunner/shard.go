@@ -8,9 +8,10 @@ import (
 
 // Item is a test file with a relative cost.
 type Item struct {
-	Path   string
-	Weight float64
-	Solo   bool
+	Path     string
+	Weight   float64
+	Solo     bool
+	Conflict bool
 }
 
 // Job is one tester process: the files it runs, all from one compiled chunk.
@@ -41,14 +42,28 @@ func Weights(files []TestFile, timings map[string]float64) []Item {
 		if d, ok := timings[f.Path]; ok {
 			w = d
 		}
-		items[i] = Item{Path: f.Path, Weight: w, Solo: f.Fonts}
+		items[i] = Item{Path: f.Path, Weight: w, Solo: f.Fonts || f.Conflicts, Conflict: f.Conflicts}
 	}
 	return items
 }
 
 // SplitChunks cuts items, in path order, into the fewest chunks of at most
 // size items, of nearly equal length. A size under 1 keeps one chunk.
+// Conflict items get chunks of their own, after the others, because their
+// libraries must never load into root's isolate group.
 func SplitChunks(items []Item, size int) [][]Item {
+	var plain, conflict []Item
+	for _, it := range items {
+		if it.Conflict {
+			conflict = append(conflict, it)
+		} else {
+			plain = append(plain, it)
+		}
+	}
+	return append(splitChunks(plain, size), splitChunks(conflict, size)...)
+}
+
+func splitChunks(items []Item, size int) [][]Item {
 	if len(items) == 0 {
 		return nil
 	}

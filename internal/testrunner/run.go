@@ -147,7 +147,10 @@ type runner struct {
 	rootDill      string
 	dills         []string
 	fileByPath    map[string]TestFile
-	pathToChunk   map[string]int
+	// rootless holds files found at run time to abort in root's isolate
+	// group; guarded by mu.
+	rootless    map[string]bool
+	pathToChunk map[string]int
 
 	start       time.Time
 	mu          sync.Mutex
@@ -175,6 +178,24 @@ type runner struct {
 	merger    *JSONMerger
 	live      *liveReporter
 	startedAt time.Time
+}
+
+// isRootless reports whether path must never load into root's isolate group.
+func (r *runner) isRootless(path string) bool {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	return r.fileByPath[path].Conflicts || r.rootless[path]
+}
+
+func (r *runner) markRootless(paths []string) {
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	if r.rootless == nil {
+		r.rootless = map[string]bool{}
+	}
+	for _, p := range paths {
+		r.rootless[p] = true
+	}
 }
 
 func (r *runner) rootDillPath() string {
@@ -323,6 +344,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
 		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
 			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
+		}
+	}
+	if projectConfig, err := FindPackageConfig(opts.Root); err == nil && projectConfig != "" {
+		toolsConfig := filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
+		if conflicts, err := conflictPackages(projectConfig, toolsConfig); err == nil {
+			markConflicts(runnable, opts.Root, conflicts, reachingPackages(projectConfig, conflicts))
 		}
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)
@@ -513,7 +540,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 					wg.Add(1)
 					go func() {
 						defer wg.Done()
-						r.runSoloGroup(ctx, soloFiles, soloDills, sem)
+						r.runSoloGroup(ctx, soloFiles, soloDills, sem, true)
 					}()
 				}
 				wg.Wait()
@@ -621,7 +648,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 				execWG.Add(1)
 				go func(files []string, dills map[string]string) {
 					defer execWG.Done()
-					r.runSoloGroup(ctx, files, dills, sem)
+					r.runSoloGroup(ctx, files, dills, sem, true)
 				}(soloFiles, soloDills)
 			}
 			return true
@@ -1031,6 +1058,16 @@ func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem 
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
+		return
+	}
+	if allowRerun && !j.Solo && !out.timedOut && !st.SawAnySuite() && len(missing) == len(j.Files) && conflictAbort(out.logPath) {
+		r.note(Rerun{Reason: fmt.Sprintf("tester %d could not load a library at the project's version; running its files alone", id), Files: missing})
+		dills := make(map[string]string, len(missing))
+		for _, f := range missing {
+			dills[f] = r.dills[j.Chunk]
+		}
+		r.markRootless(missing)
+		r.runSoloGroup(ctx, missing, dills, sem, true)
 		return
 	}
 
