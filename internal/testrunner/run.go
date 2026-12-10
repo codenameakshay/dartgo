@@ -325,6 +325,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
 		}
 	}
+	if projectConfig, err := FindPackageConfig(opts.Root); err == nil && projectConfig != "" {
+		toolsConfig := filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
+		if conflicts, err := conflictPackages(projectConfig, toolsConfig); err == nil {
+			markConflicts(runnable, opts.Root, reachingPackages(projectConfig, conflicts))
+		}
+	}
 	timingsPath := filepath.Join(r.dir, timingsName)
 	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
 	prep, err := r.prepareSources(runnable, chunks)
@@ -1031,6 +1037,15 @@ func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem 
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
+		return
+	}
+	if allowRerun && !j.Solo && !out.timedOut && !st.SawAnySuite() && len(missing) == len(j.Files) && conflictAbort(out.logPath) {
+		r.note(Rerun{Reason: fmt.Sprintf("tester %d could not load a library at the project's version; running its files alone", id), Files: missing})
+		dills := make(map[string]string, len(missing))
+		for _, f := range missing {
+			dills[f] = r.dills[j.Chunk]
+		}
+		r.runSoloGroup(ctx, missing, dills, sem)
 		return
 	}
 
