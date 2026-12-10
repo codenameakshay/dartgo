@@ -328,7 +328,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	if projectConfig, err := FindPackageConfig(opts.Root); err == nil && projectConfig != "" {
 		toolsConfig := filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
 		if conflicts, err := conflictPackages(projectConfig, toolsConfig); err == nil {
-			markConflicts(runnable, opts.Root, reachingPackages(projectConfig, conflicts))
+			markConflicts(runnable, opts.Root, conflicts, reachingPackages(projectConfig, conflicts))
 		}
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)

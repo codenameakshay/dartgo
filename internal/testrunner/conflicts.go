@@ -85,19 +85,20 @@ func reachingPackages(projectConfig string, conflicts map[string]bool) map[strin
 	return out
 }
 
-// markConflicts sets Conflicts on each file that reaches a package in
-// reaching. It follows the files of the package itself (including packages
-// under it, as fonts do) and stops at other packages, which reaching already
-// covers through the package graph.
-func markConflicts(files []TestFile, root string, reaching map[string]bool) {
-	if len(reaching) == 0 {
+// markConflicts sets Conflicts on each file that imports a package in
+// conflicts. It follows the files of the package itself (including packages
+// under it, as fonts do) and the files of packages in reaching, which depend on
+// a conflict package but may never import it from the libraries a test uses
+// (mockito's runtime libraries never load its analyzer-based builder).
+func markConflicts(files []TestFile, root string, conflicts, reaching map[string]bool) {
+	if len(conflicts) == 0 {
 		return
 	}
 	packages, _ := packageImportMap(root)
 	testDir := filepath.Join(root, "test")
 	cache := map[string]*importScan{}
 	for i := range files {
-		files[i].Conflicts = reachesPackage(files[i].Path, testDir, packages, reaching, cache)
+		files[i].Conflicts = reachesPackage(files[i].Path, testDir, packages, conflicts, reaching, cache)
 	}
 }
 
@@ -108,8 +109,12 @@ type importScan struct {
 
 var packageNameRE = regexp.MustCompile(`^package:([^/]+)/`)
 
-func reachesPackage(path, testDir string, packages map[string]*url.URL, reaching map[string]bool, cache map[string]*importScan) bool {
+func reachesPackage(path, testDir string, packages map[string]*url.URL, conflicts, reaching map[string]bool, cache map[string]*importScan) bool {
 	packageRoot := filepath.Dir(testDir)
+	inside := func(p string) bool {
+		rel, err := filepath.Rel(packageRoot, p)
+		return p != "" && err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
+	}
 	scan := func(p string) *importScan {
 		if s, ok := cache[p]; ok {
 			return s
@@ -118,22 +123,23 @@ func reachesPackage(path, testDir string, packages map[string]*url.URL, reaching
 		cache[p] = s
 		b, err := os.ReadFile(p)
 		if err != nil {
+			s.hit = !inside(p)
 			return s
 		}
 		for _, directive := range directiveRE.FindAllStringSubmatch(string(b), -1) {
 			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
 				dep := fontImportPath(p, match[1], packages)
-				inside := false
+				if m := packageNameRE.FindStringSubmatch(match[1]); m != nil {
+					if conflicts[m[1]] {
+						s.hit = true
+						continue
+					}
+					if !reaching[m[1]] && !inside(dep) {
+						continue
+					}
+				}
 				if dep != "" {
-					rel, err := filepath.Rel(packageRoot, dep)
-					inside = err == nil && rel != ".." && !strings.HasPrefix(rel, ".."+string(filepath.Separator))
-				}
-				if inside {
 					s.deps = append(s.deps, dep)
-					continue
-				}
-				if m := packageNameRE.FindStringSubmatch(match[1]); m != nil && reaching[m[1]] {
-					s.hit = true
 				}
 			}
 		}

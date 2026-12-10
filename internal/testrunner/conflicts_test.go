@@ -95,7 +95,7 @@ func TestMarkConflictsFollowsLocalFilesAndPackageGraph(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	markConflicts(files, root, reachingPackages(projectConfig, conflicts))
+	markConflicts(files, root, conflicts, reachingPackages(projectConfig, conflicts))
 	for i, want := range []bool{true, true, false} {
 		if files[i].Conflicts != want {
 			t.Errorf("%s: Conflicts = %v, want %v", filepath.Base(files[i].Path), files[i].Conflicts, want)
@@ -142,5 +142,59 @@ func TestConflictAbortMatchesTheVMMessage(t *testing.T) {
 	writeFile(t, log, "Some other crash\n")
 	if conflictAbort(log) {
 		t.Fatal("matched an unrelated crash")
+	}
+}
+
+func TestMarkConflictsFollowsLibrariesOfDependentPackages(t *testing.T) {
+	root, projectConfig, toolsConfig := conflictFixture(t)
+	mocks := filepath.Join(filepath.Dir(root), "mocks")
+	writeJSON(t, projectConfig, map[string]any{"configVersion": 2, "packages": []any{
+		hosted("analyzer", "8.4.0"),
+		map[string]any{"name": "mocks", "rootUri": "file://" + mocks + "/", "packageUri": "lib/"},
+		map[string]any{"name": "app", "rootUri": "../", "packageUri": "lib/"},
+	}})
+	writeJSON(t, filepath.Join(root, ".dart_tool", "package_graph.json"), map[string]any{"packages": []graphPkg{
+		{Name: "app", Dependencies: []string{}},
+		{Name: "mocks", Dependencies: []string{"analyzer"}},
+	}})
+	writeFile(t, filepath.Join(mocks, "lib", "mocks.dart"), "export 'src/mock.dart';\n")
+	writeFile(t, filepath.Join(mocks, "lib", "src", "mock.dart"), "import 'package:meta/meta.dart';\n")
+	writeFile(t, filepath.Join(mocks, "lib", "builder.dart"), "import 'src/build.dart';\n")
+	writeFile(t, filepath.Join(mocks, "lib", "src", "build.dart"), "import 'package:analyzer/dart/ast/ast.dart';\n")
+	files := []TestFile{
+		{Path: filepath.Join(root, "test", "runtime_test.dart")},
+		{Path: filepath.Join(root, "test", "builder_test.dart")},
+	}
+	writeFile(t, files[0].Path, "import 'package:mocks/mocks.dart';\n")
+	writeFile(t, files[1].Path, "import 'package:mocks/builder.dart';\n")
+	conflicts, err := conflictPackages(projectConfig, toolsConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	markConflicts(files, root, conflicts, reachingPackages(projectConfig, conflicts))
+	for i, want := range []bool{false, true} {
+		if files[i].Conflicts != want {
+			t.Errorf("%s: Conflicts = %v, want %v", filepath.Base(files[i].Path), files[i].Conflicts, want)
+		}
+	}
+}
+
+func TestMarkConflictsWithThePubCacheInsideTheProject(t *testing.T) {
+	root, projectConfig, toolsConfig := conflictFixture(t)
+	analyzer := filepath.Join(root, ".pub-cache", "hosted", "pub.dev", "analyzer-8.4.0")
+	writeJSON(t, projectConfig, map[string]any{"configVersion": 2, "packages": []any{
+		map[string]any{"name": "analyzer", "rootUri": "file://" + analyzer + "/", "packageUri": "lib/"},
+		map[string]any{"name": "app", "rootUri": "../", "packageUri": "lib/"},
+	}})
+	writeFile(t, filepath.Join(analyzer, "lib", "dart", "ast", "ast.dart"), "export 'package:analyzer/src/ast.dart';\n")
+	files := []TestFile{{Path: filepath.Join(root, "test", "direct_test.dart")}}
+	writeFile(t, files[0].Path, "import 'package:analyzer/dart/ast/ast.dart';\n")
+	conflicts, err := conflictPackages(projectConfig, toolsConfig)
+	if err != nil {
+		t.Fatal(err)
+	}
+	markConflicts(files, root, conflicts, reachingPackages(projectConfig, conflicts))
+	if !files[0].Conflicts {
+		t.Fatal("missed a conflict package that lives under the project root")
 	}
 }
