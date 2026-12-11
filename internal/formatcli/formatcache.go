@@ -383,7 +383,7 @@ func (c *formatCache) save() error {
 		os.Remove(tmpName)
 		return err
 	}
-	if err := publishFormatCacheFile(tmpName, c.path, c.explicit, existed); err != nil {
+	if err := publishFormatCacheFile(tmpName, c.path, buf, c.explicit, existed); err != nil {
 		return err
 	}
 	if !c.explicit {
@@ -392,16 +392,39 @@ func (c *formatCache) save() error {
 	return nil
 }
 
-func publishFormatCacheFile(tmpName, dst string, explicit, existed bool) error {
+func publishFormatCacheFile(tmpName, dst string, buf []byte, explicit, existed bool) error {
+	return publishFormatCacheFileWithLink(tmpName, dst, buf, explicit, existed, os.Link)
+}
+
+func publishFormatCacheFileWithLink(tmpName, dst string, buf []byte, explicit, existed bool, linkFn func(string, string) error) error {
 	if explicit && !existed {
 		// Create the brand-new explicit cache file without clobbering any file
 		// created concurrently by a process that does not hold the cache lock.
-		err := os.Link(tmpName, dst)
+		err := linkFn(tmpName, dst)
 		_ = os.Remove(tmpName)
-		if errors.Is(err, os.ErrExist) {
+		if err == nil || errors.Is(err, os.ErrExist) {
 			return nil
 		}
-		return err
+		// Fallback for filesystems that do not support hard links (e.g. exFAT/FAT):
+		// O_CREATE|O_EXCL atomically refuses to clobber a concurrently created file,
+		// and readers validate header length and CRC32C.
+		f, oerr := os.OpenFile(dst, os.O_CREATE|os.O_EXCL|os.O_WRONLY, 0o644)
+		if oerr != nil {
+			if errors.Is(oerr, os.ErrExist) {
+				return nil
+			}
+			return oerr
+		}
+		if _, werr := f.Write(buf); werr != nil {
+			_ = f.Close()
+			_ = os.Remove(dst)
+			return werr
+		}
+		if cerr := f.Close(); cerr != nil {
+			_ = os.Remove(dst)
+			return cerr
+		}
+		return nil
 	}
 	if err := os.Rename(tmpName, dst); err != nil {
 		_ = os.Remove(tmpName)

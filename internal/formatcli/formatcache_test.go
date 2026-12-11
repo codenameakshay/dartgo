@@ -384,12 +384,13 @@ func TestFormatCacheExplicitOverrideProtectsNonCacheFiles(t *testing.T) {
 		dir := t.TempDir()
 		tmp := filepath.Join(dir, ".format-v1-staged.tmp")
 		dst := filepath.Join(dir, "raced.dart")
-		write(t, tmp, "DGFMTC01staged")
+		payload := []byte("DGFMTC01staged")
+		write(t, tmp, string(payload))
 		// Simulate another non-locking process creating dst after inspection and before publish.
 		const orig = "void raced() {}\n"
 		write(t, dst, orig)
 
-		if err := publishFormatCacheFile(tmp, dst, true, false); err != nil {
+		if err := publishFormatCacheFile(tmp, dst, payload, true, false); err != nil {
 			t.Fatalf("publishFormatCacheFile returned error: %v", err)
 		}
 		if got, _ := os.ReadFile(dst); string(got) != orig {
@@ -397,6 +398,56 @@ func TestFormatCacheExplicitOverrideProtectsNonCacheFiles(t *testing.T) {
 		}
 		if _, err := os.Stat(tmp); !os.IsNotExist(err) {
 			t.Fatalf("staged temp file was not cleaned up: %v", err)
+		}
+	})
+
+	t.Run("no_hardlink_fs_fallback_creates_and_does_not_clobber", func(t *testing.T) {
+		dir := t.TempDir()
+		noLink := func(string, string) error { return os.ErrPermission }
+
+		// Build a valid cache payload via a seed cache file.
+		seedPath := filepath.Join(dir, "seed.bin")
+		seed := loadFormatCache(seedPath)
+		optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
+		key := formatCacheKeyString(optHash, "void ok() {}\n")
+		seed.put(key, cacheStatusClean)
+		if err := seed.save(); err != nil {
+			t.Fatalf("seed save: %v", err)
+		}
+		payload, err := os.ReadFile(seedPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+
+		// 1. Fresh explicit target succeeds via O_CREATE|O_EXCL when os.Link fails.
+		tmp1 := filepath.Join(dir, ".format-v1-nolink1.tmp")
+		dst1 := filepath.Join(dir, "exfat-cache.bin")
+		write(t, tmp1, string(payload))
+		if err := publishFormatCacheFileWithLink(tmp1, dst1, payload, true, false, noLink); err != nil {
+			t.Fatalf("fallback create failed: %v", err)
+		}
+		if _, err := os.Stat(tmp1); !os.IsNotExist(err) {
+			t.Fatalf("temp file not cleaned up: %v", err)
+		}
+		loaded := loadFormatCacheWithMode(dst1, true)
+		if loaded == nil || loaded.get(key) != cacheStatusClean {
+			t.Fatalf("fallback-created cache did not load expected entry: %+v", loaded)
+		}
+
+		// 2. Raced existing target is NOT clobbered when os.Link fails.
+		tmp2 := filepath.Join(dir, ".format-v1-nolink2.tmp")
+		dst2 := filepath.Join(dir, "raced-exfat.dart")
+		write(t, tmp2, string(payload))
+		const orig = "void keep() {}\n"
+		write(t, dst2, orig)
+		if err := publishFormatCacheFileWithLink(tmp2, dst2, payload, true, false, noLink); err != nil {
+			t.Fatalf("fallback raced create returned error: %v", err)
+		}
+		if got, _ := os.ReadFile(dst2); string(got) != orig {
+			t.Fatalf("fallback clobbered raced file: got %q, want %q", got, orig)
+		}
+		if _, err := os.Stat(tmp2); !os.IsNotExist(err) {
+			t.Fatalf("temp file not cleaned up on raced fallback: %v", err)
 		}
 	})
 
