@@ -75,10 +75,8 @@ func (this *assignedVariablesObj[Node, Variable]) PromotionKeyStore() PromotionK
 }
 func init_AssignedVariables[Node comparable, Variable comparable](this *assignedVariablesObj[Node, Variable], self AssignedVariables[Node, Variable]) {
 	this.self = self
-	this.f__info = map[Node]AssignedVariablesNodeInfo{}
 	this.f_anywhere = NewAssignedVariablesNodeInfo()
 	this.f__stack = []AssignedVariablesNodeInfo{NewAssignedVariablesNodeInfo()}
-	this.f__deferredInfos = make(map[AssignedVariablesNodeInfo]struct{})
 	this.f__isFinished = false
 	this.f_promotionKeyStore = NewPromotionKeyStore[Variable]()
 }
@@ -99,40 +97,70 @@ func (this *assignedVariablesObj[Node, Variable]) BeginNode() {
 	this.f__stack = append(this.f__stack, NewAssignedVariablesNodeInfo())
 }
 
+func setAddInt(m *map[int]struct{}, k int) {
+	if *m == nil {
+		*m = make(map[int]struct{}, 4)
+	}
+	(*m)[k] = struct{}{}
+}
+
+func setAddAllInt(dst *map[int]struct{}, src map[int]struct{}) {
+	if len(src) == 0 {
+		return
+	}
+	if *dst == nil {
+		*dst = make(map[int]struct{}, len(src))
+	}
+	for k := range src {
+		(*dst)[k] = struct{}{}
+	}
+}
+
+func setRemoveAllInt(dst map[int]struct{}, remove map[int]struct{}) {
+	if len(dst) == 0 || len(remove) == 0 {
+		return
+	}
+	for k := range remove {
+		delete(dst, k)
+	}
+}
+
 func (this *assignedVariablesObj[Node, Variable]) Declare(variable Variable, ignoreDuplicates bool) {
 	var variableKey int = this.f_promotionKeyStore.KeyForVariable(variable)
-	rtSetAdd(rtLast(this.f__stack).Declared(), variableKey)
-	rtSetAdd(this.f_anywhere.Declared(), variableKey)
+	setAddInt(&rtLast(this.f__stack).(*assignedVariablesNodeInfoObj).f_declared, variableKey)
+	setAddInt(&this.f_anywhere.(*assignedVariablesNodeInfoObj).f_declared, variableKey)
 }
 
 func (this *assignedVariablesObj[Node, Variable]) DeferNode(isClosureOrLateVariableInitializer bool) AssignedVariablesNodeInfo {
 	var info AssignedVariablesNodeInfo = rtRemoveLast(&this.f__stack)
-	rtSetRemoveAll(info.Read(), rtSetKeys(info.Declared()))
-	rtSetRemoveAll(info.Written(), rtSetKeys(info.Declared()))
-	rtSetRemoveAll(info.ReadCaptured(), rtSetKeys(info.Declared()))
-	rtSetRemoveAll(info.Captured(), rtSetKeys(info.Declared()))
-	var last AssignedVariablesNodeInfo = rtLast(this.f__stack)
-	rtSetAddAll(last.Read(), rtSetKeys(info.Read()))
-	rtSetAddAll(last.Written(), rtSetKeys(info.Written()))
-	rtSetAddAll(last.ReadCaptured(), rtSetKeys(info.ReadCaptured()))
-	rtSetAddAll(last.Captured(), rtSetKeys(info.Captured()))
+	io := info.(*assignedVariablesNodeInfoObj)
+	setRemoveAllInt(io.f_read, io.f_declared)
+	setRemoveAllInt(io.f_written, io.f_declared)
+	setRemoveAllInt(io.f_readCaptured, io.f_declared)
+	setRemoveAllInt(io.f_captured, io.f_declared)
+	lo := rtLast(this.f__stack).(*assignedVariablesNodeInfoObj)
+	setAddAllInt(&lo.f_read, io.f_read)
+	setAddAllInt(&lo.f_written, io.f_written)
+	setAddAllInt(&lo.f_readCaptured, io.f_readCaptured)
+	setAddAllInt(&lo.f_captured, io.f_captured)
 	if isClosureOrLateVariableInitializer {
-		rtSetAddAll(last.ReadCaptured(), rtSetKeys(info.Read()))
-		rtSetAddAll(this.f_anywhere.ReadCaptured(), rtSetKeys(info.Read()))
-		rtSetAddAll(last.Captured(), rtSetKeys(info.Written()))
-		rtSetAddAll(this.f_anywhere.Captured(), rtSetKeys(info.Written()))
+		ao := this.f_anywhere.(*assignedVariablesNodeInfoObj)
+		setAddAllInt(&lo.f_readCaptured, io.f_read)
+		setAddAllInt(&ao.f_readCaptured, io.f_read)
+		setAddAllInt(&lo.f_captured, io.f_written)
+		setAddAllInt(&ao.f_captured, io.f_written)
 	}
 	return info
 }
 
 func (this *assignedVariablesObj[Node, Variable]) DiscardNode() {
-	var discarded AssignedVariablesNodeInfo = rtRemoveLast(&this.f__stack)
-	var last AssignedVariablesNodeInfo = rtLast(this.f__stack)
-	rtSetAddAll(last.Declared(), rtSetKeys(discarded.Declared()))
-	rtSetAddAll(last.Read(), rtSetKeys(discarded.Read()))
-	rtSetAddAll(last.Written(), rtSetKeys(discarded.Written()))
-	rtSetAddAll(last.ReadCaptured(), rtSetKeys(discarded.ReadCaptured()))
-	rtSetAddAll(last.Captured(), rtSetKeys(discarded.Captured()))
+	discarded := rtRemoveLast(&this.f__stack).(*assignedVariablesNodeInfoObj)
+	last := rtLast(this.f__stack).(*assignedVariablesNodeInfoObj)
+	setAddAllInt(&last.f_declared, discarded.f_declared)
+	setAddAllInt(&last.f_read, discarded.f_read)
+	setAddAllInt(&last.f_written, discarded.f_written)
+	setAddAllInt(&last.f_readCaptured, discarded.f_readCaptured)
+	setAddAllInt(&last.f_captured, discarded.f_captured)
 }
 
 func (this *assignedVariablesObj[Node, Variable]) EndNode(node Node, isClosureOrLateVariableInitializer bool) {
@@ -166,17 +194,23 @@ func (this *assignedVariablesObj[Node, Variable]) PushNode(node AssignedVariable
 
 func (this *assignedVariablesObj[Node, Variable]) Read(variable Variable) {
 	var variableKey int = this.f_promotionKeyStore.KeyForVariable(variable)
-	rtSetAdd(rtLast(this.f__stack).Read(), variableKey)
-	rtSetAdd(this.f_anywhere.Read(), variableKey)
+	setAddInt(&rtLast(this.f__stack).(*assignedVariablesNodeInfoObj).f_read, variableKey)
+	setAddInt(&this.f_anywhere.(*assignedVariablesNodeInfoObj).f_read, variableKey)
 }
 
 func (this *assignedVariablesObj[Node, Variable]) ReassignInfo(from Node, to Node) {
 	info := this.self.GetInfoForNode(from)
 	delete(this.f__info, from)
+	if this.f__info == nil {
+		this.f__info = make(map[Node]AssignedVariablesNodeInfo, 4)
+	}
 	this.f__info[to] = info
 }
 
 func (this *assignedVariablesObj[Node, Variable]) StoreInfo(node Node, info AssignedVariablesNodeInfo) {
+	if this.f__info == nil {
+		this.f__info = make(map[Node]AssignedVariablesNodeInfo, 4)
+	}
 	this.f__info[node] = info
 }
 
@@ -190,8 +224,8 @@ func (this *assignedVariablesObj[Node, Variable]) String() string {
 
 func (this *assignedVariablesObj[Node, Variable]) Write(variable Variable) {
 	var variableKey int = this.f_promotionKeyStore.KeyForVariable(variable)
-	rtSetAdd(rtLast(this.f__stack).Written(), variableKey)
-	rtSetAdd(this.f_anywhere.Written(), variableKey)
+	setAddInt(&rtLast(this.f__stack).(*assignedVariablesNodeInfoObj).f_written, variableKey)
+	setAddInt(&this.f_anywhere.(*assignedVariablesNodeInfoObj).f_written, variableKey)
 }
 
 func (this *assignedVariablesObj[Node, Variable]) _printOn(sb *strings.Builder) {
@@ -333,11 +367,6 @@ func (this *assignedVariablesNodeInfoObj) Declared() map[int]struct{}     { retu
 func (this *assignedVariablesNodeInfoObj) SetDeclared(v map[int]struct{}) { this.f_declared = v }
 func init_AssignedVariablesNodeInfo(this *assignedVariablesNodeInfoObj, self AssignedVariablesNodeInfo) {
 	this.self = self
-	this.f_read = map[int]struct{}{}
-	this.f_written = map[int]struct{}{}
-	this.f_readCaptured = map[int]struct{}{}
-	this.f_captured = map[int]struct{}{}
-	this.f_declared = map[int]struct{}{}
 }
 
 func NewAssignedVariablesNodeInfo() AssignedVariablesNodeInfo {

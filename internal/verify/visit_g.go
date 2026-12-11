@@ -5,37 +5,54 @@ package verify
 import "github.com/codenameakshay/dartgo/internal/ast"
 
 func (this *asyncReturnVisitorObj) VisitNode(ast.Node) {}
+func (this *asyncReturnVisitorObj) VisitNoOp()         {}
 
 func (this *bestPracticesVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *bestPracticesVerifierObj) VisitChildrenOnly()   {}
 
 func (this *constArgumentsVerifierObj) VisitNode(ast.Node) {}
+func (this *constArgumentsVerifierObj) VisitNoOp()         {}
 
 func (this *deadCodeVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *deadCodeVerifierObj) VisitChildrenOnly()   {}
 
 func (this *errorVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *errorVerifierObj) VisitChildrenOnly()   {}
 
 func (this *ffiVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *ffiVerifierObj) VisitChildrenOnly()   {}
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *gatherUsedLocalElementsVisitorObj) VisitChildrenOnly()   {}
 
 func (this *immutableVerifierObj) VisitNode(ast.Node) {}
+func (this *immutableVerifierObj) VisitNoOp()         {}
 
 func (this *overrideVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *overrideVerifierObj) VisitChildrenOnly()   {}
 
 func (this *redeclareVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *redeclareVerifierObj) VisitChildrenOnly()   {}
 
 func (this *requiredParametersVerifierObj) VisitNode(ast.Node) {}
+func (this *requiredParametersVerifierObj) VisitNoOp()         {}
 
 func (this *unusedLocalElementsVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *unusedLocalElementsVerifierObj) VisitChildrenOnly()   {}
 
 func (this *_breakDoStatementVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_breakDoStatementVisitorObj) VisitChildrenOnly()   {}
 
 func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitNode(n ast.Node) {
 	n.VisitChildren(this.self)
 }
+func (this *_invalidWidgetPreviewArgumentDetectorVisitorObj) VisitChildrenOnly() {}
 
 func (this *_returnStatementVerifierObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_returnStatementVerifierObj) VisitChildrenOnly()   {}
 
 func (this *_uninstantiatedBoundCheckerObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_uninstantiatedBoundCheckerObj) VisitChildrenOnly()   {}
 
 func (this *_usedParameterVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_usedParameterVisitorObj) VisitChildrenOnly()   {}

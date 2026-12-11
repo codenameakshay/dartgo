@@ -5,6 +5,7 @@ import (
 	"reflect"
 	"sync"
 	"sync/atomic"
+	"unsafe"
 
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -15,10 +16,57 @@ type visitFn func(visitor any, n Node) any
 // node kind, plus one slot for a function declaration statement's declaration.
 type visitTable [len(kindNames) + 1]atomic.Pointer[visitFn]
 
+const visitCacheSize = 256
+
+type visitCacheEntry struct {
+	typ uintptr
+	tab *visitTable
+}
+
+type visitCacheTable [visitCacheSize]visitCacheEntry
+
 var (
 	visitTables   atomic.Pointer[map[reflect.Type]*visitTable]
+	visitCache    atomic.Pointer[visitCacheTable]
 	visitTablesMu sync.Mutex
 )
+
+func init() {
+	visitCache.Store(new(visitCacheTable))
+}
+
+func visitorTypeWord(visitor any) uintptr {
+	return (*[2]uintptr)(unsafe.Pointer(&visitor))[0]
+}
+
+func visitCacheSlot(typ uintptr) uint32 {
+	// Mix pointer bits (aligned to 8/16 bytes) for a low-collision slot.
+	h := uint64(typ) * 0x9E3779B97F4A7C15
+	return uint32(h>>56) & (visitCacheSize - 1)
+}
+
+func visitTableOfFast(visitor any) *visitTable {
+	typ := visitorTypeWord(visitor)
+	e := &(*visitCache.Load())[visitCacheSlot(typ)]
+	if e.typ == typ {
+		return e.tab
+	}
+	return visitTableOfSlow(reflect.TypeOf(visitor), typ)
+}
+
+func visitTableOfSlow(t reflect.Type, typ uintptr) *visitTable {
+	tab := visitTableOf(t)
+	visitTablesMu.Lock()
+	old := visitCache.Load()
+	slot := visitCacheSlot(typ)
+	if old[slot].typ != typ {
+		next := *old
+		next[slot] = visitCacheEntry{typ: typ, tab: tab}
+		visitCache.Store(&next)
+	}
+	visitTablesMu.Unlock()
+	return tab
+}
 
 func visitTableOf(t reflect.Type) *visitTable {
 	if m := visitTables.Load(); m != nil {
@@ -82,6 +130,18 @@ func visitShapeOf(mt reflect.Type) int {
 }
 
 func dispatchVisit(visitor any, n Node) any {
+	if w, ok := visitor.(walkVisitor); ok {
+		if w.visit(n) {
+			n.VisitChildren(w)
+		}
+		return nil
+	}
+	if s, ok := visitor.(skipChildVisitor); ok {
+		if n != s.skip {
+			return dispatchVisit(s.visitor, n)
+		}
+		return nil
+	}
 	kind := n.NodeKind()
 	slot := int(kind)
 	inStmt := false
@@ -91,7 +151,7 @@ func dispatchVisit(visitor any, n Node) any {
 			slot = len(kindNames)
 		}
 	}
-	tab := visitTableOf(reflect.TypeOf(visitor))
+	tab := visitTableOfFast(visitor)
 	if f := tab[slot].Load(); f != nil {
 		return (*f)(visitor, n)
 	}
@@ -114,6 +174,12 @@ func buildVisit(t reflect.Type, visitor any, kind NodeKind, inStmt bool) visitFn
 		}
 	}
 	if meth == nil {
+		if _, ok := visitor.(RecursiveVisitor); ok {
+			return visitChildrenOnlyFn
+		}
+		if _, ok := visitor.(NoOpVisitor); ok {
+			return visitNoOpFn
+		}
 		return func(visitor any, n Node) any {
 			if nv, ok := visitor.(NodeVisitor); ok {
 				nv.VisitNode(n)
@@ -152,6 +218,25 @@ func buildVisit(t reflect.Type, visitor any, kind NodeKind, inStmt bool) visitFn
 // method for, as the analyzer's RecursiveAstVisitor does.
 type NodeVisitor interface {
 	VisitNode(n Node)
+}
+
+// RecursiveVisitor marks a visitor whose fallback VisitNode simply calls n.VisitChildren(visitor).
+type RecursiveVisitor interface {
+	VisitChildrenOnly()
+}
+
+// NoOpVisitor marks a visitor whose fallback VisitNode does nothing.
+type NoOpVisitor interface {
+	VisitNoOp()
+}
+
+func visitChildrenOnlyFn(visitor any, n Node) any {
+	n.VisitChildren(visitor)
+	return nil
+}
+
+func visitNoOpFn(visitor any, n Node) any {
+	return nil
 }
 
 // offsetOrder notes whether the offsets of the tokens and nodes given to it

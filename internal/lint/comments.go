@@ -40,7 +40,7 @@ func init() {
 			}
 		}
 		last := doc.EndToken()
-		attachment := last.Parent
+		attachment := last.CommentParent()
 		for next := last.Next; next != nil && next.IsCommentToken(); next = next.Next {
 			if c.line(next.Offset) > c.line(last.End())+1 {
 				c.report(codeDanglingLibraryDocComments, doc)

@@ -34,7 +34,6 @@ func (this *promotionKeyStoreObj[Variable]) set_variableKeys(v map[Variable]int)
 }
 func init_PromotionKeyStore[Variable comparable](this *promotionKeyStoreObj[Variable], self PromotionKeyStore[Variable]) {
 	this.self = self
-	this.f__variableKeys = map[Variable]int{}
 	this.f_thisPromotionKey = this.makeNewKey(promotionKeyVariable[Variable]{})
 }
 
@@ -51,6 +50,9 @@ func (this *promotionKeyStoreObj[Variable]) KeyForVariable(variable Variable) in
 		return k
 	}
 	k := this.makeNewKey(promotionKeyVariable[Variable]{variable, true})
+	if this.f__variableKeys == nil {
+		this.f__variableKeys = make(map[Variable]int, 4)
+	}
 	this.f__variableKeys[variable] = k
 	return k
 }

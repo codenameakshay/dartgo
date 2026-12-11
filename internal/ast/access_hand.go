@@ -77,7 +77,7 @@ func findPreviousToken(start, target *scanner.Token) *scanner.Token {
 	}
 	token := start
 	if start.IsCommentToken() {
-		token = start.Parent
+		token = start.CommentParent()
 	}
 	for {
 		next := token.Next

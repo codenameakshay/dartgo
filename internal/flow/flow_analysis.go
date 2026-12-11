@@ -2510,15 +2510,17 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) _enclos
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) set_enclosingFunctionExpressionInfoStack(v []AssignedVariablesNodeInfo) {
 	this.f__enclosingFunctionExpressionInfoStack = v
 }
+func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) putStatementContext(stmt Statement, ctx _BranchTargetContext) {
+	if this.f__statementToContext == nil {
+		this.f__statementToContext = make(map[Statement]_BranchTargetContext, 4)
+	}
+	this.f__statementToContext[stmt] = ctx
+}
+
 func init__FlowAnalysisImpl[Node comparable, Statement comparable, Expression comparable, Variable comparable](this *_flowAnalysisImplObj[Node, Statement, Expression, Variable], self _FlowAnalysisImpl[Node, Statement, Expression, Variable], operations FlowAnalysisOperations[Variable], assignedVariables AssignedVariables[Node, Variable], typeAnalyzerOptions TypeAnalyzerOptions) {
 	this.self = self
-	this.f__stack = []_FlowContext{}
-	this.f__statementToContext = map[Statement]_BranchTargetContext{}
 	this.f__current = NewFlowModel(Reachability_initial)
-	this.f__debugDeclaredVariables = make(map[Variable]struct{})
 	this.f__thisSsaNodes = []SsaNode{NewSsaNode(nil)}
-	this.f__cascadeTargetStack = []_Reference{}
-	this.f__enclosingFunctionExpressionInfoStack = []AssignedVariablesNodeInfo{}
 	this.f_operations = operations
 	this.f__assignedVariables = assignedVariables
 	this.f_typeAnalyzerOptions = typeAnalyzerOptions
@@ -2749,7 +2751,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) DoState
 	var context _BranchTargetContext = new_BranchTargetContext(this.f__current.Reachable())
 	this.f__stack = append(this.f__stack, context)
 	this.f__current = this.f__current.Split().ConservativeJoin(this.self, info.Written(), info.Captured(), nil)
-	this.f__statementToContext[doStatement] = context
+	this.putStatementContext(doStatement, context)
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) DoStatement_conditionBegin() {
@@ -2809,7 +2811,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) For_bod
 	var context _WhileContext = new_WhileContext(this.f__current.Reachable().Parent(), conditionInfo.IfFalse())
 	this.f__stack = append(this.f__stack, context)
 	if !isAbsentArgument(node) {
-		this.f__statementToContext[node] = context
+		this.putStatementContext(node, context)
 	}
 	this.f__current = conditionInfo.IfTrue()
 }
@@ -3047,7 +3049,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Labeled
 	this.f__current = this.f__current.Split()
 	var context _BranchTargetContext = new_BranchTargetContext(this.f__current.Reachable().Parent())
 	this.f__stack = append(this.f__stack, context)
-	this.f__statementToContext[node] = context
+	this.putStatementContext(node, context)
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) LabeledStatement_end() {
@@ -3511,7 +3513,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SwitchS
 	var context _SwitchStatementContext = new_SwitchStatementContext(this.f__current.Reachable().Parent(), this.f__current, matchedValueInfo)
 	this.f__stack = append(this.f__stack, context)
 	if !isAbsentArgument(switchStatement) {
-		this.f__statementToContext[switchStatement] = context
+		this.putStatementContext(switchStatement, context)
 	}
 }
 
@@ -3661,7 +3663,7 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) WhileSt
 	}
 	var context _WhileContext = new_WhileContext(this.f__current.Reachable().Parent(), conditionInfo.IfFalse())
 	this.f__stack = append(this.f__stack, context)
-	this.f__statementToContext[whileStatement] = context
+	this.putStatementContext(whileStatement, context)
 	this.f__current = conditionInfo.IfTrue()
 }
 

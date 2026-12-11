@@ -6,12 +6,26 @@ import "github.com/codenameakshay/dartgo/internal/scanner"
 // Call only after the linker has finished reading the original compilation unit.
 func DetachFromUnit(n Node) {
 	n.setParent(nil)
-	if begin := n.BeginToken(); begin != nil {
+	begin := n.BeginToken()
+	end := n.EndToken()
+	if begin != nil {
 		begin.Previous = nil
 	}
-	if end := n.EndToken(); end != nil {
+	if end != nil {
 		end.Next = nil
 	}
+	for t := begin; t != nil; t = t.Next {
+		t.SetPrecedingComments(nil)
+		if t == end || t.Next == t {
+			break
+		}
+	}
+	Walk(n, func(child Node) bool {
+		if id, ok := child.(*SimpleIdentifier); ok {
+			id.SetScopeLookupResult(nil)
+		}
+		return true
+	})
 }
 
 func grammarChildEntities(n Node) []Entity {

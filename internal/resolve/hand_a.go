@@ -47,8 +47,11 @@ func orderedValues[V any](m *OrderedMap[string, V]) []V {
 
 // RecursiveAstVisitor.visitNode: a kind without its own visit method visits its children.
 func (this *_assignedVariablesVisitorObj) VisitNode(n ast.Node) { n.VisitChildren(this.self) }
+func (this *_assignedVariablesVisitorObj) VisitChildrenOnly()   {}
 func (this *resolutionVisitorObj) VisitNode(n ast.Node)         { n.VisitChildren(this.self) }
+func (this *resolutionVisitorObj) VisitChildrenOnly()           {}
 func (this *elementBindingVisitorObj) VisitNode(n ast.Node)     { n.VisitChildren(this.self) }
+func (this *elementBindingVisitorObj) VisitChildrenOnly()       {}
 
 // toModelParameterKind maps the syntax parameter kind to the element model's.
 func toModelParameterKind(k ast.ParameterKind) ParameterKind {
@@ -78,11 +81,7 @@ func formalParameterFlags(p ast.FormalParameter) (isConst, isFinal bool) {
 // visitChildrenExcept is visitChildrenWithHooks with a no-op hook for one
 // child: every other child is visited in order.
 func visitChildrenExcept(node ast.Node, visitor any, skip ast.Node) {
-	for _, e := range node.ChildEntities() {
-		if e.Node != nil && e.Node != skip {
-			e.Node.Accept(visitor)
-		}
-	}
+	ast.VisitChildrenExcept(node, visitor, skip)
 }
 
 // unlabeled is StatementImpl.unlabeled.
