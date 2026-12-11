@@ -27,7 +27,17 @@ func NewSolution(cache *SolutionCache, root Piece, pageWidth, leadingIndent, sub
 }
 
 func newSolution(cache *SolutionCache, root Piece, cost int, pieceStates *stateNode, allowed map[Piece][]State, rootState *State) *Solution {
-	s := &Solution{cache: cache, cost: cost, pieceStates: pieceStates, allowedStates: allowed, isValid: true}
+	var s *Solution
+	if cache != nil {
+		s = cache.allocSolution()
+	} else {
+		s = &Solution{}
+	}
+	s.cache = cache
+	s.cost = cost
+	s.pieceStates = pieceStates
+	s.allowedStates = allowed
+	s.isValid = true
 	if rootState != nil {
 		s.bind(root, *rootState)
 	}
@@ -59,8 +69,8 @@ func (s *Solution) PieceStateIfBound(piece Piece) (State, bool) {
 }
 
 func (s *Solution) lookup(b *PieceBase) (State, bool) {
-	if b.pinnedState != nil {
-		return *b.pinnedState, true
+	if b.flags&pieceFlagPinned != 0 {
+		return b.pinnedState, true
 	}
 	for n := s.pieceStates; n != nil; n = n.parent {
 		if n.piece == b {
@@ -135,14 +145,6 @@ func (s *Solution) Expand(cache *SolutionCache, root Piece, pageWidth, leadingIn
 	return solutions
 }
 
-func (s *Solution) boundPieces() []*PieceBase {
-	var pieces []*PieceBase
-	for n := s.pieceStates; n != nil; n = n.parent {
-		pieces = append(pieces, n.piece)
-	}
-	return pieces
-}
-
 func (s *Solution) CompareTo(other *Solution) int {
 	if s.Cost() != other.Cost() {
 		return cmpInt(s.Cost(), other.Cost())
@@ -150,7 +152,11 @@ func (s *Solution) CompareTo(other *Solution) int {
 	if s.overflow != other.overflow {
 		return cmpInt(s.overflow, other.overflow)
 	}
-	pieces := s.boundPieces()
+	var stackBuf [32]*PieceBase
+	pieces := stackBuf[:0]
+	for n := s.pieceStates; n != nil; n = n.parent {
+		pieces = append(pieces, n.piece)
+	}
 	for i := len(pieces) - 1; i >= 0; i-- {
 		a, ok := s.lookup(pieces[i])
 		if !ok {
@@ -182,7 +188,11 @@ func (s *Solution) bind(piece Piece, state State) {
 	switch {
 	case !isBound:
 		s.cost += piece.StateCost(state)
-		s.pieceStates = &stateNode{piece.base(), state, s.pieceStates}
+		if s.cache != nil {
+			s.pieceStates = s.cache.allocStateNode(piece.base(), state, s.pieceStates)
+		} else {
+			s.pieceStates = &stateNode{piece.base(), state, s.pieceStates}
+		}
 		piece.ApplyConstraints(state, s)
 		if !s.isDeadEnd {
 			v := &s.cache.bindVisitor

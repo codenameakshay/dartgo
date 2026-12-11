@@ -4,7 +4,6 @@ package format
 import (
 	"errors"
 	"fmt"
-	"regexp"
 	"runtime/debug"
 	"strconv"
 	"strings"
@@ -165,8 +164,6 @@ func (e *InternalError) Error() string {
 	return fmt.Sprintf("format: internal error: %v\n%s", e.Value, e.Stack)
 }
 
-var widthCommentPattern = regexp.MustCompile(`^// dart format width=(\d+)$`)
-
 // Format formats source, an entire compilation unit.
 func Format(source string, opts Options) (string, error) {
 	out, err := FormatSource(NewSourceCode(source, true), opts)
@@ -283,12 +280,21 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 		pageWidth = DefaultPageWidth
 	}
 	for comment := node.BeginToken().PrecedingComments(); comment != nil; comment = comment.Next {
-		if match := widthCommentPattern.FindStringSubmatch(comment.Lexeme()); match != nil {
-			// If integer parsing fails for some reason, ignore the comment.
-			if width, err := strconv.ParseInt(match[1], 10, 64); err == nil {
-				pageWidth = int(width)
+		if rest, ok := strings.CutPrefix(comment.Lexeme(), "// dart format width="); ok && len(rest) > 0 {
+			digits := true
+			for i := 0; i < len(rest); i++ {
+				if rest[i] < '0' || rest[i] > '9' {
+					digits = false
+					break
+				}
 			}
-			break
+			if digits {
+				// If integer parsing fails for some reason, ignore the comment.
+				if width, err := strconv.ParseInt(rest, 10, 64); err == nil {
+					pageWidth = int(width)
+				}
+				break
+			}
 		}
 	}
 

@@ -1,24 +1,24 @@
 // Port of piece/text.dart.
 package format
 
-import "regexp"
-
-var lineTerminatorPattern = regexp.MustCompile(`\r\n?|\n`)
-
 // TextPiece is the shared base of CodePiece and CommentPiece. It is not a
 // Piece by itself: the subclasses supply Format and ForEachChild.
 type TextPiece struct {
 	PieceBase
-	Lines  []string
-	IsSoft bool
+	Lines     []string
+	firstLine [1]string
+	IsSoft    bool
 
 	// selStart and selEnd are the UTF-16 offsets from the beginning of the text where
 	// the selection starts and ends, or -1 when it does not do so within this piece.
 	selStart, selEnd int
 }
 
-func newTextPiece(soft bool) TextPiece {
-	return TextPiece{Lines: []string{""}, IsSoft: soft, selStart: -1, selEnd: -1}
+func (t *TextPiece) initText(soft bool) {
+	t.Lines = t.firstLine[:1]
+	t.IsSoft = soft
+	t.selStart = -1
+	t.selEnd = -1
 }
 
 // appendSelection is Append that notes where selection markers (offsets into text, or
@@ -51,16 +51,39 @@ func (t *TextPiece) formatSelection(writer *CodeWriter) {
 
 // Append is append(text, multiline: multiline).
 func (t *TextPiece) Append(text string, multiline bool) {
-	if multiline {
-		lines := lineTerminatorPattern.Split(text, -1)
-		for i, line := range lines {
-			if i > 0 {
-				t.Lines = append(t.Lines, "")
-			}
-			t.Lines[len(t.Lines)-1] += line
+	if !multiline {
+		if t.Lines[len(t.Lines)-1] == "" {
+			t.Lines[len(t.Lines)-1] = text
+		} else {
+			t.Lines[len(t.Lines)-1] += text
 		}
-	} else {
-		t.Lines[len(t.Lines)-1] += text
+		return
+	}
+	start := 0
+	for i := 0; i < len(text); i++ {
+		c := text[i]
+		if c != '\n' && c != '\r' {
+			continue
+		}
+		if part := text[start:i]; part != "" {
+			if t.Lines[len(t.Lines)-1] == "" {
+				t.Lines[len(t.Lines)-1] = part
+			} else {
+				t.Lines[len(t.Lines)-1] += part
+			}
+		}
+		if c == '\r' && i+1 < len(text) && text[i+1] == '\n' {
+			i++
+		}
+		t.Lines = append(t.Lines, "")
+		start = i + 1
+	}
+	if part := text[start:]; part != "" {
+		if t.Lines[len(t.Lines)-1] == "" {
+			t.Lines[len(t.Lines)-1] = part
+		} else {
+			t.Lines[len(t.Lines)-1] += part
+		}
 	}
 }
 
@@ -104,7 +127,8 @@ type CodePiece struct {
 }
 
 func NewCodePiece(leadingComments []Piece, soft bool) *CodePiece {
-	p := &CodePiece{TextPiece: newTextPiece(soft), LeadingComments: leadingComments}
+	p := &CodePiece{LeadingComments: leadingComments}
+	p.initText(soft)
 	p.Init(p)
 	return p
 }
@@ -149,7 +173,8 @@ type CommentPiece struct {
 }
 
 func NewCommentPiece(trailingWhitespace Whitespace, soft bool) *CommentPiece {
-	p := &CommentPiece{TextPiece: newTextPiece(soft), TrailingWhitespace: trailingWhitespace}
+	p := &CommentPiece{TrailingWhitespace: trailingWhitespace}
+	p.initText(soft)
 	p.Init(p)
 	return p
 }
@@ -176,10 +201,11 @@ type EnableFormattingCommentPiece struct {
 
 func NewEnableFormattingCommentPiece(sourceOffset int, trailingWhitespace Whitespace, soft bool, enable bool) *EnableFormattingCommentPiece {
 	p := &EnableFormattingCommentPiece{
-		CommentPiece: CommentPiece{TextPiece: newTextPiece(soft), TrailingWhitespace: trailingWhitespace},
+		CommentPiece: CommentPiece{TrailingWhitespace: trailingWhitespace},
 		Enabled:      enable,
 		SourceOffset: sourceOffset,
 	}
+	p.initText(soft)
 	p.Init(p)
 	return p
 }

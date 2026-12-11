@@ -18,13 +18,23 @@ import (
 // configCache mirrors dart_style's ConfigCache: the default language version and the
 // analysis_options.yaml formatter settings for the files of one directory. It is not
 // safe for concurrent use; the CLI resolves all configs on one goroutine.
+type parsedAnalysisEntry struct {
+	opts               fmtOptions
+	usesPackageResolve bool
+	pkgCfg             *project.PackageConfig
+}
+
 type configCache struct {
-	stderr      func(format string, args ...any)
-	configs     map[string]*project.PackageConfig // by package_config.json path; nil entry = unreadable
-	dirConfigs  map[string]*project.PackageConfig // by directory
-	dirVersions map[string]*format.Version
-	dirOptions  map[string]fmtOptions
-	failedReads map[string]bool
+	stderr          func(format string, args ...any)
+	cwd             string
+	hasCwd          bool
+	configs         map[string]*project.PackageConfig // by package_config.json path; nil entry = unreadable
+	dirConfigs      map[string]*project.PackageConfig // by directory
+	dirVersions     map[string]*format.Version
+	dirOptions      map[string]fmtOptions
+	dirAnalysisFile map[string]string               // dir -> nearest analysis_options.yaml path ("" = none)
+	parsedAnalysis  map[string]*parsedAnalysisEntry // analysis_options.yaml path -> clean parsed formatter options
+	failedReads     map[string]bool
 	// handoff is set to a reason when the config holds something dart format fails on
 	// in a way dartgo cannot reproduce byte for byte (a crash with a stack trace).
 	handoff string
@@ -37,14 +47,29 @@ type fmtOptions struct {
 }
 
 func newConfigCache(stderr func(string, ...any)) *configCache {
+	cwd, err := syscall.Getwd()
 	return &configCache{
-		stderr:      stderr,
-		configs:     map[string]*project.PackageConfig{},
-		dirConfigs:  map[string]*project.PackageConfig{},
-		dirVersions: map[string]*format.Version{},
-		dirOptions:  map[string]fmtOptions{},
-		failedReads: map[string]bool{},
+		stderr:          stderr,
+		cwd:             cwd,
+		hasCwd:          err == nil,
+		configs:         map[string]*project.PackageConfig{},
+		dirConfigs:      map[string]*project.PackageConfig{},
+		dirVersions:     map[string]*format.Version{},
+		dirOptions:      map[string]fmtOptions{},
+		dirAnalysisFile: map[string]string{},
+		parsedAnalysis:  map[string]*parsedAnalysisEntry{},
+		failedReads:     map[string]bool{},
 	}
+}
+
+func (c *configCache) absPath(path string) string {
+	if filepath.IsAbs(path) {
+		return path
+	}
+	if c.hasCwd {
+		return filepath.Join(c.cwd, path)
+	}
+	return abs(path)
 }
 
 func parseVersion(s string) (format.Version, bool) {
@@ -58,7 +83,13 @@ func (c *configCache) findPackageConfig(dir string, forVersion bool, display str
 		return cfg
 	}
 	var cfg *project.PackageConfig
+	var visited []string
 	for d := dir; ; d = filepath.Dir(d) {
+		if existing, ok := c.dirConfigs[d]; ok {
+			cfg = existing
+			break
+		}
+		visited = append(visited, d)
 		p := filepath.Join(d, ".dart_tool", "package_config.json")
 		if _, err := os.Stat(p); err == nil {
 			var ok bool
@@ -76,13 +107,15 @@ func (c *configCache) findPackageConfig(dir string, forVersion bool, display str
 			break
 		}
 	}
-	c.dirConfigs[dir] = cfg
+	for _, d := range visited {
+		c.dirConfigs[d] = cfg
+	}
 	return cfg
 }
 
 // findLanguageVersion is the language version of the package around file, or nil.
 func (c *configCache) findLanguageVersion(file, display string) *format.Version {
-	abs := abs(file)
+	abs := c.absPath(file)
 	dir := filepath.Dir(abs)
 	if v, ok := c.dirVersions[dir]; ok {
 		return v
@@ -99,22 +132,72 @@ func (c *configCache) findLanguageVersion(file, display string) *format.Version 
 	return v
 }
 
+func (c *configCache) findNearestAnalysisOptionsFile(dir string) string {
+	if p, ok := c.dirAnalysisFile[dir]; ok {
+		return p
+	}
+	var found string
+	var visited []string
+	for d := dir; ; d = filepath.Dir(d) {
+		if existing, ok := c.dirAnalysisFile[d]; ok {
+			found = existing
+			break
+		}
+		visited = append(visited, d)
+		p := filepath.Join(d, "analysis_options.yaml")
+		if st, err := os.Stat(p); err == nil && !st.IsDir() {
+			found = p
+			break
+		}
+		if filepath.Dir(d) == d {
+			break
+		}
+	}
+	for _, d := range visited {
+		c.dirAnalysisFile[d] = found
+	}
+	return found
+}
+
 // findFormatterOptions reads the `formatter:` section of the nearest
 // analysis_options.yaml around file.
 func (c *configCache) findFormatterOptions(file string) fmtOptions {
-	abs := abs(file)
+	abs := c.absPath(file)
 	dir := filepath.Dir(abs)
 	if o, ok := c.dirOptions[dir]; ok {
 		return o
 	}
+	p := c.findNearestAnalysisOptionsFile(dir)
+	if p == "" {
+		c.dirOptions[dir] = fmtOptions{}
+		return fmtOptions{}
+	}
+	if entry, ok := c.parsedAnalysis[p]; ok {
+		if !entry.usesPackageResolve || c.findPackageConfig(dir, false, abs) == entry.pkgCfg {
+			c.dirOptions[dir] = entry.opts
+			return entry.opts
+		}
+	}
 	var out fmtOptions
-	opts, err := c.findAnalysisOptions(dir, func(uri string) string {
-		if cfg := c.findPackageConfig(dir, false, abs); cfg != nil {
-			return cfg.Resolve(uri)
+	usedResolve := false
+	var resolvedPkg *project.PackageConfig
+	warnedOrErrored := false
+	prevHandoff := c.handoff
+	origStderr := c.stderr
+	c.stderr = func(f string, a ...any) {
+		warnedOrErrored = true
+		origStderr(f, a...)
+	}
+	opts, err := c.readAnalysisOptions(p, func(uri string) string {
+		usedResolve = true
+		resolvedPkg = c.findPackageConfig(dir, false, abs)
+		if resolvedPkg != nil {
+			return resolvedPkg.Resolve(uri)
 		}
 		return ""
-	})
+	}, map[string]bool{})
 	if err != nil {
+		warnedOrErrored = true
 		c.stderr("Warning: Package resolution error when reading \"analysis_options.yaml\" file for \"%s\":\n%v\n", file, err)
 	} else if f := opts.ValueAt("formatter"); f != nil && f.Kind == project.MapNode {
 		if w := f.ValueAt("page_width"); w != nil && w.Kind == project.ScalarNode {
@@ -135,6 +218,14 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 			default:
 				c.stderr("Warning: \"trailing_commas\" option should be \"automate\" or \"preserve\", but was \"%s\".\n", commas.DartString())
 			}
+		}
+	}
+	c.stderr = origStderr
+	if !warnedOrErrored && c.handoff == prevHandoff {
+		c.parsedAnalysis[p] = &parsedAnalysisEntry{
+			opts:               out,
+			usesPackageResolve: usedResolve,
+			pkgCfg:             resolvedPkg,
 		}
 	}
 	c.dirOptions[dir] = out
