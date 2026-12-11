@@ -22,23 +22,31 @@ type Job struct {
 	Solo   bool
 }
 
-// Weights costs each file by its previous duration when known, else by size
-// scaled to seconds with the ratio observed on the files that have timings.
+func fileBaseWeight(f TestFile) float64 {
+	if f.EstimatedWeight > 0 {
+		return f.EstimatedWeight
+	}
+	return float64(f.Size)
+}
+
+// Weights costs each file by its previous duration when known, else by its
+// estimated weight (or size) scaled to seconds with the ratio observed on the
+// files that have timings.
 func Weights(files []TestFile, timings map[string]float64) []Item {
-	var knownSecs, knownBytes float64
+	var knownSecs, knownWeight float64
 	for _, f := range files {
 		if d, ok := timings[f.Path]; ok {
 			knownSecs += d
-			knownBytes += float64(f.Size)
+			knownWeight += fileBaseWeight(f)
 		}
 	}
 	ratio := 1.0
-	if knownBytes > 0 && knownSecs > 0 {
-		ratio = knownSecs / knownBytes
+	if knownWeight > 0 && knownSecs > 0 {
+		ratio = knownSecs / knownWeight
 	}
 	items := make([]Item, len(files))
 	for i, f := range files {
-		w := float64(f.Size) * ratio
+		w := fileBaseWeight(f) * ratio
 		if d, ok := timings[f.Path]; ok {
 			w = d
 		}

@@ -59,6 +59,7 @@ type residentCompiler struct {
 	stderr       lockedBuffer
 	waitCh       chan error
 	started      bool
+	usedInitFrom bool
 	startedAt    time.Time // when the running (or last) process started
 	lastGoodDill string
 	sources      map[string]struct{}
@@ -106,6 +107,7 @@ func (c *residentCompiler) start(initFrom string) error {
 	c.waitCh = make(chan error, 1)
 	go func() { c.waitCh <- cmd.Wait() }()
 	c.started = false
+	c.usedInitFrom = initFrom != ""
 	c.sources = make(map[string]struct{})
 	return nil
 }
@@ -133,7 +135,7 @@ func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, ini
 	}
 	wasRunning := c.cmd != nil
 	freshWithSeed := !wasRunning && initFrom != ""
-	deps, crashed, err := c.compileOnce(ctx, scriptPath, outDill, initFrom)
+	deps, crashed, err := c.compileOnce(ctx, scriptPath, outDill, initFrom, nil)
 	shouldRetry := (wasRunning && crashed) || (freshWithSeed && (crashed || !isDartDiagnosticError(err)))
 	if err != nil && ctx.Err() == nil && shouldRetry {
 		c.kill()
@@ -146,7 +148,7 @@ func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, ini
 		if !freshWithSeed {
 			retryInit = c.lastGoodDill
 		}
-		deps, crashed, err = c.compileOnce(ctx, scriptPath, outDill, retryInit)
+		deps, crashed, err = c.compileOnce(ctx, scriptPath, outDill, retryInit, nil)
 	}
 	var ce *CompileError
 	if crashed && errors.As(err, &ce) {
@@ -158,7 +160,28 @@ func (c *residentCompiler) compile(ctx context.Context, scriptPath, outDill, ini
 	return deps, err
 }
 
-func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill, initFrom string) ([]string, bool, error) {
+// recompileInvalidating sends an incremental recompile to an already-started
+// resident compiler, invalidating the explicit list of file:// URIs instead of
+// only scriptPath. Because the previous compile sent "accept\nreset\n", the
+// frontend writes a complete standalone dill to outDill.
+func (c *residentCompiler) recompileInvalidating(ctx context.Context, scriptPath, outDill string, invalidatedURIs []string) ([]string, error) {
+	if c.cmd == nil || !c.started {
+		return nil, errors.New("resident compiler is not started")
+	}
+	if outDill != "" {
+		if err := os.Remove(outDill); err != nil && !errors.Is(err, os.ErrNotExist) {
+			return nil, fmt.Errorf("remove stale compile output %s: %w", outDill, err)
+		}
+	}
+	deps, crashed, err := c.compileOnce(ctx, scriptPath, outDill, "", invalidatedURIs)
+	var ce *CompileError
+	if crashed && errors.As(err, &ce) {
+		ce.Crashed = true
+	}
+	return deps, err
+}
+
+func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill, initFrom string, invalidatedURIs []string) ([]string, bool, error) {
 	if ctx.Err() != nil {
 		return nil, false, fmt.Errorf("compile of %s canceled: %w", scriptPath, ctx.Err())
 	}
@@ -187,7 +210,24 @@ func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill,
 	} else {
 		c.seq++
 		key := fmt.Sprintf("dartgo-k-%d", c.seq)
-		_, writeErr = io.WriteString(c.stdin, "recompile "+uri+" "+key+"\n"+uri+"\n"+key+"\n")
+		var req strings.Builder
+		req.WriteString("recompile ")
+		req.WriteString(uri)
+		req.WriteByte(' ')
+		req.WriteString(key)
+		req.WriteByte('\n')
+		if len(invalidatedURIs) > 0 {
+			for _, u := range invalidatedURIs {
+				req.WriteString(u)
+				req.WriteByte('\n')
+			}
+		} else {
+			req.WriteString(uri)
+			req.WriteByte('\n')
+		}
+		req.WriteString(key)
+		req.WriteByte('\n')
+		_, writeErr = io.WriteString(c.stdin, req.String())
 	}
 	if writeErr != nil {
 		c.kill()

@@ -51,6 +51,7 @@ type Config struct {
 	Batch          int
 	ChunkSize      int
 	CompileOnly    bool
+	NoCache        bool
 	BatchSet       bool
 
 	// ParseErr is non-empty when a dartgo-specific flag was malformed or
@@ -109,6 +110,7 @@ var options = []option{
 	{"dartgo-tester-concurrency", 0, valueOpt},
 	{"dartgo-chunk", 0, valueOpt},
 	{"dartgo-compile-only", 0, flagOpt},
+	{"dartgo-no-cache", 0, flagOpt},
 	{"dartgo-batch", 0, valueOpt},
 }
 
@@ -298,6 +300,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	cfg.IgnoreTimeouts = flags["ignore-timeouts"]
 	cfg.Verbose = flags["dartgo-verbose"]
 	cfg.CompileOnly = flags["dartgo-compile-only"]
+	cfg.NoCache = flags["dartgo-no-cache"]
 	if v, ok := flags["fail-fast"]; ok {
 		cfg.FailFast = v
 	}

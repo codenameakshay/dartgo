@@ -69,6 +69,7 @@ type Options struct {
 	Batch          int
 	ChunkSize      int
 	CompileOnly    bool
+	NoCache        bool
 	Reporter       string
 	Color          *bool
 
@@ -263,6 +264,7 @@ type preparedRun struct {
 	cachedDills  []string
 	readyChunks  map[int]chunkCompileResult
 	uncachedIdxs []int
+	fwPlan       *frameworkSeedPlan
 }
 
 // Run executes the whole pipeline and returns the report.
@@ -416,6 +418,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 					r.emitCompileOnlyFailure(f)
 				}
 			}
+			if compileFatal == nil && !r.stopped.Load() && ctx.Err() == nil {
+				prep.fwPlan.emitMissing(ctx, rc, r.dir)
+			}
 		}
 		if r.stopped.Load() {
 			rootCancel()
@@ -555,12 +560,14 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		// continues compiling remaining chunks in the background.
 		compiledCh := make(chan chunkCompileResult, len(prep.uncachedIdxs))
 		var compileDur time.Duration
+		emitCtx, emitCancel := context.WithCancel(ctx)
+		defer emitCancel()
 		compileDone := make(chan struct{})
 		go func() {
 			defer close(compileDone)
-			defer close(compiledCh)
 			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
 			defer rc.close()
+			anyFatal := false
 			for _, idx := range prep.uncachedIdxs {
 				if ctx.Err() != nil {
 					break
@@ -568,10 +575,15 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 				res := r.compileChunk(ctx, rc, prep, chunks[idx], idx)
 				compiledCh <- res
 				if res.fatalError != nil {
+					anyFatal = true
 					break
 				}
 			}
 			compileDur = time.Since(compileStart)
+			close(compiledCh)
+			if !anyFatal && emitCtx.Err() == nil && !r.stopped.Load() {
+				prep.fwPlan.emitMissing(emitCtx, rc, r.dir)
+			}
 		}()
 
 		normalQ := newJobPriorityQueue()
@@ -677,6 +689,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		normalQ.close()
 		execWG.Wait()
+		// Never block exit waiting on background framework seed emission if tests
+		// finished before serialization completed.
+		emitCancel()
 		<-compileDone
 		r.report.Compile = compileDur
 		if !rootChecked {
@@ -812,6 +827,7 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 		entryHashes:  make([]string, len(chunks)),
 		cachedDills:  make([]string, len(chunks)),
 		readyChunks:  make(map[int]chunkCompileResult),
+		fwPlan:       prepareFrameworkSeeds(r.env, projectConfig, toolsConfig, r.pc, r.opts.Defines, true, r.opts.NoCache),
 	}
 
 	for i, chunk := range chunks {
@@ -866,12 +882,30 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 	dill := r.dills[idx]
 	cached := prep.cachedDills[idx]
 	initFrom := ""
+	var usedFWSeed frameworkSeedHit
+	fromFWSeed := false
 	if !rc.started {
 		if st, err := os.Stat(cached); err == nil && st.Mode().IsRegular() && st.Size() > 0 {
 			initFrom = cached
+		} else if hit, ok := prep.fwPlan.lookup(); ok {
+			initFrom = hit.spec.dillPath
+			usedFWSeed = hit
+			fromFWSeed = true
 		}
 	}
 	deps, err := rc.compile(ctx, prep.childSrcs[idx], dill, initFrom)
+	if err == nil && fromFWSeed && rc.usedInitFrom {
+		if appVerURI := prep.fwPlan.appVersionRefreshURI(usedFWSeed); appVerURI != "" {
+			if rdeps, rerr := rc.recompileInvalidating(ctx, prep.childSrcs[idx], dill, []string{appVerURI}); rerr == nil {
+				deps = rdeps
+			} else if ctx.Err() == nil {
+				rc.kill()
+				deps, err = rc.compile(ctx, prep.childSrcs[idx], dill, "")
+			} else {
+				err = rerr
+			}
+		}
+	}
 	if err == nil {
 		if saveCachedDillAtomic(dill, cached) == nil {
 			saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir, rc.startedAt)
@@ -887,7 +921,7 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 		since := rc.startedAt
 		goodCached := filepath.Join(prep.cacheDir, fmt.Sprintf("child%d-good.dill-%s", idx, prep.childKeyHex[:16]))
 		res, isoErr := r.isolateChunkCompileErrors(
-			ctx, rc, prep.cacheDir, idx,
+			ctx, rc, prep.cacheDir, prep.fwPlan, idx,
 			prep.childKeyHex, prep.entryHashes[idx],
 			chunk, prep.chunkMembers[idx],
 			dill, goodCached, ce.Diagnostics, since,

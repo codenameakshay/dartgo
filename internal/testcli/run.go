@@ -159,7 +159,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			home, _ := os.UserHomeDir()
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
-		if !assetsFresh(root, vkey, pubCache, env.FlutterRoot) {
+		if !assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure) {
 			if cfg.Verbose { // stock flutter test prints no such line
 				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
 			}
@@ -179,10 +179,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
-		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, Reporter: cfg.Reporter,
+		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, NoCache: cfg.NoCache, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
-		opts.ChunkSize = 30
+		opts.ChunkSize = 60
 	}
 	if !cfg.BatchSet {
 		opts.Batch = 20

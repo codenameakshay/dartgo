@@ -197,6 +197,7 @@ func (r *runner) isolateChunkCompileErrors(
 	ctx context.Context,
 	rc *residentCompiler,
 	cacheDir string,
+	fwPlan *frameworkSeedPlan,
 	chunkIdx int,
 	keyHex, origEntryHash string,
 	chunkItems []Item,
@@ -211,6 +212,17 @@ func (r *runner) isolateChunkCompileErrors(
 	probeSeq := 0
 	var probeFiles []string
 	sharedSeed := rc.lastGoodDill
+	var fwHit frameworkSeedHit
+	sharedFromFW := false
+	needsAppVerRefresh := false
+	if sharedSeed == "" {
+		if hit, ok := fwPlan.lookup(); ok {
+			sharedSeed = hit.spec.dillPath
+			fwHit = hit
+			sharedFromFW = true
+			needsAppVerRefresh = fwPlan.appVersionRefreshURI(hit) != ""
+		}
+	}
 	publishingSeed := false
 	sharedSeedPath := filepath.Join(r.dir, fmt.Sprintf("iso-%d-seed.dill", chunkIdx))
 	defer func() {
@@ -223,17 +235,17 @@ func (r *runner) isolateChunkCompileErrors(
 		_ = os.Remove(sharedSeedPath)
 	}()
 
-	getSeed := func() string {
+	getSeed := func() (string, bool) {
 		mu.Lock()
 		defer mu.Unlock()
-		return sharedSeed
+		return sharedSeed, sharedFromFW
 	}
 	publishSeed := func(src string) {
 		if src == "" {
 			return
 		}
 		mu.Lock()
-		if sharedSeed != "" || publishingSeed {
+		if (sharedSeed != "" && !sharedFromFW) || publishingSeed {
 			mu.Unlock()
 			return
 		}
@@ -242,8 +254,9 @@ func (r *runner) isolateChunkCompileErrors(
 		err := saveCachedDillAtomic(src, sharedSeedPath)
 		mu.Lock()
 		publishingSeed = false
-		if err == nil && sharedSeed == "" {
+		if err == nil && (sharedSeed == "" || sharedFromFW) {
 			sharedSeed = sharedSeedPath
+			sharedFromFW = false
 		}
 		mu.Unlock()
 	}
@@ -273,9 +286,25 @@ func (r *runner) isolateChunkCompileErrors(
 		}
 		initFrom := ""
 		if !comp.started {
-			initFrom = getSeed()
+			initFrom, _ = getSeed()
 		}
 		deps, err = comp.compile(ctx, scriptPath, targetDill, initFrom)
+		if err == nil && targetDill != "" && needsAppVerRefresh && comp.usedInitFrom {
+			if appVerURI := fwPlan.appVersionRefreshURI(fwHit); appVerURI != "" {
+				if rdeps, rerr := comp.recompileInvalidating(ctx, scriptPath, targetDill, []string{appVerURI}); rerr == nil {
+					deps = rdeps
+					needsAppVerRefresh = false
+				} else if ctx.Err() == nil {
+					comp.kill()
+					deps, err = comp.compile(ctx, scriptPath, targetDill, "")
+					if err == nil {
+						needsAppVerRefresh = false
+					}
+				} else {
+					err = rerr
+				}
+			}
+		}
 		if err == nil {
 			if targetDill != "" {
 				publishSeed(targetDill)
@@ -506,7 +535,7 @@ func (r *runner) isolateChunkCompileErrors(
 	}
 
 	if len(goodMembers) > 0 {
-		if seed := getSeed(); seed != "" && rc.lastGoodDill == "" {
+		if seed, fromFW := getSeed(); seed != "" && !fromFW && rc.lastGoodDill == "" {
 			rc.lastGoodDill = seed
 		}
 		deps, diag, ok, fatal := trySubsetWith(rc, goodMembers, dillPath)
