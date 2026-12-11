@@ -28,7 +28,7 @@ const (
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', 'I'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '2'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
@@ -54,6 +54,10 @@ type fileIndex struct {
 }
 
 func loadFileIndex(path string) *fileIndex {
+	return loadFileIndexWithFingerprint(path, binaryFingerprint())
+}
+
+func loadFileIndexWithFingerprint(path, expectedFingerprint string) *fileIndex {
 	idx := &fileIndex{
 		path:    path,
 		entries: make(map[string]fileIndexEntry),
@@ -71,6 +75,10 @@ func loadFileIndex(path string) *fileIndex {
 		return idx
 	}
 	r := bytes.NewReader(payload)
+	fp, ok := readLenString(r)
+	if !ok || fp != expectedFingerprint {
+		return idx
+	}
 	var count uint32
 	if binary.Read(r, binary.LittleEndian, &count) != nil {
 		return idx
@@ -130,6 +138,7 @@ func (idx *fileIndex) save() {
 		}
 	}
 	var payload bytes.Buffer
+	writeLenString(&payload, binaryFingerprint())
 	_ = binary.Write(&payload, binary.LittleEndian, uint32(len(idx.entries)))
 	for p, ent := range idx.entries {
 		writeLenString(&payload, p)
@@ -197,14 +206,29 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		}
 	}
 
-	b, err := os.ReadFile(path)
+	// Open once, stat the open FD, read its bytes, and verify the file was not
+	// modified concurrently before recording the stat tuple in the index.
+	f, err := os.Open(path)
 	if err != nil {
 		return fileIndexEntry{}, false
 	}
+	fst, err := f.Stat()
+	if err != nil || !fst.Mode().IsRegular() {
+		_ = f.Close()
+		return fileIndexEntry{}, false
+	}
+	b, err := io.ReadAll(f)
+	_ = f.Close()
+	if err != nil {
+		return fileIndexEntry{}, false
+	}
+	fsize := fst.Size()
+	fmtime := fst.ModTime().UnixNano()
+	fctime := ctimeNs(fst)
 	ent := fileIndexEntry{
-		Size:    size,
-		MtimeNs: mtime,
-		CtimeNs: ctime,
+		Size:    fsize,
+		MtimeNs: fmtime,
+		CtimeNs: fctime,
 		SHA256:  sha256.Sum256(b),
 	}
 	if isDart {
@@ -215,20 +239,194 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		}
 		ent.Directives = extractDirectiveURIs(src)
 	}
-	if idx != nil {
-		idx.mu.Lock()
-		idx.entries[path] = ent
-		idx.dirty = true
-		idx.mu.Unlock()
+	if idx != nil && int64(len(b)) == fsize {
+		if post, perr := os.Stat(path); perr == nil && post.Size() == fsize &&
+			post.ModTime().UnixNano() == fmtime && ctimeNs(post) == fctime {
+			idx.mu.Lock()
+			idx.entries[path] = ent
+			idx.dirty = true
+			idx.mu.Unlock()
+		}
 	}
 	return ent, true
 }
 
+// extractDirectiveURIs scans Dart source for all import, export, and part
+// directive URIs (including conditional import URIs and directives preceded
+// by metadata annotations such as `@deprecated import 'a.dart';` or
+// `@TestOn('vm') import 'a.dart';`).
 func extractDirectiveURIs(src string) []string {
 	var uris []string
-	for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
-		for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
-			uris = append(uris, match[1])
+	n := len(src)
+	i := 0
+	skipTrivia := func() {
+		for i < n {
+			c := src[i]
+			if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
+				i++
+				continue
+			}
+			if c == '/' && i+1 < n && src[i+1] == '/' {
+				i += 2
+				for i < n && src[i] != '\n' {
+					i++
+				}
+				continue
+			}
+			if c == '/' && i+1 < n && src[i+1] == '*' {
+				i += 2
+				depth := 1
+				for i < n && depth > 0 {
+					if src[i] == '/' && i+1 < n && src[i+1] == '*' {
+						depth++
+						i += 2
+					} else if src[i] == '*' && i+1 < n && src[i+1] == '/' {
+						depth--
+						i += 2
+					} else {
+						i++
+					}
+				}
+				continue
+			}
+			break
+		}
+	}
+	readStringLiteral := func() (string, bool) {
+		raw := false
+		if i < n && src[i] == 'r' && i+1 < n && (src[i+1] == '\'' || src[i+1] == '"') {
+			raw = true
+			i++
+		}
+		if i >= n || (src[i] != '\'' && src[i] != '"') {
+			return "", false
+		}
+		q := src[i]
+		triple := i+2 < n && src[i+1] == q && src[i+2] == q
+		if triple {
+			i += 3
+		} else {
+			i++
+		}
+		start := i
+		for i < n {
+			if !raw && src[i] == '\\' && i+1 < n {
+				i += 2
+				continue
+			}
+			if triple {
+				if i+2 < n && src[i] == q && src[i+1] == q && src[i+2] == q {
+					val := src[start:i]
+					i += 3
+					return val, true
+				}
+			} else if src[i] == q {
+				val := src[start:i]
+				i++
+				return val, true
+			}
+			i++
+		}
+		return "", false
+	}
+	skipBalanced := func(open, close byte) {
+		depth := 1
+		i++ // consume open
+		for i < n && depth > 0 {
+			skipTrivia()
+			if i >= n {
+				return
+			}
+			if src[i] == '\'' || src[i] == '"' || (src[i] == 'r' && i+1 < n && (src[i+1] == '\'' || src[i+1] == '"')) {
+				_, _ = readStringLiteral()
+				continue
+			}
+			if src[i] == open {
+				depth++
+			} else if src[i] == close {
+				depth--
+			}
+			i++
+		}
+	}
+	skipMetadata := func() {
+		for {
+			skipTrivia()
+			if i >= n || src[i] != '@' {
+				return
+			}
+			i++ // consume '@'
+			for i < n && (isDartIdentByte(src[i]) || src[i] == '.') {
+				i++
+			}
+			skipTrivia()
+			if i < n && src[i] == '<' {
+				skipBalanced('<', '>')
+				skipTrivia()
+			}
+			if i < n && src[i] == '(' {
+				skipBalanced('(', ')')
+			}
+		}
+	}
+	readIdent := func() string {
+		start := i
+		for i < n && isDartIdentByte(src[i]) {
+			i++
+		}
+		return src[start:i]
+	}
+
+	// Skip optional UTF-8 BOM and hashbang line.
+	if strings.HasPrefix(src, "\xef\xbb\xbf") {
+		i = 3
+	}
+	if i+1 < n && src[i] == '#' && src[i+1] == '!' {
+		for i < n && src[i] != '\n' {
+			i++
+		}
+	}
+
+	// Scan top-level directives (library / import / export / part). Stop once we
+	// reach the first non-directive declaration.
+	for i < n {
+		skipMetadata()
+		skipTrivia()
+		if i >= n {
+			break
+		}
+		kw := readIdent()
+		switch kw {
+		case "library":
+			for i < n && src[i] != ';' {
+				if src[i] == '\'' || src[i] == '"' {
+					_, _ = readStringLiteral()
+					continue
+				}
+				i++
+			}
+			if i < n {
+				i++
+			}
+		case "import", "export", "part":
+			for i < n && src[i] != ';' {
+				skipTrivia()
+				if i >= n || src[i] == ';' {
+					break
+				}
+				if src[i] == '\'' || src[i] == '"' || (src[i] == 'r' && i+1 < n && (src[i+1] == '\'' || src[i+1] == '"')) {
+					if u, ok := readStringLiteral(); ok && u != "" {
+						uris = append(uris, u)
+					}
+					continue
+				}
+				i++
+			}
+			if i < n {
+				i++
+			}
+		default:
+			return uris
 		}
 	}
 	return uris
@@ -729,7 +927,7 @@ func newDartClosureHasher(idx *fileIndex, pkgImports map[string]*url.URL, flutte
 
 func (d *dartClosureHasher) isImmutablePath(p string) bool {
 	sep := string(filepath.Separator)
-	if strings.Contains(p, sep+".pub-cache"+sep) || strings.Contains(p, sep+"pub-cache"+sep) || strings.Contains(p, sep+"hosted"+sep) {
+	if strings.Contains(p, sep+".pub-cache"+sep+"hosted"+sep) || strings.Contains(p, sep+"pub-cache"+sep+"hosted"+sep) {
 		return true
 	}
 	for _, dir := range d.immutableDir {

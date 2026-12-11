@@ -9,6 +9,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -239,7 +240,7 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	for _, f := range failures {
 		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
 		fSnap := snap
-		if len(fExtra) != len(extra) {
+		if !slices.Equal(fExtra, extra) {
 			fSnap, _ = packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, fExtra)
 		}
 		fc := singleFileErrorCache{

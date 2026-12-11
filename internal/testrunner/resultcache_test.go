@@ -104,6 +104,12 @@ func TestFileIndexPersistenceAndInvalidation(t *testing.T) {
 		t.Fatalf("reloaded index mismatch: %+v vs %+v", e2, e1)
 	}
 
+	// Binary fingerprint mismatch must discard and rebuild the index.
+	idxMismatch := loadFileIndexWithFingerprint(idxPath, "different-binary-version")
+	if len(idxMismatch.entries) != 0 {
+		t.Fatalf("expected empty index on binary fingerprint mismatch, got %d entries", len(idxMismatch.entries))
+	}
+
 	// Mutate content and verify SHA-256 updates.
 	if err := os.WriteFile(f, []byte("import 'other.dart';\nvoid main() { print(1); }\n"), 0o644); err != nil {
 		t.Fatal(err)
@@ -293,5 +299,100 @@ func TestPruneResultCacheEvictsOldestEntries(t *testing.T) {
 		if _, err := os.Stat(filepath.Join(b0, keepName)); err != nil {
 			t.Fatalf("expected newer entry %s to remain: %v", keepName, err)
 		}
+	}
+}
+
+func TestExtractDirectiveURIsWithAnnotations(t *testing.T) {
+	src := `
+@TestOn('vm')
+library foo;
+
+@deprecated import 'a.dart';
+@TestOn('vm') import 'b.dart' if (dart.library.io) 'c.dart' as io;
+@pragma('vm:prefer-inline') export 'd.dart';
+@deprecated part 'e.dart';
+
+void main() {}
+`
+	got := extractDirectiveURIs(src)
+	want := []string{"a.dart", "b.dart", "c.dart", "d.dart", "e.dart"}
+	if strings.Join(got, ",") != strings.Join(want, ",") {
+		t.Fatalf("extractDirectiveURIs = %v, want %v", got, want)
+	}
+}
+
+func TestResultCacheHostedDirAndAnnotatedImportInvalidation(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	fx := newFakeRunFixture(t, map[string]string{
+		"hosted_test.dart": "@deprecated import '../lib/hosted/client.dart';\nvoid main() {}\n",
+	})
+	hostedDir := filepath.Join(fx.root, "lib", "hosted")
+	if err := os.MkdirAll(hostedDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	clientFile := filepath.Join(hostedDir, "client.dart")
+	if err := os.WriteFile(clientFile, []byte("const ver = 1;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	run := func() *Report {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:      fx.root,
+			Jobs:      1,
+			ChunkSize: 10,
+			Out:       &out,
+			Err:       &errOut,
+			Reporter:  "expanded",
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+
+	if rep := run(); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("cold run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	if rep := run(); !rep.OK() || rep.Testers != 0 {
+		t.Fatalf("warm run expected cache hit, got testers=%d", rep.Testers)
+	}
+
+	// Edit lib/hosted/client.dart (reached via @deprecated import AND inside a
+	// user directory named "hosted") -> MUST invalidate result cache!
+	if err := os.WriteFile(clientFile, []byte("const ver = 2;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if rep := run(); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("edit to @deprecated-imported lib/hosted/client.dart must invalidate cache, got testers=%d", rep.Testers)
+	}
+}
+
+func TestMaybePruneResultCacheThrottled(t *testing.T) {
+	dir := t.TempDir()
+	b0 := filepath.Join(dir, "aa")
+	if err := os.MkdirAll(b0, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	// First call writes .last-prune stamp.
+	maybePruneResultCache(dir)
+	stamp := filepath.Join(dir, resultLastPruneStamp)
+	st1, err := os.Stat(stamp)
+	if err != nil {
+		t.Fatalf("expected .last-prune stamp: %v", err)
+	}
+	// Second immediate call is throttled and leaves stamp untouched.
+	time.Sleep(15 * time.Millisecond)
+	maybePruneResultCache(dir)
+	st2, err := os.Stat(stamp)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !st1.ModTime().Equal(st2.ModTime()) {
+		t.Fatalf("expected second maybePruneResultCache call to be throttled")
 	}
 }

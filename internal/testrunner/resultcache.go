@@ -12,6 +12,7 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"time"
 )
 
 var resultEntryMagic = [4]byte{'D', 'G', 'R', '1'}
@@ -22,8 +23,10 @@ type cachedSuiteResult struct {
 }
 
 const (
-	maxResultCacheFiles = 4096
-	maxResultCacheBytes = 128 << 20 // 128 MiB
+	maxResultCacheFiles  = 4096
+	maxResultCacheBytes  = 128 << 20 // 128 MiB
+	resultPruneInterval  = 5 * time.Minute
+	resultLastPruneStamp = ".last-prune"
 )
 
 func globalResultCacheDir(noCache bool) string {
@@ -226,8 +229,17 @@ func (s *resultCacheSession) close() {
 	wrote := s.stored > 0
 	s.mu.Unlock()
 	if wrote {
-		pruneResultCache(s.cacheDir, maxResultCacheFiles, maxResultCacheBytes)
+		maybePruneResultCache(s.cacheDir)
 	}
+}
+
+func maybePruneResultCache(cacheDir string) {
+	stamp := filepath.Join(cacheDir, resultLastPruneStamp)
+	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < resultPruneInterval {
+		return
+	}
+	_ = writeFileAtomic(stamp, []byte("1\n"), 0o644)
+	pruneResultCache(cacheDir, maxResultCacheFiles, maxResultCacheBytes)
 }
 
 // pruneResultCache caps the global test-results cache by file count and total
