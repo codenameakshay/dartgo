@@ -45,6 +45,11 @@ func DaemonDisabled() bool {
 	if !daemonSupported || Disabled() {
 		return true
 	}
+	// Bypass the detached worker when the caller asked for diagnostic timing
+	// output on stderr (daemon stderr is redirected to /dev/null).
+	if os.Getenv("DARTGO_TIMING") != "" || os.Getenv("DARTGO_PHASE_TIMINGS") != "" || os.Getenv("DARTGO_CYCLE_TIMINGS") != "" {
+		return true
+	}
 	v := strings.TrimSpace(os.Getenv("DARTGO_NO_DAEMON"))
 	return v == "1" || strings.EqualFold(v, "true")
 }
@@ -59,8 +64,9 @@ func DaemonIdleTimeout() time.Duration {
 	return defaultDaemonIdle
 }
 
-// DaemonSocketPath returns a short Unix domain socket path uniquely keyed by
-// the binary fingerprint, Dart/Flutter SDK fingerprint, UID, and cache directory.
+// DaemonSocketPath returns a short Unix domain socket path inside a per-user
+// 0700 directory, uniquely keyed by binary fingerprint, Dart/Flutter SDK
+// fingerprint, PUB_CACHE, UID, and cache directory.
 func DaemonSocketPath(version, sdkDir, cacheDir string) string {
 	binFP := BinaryFingerprint(version)
 	sdkFP := SDKFingerprint(sdkDir)
@@ -69,33 +75,38 @@ func DaemonSocketPath(version, sdkDir, cacheDir string) string {
 	h.Write(binFP[:])
 	h.Write(sdkFP[:])
 	writeHashString(h, cacheDir)
+	writeHashString(h, os.Getenv("PUB_CACHE"))
 	uid := os.Getuid()
 	var ub [8]byte
 	binary.LittleEndian.PutUint64(ub[:], uint64(uid))
 	h.Write(ub[:])
 	key := hex.EncodeToString(h.Sum(nil))[:16]
 
-	name := fmt.Sprintf("dg-ad-%d-%s.sock", uid, key)
-	// Unix sun_path is 104 bytes on macOS; keep the socket path safely short.
-	if tmp := os.TempDir(); len(filepath.Join(tmp, name)) <= 96 {
-		return filepath.Join(tmp, name)
+	subDir := fmt.Sprintf("dg-%d", uid)
+	name := fmt.Sprintf("ad-%s.sock", key)
+	// Unix sun_path is 104 bytes on macOS; keep the socket path (and +".lock") safely short.
+	if tmp := os.TempDir(); len(filepath.Join(tmp, subDir, name)) <= 90 {
+		return filepath.Join(tmp, subDir, name)
 	}
-	return filepath.Join("/tmp", name)
+	return filepath.Join("/tmp", subDir, name)
 }
 
 // CallDaemon sends req to the resident analyze worker at sockPath, spawning
 // a detached worker first when autoSpawn is true and no worker is listening.
 // Returns (items, analysisErr, true) when the worker handled the request, or
-// (nil, nil, false) on any transport/spawn failure so the caller can fall back
-// transparently to in-process analysis.
+// (nil, nil, false) on any transport/spawn/RPC failure so the caller can fall
+// back transparently to in-process analysis.
 func CallDaemon(sockPath string, req DaemonRequest, autoSpawn bool) ([]FinalItem, error, bool) {
 	if !daemonSupported || sockPath == "" {
 		return nil, nil, false
 	}
-	if items, aerr, ok := dialAndCall(sockPath, req); ok {
+	items, aerr, dialed, ok := dialAndCall(sockPath, req)
+	if ok {
 		return items, aerr, true
 	}
-	if !autoSpawn {
+	if dialed || !autoSpawn {
+		// Post-connect RPC failure (e.g. handler panic or oversized message):
+		// fall back in-process immediately without respawning or retrying.
 		return nil, nil, false
 	}
 	if err := spawnDetachedDaemon(sockPath, req.SDK, DaemonIdleTimeout()); err != nil {
@@ -103,31 +114,35 @@ func CallDaemon(sockPath string, req DaemonRequest, autoSpawn bool) ([]FinalItem
 	}
 	deadline := time.Now().Add(daemonSpawnWaitLimit)
 	for time.Now().Before(deadline) {
-		if items, aerr, ok := dialAndCall(sockPath, req); ok {
+		items, aerr, dialed, ok = dialAndCall(sockPath, req)
+		if ok {
 			return items, aerr, true
+		}
+		if dialed {
+			return nil, nil, false
 		}
 		time.Sleep(5 * time.Millisecond)
 	}
 	return nil, nil, false
 }
 
-func dialAndCall(sockPath string, req DaemonRequest) ([]FinalItem, error, bool) {
+func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysisErr error, dialed bool, ok bool) {
 	conn, err := net.DialTimeout("unix", sockPath, daemonDialTimeout)
 	if err != nil {
-		return nil, nil, false
+		return nil, nil, false, false
 	}
 	defer conn.Close()
 	if err := writeFramedJSON(conn, req); err != nil {
-		return nil, nil, false
+		return nil, nil, true, false
 	}
 	var resp DaemonResponse
 	if err := readFramedJSON(conn, &resp); err != nil {
-		return nil, nil, false
+		return nil, nil, true, false
 	}
 	if resp.Err != "" {
-		return nil, errors.New(resp.Err), true
+		return nil, errors.New(resp.Err), true, true
 	}
-	return resp.Items, nil, true
+	return resp.Items, nil, true, true
 }
 
 // ServeDaemon listens on sockPath and handles analyze requests sequentially
@@ -141,7 +156,7 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	if idle <= 0 {
 		idle = defaultDaemonIdle
 	}
-	ln, owned, err := listenDaemonSocket(sockPath)
+	ln, boundID, owned, err := listenDaemonSocket(sockPath)
 	if err != nil {
 		return err
 	}
@@ -149,10 +164,6 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		// Another live daemon already owns this socket.
 		return nil
 	}
-	defer func() {
-		_ = ln.Close()
-		_ = os.Remove(sockPath)
-	}()
 
 	var stopOnce sync.Once
 	stopCh := make(chan struct{})
@@ -205,16 +216,20 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	}()
 
 	var wg sync.WaitGroup
+	defer func() {
+		stop()
+		wg.Wait()
+		unlinkOwnedSocket(sockPath, boundID)
+	}()
+
 	for {
 		conn, err := ln.Accept()
 		if err != nil {
 			select {
 			case <-stopCh:
-				wg.Wait()
 				return nil
 			default:
 				if errors.Is(err, net.ErrClosed) {
-					wg.Wait()
 					return nil
 				}
 				continue
@@ -274,26 +289,51 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	}
 }
 
-func listenDaemonSocket(sockPath string) (net.Listener, bool, error) {
-	if err := os.MkdirAll(filepath.Dir(sockPath), 0700); err != nil {
-		return nil, false, err
+func listenDaemonSocket(sockPath string) (net.Listener, socketIdentity, bool, error) {
+	if err := ensurePrivateSocketDir(filepath.Dir(sockPath)); err != nil {
+		return nil, socketIdentity{}, false, err
 	}
+	unlock, err := lockDaemonFile(sockPath + ".lock")
+	if err != nil {
+		return nil, socketIdentity{}, false, err
+	}
+	defer unlock()
+
 	ln, err := net.Listen("unix", sockPath)
 	if err != nil {
 		// Check if an existing daemon is alive on this socket.
 		if conn, derr := net.DialTimeout("unix", sockPath, 150*time.Millisecond); derr == nil {
 			_ = conn.Close()
-			return nil, false, nil
+			return nil, socketIdentity{}, false, nil
 		}
-		// Stale socket from a crashed worker: remove and retry once.
+		// Stale socket from a crashed worker: remove and retry under the lock.
 		_ = os.Remove(sockPath)
 		ln, err = net.Listen("unix", sockPath)
 		if err != nil {
-			return nil, false, err
+			return nil, socketIdentity{}, false, err
 		}
 	}
+	if ul, ok := ln.(*net.UnixListener); ok {
+		// Manage unlinking explicitly on exit after verifying (dev, ino) ownership
+		// so closing the listener while draining cannot delete a newer daemon's socket.
+		ul.SetUnlinkOnClose(false)
+	}
 	_ = os.Chmod(sockPath, 0600)
-	return ln, true, nil
+	return ln, socketID(sockPath), true, nil
+}
+
+func unlinkOwnedSocket(sockPath string, boundID socketIdentity) {
+	if !boundID.valid {
+		return
+	}
+	unlock, err := lockDaemonFile(sockPath + ".lock")
+	if err != nil {
+		return
+	}
+	defer unlock()
+	if socketID(sockPath) == boundID {
+		_ = os.Remove(sockPath)
+	}
 }
 
 func writeFramedJSON(w io.Writer, v any) error {

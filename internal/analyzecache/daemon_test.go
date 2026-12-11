@@ -19,21 +19,20 @@ import (
 func TestDaemonConfigAndSocketPath(t *testing.T) {
 	t.Setenv("DARTGO_NO_CACHE", "")
 	t.Setenv("DARTGO_NO_DAEMON", "")
+	t.Setenv("DARTGO_TIMING", "")
+	t.Setenv("DARTGO_PHASE_TIMINGS", "")
+	t.Setenv("DARTGO_CYCLE_TIMINGS", "")
 	if DaemonDisabled() {
 		t.Fatal("expected DaemonDisabled() == false by default")
 	}
 
-	t.Setenv("DARTGO_NO_DAEMON", "1")
-	if !DaemonDisabled() {
-		t.Fatal("expected DaemonDisabled() == true for DARTGO_NO_DAEMON=1")
+	for _, envVar := range []string{"DARTGO_NO_DAEMON", "DARTGO_NO_CACHE", "DARTGO_TIMING", "DARTGO_PHASE_TIMINGS", "DARTGO_CYCLE_TIMINGS"} {
+		t.Setenv(envVar, "1")
+		if !DaemonDisabled() {
+			t.Fatalf("expected DaemonDisabled() == true when %s=1", envVar)
+		}
+		t.Setenv(envVar, "")
 	}
-	t.Setenv("DARTGO_NO_DAEMON", "")
-
-	t.Setenv("DARTGO_NO_CACHE", "1")
-	if !DaemonDisabled() {
-		t.Fatal("expected DaemonDisabled() == true when DARTGO_NO_CACHE=1")
-	}
-	t.Setenv("DARTGO_NO_CACHE", "")
 
 	t.Setenv("DARTGO_DAEMON_IDLE", "250ms")
 	if got := DaemonIdleTimeout(); got != 250*time.Millisecond {
@@ -44,15 +43,18 @@ func TestDaemonConfigAndSocketPath(t *testing.T) {
 		t.Fatalf("DaemonIdleTimeout() on invalid = %v, want %v", got, defaultDaemonIdle)
 	}
 
+	t.Setenv("PUB_CACHE", "/pub/a")
 	s1 := DaemonSocketPath("v1", "/sdk/a", "/cache/1")
 	s2 := DaemonSocketPath("v2", "/sdk/a", "/cache/1")
 	s3 := DaemonSocketPath("v1", "/sdk/b", "/cache/1")
 	s4 := DaemonSocketPath("v1", "/sdk/a", "/cache/2")
+	t.Setenv("PUB_CACHE", "/pub/b")
+	s5 := DaemonSocketPath("v1", "/sdk/a", "/cache/1")
 	if len(s1) > 96 {
 		t.Fatalf("socket path too long for macOS sun_path: %d (%q)", len(s1), s1)
 	}
-	if s1 == s2 || s1 == s3 || s1 == s4 {
-		t.Fatalf("socket paths must be distinct: %q %q %q %q", s1, s2, s3, s4)
+	if s1 == s2 || s1 == s3 || s1 == s4 || s1 == s5 {
+		t.Fatalf("socket paths must be distinct across version/sdk/cache/PUB_CACHE: %q %q %q %q %q", s1, s2, s3, s4, s5)
 	}
 }
 
@@ -134,10 +136,15 @@ func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
 		t.Fatalf("CallDaemon(/err) = (%v, %v), want (unsupported option, true)", aerr, ok)
 	}
 
-	// Handler panic triggers transparent fallback (ok == false), and daemon survives!
-	_, _, ok = CallDaemon(sock, DaemonRequest{TargetItems: []string{"/panic"}, SDK: "/sdk"}, false)
+	// Handler panic triggers immediate transparent fallback (ok == false) even
+	// with autoSpawn == true, without retrying for 1.5s!
+	panicStart := time.Now()
+	_, _, ok = CallDaemon(sock, DaemonRequest{TargetItems: []string{"/panic"}, SDK: "/sdk"}, true)
 	if ok {
 		t.Fatal("expected ok == false on handler panic for transparent fallback")
+	}
+	if dt := time.Since(panicStart); dt > 300*time.Millisecond {
+		t.Fatalf("mid-flight RPC failure retried instead of falling back immediately (%v)", dt)
 	}
 
 	// Concurrent requests serialize cleanly after panic recovery.
@@ -172,5 +179,67 @@ func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
 	}
 	if _, err := os.Stat(sock); !os.IsNotExist(err) {
 		t.Fatalf("expected socket to be unlinked on shutdown, stat err=%v", err)
+	}
+}
+
+func TestDaemonPrivateDirAndSocketOwnershipUnlink(t *testing.T) {
+	base, err := os.MkdirTemp("/tmp", "dg-own-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(base) })
+
+	// Private socket dir enforces 0700 and rejects symlinks.
+	privDir := filepath.Join(base, "priv")
+	if err := ensurePrivateSocketDir(privDir); err != nil {
+		t.Fatalf("ensurePrivateSocketDir failed: %v", err)
+	}
+	st, err := os.Stat(privDir)
+	if err != nil || st.Mode().Perm() != 0700 {
+		t.Fatalf("expected 0700 perms on socket dir, got %v (err=%v)", st.Mode().Perm(), err)
+	}
+	symDir := filepath.Join(base, "sym")
+	if err := os.Symlink(privDir, symDir); err != nil {
+		t.Fatal(err)
+	}
+	if err := ensurePrivateSocketDir(symDir); err == nil {
+		t.Fatal("expected ensurePrivateSocketDir to reject symlink")
+	}
+
+	// Simulate shutdown race: Daemon A binds sock, closes listener without
+	// unlinking, Daemon B replaces sock with a new inode, then Daemon A runs
+	// unlinkOwnedSocket(sock, idA) -> MUST NOT unlink Daemon B's socket!
+	sock := filepath.Join(privDir, "worker.sock")
+	lnA, idA, ownedA, err := listenDaemonSocket(sock)
+	if err != nil || !ownedA || !idA.valid {
+		t.Fatalf("Daemon A listen failed: owned=%v id=%+v err=%v", ownedA, idA, err)
+	}
+	_ = lnA.Close() // SetUnlinkOnClose(false) preserves sock until replacement
+
+	lnB, idB, ownedB, err := listenDaemonSocket(sock)
+	if err != nil || !ownedB || !idB.valid {
+		t.Fatalf("Daemon B listen failed: owned=%v id=%+v err=%v", ownedB, idB, err)
+	}
+	defer func() {
+		_ = lnB.Close()
+		unlinkOwnedSocket(sock, idB)
+	}()
+	if idA == idB {
+		t.Fatalf("expected distinct socket inodes for A and B, both %+v", idA)
+	}
+
+	// Daemon A finishes draining and attempts cleanup: MUST leave Daemon B's socket intact!
+	unlinkOwnedSocket(sock, idA)
+	if got := socketID(sock); got != idB {
+		t.Fatalf("Daemon A unlinked Daemon B's live socket! got=%+v want=%+v", got, idB)
+	}
+
+	// Concurrent startup while Daemon B is alive: Daemon C must see owned==false and leave B intact.
+	lnC, _, ownedC, err := listenDaemonSocket(sock)
+	if err != nil || ownedC || lnC != nil {
+		t.Fatalf("expected Daemon C to yield to live Daemon B: owned=%v err=%v", ownedC, err)
+	}
+	if got := socketID(sock); got != idB {
+		t.Fatalf("Daemon C disturbed Daemon B's socket! got=%+v want=%+v", got, idB)
 	}
 }
