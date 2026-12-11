@@ -11,6 +11,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime/debug"
 	"slices"
 	"strconv"
 	"strings"
@@ -32,11 +33,49 @@ const (
 )
 
 var (
-	crc32cTable = crc32.MakeTable(crc32.Castagnoli)
-	sha256Pool  = sync.Pool{
-		New: func() any { return sha256.New() },
-	}
+	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
+	sha256Pool     = sync.Pool{New: func() any { return sha256.New() }}
+	binaryFPOnce   sync.Once
+	binaryFPCached string
 )
+
+// binaryFingerprint identifies the running dartgo binary so code changes in
+// internal/format across releases or local rebuilds invalidate old cache entries.
+func binaryFingerprint() string {
+	binaryFPOnce.Do(func() {
+		var b strings.Builder
+		var rev, modified string
+		if bi, ok := debug.ReadBuildInfo(); ok {
+			b.WriteString(bi.Main.Version)
+			for _, s := range bi.Settings {
+				switch s.Key {
+				case "vcs.revision":
+					rev = s.Value
+				case "vcs.modified":
+					modified = s.Value
+				}
+			}
+			b.WriteByte('|')
+			b.WriteString(rev)
+			b.WriteByte('|')
+			b.WriteString(modified)
+		}
+		if rev == "" || modified == "true" {
+			if exe, err := os.Executable(); err == nil {
+				if st, err := os.Stat(exe); err == nil {
+					b.WriteByte('|')
+					b.WriteString(exe)
+					b.WriteByte(':')
+					b.WriteString(strconv.FormatInt(st.Size(), 10))
+					b.WriteByte(':')
+					b.WriteString(strconv.FormatInt(st.ModTime().UnixNano(), 10))
+				}
+			}
+		}
+		binaryFPCached = b.String()
+	})
+	return binaryFPCached
+}
 
 type cacheEntry struct {
 	key    [32]byte
@@ -283,6 +322,7 @@ func formatOptionsHash(fo format.Options) [32]byte {
 
 	appendHashString(h, DartSDKVersion)
 	appendHashString(h, DartStyleVersion)
+	appendHashString(h, binaryFingerprint())
 
 	lv := fo.LanguageVersion
 	if lv == (format.Version{}) {
@@ -631,6 +671,32 @@ func (r *runner) recordHandoffLines(body string, expectedChanged int) {
 	if body == "" {
 		return
 	}
+	// When writing in place, duplicate or aliased file arguments (e.g. ./a.dart and a.dart,
+	// symlinks, or case aliases) can be formatted on the first occurrence and reported
+	// unchanged on the second; skip recording any underlying file referenced more than once.
+	var aliased map[fileKey]bool
+	var candKeys []fileKey
+	if r.o.output == "write" {
+		counts := make(map[fileKey]int, len(r.handoffCandidates))
+		candKeys = make([]fileKey, len(r.handoffCandidates))
+		for i, c := range r.handoffCandidates {
+			wk := writeKey(c.path)
+			candKeys[i] = wk
+			counts[wk]++
+		}
+		for wk, n := range counts {
+			if n > 1 {
+				if aliased == nil {
+					aliased = make(map[fileKey]bool)
+				}
+				aliased[wk] = true
+			}
+		}
+	}
+	isAliased := func(i int) bool {
+		return aliased != nil && aliased[candKeys[i]]
+	}
+
 	lines := strings.Split(body, "\n")
 	switch r.o.show {
 	case "all":
@@ -639,7 +705,7 @@ func (r *runner) recordHandoffLines(body string, expectedChanged int) {
 		}
 		for i, line := range lines {
 			c := r.handoffCandidates[i]
-			if !c.hasCacheKey {
+			if !c.hasCacheKey || isAliased(i) {
 				continue
 			}
 			if disp, ok := strings.CutPrefix(line, "Unchanged "); ok && disp == c.display {
@@ -651,8 +717,6 @@ func (r *runner) recordHandoffLines(body string, expectedChanged int) {
 					r.fcache.put(c.cacheKey, cacheStatusDirty)
 				}
 			} else if disp, ok := strings.CutPrefix(line, "Formatted "); ok && disp == c.display {
-				// On write mode the file on disk changed; record pre-write content as dirty
-				// only when we didn't have duplicate paths sharing display.
 				r.fcache.put(c.cacheKey, cacheStatusDirty)
 			}
 		}
@@ -681,8 +745,8 @@ func (r *runner) recordHandoffLines(body string, expectedChanged int) {
 		if len(changedSet) != expectedChanged {
 			return
 		}
-		for _, c := range r.handoffCandidates {
-			if !c.hasCacheKey {
+		for i, c := range r.handoffCandidates {
+			if !c.hasCacheKey || isAliased(i) {
 				continue
 			}
 			if _, wasChanged := changedSet[c.display]; wasChanged {

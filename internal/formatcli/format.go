@@ -158,7 +158,7 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 		return "", fmt.Errorf("dart format failed: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}
 	out := stdout.String()
-	if out == "" || !utf8.ValidString(out) || !format.EqualIgnoringWhitespace(src, out) {
+	if (out == "" && src != "") || !utf8.ValidString(out) || !format.EqualIgnoringWhitespace(src, out) {
 		return "", errors.New("dart format returned invalid output")
 	}
 	return out, nil

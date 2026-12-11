@@ -464,6 +464,102 @@ func TestCompareUTF16Order(t *testing.T) {
 	}
 }
 
+func TestFormatCacheBinaryFingerprintInvalidation(t *testing.T) {
+	if fp := binaryFingerprint(); fp == "" {
+		t.Fatal("binaryFingerprint() returned empty string")
+	}
+	orig := binaryFPCached
+	t.Cleanup(func() { binaryFPCached = orig })
+
+	fo := format.Options{LanguageVersion: format.Version{Major: 3, Minor: 9}, PageWidth: 80}
+	binaryFPCached = "v0.4.2|revA|false"
+	h1 := formatOptionsHash(fo)
+	binaryFPCached = "v0.4.3|revB|false"
+	h2 := formatOptionsHash(fo)
+	if h1 == h2 {
+		t.Fatal("changing binary fingerprint did not invalidate formatOptionsHash")
+	}
+}
+
+func TestFormatCacheShortStyleEmptyFilePartialMiss(t *testing.T) {
+	realDart := realPinnedDart(t)
+	cacheDir := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cacheDir)
+
+	dir := t.TempDir()
+	log := filepath.Join(dir, "dart-calls.log")
+	wrapper := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
+exec %q "$@"`, log, realDart))
+	t.Setenv("DARTGO_DART", wrapper)
+
+	pkg := filepath.Join(dir, "pkg")
+	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
+		`{"configVersion":2,"packages":[{"name":"legacy","rootUri":"../","packageUri":"lib/","languageVersion":"3.1"}]}`)
+	write(t, filepath.Join(pkg, "lib", "a.dart"), "void a() {}\n")
+	write(t, filepath.Join(pkg, "lib", "b.dart"), "void b() {}\n")
+
+	// Warm a.dart and b.dart via whole-run handoff.
+	var out1, err1 bytes.Buffer
+	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out1, &err1); rc != 0 {
+		t.Fatalf("warm seed failed: exit %d, stderr %q", rc, &err1)
+	}
+
+	// Add a 0-byte short-style file: triggers single-file partial miss through formatWithDart.
+	// In short style (3.1), dart format formats "" -> "\n" (changed, exit 1 with --set-exit-if-changed).
+	emptyPath := filepath.Join(pkg, "lib", "empty.dart")
+	write(t, emptyPath, "")
+
+	var out2, err2 bytes.Buffer
+	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out2, &err2); rc != 1 || err2.Len() != 0 {
+		t.Fatalf("empty short-style partial miss failed: exit %d (want 1), stdout %q, stderr %q", rc, &out2, &err2)
+	}
+	if !strings.Contains(out2.String(), "Changed "+emptyPath+"\n") || !strings.Contains(out2.String(), "Formatted 3 files (1 changed) in ") {
+		t.Fatalf("unexpected stdout: %q", out2.String())
+	}
+
+	// Next run should be 100% cache hit (0 new dart spawns) and keep exact exit 1 + stdout.
+	bBefore, _ := os.ReadFile(log)
+	var out3, err3 bytes.Buffer
+	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out3, &err3); rc != 1 || err3.Len() != 0 {
+		t.Fatalf("warm after empty file failed: exit %d (want 1), stdout %q, stderr %q", rc, &out3, &err3)
+	}
+	bAfter, _ := os.ReadFile(log)
+	if len(bAfter) != len(bBefore) {
+		t.Fatalf("empty short-style file was not cached; dart spawned again:\n%s", bAfter[len(bBefore):])
+	}
+}
+
+func TestFormatCacheWriteHandoffAliasedArgsNoPoisoning(t *testing.T) {
+	realDart := realPinnedDart(t)
+	t.Setenv("DARTGO_DART", realDart)
+
+	// 24 bytes unformatted -> 24 bytes formatted ("// @dart=3.6\nint x = 1;\n").
+	const unformatted = "// @dart=3.6\nint  x=1; \n"
+
+	for _, show := range []string{"all", "changed"} {
+		t.Run("show_"+show, func(t *testing.T) {
+			t.Setenv("XDG_CACHE_HOME", t.TempDir())
+			work := t.TempDir()
+			t.Chdir(work)
+
+			write(t, filepath.Join(work, "a.dart"), unformatted)
+			var out1, err1 bytes.Buffer
+			rc := Run([]string{"--show=" + show, "./a.dart", "a.dart"}, os.Stdin, &out1, &err1)
+			if rc != 0 {
+				t.Fatalf("write handoff failed: exit %d, stdout %q, stderr %q", rc, &out1, &err1)
+			}
+
+			// Restore unformatted content and verify cache was NOT poisoned as clean.
+			write(t, filepath.Join(work, "a.dart"), unformatted)
+			var out2, err2 bytes.Buffer
+			rc = Run([]string{"--output=none", "--set-exit-if-changed", "a.dart"}, os.Stdin, &out2, &err2)
+			if rc != 1 {
+				t.Fatalf("cache poisoned on aliased write handoff! exit %d (want 1), stdout %q, stderr %q", rc, &out2, &err2)
+			}
+		})
+	}
+}
+
 func TestParseFormatSummaryLine(t *testing.T) {
 	for _, tc := range []struct {
 		line    string
