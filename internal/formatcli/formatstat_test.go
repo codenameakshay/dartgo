@@ -9,11 +9,28 @@ import (
 	"slices"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
 )
+
+// waitPastRacyMargin sleeps past the racy-git guard for path's filesystem
+// (35ms on sub-second filesystems, 1.1s on coarse whole-second filesystems).
+func waitPastRacyMargin(t *testing.T, path string) {
+	t.Helper()
+	st, err := os.Stat(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	ctimeNs, ok := fileCtimeNs(st)
+	if !ok || st.ModTime().UnixNano()%1_000_000_000 == 0 || ctimeNs%1_000_000_000 == 0 {
+		time.Sleep(1100 * time.Millisecond)
+		return
+	}
+	time.Sleep(35 * time.Millisecond)
+}
 
 func TestIsRacyStat(t *testing.T) {
 	const base = int64(1_700_000_000_500_000_000) // sub-second ns
@@ -81,11 +98,11 @@ func TestFormatStatIndexRacyGitGuardAndCtimeInvalidation(t *testing.T) {
 	}
 
 	// 3. Reset mtime to 1s in the past and wait past the racy ctime margin so the file is non-racy.
-	past := time.Now().Add(-time.Second)
+	past := time.Now().Add(-2 * time.Second)
 	if err := os.Chtimes(path, past, past); err != nil {
 		t.Fatal(err)
 	}
-	time.Sleep(35 * time.Millisecond)
+	waitPastRacyMargin(t, path)
 	var out2, err2 bytes.Buffer
 	if rc := Run([]string{"--output=none", "--set-exit-if-changed", path}, os.Stdin, &out2, &err2); rc != 0 || err2.Len() != 0 {
 		t.Fatalf("non-racy run failed: exit %d, stderr %q", rc, &err2)
@@ -99,11 +116,24 @@ func TestFormatStatIndexRacyGitGuardAndCtimeInvalidation(t *testing.T) {
 		t.Fatalf("stat index count = %d, want 1", loaded.count)
 	}
 
-	// 3. Warm stat hit must NOT rewrite format-stat-v1.bin.
+	// 4. Warm run must take the stat fast path (observed via onStatIndexHit) and NOT rewrite format-stat-v1.bin.
 	time.Sleep(15 * time.Millisecond)
+	var statHits atomic.Int64
+	prevHook := onStatIndexHit
+	onStatIndexHit = func(p string) {
+		if p == path {
+			statHits.Add(1)
+		}
+	}
+	t.Cleanup(func() { onStatIndexHit = prevHook })
+
 	var out3, err3 bytes.Buffer
 	if rc := Run([]string{"--output=none", "--set-exit-if-changed", path}, os.Stdin, &out3, &err3); rc != 0 || err3.Len() != 0 {
 		t.Fatalf("warm stat hit failed: exit %d, stderr %q", rc, &err3)
+	}
+	onStatIndexHit = prevHook
+	if got := statHits.Load(); got != 1 {
+		t.Fatalf("warm run stat hits = %d, want 1 (did not take stat fast path)", got)
 	}
 	stIdx2, err := os.Stat(statFile)
 	if err != nil {
@@ -139,7 +169,7 @@ func TestFormatStatIndexCatchesChmodUnreadable(t *testing.T) {
 	work := t.TempDir()
 	path := filepath.Join(work, "a.dart")
 	write(t, path, "void ok() {}\n")
-	time.Sleep(35 * time.Millisecond)
+	waitPastRacyMargin(t, path)
 
 	// Populate stat index.
 	var out1, err1 bytes.Buffer
@@ -168,7 +198,7 @@ func TestFormatStatIndexOptionsEnvCorruptAndConcurrent(t *testing.T) {
 	work := t.TempDir()
 	path := filepath.Join(work, "a.dart")
 	write(t, path, "var x = f(argumentOne, argumentTwo, argumentThree);\n")
-	time.Sleep(35 * time.Millisecond)
+	waitPastRacyMargin(t, path)
 
 	// Populate stat index at default width 80 (clean).
 	var out1, err1 bytes.Buffer
@@ -222,7 +252,7 @@ func TestFormatStatIndexOptionsEnvCorruptAndConcurrent(t *testing.T) {
 		files[i] = filepath.Join(work, fmt.Sprintf("c%d.dart", i))
 		write(t, files[i], "void ok() {}\n")
 	}
-	time.Sleep(35 * time.Millisecond)
+	waitPastRacyMargin(t, files[len(files)-1])
 
 	var wg sync.WaitGroup
 	optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
@@ -254,37 +284,93 @@ func TestFormatStatIndexOptionsEnvCorruptAndConcurrent(t *testing.T) {
 	}
 }
 
-func TestFormatStatIndexExplicitOverrideProtection(t *testing.T) {
+func TestFormatStatIndexDisabledOnExplicitOverrideAndUntrustedLocations(t *testing.T) {
 	work := t.TempDir()
 	dartFile := filepath.Join(work, "ok.dart")
 	write(t, dartFile, "void ok() {}\n")
-	time.Sleep(35 * time.Millisecond)
+	waitPastRacyMargin(t, dartFile)
 
-	// Existing non-cache file at <DARTGO_FORMAT_CACHE>.stat must not be overwritten.
-	cacheDir := t.TempDir()
-	cachePath := filepath.Join(cacheDir, "custom.bin")
-	statPath := cachePath + ".stat"
-	const origStat = "not a stat index\n"
-	write(t, statPath, origStat)
-	staleUnrelated := filepath.Join(cacheDir, ".format-stat-v1-keep.tmp")
-	write(t, staleUnrelated, "keep")
-	old := time.Now().Add(-10 * time.Minute)
-	if err := os.Chtimes(staleUnrelated, old, old); err != nil {
-		t.Fatal(err)
-	}
+	t.Run("explicit_override_disables_stat_sidecar", func(t *testing.T) {
+		cacheDir := t.TempDir()
+		cachePath := filepath.Join(cacheDir, "custom.bin")
+		statPath := cachePath + ".stat"
+		const origStat = "unrelated user file\n"
+		write(t, statPath, origStat)
 
-	t.Setenv("DARTGO_FORMAT_CACHE", cachePath)
-	var out, errBuf bytes.Buffer
-	if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out, &errBuf); rc != 0 || errBuf.Len() != 0 {
-		t.Fatalf("run failed: exit %d, stderr %q", rc, &errBuf)
-	}
-	if got, _ := os.ReadFile(statPath); string(got) != origStat {
-		t.Fatalf("explicit .stat non-cache file was overwritten: %q", got)
-	}
-	if _, err := os.Stat(statPath + ".lock"); !os.IsNotExist(err) {
-		t.Fatalf("unexpected lock file next to non-cache .stat file: %v", err)
-	}
-	if got, err := os.ReadFile(staleUnrelated); err != nil || string(got) != "keep" {
-		t.Fatalf("explicit override pruned unrelated temp file: err=%v got=%q", err, got)
-	}
+		t.Setenv("DARTGO_FORMAT_CACHE", cachePath)
+		var out, errBuf bytes.Buffer
+		if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out, &errBuf); rc != 0 || errBuf.Len() != 0 {
+			t.Fatalf("run failed: exit %d, stderr %q", rc, &errBuf)
+		}
+		if got, _ := os.ReadFile(statPath); string(got) != origStat {
+			t.Fatalf("explicit DARTGO_FORMAT_CACHE touched sibling .stat file: %q", got)
+		}
+		if _, err := os.Stat(statPath + ".lock"); !os.IsNotExist(err) {
+			t.Fatalf("unexpected lock file created for disabled explicit .stat sidecar: %v", err)
+		}
+		// Also verify no .stat file is created when none existed.
+		freshCache := filepath.Join(cacheDir, "fresh.bin")
+		t.Setenv("DARTGO_FORMAT_CACHE", freshCache)
+		var out2, errBuf2 bytes.Buffer
+		if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out2, &errBuf2); rc != 0 || errBuf2.Len() != 0 {
+			t.Fatalf("fresh explicit run failed: exit %d, stderr %q", rc, &errBuf2)
+		}
+		if _, err := os.Stat(freshCache + ".stat"); !os.IsNotExist(err) {
+			t.Fatalf("explicit DARTGO_FORMAT_CACHE unexpectedly created .stat sidecar: %v", err)
+		}
+	})
+
+	t.Run("untrusted_group_or_world_writable_dir_disables_stat_index", func(t *testing.T) {
+		cacheDir := t.TempDir()
+		dartgoDir := filepath.Join(cacheDir, "dartgo")
+		if err := os.MkdirAll(dartgoDir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chmod(dartgoDir, 0o777); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(dartgoDir, 0o700) })
+
+		t.Setenv("XDG_CACHE_HOME", cacheDir)
+		var out, errBuf bytes.Buffer
+		if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out, &errBuf); rc != 0 || errBuf.Len() != 0 {
+			t.Fatalf("run in untrusted dir failed: exit %d, stderr %q", rc, &errBuf)
+		}
+		if _, err := os.Stat(filepath.Join(dartgoDir, "format-stat-v1.bin")); !os.IsNotExist(err) {
+			t.Fatalf("stat index should not be created in world-writable dir: %v", err)
+		}
+	})
+
+	t.Run("untrusted_world_writable_stat_file_ignored", func(t *testing.T) {
+		cacheDir := t.TempDir()
+		t.Setenv("XDG_CACHE_HOME", cacheDir)
+		statFile := filepath.Join(cacheDir, "dartgo", "format-stat-v1.bin")
+
+		// Seed a valid trusted stat index first.
+		var out1, err1 bytes.Buffer
+		if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out1, &err1); rc != 0 {
+			t.Fatalf("seed failed: exit %d, stderr %q", rc, &err1)
+		}
+		if _, err := os.Stat(statFile); err != nil {
+			t.Fatalf("expected seeded stat file: %v", err)
+		}
+		// Make stat file world-writable: must be rejected (0 stat hits, no error).
+		if err := os.Chmod(statFile, 0o666); err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.Chmod(statFile, 0o600) })
+
+		var statHits atomic.Int64
+		prevHook := onStatIndexHit
+		onStatIndexHit = func(string) { statHits.Add(1) }
+		t.Cleanup(func() { onStatIndexHit = prevHook })
+
+		var out2, err2 bytes.Buffer
+		if rc := Run([]string{"--output=none", dartFile}, os.Stdin, &out2, &err2); rc != 0 || err2.Len() != 0 {
+			t.Fatalf("warm run with world-writable stat file failed: exit %d, stderr %q", rc, &err2)
+		}
+		if statHits.Load() != 0 {
+			t.Fatalf("world-writable stat index was trusted! hits=%d", statHits.Load())
+		}
+	})
 }

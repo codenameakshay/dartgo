@@ -28,6 +28,7 @@ const (
 var (
 	statEnvHashOnce sync.Once
 	statEnvHashVal  [32]byte
+	onStatIndexHit  func(path string) // test hook; nil in production
 )
 
 func statIndexEnvHash() [32]byte {
@@ -49,8 +50,8 @@ func computeStatIndexEnvHash() [32]byte {
 	appendHashString(h, DartSDKVersion)
 	appendHashString(h, DartStyleVersion)
 	appendHashString(h, binaryFingerprint())
-	// Bind stat entries to effective caller identity so shared caches cannot
-	// mask permission errors across different users/groups.
+	// Bind stat entries to effective caller identity as defense-in-depth alongside
+	// read-only open validation.
 	binary.LittleEndian.PutUint64(numBuf[:], uint64(os.Geteuid()))
 	h.Write(numBuf[:])
 	binary.LittleEndian.PutUint64(numBuf[:], uint64(os.Getegid()))
@@ -61,12 +62,12 @@ func computeStatIndexEnvHash() [32]byte {
 	return out
 }
 
+// formatStatIndexPath returns the stat index path for the default dartgo cache
+// directory. Explicit DARTGO_FORMAT_CACHE overrides disable the stat sidecar so
+// dartgo never creates or trusts an extra sibling file in an arbitrary directory.
 func formatStatIndexPath(cachePath string, explicit bool) string {
-	if cachePath == "" {
+	if cachePath == "" || explicit {
 		return ""
-	}
-	if explicit {
-		return cachePath + ".stat"
 	}
 	return filepath.Join(filepath.Dir(cachePath), "format-stat-v1.bin")
 }
@@ -88,15 +89,16 @@ type statEntry struct {
 	status  uint8
 }
 
-// formatStatIndex is a racy-git-guarded stat fast-path index paired with formatCache.
-// Entries are keyed on (dev, ino, optHash) and verified against (size, mtimeNs, ctimeNs,
-// mode, uid, gid) plus the racy-git invariant (both mtimeNs and ctimeNs strictly older
-// than both the read timestamp and indexTimeNs by at least racyStatMarginNs, or 1s on
-// whole-second filesystems). Any mismatch or racy timestamp falls back seamlessly to
-// reading bytes and checking the content-addressed formatCache.
+// formatStatIndex is a racy-git-guarded stat fast-path index paired with formatCache
+// inside the default trusted dartgo cache directory. Entries are keyed on
+// (dev, ino, optHash) and verified against (size, mtimeNs, ctimeNs, mode, uid, gid)
+// from an open read-only file descriptor on a verified local POSIX filesystem, plus
+// the racy-git invariant (both mtimeNs and ctimeNs strictly older than both the read
+// timestamp and indexTimeNs by at least racyStatMarginNs, or 1s on whole-second
+// filesystems). Any mismatch, untrusted cache directory, non-local filesystem, or racy
+// timestamp falls back seamlessly to reading bytes and checking formatCache.
 type formatStatIndex struct {
 	path        string
-	explicit    bool
 	envHash     [32]byte
 	raw         []byte
 	entries     []byte // count * formatStatEntrySize bytes, sorted by (dev, ino, optHash)
@@ -115,19 +117,73 @@ func openStatIndex(cachePath string, explicit bool) *formatStatIndex {
 	if p == "" {
 		return nil
 	}
-	return loadStatIndexWithMode(p, statIndexEnvHash(), explicit)
+	return loadStatIndex(p, statIndexEnvHash())
+}
+
+// inspectTrustedStatIndexPath validates that the stat index lives in a caller-owned
+// non-group/world-writable directory with trusted ancestors, and if the file exists,
+// that it is a regular caller-owned non-group/world-writable file within size bounds.
+func inspectTrustedStatIndexPath(path string, requireDirExists bool) (data []byte, writable bool) {
+	if !isTrustedStatCacheLocation(path, requireDirExists) {
+		return nil, false
+	}
+	magicLen := len(formatStatMagic)
+	for range 8 {
+		lst, err := os.Lstat(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil, true
+			}
+			return nil, false
+		}
+		if !lst.Mode().IsRegular() {
+			return nil, false
+		}
+		f, err := openFormatCacheReadOnly(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, false
+		}
+
+		st, err := f.Stat()
+		if err != nil || !isTrustedStatCacheFileInfo(st) {
+			f.Close()
+			return nil, false
+		}
+		if !os.SameFile(lst, st) {
+			f.Close()
+			continue
+		}
+		if st.Size() > maxStatIndexBytes {
+			hdr := make([]byte, magicLen)
+			n, _ := io.ReadFull(f, hdr)
+			f.Close()
+			return nil, n == magicLen && string(hdr) == formatStatMagic
+		}
+		buf, err := io.ReadAll(io.LimitReader(f, maxStatIndexBytes+1))
+		f.Close()
+		if err != nil {
+			return nil, false
+		}
+		if int64(len(buf)) > maxStatIndexBytes {
+			return nil, len(buf) >= magicLen && string(buf[:magicLen]) == formatStatMagic
+		}
+		if len(buf) >= magicLen && string(buf[:magicLen]) == formatStatMagic {
+			return buf, true
+		}
+		return nil, true
+	}
+	return nil, false
 }
 
 func loadStatIndex(path string, envHash [32]byte) *formatStatIndex {
-	return loadStatIndexWithMode(path, envHash, false)
-}
-
-func loadStatIndexWithMode(path string, envHash [32]byte, explicit bool) *formatStatIndex {
-	data, _, writable := inspectBinaryCacheFile(path, formatStatMagic, maxStatIndexBytes, explicit)
+	data, writable := inspectTrustedStatIndexPath(path, false)
 	if !writable {
 		return nil
 	}
-	idx := &formatStatIndex{path: path, explicit: explicit, envHash: envHash}
+	idx := &formatStatIndex{path: path, envHash: envHash}
 	if len(data) == 0 {
 		return idx
 	}
@@ -335,12 +391,15 @@ func (idx *formatStatIndex) save() error {
 		return nil
 	}
 
-	if _, _, writable := inspectBinaryCacheFile(idx.path, formatStatMagic, maxStatIndexBytes, idx.explicit); !writable {
+	if !isTrustedStatCacheLocation(idx.path, false) {
 		return nil
 	}
 	dir := filepath.Dir(idx.path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	if err := os.MkdirAll(dir, 0o700); err != nil {
 		return err
+	}
+	if !isTrustedStatCacheLocation(idx.path, true) {
+		return nil
 	}
 	unlock, err := lockFormatCache(idx.path + ".lock")
 	if err != nil {
@@ -348,7 +407,7 @@ func (idx *formatStatIndex) save() error {
 	}
 	defer unlock()
 
-	diskData, existed, writable := inspectBinaryCacheFile(idx.path, formatStatMagic, maxStatIndexBytes, idx.explicit)
+	diskData, writable := inspectTrustedStatIndexPath(idx.path, true)
 	if !writable {
 		return nil
 	}
@@ -448,12 +507,11 @@ func (idx *formatStatIndex) save() error {
 		os.Remove(tmpName)
 		return err
 	}
-	if err := publishFormatCacheFile(tmpName, idx.path, buf, idx.explicit, existed); err != nil {
+	if err := os.Rename(tmpName, idx.path); err != nil {
+		os.Remove(tmpName)
 		return err
 	}
-	if !idx.explicit {
-		pruneStaleCacheTemps(dir, ".format-stat-v1-")
-	}
+	pruneStaleCacheTemps(dir, ".format-stat-v1-")
 	return nil
 }
 

@@ -1054,18 +1054,6 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 	}
 
 	tallConfig := !format.ShortStyle(j.fo.LanguageVersion)
-	// Racy-git-guarded stat fast path: skip opening and hashing unchanged tall-style
-	// files when the output mode does not need the source bytes.
-	if tallConfig && fcache.stat != nil && fcache.stat.count > 0 && (output == "none" || output == "write") && j.prev == nil {
-		if st, err := os.Stat(j.path); err == nil {
-			if status := fcache.stat.get(st, j.optHash); status == cacheStatusClean {
-				return jobResult{changed: false}, nil, true
-			} else if status == cacheStatusDirty && output == "none" {
-				return jobResult{changed: true}, nil, true
-			}
-		}
-	}
-
 	var readTimeNs int64
 	if tallConfig && fcache.stat != nil {
 		readTimeNs = time.Now().UnixNano()
@@ -1075,17 +1063,39 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 	var data []byte
 	var info os.FileInfo
 	var postInfo os.FileInfo
+	var reliableFS bool
 	var err error
 	var f *os.File
+	// Always open read-only before consulting the stat index so permission checks
+	// (including supplementary groups/ACLs) and close-to-open revalidation run on
+	// every file; a stat hit then skips reading bytes, UTF-8 checks, and SHA-256.
 	f, err = os.Open(j.path)
 	if err == nil {
 		info, err = f.Stat()
 		if err == nil && output == "write" && !info.Mode().IsRegular() {
 			err = errUnsafeReplacement
 		}
+		if err == nil && tallConfig && fcache.stat != nil {
+			reliableFS = isReliableLocalStatFS(f, info)
+			if reliableFS && fcache.stat.count > 0 && (output == "none" || output == "write") && j.prev == nil {
+				if status := fcache.stat.get(info, j.optHash); status == cacheStatusClean {
+					f.Close()
+					if onStatIndexHit != nil {
+						onStatIndexHit(j.path)
+					}
+					return jobResult{changed: false}, nil, true
+				} else if status == cacheStatusDirty && output == "none" {
+					f.Close()
+					if onStatIndexHit != nil {
+						onStatIndexHit(j.path)
+					}
+					return jobResult{changed: true}, nil, true
+				}
+			}
+		}
 		if err == nil {
 			bp, data, err = readIntoPoolBuf(f, info.Size())
-			if err == nil && tallConfig && fcache.stat != nil {
+			if err == nil && reliableFS {
 				postInfo, _ = f.Stat()
 			}
 		}
@@ -1097,7 +1107,7 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 	}
 
 	var stableInfo os.FileInfo
-	if tallConfig && info != nil && postInfo != nil && int64(len(data)) == info.Size() && sameFileStat(info, postInfo) {
+	if reliableFS && info != nil && postInfo != nil && int64(len(data)) == info.Size() && sameFileStat(info, postInfo) {
 		stableInfo = info
 	}
 

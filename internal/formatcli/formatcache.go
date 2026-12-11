@@ -141,11 +141,6 @@ func openFormatCache() *formatCache {
 // or devices, without unbounded memory allocation, and without claiming ownership of
 // non-cache files (such as DARTGO_FORMAT_CACHE=main.dart or an empty .dart file) or symlinks.
 func inspectFormatCachePath(path string, explicit bool) (data []byte, existed bool, writable bool) {
-	return inspectBinaryCacheFile(path, formatCacheMagic, maxFormatCacheBytes, explicit)
-}
-
-func inspectBinaryCacheFile(path, magic string, maxBytes int64, explicit bool) (data []byte, existed bool, writable bool) {
-	magicLen := len(magic)
 	for range 8 {
 		lst, err := os.Lstat(path)
 		if err != nil {
@@ -174,26 +169,26 @@ func inspectBinaryCacheFile(path, magic string, maxBytes int64, explicit bool) (
 			f.Close()
 			continue
 		}
-		if st.Size() > maxBytes {
-			hdr := make([]byte, magicLen)
-			n, _ := io.ReadFull(f, hdr)
+		if st.Size() > maxFormatCacheBytes {
+			var hdr [len(formatCacheMagic)]byte
+			n, _ := io.ReadFull(f, hdr[:])
 			f.Close()
-			return nil, true, n == magicLen && string(hdr) == magic
+			return nil, true, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
 		}
-		buf, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
+		buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
 		f.Close()
 		if err != nil {
 			return nil, true, false
 		}
-		if int64(len(buf)) > maxBytes {
-			return nil, true, len(buf) >= magicLen && string(buf[:magicLen]) == magic
+		if len(buf) > maxFormatCacheBytes {
+			return nil, true, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
 		}
-		if len(buf) >= magicLen && string(buf[:magicLen]) == magic {
+		if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
 			return buf, true, true
 		}
 		if explicit {
 			// An existing file at an explicit DARTGO_FORMAT_CACHE override (including an
-			// empty file) must already carry the expected cache magic to be overwritten.
+			// empty file) must already carry the dartgo cache magic to be overwritten.
 			return nil, true, false
 		}
 		return nil, true, true

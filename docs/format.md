@@ -112,10 +112,13 @@ parallel and delegates only the short-style files to batched `dart format` invoc
 
 `dartgo format` maintains a persistent content-addressed cache of native tall-style
 formatting outcomes (`clean` / `dirty`), keyed by the file's source bytes, resolved
-formatting options, pinned SDK/dart_style versions, and `dartgo` binary fingerprint,
-paired with a racy-git-guarded stat index (`format-stat-v1.bin`, or `<path>.stat` when
-`DARTGO_FORMAT_CACHE` is set) that skips re-reading unchanged files for `--output=none`
-and clean `--output=write`. Delegated short-style runs and syntax/I/O errors are never cached.
+formatting options, pinned SDK/dart_style versions, and `dartgo` binary fingerprint.
+When using the default cache directory (and the directory and index file are caller-owned
+and not group/world-writable), it is paired with a racy-git-guarded stat index
+(`format-stat-v1.bin`) that skips reading and hashing unchanged files on local POSIX
+filesystems for `--output=none` and clean `--output=write` after validating read access.
+The stat index is disabled when `DARTGO_FORMAT_CACHE` is set. Delegated short-style
+runs and syntax/I/O errors are never cached.
 
 | Environment variable | Effect |
 | --- | --- |
