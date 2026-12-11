@@ -138,8 +138,9 @@ func DaemonSocketPath(version, sdkDir, cacheDir string) string {
 
 	subDir := fmt.Sprintf("dg-%d", uid)
 	name := fmt.Sprintf("ad-%s.sock", key)
-	// Unix sun_path is 104 bytes on macOS; keep the socket path (and +".lock") safely short.
-	if tmp := os.TempDir(); len(filepath.Join(tmp, subDir, name)) <= 90 {
+	// Unix sun_path is 104 bytes on macOS; resolve TMPDIR to an absolute path
+	// before checking its length so client and detached daemon (cwd="/") agree.
+	if tmp := CanonicalPath(os.TempDir()); filepath.IsAbs(tmp) && len(filepath.Join(tmp, subDir, name)) <= 90 {
 		return filepath.Join(tmp, subDir, name)
 	}
 	return filepath.Join("/tmp", subDir, name)

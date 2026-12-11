@@ -389,4 +389,10 @@ func TestDaemonClientVerifiesDirDeadlinesAndProfilingBypass(t *testing.T) {
 	if p1 != p2 {
 		t.Fatalf("expected symlinked SDK to canonicalize to same socket path: %q vs %q", p1, p2)
 	}
+	// Relative TMPDIR must still produce an absolute socket path.
+	t.Setenv("TMPDIR", "rel-tmp")
+	pRel := DaemonSocketPath("v1", realSDK, cacheDir)
+	if !filepath.IsAbs(pRel) {
+		t.Fatalf("expected absolute socket path even with relative TMPDIR, got %q", pRel)
+	}
 }

@@ -309,6 +309,7 @@ func unsupportedFlutterManifest(cwd string) string {
 }
 
 func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
+	sdk = analyzecache.CanonicalPath(sdk)
 	var store *analyzecache.Store
 	if usingDefaultAnalyzeContext() {
 		store = openAnalyzeCache(sdk)
@@ -319,12 +320,11 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 		}
 	}
 	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
-		canonSDK := analyzecache.CanonicalPath(sdk)
 		canonCache := analyzecache.CanonicalPath(store.Dir())
-		sockPath := analyzecache.DaemonSocketPath(version, canonSDK, canonCache)
+		sockPath := analyzecache.DaemonSocketPath(version, sdk, canonCache)
 		req := analyzecache.DaemonRequest{
 			TargetItems: targetItems,
-			SDK:         canonSDK,
+			SDK:         sdk,
 			UsePlugins:  usePlugins,
 			CacheDir:    canonCache,
 		}

@@ -112,6 +112,8 @@ func spawnDetachedDaemon(sockPath, sdk string, idle time.Duration) error {
 	}
 	defer devNull.Close()
 
+	sockPath = CanonicalPath(sockPath)
+	sdk = CanonicalPath(sdk)
 	cmd := exec.Command(exe, "_analyze-daemon",
 		"--socket="+sockPath,
 		"--sdk="+sdk,
