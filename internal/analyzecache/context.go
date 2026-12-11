@@ -82,6 +82,7 @@ func (s *Store) SaveContext(targetItems []string, usePlugins bool, roots []Conte
 	key := s.contextKey(targetItems, usePlugins)
 	encoded := encodeContextEntry(entry)
 	_ = writeAtomic(s.entryPath("ctx", key), encoded)
+	s.maybePrune()
 }
 
 func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput, loadedFiles []*libgraph.File, items []FinalItem) (*ContextEntry, bool) {

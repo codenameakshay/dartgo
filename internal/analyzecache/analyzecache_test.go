@@ -313,3 +313,70 @@ func TestStoreCorruptCacheFileRecovers(t *testing.T) {
 		_ = st.ModTime().Before(time.Now().Add(time.Minute))
 	}
 }
+
+func TestStorePruneEnforcesEntryAndByteCaps(t *testing.T) {
+	cacheDir := t.TempDir()
+	sdkDir := t.TempDir()
+	s := OpenAt(cacheDir, "v1", sdkDir)
+
+	now := time.Now()
+	var ctxKeys [][32]byte
+	for i := range 5 {
+		k := [32]byte{1, byte(i)}
+		ctxKeys = append(ctxKeys, k)
+		p := s.entryPath("ctx", k)
+		if err := writeAtomic(p, encodeContextEntry(&ContextEntry{
+			WatchedProbes: []WatchedProbe{{Path: "/a", Kind: ProbeAbsent}},
+		})); err != nil {
+			t.Fatal(err)
+		}
+		mt := now.Add(time.Duration(i-10) * time.Minute)
+		_ = os.Chtimes(p, mt, mt)
+	}
+
+	var libKeys [][32]byte
+	for i := range 6 {
+		k := [32]byte{2, byte(i)}
+		libKeys = append(libKeys, k)
+		p := s.entryPath("lib", k)
+		if err := writeAtomic(p, encodeLibEntry([]CachedLibFile{{Path: "/f.dart"}})); err != nil {
+			t.Fatal(err)
+		}
+		mt := now.Add(time.Duration(i-10) * time.Minute)
+		_ = os.Chtimes(p, mt, mt)
+	}
+
+	// Enforce entry-count caps: keep 2 newest ctx and 3 newest lib.
+	s.Prune(2, 3, 1<<20)
+	for i, k := range ctxKeys {
+		_, err := os.Stat(s.entryPath("ctx", k))
+		wantExist := i >= 3
+		if (err == nil) != wantExist {
+			t.Fatalf("ctx[%d] exist=%v, want %v", i, err == nil, wantExist)
+		}
+	}
+	for i, k := range libKeys {
+		_, err := os.Stat(s.entryPath("lib", k))
+		wantExist := i >= 3
+		if (err == nil) != wantExist {
+			t.Fatalf("lib[%d] exist=%v, want %v", i, err == nil, wantExist)
+		}
+	}
+
+	// Enforce tight byte cap: must evict remaining entries until <= 80 bytes.
+	s.Prune(10, 10, 80)
+	var remaining int64
+	for _, k := range ctxKeys {
+		if st, err := os.Stat(s.entryPath("ctx", k)); err == nil {
+			remaining += st.Size()
+		}
+	}
+	for _, k := range libKeys {
+		if st, err := os.Stat(s.entryPath("lib", k)); err == nil {
+			remaining += st.Size()
+		}
+	}
+	if remaining > 80 {
+		t.Fatalf("remaining bytes after byte-cap Prune = %d, want <= 80", remaining)
+	}
+}

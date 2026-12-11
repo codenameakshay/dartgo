@@ -13,17 +13,27 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
+	"io/fs"
 	"os"
 	"path/filepath"
 	"runtime/debug"
+	"slices"
 	"strings"
 	"sync/atomic"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-const schemaVersion = "analyzecache-v1"
+const (
+	schemaVersion      = "analyzecache-v1"
+	maxCtxEntries      = 128
+	maxLibEntries      = 4096
+	maxCacheTotalBytes = 128 << 20
+	pruneMinInterval   = 5 * time.Minute
+	pruneStampFilename = ".last-prune"
+)
 
 // Stats tracks cache hits and misses for tests and diagnostics.
 type Stats struct {
@@ -270,6 +280,99 @@ func (s *Store) isPubCacheHostedPath(path string) bool {
 func (s *Store) entryPath(kind string, key [32]byte) string {
 	h := hex.EncodeToString(key[:])
 	return filepath.Join(s.dir, kind, h[:2], h+".bin")
+}
+
+// maybePrune opportunistically enforces cache entry-count and total-byte caps
+// at most once per pruneMinInterval, only called on cold/miss saves (never on
+// warm cache hits).
+func (s *Store) maybePrune() {
+	if s == nil || s.dir == "" {
+		return
+	}
+	stamp := filepath.Join(s.dir, pruneStampFilename)
+	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < pruneMinInterval {
+		return
+	}
+	_ = os.MkdirAll(s.dir, 0755)
+	_ = os.WriteFile(stamp, nil, 0644)
+	_ = os.Chtimes(stamp, time.Now(), time.Now())
+	s.Prune(maxCtxEntries, maxLibEntries, maxCacheTotalBytes)
+}
+
+type cacheDiskEntry struct {
+	path  string
+	kind  string
+	size  int64
+	mtime time.Time
+}
+
+// Prune removes the oldest cache entries (by mtime) to keep ctx entries <=
+// maxCtx, lib entries <= maxLib, and combined bytes <= maxBytes.
+func (s *Store) Prune(maxCtx, maxLib int, maxBytes int64) {
+	if s == nil || s.dir == "" {
+		return
+	}
+	var ctxEntries, libEntries []cacheDiskEntry
+	var totalBytes int64
+	collect := func(kind string, dst *[]cacheDiskEntry) {
+		root := filepath.Join(s.dir, kind)
+		_ = filepath.WalkDir(root, func(p string, d fs.DirEntry, err error) error {
+			if err != nil || d.IsDir() {
+				return nil
+			}
+			if !strings.HasSuffix(d.Name(), ".bin") {
+				return nil
+			}
+			info, err := d.Info()
+			if err != nil {
+				return nil
+			}
+			*dst = append(*dst, cacheDiskEntry{
+				path:  p,
+				kind:  kind,
+				size:  info.Size(),
+				mtime: info.ModTime(),
+			})
+			totalBytes += info.Size()
+			return nil
+		})
+	}
+	collect("ctx", &ctxEntries)
+	collect("lib", &libEntries)
+
+	newestFirst := func(a, b cacheDiskEntry) int {
+		if a.mtime.After(b.mtime) {
+			return -1
+		}
+		if a.mtime.Before(b.mtime) {
+			return 1
+		}
+		return strings.Compare(a.path, b.path)
+	}
+	trim := func(entries []cacheDiskEntry, limit int) []cacheDiskEntry {
+		if limit < 0 || len(entries) <= limit {
+			return entries
+		}
+		slices.SortFunc(entries, newestFirst)
+		for _, e := range entries[limit:] {
+			_ = os.Remove(e.path)
+			totalBytes -= e.size
+		}
+		return entries[:limit]
+	}
+	ctxEntries = trim(ctxEntries, maxCtx)
+	libEntries = trim(libEntries, maxLib)
+
+	if maxBytes > 0 && totalBytes > maxBytes {
+		all := make([]cacheDiskEntry, 0, len(ctxEntries)+len(libEntries))
+		all = append(all, ctxEntries...)
+		all = append(all, libEntries...)
+		slices.SortFunc(all, newestFirst)
+		for i := len(all) - 1; i >= 0 && totalBytes > maxBytes; i-- {
+			_ = os.Remove(all[i].path)
+			totalBytes -= all[i].size
+		}
+	}
 }
 
 func writeAtomic(path string, data []byte) error {

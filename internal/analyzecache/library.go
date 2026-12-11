@@ -36,18 +36,7 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 	// Pre-hash declared variables (--define) once for this context.
 	declHash := hashDeclared(g.Ctx.Declared)
 
-	// Memoized per-file content hash (non-SDK files) and per-directory nearest pubspec hash.
-	fileHashes := make(map[*libgraph.File][32]byte, len(g.Cycles)*2)
-	ctxRoot := g.Ctx.Root.Root
-	fileDigest := func(f *libgraph.File) [32]byte {
-		if d, ok := fileHashes[f]; ok {
-			return d
-		}
-		d := s.hashGraphFile(f, ctxRoot)
-		fileHashes[f] = d
-		return d
-	}
-
+	// Memoized per-directory nearest pubspec hash and per-file content hash.
 	pubspecCache := map[string][32]byte{}
 	nearestPubspecHash := func(dir string) [32]byte {
 		if d, ok := pubspecCache[dir]; ok {
@@ -88,6 +77,17 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 			}
 			cur = parent
 		}
+	}
+
+	fileHashes := make(map[*libgraph.File][32]byte, len(g.Cycles)*2)
+	ctxRoot := g.Ctx.Root.Root
+	fileDigest := func(f *libgraph.File) [32]byte {
+		if d, ok := fileHashes[f]; ok {
+			return d
+		}
+		d := s.hashGraphFile(f, ctxRoot, nearestPubspecHash)
+		fileHashes[f] = d
+		return d
 	}
 
 	// Compute transitive cycle digests bottom-up (g.Cycles is already topological:
@@ -198,7 +198,7 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 	return keys
 }
 
-func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string) [32]byte {
+func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHash func(string) [32]byte) [32]byte {
 	h := sha256.New()
 	writeHashString(h, f.Path)
 	writeHashString(h, f.URIString())
@@ -213,11 +213,15 @@ func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string) [32]byte {
 	// content is already pinned by SDKFingerprint in s.envHash.
 	immutableSDK := !project.Within(ctxRoot, f.Path) && (s.isSDKPath(f.Path) || s.isFlutterPackagePath(f.Path))
 	if !immutableSDK {
+		// f.Size and f.Hash (MD5 of exact raw file bytes including BOM) are
+		// already computed by libgraph, avoiding redundant full-file hashing.
 		writeHashInt64(h, int64(f.Size))
 		h.Write(f.Hash[:])
-		if src, ok := f.SourceText(); ok {
-			srcSum := sha256.Sum256([]byte(src))
-			h.Write(srcSum[:])
+		// Fold ancestor pubspec.yaml for non-SDK files (including relative file:
+		// dependencies whose pubspec affects verify.PubPackages.Contains).
+		if f.Path != "" {
+			np := nearestPubspecHash(filepath.Dir(f.Path))
+			h.Write(np[:])
 		}
 	}
 

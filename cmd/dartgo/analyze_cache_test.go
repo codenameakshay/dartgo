@@ -399,3 +399,52 @@ func TestAnalyzePerLibraryIncrementalCache(t *testing.T) {
 		t.Fatalf("dep edit lib stats = %d hits / %d misses, want 1 / 2", gotHits, gotMisses)
 	}
 }
+
+func TestAnalyzePerLibraryCacheInvalidatesOnImportedFileDepPubspecEdit(t *testing.T) {
+	_, store := setupRealAnalyzeEnv(t)
+
+	ws := t.TempDir()
+	appDir := filepath.Join(ws, "app")
+	sibDir := filepath.Join(ws, "sibling")
+	for rel, content := range map[string]string{
+		"sibling/pubspec.yaml": "name: sibling_a\n",
+		"sibling/dep.dart":     "int sibVal() => 1;\n",
+		"app/pubspec.yaml":     "name: app_pkg\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"app/lib/main.dart":    "import '../../sibling/dep.dart';\nint run() => sibVal();\n",
+	} {
+		full := filepath.Join(ws, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Cold run populates per-library cache for app/lib/main.dart.
+	code, _, _ := assertMatchesUncached(t, appDir, "--no-pub")
+	if code != 0 {
+		t.Fatalf("cold run failed with exit=%d", code)
+	}
+
+	// Mutate sibling/pubspec.yaml AND touch app/pubspec.lock (forcing a whole-context
+	// miss so the per-library cache runs). main.dart MUST miss per-library cache
+	// because its relative file: dep's nearest pubspec.yaml changed!
+	if err := os.WriteFile(filepath.Join(sibDir, "pubspec.yaml"), []byte("name: sibling_b\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(appDir, "pubspec.lock"), []byte("# bump\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+
+	missesBefore := store.Stats.LibMisses.Load()
+	hitsBefore := store.Stats.LibHits.Load()
+	code, _, _ = assertMatchesUncached(t, appDir, "--no-pub")
+	if code != 0 {
+		t.Fatalf("run after sibling pubspec edit failed with exit=%d", code)
+	}
+	if store.Stats.LibMisses.Load() != missesBefore+1 || store.Stats.LibHits.Load() != hitsBefore {
+		t.Fatalf("expected per-library cache miss on relative file: dep pubspec change (hits=%d misses=%d)",
+			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
+	}
+}
