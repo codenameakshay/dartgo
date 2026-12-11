@@ -237,8 +237,20 @@ func (s *Utf8BytesScanner) StringOffset() int {
 	return s.byteOffset - s.utf8Slack
 }
 
+func (s *Utf8BytesScanner) allocStringToken(class tokenClass, typ *TokenType, start, end int, asciiOnly bool, charOffset int, precedingComments *Token, keepBOM bool) *Token {
+	value, length := decodeString(s.bytes, start, end, asciiOnly, keepBOM)
+	t := s.allocToken()
+	t.Type = typ
+	t.Offset = charOffset
+	t.class = class
+	t.value = value
+	t.length = int32(length)
+	t.SetPrecedingComments(precedingComments)
+	return t
+}
+
 func (s *Utf8BytesScanner) CreateSubstringToken(typ *TokenType, start int, asciiOnly bool, extraOffset int, allowLazy bool) *Token {
-	return NewStringTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.comments, s.splitSurrogates)
+	return s.allocStringToken(classString, typ, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.comments, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateSyntheticSubstringToken(typ *TokenType, start int, asciiOnly bool, syntheticChars string) *Token {
@@ -247,11 +259,11 @@ func (s *Utf8BytesScanner) CreateSyntheticSubstringToken(typ *TokenType, start i
 }
 
 func (s *Utf8BytesScanner) CreateCommentToken(typ *TokenType, start int, asciiOnly bool, extraOffset int) *Token {
-	return NewCommentTokenImplFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.splitSurrogates)
+	return s.allocStringToken(classComment, typ, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, nil, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateDartDocToken(typ *TokenType, start int, asciiOnly bool, extraOffset int) *Token {
-	return NewDartDocTokenFromUtf8Bytes(typ, s.bytes, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, s.splitSurrogates)
+	return s.allocStringToken(classDartDoc, typ, start, s.byteOffset+extraOffset, asciiOnly, s.tokenStart, nil, s.splitSurrogates)
 }
 
 func (s *Utf8BytesScanner) CreateLanguageVersionToken(start int, major, minor int) *Token {

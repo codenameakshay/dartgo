@@ -43,7 +43,7 @@ func inMixin(n ast.Node) bool {
 	return false
 }
 
-func declarationLevel(b *ast.BlockFunctionBody) bool {
+func declarationLevel(b ast.Node) bool {
 	switch p := b.Parent().(type) {
 	case *ast.MethodDeclaration, *ast.ConstructorDeclaration, *ast.PrimaryConstructorBody:
 		return true
@@ -77,6 +77,18 @@ func methodBodyHasSuper(b *ast.BlockFunctionBody) bool {
 	return false
 }
 
+func exprBodyHasSuper(b *ast.ExpressionFunctionBody) bool {
+	if _, ok := b.Parent().(*ast.MethodDeclaration); !ok {
+		return false
+	}
+	for t := b.FunctionDefinition().Next; t != nil && t != b.Semicolon() && !t.IsA(scanner.TokenTypeEof); t = t.Next {
+		if t.Keyword() == scanner.KeywordSuper {
+			return true
+		}
+	}
+	return false
+}
+
 func compareTrees(full, link ast.Node, path string, skipped bool) error {
 	if full.NodeKind() != link.NodeKind() || full.Offset() != link.Offset() || full.End() != link.End() {
 		return fmt.Errorf("%s: %v(%d,%d) vs %v(%d,%d)", path, full.NodeKind(), full.Offset(), full.End(), link.NodeKind(), link.Offset(), link.End())
@@ -86,6 +98,14 @@ func compareTrees(full, link ast.Node, path string, skipped bool) error {
 		if lb.Block().Statements().Len() != 0 || !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
 			!sameTok(fb.Block().LeftBracket(), lb.Block().LeftBracket()) || !sameTok(fb.Block().RightBracket(), lb.Block().RightBracket()) {
 			return fmt.Errorf("%s: link body is not an empty twin", path)
+		}
+		return nil
+	}
+	if fb, ok := full.(*ast.ExpressionFunctionBody); ok && skipped && !inMixin(fb) && declarationLevel(fb) && !exprBodyHasSuper(fb) {
+		lb := link.(*ast.ExpressionFunctionBody)
+		if !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
+			!sameTok(fb.FunctionDefinition(), lb.FunctionDefinition()) || !sameTok(fb.Semicolon(), lb.Semicolon()) {
+			return fmt.Errorf("%s: link expr body is not a skipped twin", path)
 		}
 		return nil
 	}
@@ -150,7 +170,7 @@ func TestParseLinkMatchesFull(t *testing.T) {
 				t.Errorf("%s: link mode reported %d diagnostics on a clean file", f, len(link.Diagnostics))
 				continue
 			}
-			clean := !scanner.Scan([]byte(src), scannerConfiguration(features.Latest()), true, nil, false).HasErrors
+			clean := !scanner.Scan([]byte(src), scannerConfiguration(features.Latest(), false), true, nil, false).HasErrors
 			if !clean {
 				fallbacks++
 			}

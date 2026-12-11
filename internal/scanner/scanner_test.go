@@ -87,7 +87,7 @@ func TestScanRecoveryKeepsGroupAndTokenLinks(t *testing.T) {
 		t.Fatalf("curly endGroup = %p, want real closer %p", openCurly.EndGroup(), closeCurly)
 	}
 	comment := openCurly.PrecedingComments()
-	if comment == nil || comment.Lexeme() != "/* head */" || comment.Parent != openCurly {
+	if comment == nil || comment.Lexeme() != "/* head */" || comment.CommentParent() != openCurly {
 		t.Fatal("leading comment is not attached to the open curly group")
 	}
 	if syntheticClose.BeforeSynthetic() != integer {

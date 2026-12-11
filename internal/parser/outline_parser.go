@@ -48,9 +48,99 @@ func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract, prese
 				p.Listener.EndBlockFunctionBody(0, begin, end)
 				return end
 			}
+		} else if begin.IsA(scanner.TokenTypeFunction) {
+			if end := findExpressionBodySemicolon(begin, preserveSuper); end != nil {
+				p.Listener.HandleLiteralNull(begin)
+				p.Listener.HandleExpressionFunctionBody(begin, end)
+				return end
+			}
 		}
 	}
 	return p.ParseFunctionBody(token, false, allowAbstract)
+}
+
+// findExpressionBodySemicolon finds the terminating semicolon of a clean `=> expr;`
+// declaration body, returning nil to fall back to full parsing on any ambiguity,
+// missing semicolon, or super reference when preserveSuper is set.
+func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scanner.Token {
+	t := arrow.Next
+	if t == nil || t.IsEOF() || t.IsA(scanner.TokenTypeSemicolon) {
+		return nil
+	}
+	prevTok := arrow
+	prevAtom := false
+	for t != nil && !t.IsEOF() {
+		if t.IsA(scanner.TokenTypeSemicolon) {
+			return t
+		}
+		if t.IsBeginToken() {
+			if end := t.EndGroup(); end != nil && !end.IsSynthetic() {
+				if preserveSuper && bodyHasSuper(t, end) {
+					return nil
+				}
+				prevTok = end
+				prevAtom = end.IsA(scanner.TokenTypeCloseParen) ||
+					end.IsA(scanner.TokenTypeCloseSquareBracket) ||
+					end.IsA(scanner.TokenTypeCloseCurlyBracket)
+				t = end.Next
+				continue
+			}
+			if !t.IsA(scanner.TokenTypeLt) {
+				return nil
+			}
+		}
+		if t.IsA(scanner.TokenTypeCloseCurlyBracket) ||
+			t.IsA(scanner.TokenTypeCloseParen) ||
+			t.IsA(scanner.TokenTypeCloseSquareBracket) ||
+			t.IsA(scanner.TokenTypeAt) {
+			return nil
+		}
+		if t.IsA(scanner.TokenTypeFunction) {
+			if !prevTok.IsA(scanner.TokenTypeCloseParen) {
+				return nil
+			}
+			prevTok = t
+			prevAtom = false
+			t = t.Next
+			continue
+		}
+		if kw := t.Keyword(); kw != nil {
+			if preserveSuper && kw == scanner.KeywordSuper {
+				return nil
+			}
+			switch kw {
+			case scanner.KeywordClass, scanner.KeywordEnum, scanner.KeywordVar, scanner.KeywordFinal,
+				scanner.KeywordReturn, scanner.KeywordWhile, scanner.KeywordDo, scanner.KeywordTry,
+				scanner.KeywordFor, scanner.KeywordIf, scanner.KeywordBreak, scanner.KeywordContinue,
+				scanner.KeywordAssert, scanner.KeywordWith, scanner.KeywordExtends, scanner.KeywordImplements,
+				scanner.KeywordImport, scanner.KeywordExport, scanner.KeywordPart, scanner.KeywordLibrary,
+				scanner.KeywordTypedef, scanner.KeywordStatic, scanner.KeywordAbstract,
+				scanner.KeywordExternal, scanner.KeywordFactory:
+				return nil
+			}
+			prevTok = t
+			prevAtom = kw == scanner.KeywordThis || kw == scanner.KeywordTrue ||
+				kw == scanner.KeywordFalse || kw == scanner.KeywordNull || kw == scanner.KeywordSuper
+			t = t.Next
+			continue
+		}
+		switch t.Type {
+		case scanner.TokenTypeIdentifier:
+			if prevAtom {
+				return nil
+			}
+			prevAtom = true
+		case scanner.TokenTypeInt, scanner.TokenTypeIntWithSeparators,
+			scanner.TokenTypeDouble, scanner.TokenTypeDoubleWithSeparators,
+			scanner.TokenTypeHexadecimal, scanner.TokenTypeHexadecimalWithSeparators:
+			prevAtom = true
+		default:
+			prevAtom = false
+		}
+		prevTok = t
+		t = t.Next
+	}
+	return nil
 }
 
 // The linker derives invokesSuperSelf from the AST, including parser recovery.

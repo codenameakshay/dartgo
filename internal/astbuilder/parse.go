@@ -102,11 +102,19 @@ func (f flags) IsExperimentEnabled(flag parser.ExperimentalFlag) bool {
 	return false
 }
 
-func scannerConfiguration(fs *features.FeatureSet) *scanner.ScannerConfiguration {
+func scannerConfiguration(fs *features.FeatureSet, link bool) *scanner.ScannerConfiguration {
+	slab := 128
+	if link {
+		// Link mode retains detached annotation and const initializer tokens
+		// across the run, so slab allocation would pin neighboring tokens.
+		slab = 0
+	}
 	return &scanner.ScannerConfiguration{
 		EnableTripleShift:   fs.IsEnabled(features.FeatureTriple_shift),
 		EnableAugmentations: fs.IsEnabled(features.FeatureAugmentations),
 		SplitSurrogates:     true,
+		DocCommentsOnly:     link,
+		TokenSlabSize:       slab,
 	}
 }
 
@@ -166,10 +174,10 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 			override = nil
 		} else {
 			fs = forOverriding.RestrictToVersion(v)
-			sc.SetConfiguration(scannerConfiguration(fs))
+			sc.SetConfiguration(scannerConfiguration(fs, link))
 		}
 	}
-	result := scanner.ScanString(source, scannerConfiguration(fs), true, changed, false)
+	result := scanner.ScanString(source, scannerConfiguration(fs, link), true, changed, false)
 	starts := unitLineStarts(result.LineStarts.Slice())
 	res.Version = features.LibraryLanguageVersion{Package: pkg, Override: override}
 	lineInfo := &ast.LineInfo{LineStarts: starts}
