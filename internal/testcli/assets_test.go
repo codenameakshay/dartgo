@@ -1039,6 +1039,43 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	if !ok || bk1 == bk2 {
 		t.Fatalf("editing POSIX-resolved header after symlink/.. must change shader cache key: bk1=%s bk2=%s ok=%v", bk1, bk2, ok)
 	}
+
+	// Direct-plus-alias include: shader includes the real header directly first
+	// and then via routes/active/../headers/helper.glsl. Retargeting
+	// routes/active A -> B -> A during compilation MUST still be watched and
+	// block global shader cache publication.
+	altSubdir := filepath.Join(dotdotBase, "sdk", "v2", "subdir")
+	altHeaders := filepath.Join(dotdotBase, "sdk", "v2", "headers")
+	for _, d := range []string{altSubdir, altHeaders} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(altHeaders, "helper.glsl"), []byte("float helper() { return 99.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dotdotBase, "sdk"), filepath.Join(root, "sdk")); err != nil {
+		t.Fatal(err)
+	}
+	aliasShader := filepath.Join(root, "shaders", "direct_plus_alias.frag")
+	writeTestFiles(t, root, map[string]string{
+		"shaders/direct_plus_alias.frag": "#include \"sdk/v1/headers/helper.glsl\"\n#include \"routes/active/../headers/helper.glsl\"\nvoid main() {}\n",
+	})
+	activeRouteLink := filepath.Join(routesDir, "active")
+	aliasCacheDir := t.TempDir()
+	aliasOutDir := t.TempDir()
+	aliasImp := filepath.Join(filepath.Dir(impPath), "impellerc-alias")
+	aliasScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nrm %q\nln -s %q %q\nrm %q\nln -s %q %q\nprintf 'compiled' > \"$out\"\n", activeRouteLink, altSubdir, activeRouteLink, activeRouteLink, realSubdir, activeRouteLink)
+	if err := os.WriteFile(aliasImp, []byte(aliasScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, aliasImp, aliasCacheDir, aliasShader, filepath.Join(aliasOutDir, "alias_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader direct-plus-alias failed: %v", err)
+	}
+	if entries, err := os.ReadDir(aliasCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("retargeting symlink alias after direct include must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(filepath.Join(root, "sdk"))
 	_ = os.Remove(filepath.Join(root, "routes"))
 
 	// Temporarily swapping an ordinary include directory for a symlink and

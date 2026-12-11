@@ -1532,6 +1532,11 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 			if !found {
 				return false
 			}
+			incStamp, ok := testrunner.StatFileStamp(incPath)
+			if !ok {
+				return false
+			}
+			stamps = append(stamps, incStamp)
 			realInc := incPath
 			if eval, eerr := filepath.EvalSymlinks(incPath); eerr == nil && eval != "" {
 				realInc = eval
@@ -1540,15 +1545,10 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 				continue
 			}
 			visited[realInc] = true
-			incStamp, ok := testrunner.StatFileStamp(incPath)
-			if !ok {
-				return false
-			}
 			ib, err := os.ReadFile(incPath)
 			if err != nil {
 				return false
 			}
-			stamps = append(stamps, incStamp)
 			h.Write([]byte(inc))
 			h.Write([]byte{0})
 			h.Write(ib)
