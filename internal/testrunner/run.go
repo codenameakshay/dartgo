@@ -58,24 +58,26 @@ type Options struct {
 	Out           io.Writer
 	Err           io.Writer
 
-	Tags            []string
-	ExcludeTags     []string
-	FailFast        bool
-	RunSkipped      bool
-	Timeout         string
-	IgnoreTimeouts  bool
-	Seed            string
-	SeedRandom      bool
-	Defines         []string
-	NoAssets        bool
-	HasNativeAssets bool
-	EnsureAssets    func(context.Context) error
-	Batch           int
-	ChunkSize       int
-	CompileOnly     bool
-	NoCache         bool
-	Reporter        string
-	Color           *bool
+	Tags               []string
+	ExcludeTags        []string
+	FailFast           bool
+	RunSkipped         bool
+	Timeout            string
+	IgnoreTimeouts     bool
+	Seed               string
+	SeedRandom         bool
+	Defines            []string
+	NoAssets           bool
+	HasNativeAssets    bool
+	EnsureAssets       func(context.Context) error
+	ResolveAssetInputs func() (files []string, dirs []string, ok bool)
+	Batch              int
+	ChunkSize          int
+	CompileOnly        bool
+	NoCache            bool
+	ResultCache        bool
+	Reporter           string
+	Color              *bool
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
@@ -359,7 +361,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	r.env = env
 	projectConfig, _ := FindPackageConfig(opts.Root)
-	r.localDepRoots = transitiveLocalDepRoots(projectConfig, opts.Root, opts.AppName, env.FlutterRoot)
+	r.localDepRoots = localPathDepRoots(projectConfig, opts.Root, env.FlutterRoot)
+	fixtureDepRoots := transitiveLocalDepRoots(projectConfig, opts.Root, opts.AppName, env.FlutterRoot)
 
 	type cachedEntry struct {
 		path  string
@@ -368,7 +371,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	var cachedFiles []cachedEntry
 	dirty := runnable
 	if !opts.CompileOnly {
-		r.resCache = openResultCache(env, opts, r.dir, projectConfig, r.localDepRoots, runnable)
+		r.resCache = openResultCache(env, opts, r.dir, projectConfig, fixtureDepRoots, runnable)
 		defer r.resCache.close()
 		if r.resCache != nil {
 			dirty = make([]TestFile, 0, len(runnable))
@@ -431,6 +434,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
 			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
 		}
+	}
+	// Re-snapshot dirty test inputs after EnsureAssets finishes (so creating
+	// build/unit_test_assets never looks like a concurrent user edit to Root)
+	// and before compilation/execution starts so mid-run edits are caught.
+	if r.resCache != nil && len(dirty) > 0 {
+		r.resCache.refreshStoreSnapshot(env, opts, projectConfig, fixtureDepRoots, dirty)
 	}
 	populateFontsAndWeights(dirty, opts.Root)
 	if projectConfig != "" {
@@ -895,7 +904,7 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 	if err := mergeChildPackageConfig(projectConfig, toolsConfig, r.pc); err != nil {
 		return nil, err
 	}
-	r.localDepRoots = transitiveLocalDepRoots(projectConfig, r.opts.Root, r.opts.AppName, r.env.FlutterRoot)
+	r.localDepRoots = localPathDepRoots(projectConfig, r.opts.Root, r.env.FlutterRoot)
 	rootSrc := filepath.Join(r.dir, "root.dart")
 	if err := os.WriteFile(rootSrc, []byte(GenerateRoot()), 0o644); err != nil {
 		return nil, err

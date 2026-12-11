@@ -3,6 +3,7 @@ package testrunner
 import (
 	"bytes"
 	"context"
+	"encoding/json"
 	"io"
 	"os"
 	"path/filepath"
@@ -22,6 +23,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
   'FLUTTER_TEST',
 );`,
 		`final y = myProcess.run(); final z = CustomSocket.connect();`,
+		`// Process.run('echo', []); Platform.environment['HOME'];`,
+		`final s = "HttpClient() Platform.environment";`,
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -31,10 +34,13 @@ func TestSourceIsNonHermetic(t *testing.T) {
 
 	nonHermetic := []string{
 		`final x = Platform.environment['HOME'];`,
+		`final x = Platform . environment['HOME'];`,
+		`final x = Platform /* c */ . environment;`,
 		`final x = Platform.environment.containsKey('CI');`,
 		`final x = Platform.environment;`,
 		`Process.run('echo', ['hi']);`,
-		`Socket.connect('localhost', 80);`,
+		`Process . run('echo', ['hi']);`,
+		`Socket` + "\n" + `.connect('localhost', 80);`,
 		`RawSocket.connect('localhost', 80);`,
 		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
 		`ServerSocket.bind('127.0.0.1', 0);`,
@@ -50,7 +56,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 
 func TestResultEntryCodecAndCorruptionRecovery(t *testing.T) {
 	orig := cachedSuiteResult{
-		Duration: 1.234,
+		Duration:   1.234,
+		StartEvent: []byte(`{"protocolVersion":"0.1.1","runnerVersion":"1.25.0","pid":123,"type":"start","time":0}`),
 		Events: [][]byte{
 			[]byte(`{"type":"suite","suite":{"id":0,"path":"/a/test/x_test.dart"},"time":1}`),
 			[]byte(`{"type":"testStart","test":{"id":1,"name":"ok","suiteID":0,"groupIDs":[0]},"time":2}`),
@@ -61,6 +68,9 @@ func TestResultEntryCodecAndCorruptionRecovery(t *testing.T) {
 	got, ok := decodeResultEntry(raw)
 	if !ok {
 		t.Fatal("decodeResultEntry failed on valid payload")
+	}
+	if !bytes.Equal(got.StartEvent, orig.StartEvent) {
+		t.Fatalf("startEvent mismatch: %q vs %q", got.StartEvent, orig.StartEvent)
 	}
 	if len(got.Events) != len(orig.Events) {
 		t.Fatalf("got %d events, want %d", len(got.Events), len(orig.Events))
@@ -129,15 +139,150 @@ func TestFileIndexPersistenceAndInvalidation(t *testing.T) {
 	}
 }
 
-func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
+func verifyJSONReplayTimelineAndHeader(t *testing.T, rawJSON string, wantRunnerVersion string, maxReplayTime int64) {
+	t.Helper()
+	lines := strings.Split(strings.TrimSpace(rawJSON), "\n")
+	if len(lines) < 3 {
+		t.Fatalf("expected at least 3 JSON events, got %d:\n%s", len(lines), rawJSON)
+	}
+	var prevTime int64 = -1
+	var doneTime int64 = -1
+	sawStart := false
+	sawDone := false
+	for i, line := range lines {
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		var e map[string]any
+		if err := dec.Decode(&e); err != nil {
+			t.Fatalf("invalid JSON at line %d: %v", i, err)
+		}
+		typ, _ := e["type"].(string)
+		ts, hasTime := asInt(e["time"])
+		if !hasTime {
+			t.Fatalf("event %d (%s) missing time: %s", i, typ, line)
+		}
+		if int64(ts) < 0 {
+			t.Fatalf("event %d (%s) has negative time %d", i, typ, ts)
+		}
+		if maxReplayTime > 0 && int64(ts) > maxReplayTime {
+			t.Fatalf("event %d (%s) time=%d exceeds rebased max=%d (cold timestamp leaked!)\n%s", i, typ, ts, maxReplayTime, rawJSON)
+		}
+		if typ == "start" {
+			sawStart = true
+			if wantRunnerVersion != "" {
+				rv, _ := e["runnerVersion"].(string)
+				if rv != wantRunnerVersion {
+					t.Fatalf("start runnerVersion = %v, want %q (line: %s)", e["runnerVersion"], wantRunnerVersion, line)
+				}
+			}
+		}
+		if typ == "done" {
+			sawDone = true
+			doneTime = int64(ts)
+		}
+		if int64(ts) < prevTime {
+			t.Fatalf("non-monotonic JSON timeline at event %d (%s): time=%d < prev=%d\n%s", i, typ, ts, prevTime, rawJSON)
+		}
+		prevTime = int64(ts)
+	}
+	if !sawStart || !sawDone {
+		t.Fatalf("missing start (%v) or done (%v) in JSON stream", sawStart, sawDone)
+	}
+	if doneTime < prevTime {
+		t.Fatalf("done.time (%d) < max event time (%d)", doneTime, prevTime)
+	}
+}
+
+func verifyJSONStartHeaderAndCachedSuiteTime(t *testing.T, rawJSON, wantRunnerVersion, cachedPath string, maxCachedTime int64) {
+	t.Helper()
+	lines := strings.Split(strings.TrimSpace(rawJSON), "\n")
+	sawStart := false
+	cachedSuiteID := -1
+	sawCachedDone := false
+	for i, line := range lines {
+		dec := json.NewDecoder(strings.NewReader(line))
+		dec.UseNumber()
+		var e map[string]any
+		if err := dec.Decode(&e); err != nil {
+			t.Fatalf("invalid JSON at line %d: %v", i, err)
+		}
+		typ, _ := e["type"].(string)
+		if typ == "start" {
+			sawStart = true
+			rv, _ := e["runnerVersion"].(string)
+			if rv != wantRunnerVersion {
+				t.Fatalf("start runnerVersion = %v, want %q", e["runnerVersion"], wantRunnerVersion)
+			}
+		}
+		if typ == "suite" {
+			if suite, ok := e["suite"].(map[string]any); ok {
+				if p, _ := suite["path"].(string); p == cachedPath {
+					if id, ok := asInt(suite["id"]); ok {
+						cachedSuiteID = id
+					}
+					if ts, ok := asInt(e["time"]); !ok || int64(ts) > maxCachedTime {
+						t.Fatalf("cached suite event time=%d > max=%d (cold timestamp leaked!)", ts, maxCachedTime)
+					}
+				}
+			}
+		}
+		if typ == "testDone" && cachedSuiteID >= 0 {
+			if ts, ok := asInt(e["time"]); ok && int64(ts) <= maxCachedTime {
+				sawCachedDone = true
+			}
+		}
+	}
+	if !sawStart {
+		t.Fatalf("missing start event in mixed JSON stream")
+	}
+	if cachedSuiteID < 0 || !sawCachedDone {
+		t.Fatalf("expected rebased cached suite events for %s in mixed JSON stream:\n%s", cachedPath, rawJSON)
+	}
+}
+
+func TestResultCacheOptInHitPartialInvalidationAndJSONTimeline(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("DARTGO_RESULT_CACHE", "")
+	t.Setenv("TZ", "UTC")
 
 	fx := newFakeRunFixture(t, map[string]string{
 		"a_test.dart": "import '../lib/helper.dart';\nvoid main() {}\n",
 		"b_test.dart": "void main() {}\n",
 	})
+	// Rewrite fake flutter_tester to emit a non-null runnerVersion and cold
+	// event timestamp (2000ms) so warm replay verifies both start header
+	// preservation and rebased monotonic timestamps.
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	testerScript := `#!/bin/sh
+set -eu
+events="${DARTGO_TEST_SPEC%.spec.json}.events.jsonl"
+: > "$events"
+printf '{"protocolVersion":"0.1.1","runnerVersion":"1.25.0-fake","pid":1,"type":"start","time":0}\n' >> "$events"
+sid=0
+tid=1
+for p in $(tr ',"[]{}' '\n' < "$DARTGO_TEST_SPEC" | grep '\.dart$'); do
+  gid=$((tid + 1))
+  test_id=$((tid + 2))
+  printf '{"suite":{"id":%d,"platform":"vm","path":"%s"},"type":"suite","time":500}\n' "$sid" "$p" >> "$events"
+  printf '{"test":{"id":%d,"name":"loading %s","suiteID":%d,"groupIDs":[]},"type":"testStart","time":600}\n' "$tid" "$p" "$sid" >> "$events"
+  printf '{"testID":%d,"result":"success","skipped":false,"hidden":true,"type":"testDone","time":700}\n' "$tid" >> "$events"
+  printf '{"group":{"id":%d,"suiteID":%d,"parentID":null,"name":"","testCount":1},"type":"group","time":800}\n' "$gid" "$sid" >> "$events"
+  printf '{"test":{"id":%d,"name":"passes","suiteID":%d,"groupIDs":[%d]},"type":"testStart","time":1000}\n' "$test_id" "$sid" "$gid" >> "$events"
+  printf '{"testID":%d,"result":"success","skipped":false,"hidden":false,"type":"testDone","time":2000}\n' "$test_id" >> "$events"
+  sid=$((sid + 10))
+  tid=$((tid + 10))
+done
+printf '{"success":true,"type":"done","time":2001}\n' >> "$events"
+`
+	if err := os.WriteFile(env.Tester, []byte(testerScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
 	if err := os.MkdirAll(filepath.Join(fx.root, "lib"), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -155,13 +300,14 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		var out, errOut, jsonW bytes.Buffer
 		assetsCalled := 0
 		opts := Options{
-			Root:      fx.root,
-			Jobs:      2,
-			ChunkSize: 10,
-			Out:       &out,
-			Err:       &errOut,
-			JSON:      []io.Writer{&jsonW},
-			Reporter:  "expanded",
+			Root:        fx.root,
+			Jobs:        2,
+			ChunkSize:   10,
+			ResultCache: true,
+			Out:         &out,
+			Err:         &errOut,
+			JSON:        []io.Writer{&jsonW},
+			Reporter:    "expanded",
 			EnsureAssets: func(context.Context) error {
 				assetsCalled++
 				return nil
@@ -181,21 +327,30 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		return rep, out.String(), jsonW.String(), assetsCalled
 	}
 
-	// 1. Cold run executes both files and populates result cache.
+	// 0. Default (ResultCache=false, DARTGO_RESULT_CACHE unset) must NOT use result cache.
+	repDefault1, _, _, _ := run(func(o *Options) { o.ResultCache = false })
+	repDefault2, _, _, _ := run(func(o *Options) { o.ResultCache = false })
+	if !repDefault1.OK() || !repDefault2.OK() || repDefault1.Testers == 0 || repDefault2.Testers == 0 {
+		t.Fatalf("default runs must not replay results: testers=(%d, %d)", repDefault1.Testers, repDefault2.Testers)
+	}
+
+	// 1. Opt-in cold run executes both files and populates result cache.
 	rep1, out1, _, assets1 := run(nil)
 	if !rep1.OK() || rep1.Testers == 0 || assets1 != 1 {
 		t.Fatalf("cold run: ok=%v testers=%d assets=%d", rep1.OK(), rep1.Testers, assets1)
 	}
 	compilesAfterCold := fx.compileCalls(t)
 
-	// 2. Warm 100% cache hit: 0 compiles, 0 testers, 0 EnsureAssets calls, identical normalized results!
-	rep2, out2, _, assets2 := run(nil)
+	// 2. Warm 100% cache hit: 0 compiles, 0 testers, 0 EnsureAssets calls,
+	//    preserved runnerVersion, monotonic rebased timestamps (< 500ms, NOT cold 2000ms)!
+	rep2, out2, json2, assets2 := run(nil)
 	if !rep2.OK() || rep2.Testers != 0 || assets2 != 0 {
 		t.Fatalf("warm hit should run 0 testers and 0 EnsureAssets: ok=%v testers=%d assets=%d", rep2.OK(), rep2.Testers, assets2)
 	}
 	if fx.compileCalls(t) != compilesAfterCold {
 		t.Fatalf("warm hit compiled again: %d vs %d", fx.compileCalls(t), compilesAfterCold)
 	}
+	verifyJSONReplayTimelineAndHeader(t, json2, "1.25.0-fake", 500)
 	if strings.Join(Normalize(rep1.Results), "\n") != strings.Join(Normalize(rep2.Results), "\n") {
 		t.Fatalf("normalized results differ:\ncold=%v\nwarm=%v", Normalize(rep1.Results), Normalize(rep2.Results))
 	}
@@ -203,20 +358,29 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		t.Fatalf("expected passing expanded output:\n%s\n%s", out1, out2)
 	}
 
+	// 2b. DARTGO_RESULT_CACHE=1 also enables opt-in replay.
+	t.Setenv("DARTGO_RESULT_CACHE", "1")
+	repEnv, _, _, _ := run(func(o *Options) { o.ResultCache = false })
+	if !repEnv.OK() || repEnv.Testers != 0 {
+		t.Fatalf("DARTGO_RESULT_CACHE=1 should hit result cache, got testers=%d", repEnv.Testers)
+	}
+	t.Setenv("DARTGO_RESULT_CACHE", "")
+
 	// 3. Different reporter (github) still hits the exact same cache entry!
 	repGH, outGH, _, assetsGH := run(func(o *Options) { o.Reporter = "github" })
 	if !repGH.OK() || repGH.Testers != 0 || assetsGH != 0 {
 		t.Fatalf("github reporter should hit result cache: ok=%v testers=%d assets=%d out=%s", repGH.OK(), repGH.Testers, assetsGH, outGH)
 	}
 
-	// 4. Transitive library edit (lib/helper.dart) invalidates ONLY a_test.dart (partial cache hit!).
+	// 4. Transitive library edit (lib/helper.dart) invalidates ONLY a_test.dart (mixed hit!).
 	if err := os.WriteFile(helperPath, []byte("const v = 2;\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
-	repPartial, _, _, assetsPartial := run(nil)
+	repPartial, _, jsonPartial, assetsPartial := run(nil)
 	if !repPartial.OK() || repPartial.Testers != 1 || assetsPartial != 1 {
 		t.Fatalf("partial hit should run 1 tester for dirty a_test.dart: ok=%v testers=%d assets=%d", repPartial.OK(), repPartial.Testers, assetsPartial)
 	}
+	verifyJSONStartHeaderAndCachedSuiteTime(t, jsonPartial, "1.25.0-fake", filepath.Join(fx.root, "test", "b_test.dart"), 500)
 	if len(Normalize(repPartial.Results)) != len(Normalize(rep1.Results)) {
 		t.Fatalf("partial hit lost cached results: got %v, want %v", Normalize(repPartial.Results), Normalize(rep1.Results))
 	}
@@ -227,7 +391,29 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		t.Fatalf("post-partial warm hit failed: testers=%d assets=%d", repWarm2.Testers, assetsWarm2)
 	}
 
-	// 6. Non-.dart fixture edit invalidates the cache.
+	// 6. TZ change invalidates cache.
+	t.Setenv("TZ", "America/New_York")
+	repTZ, _, _, _ := run(nil)
+	if !repTZ.OK() || repTZ.Testers == 0 {
+		t.Fatalf("TZ change must invalidate cache, got testers=%d", repTZ.Testers)
+	}
+	t.Setenv("TZ", "UTC")
+
+	// 7. IdleTimeout change invalidates cache.
+	repIdle, _, _, _ := run(func(o *Options) { o.IdleTimeout = 100 * time.Millisecond })
+	if !repIdle.OK() || repIdle.Testers == 0 {
+		t.Fatalf("IdleTimeout change must invalidate cache, got testers=%d", repIdle.Testers)
+	}
+
+	// 8. Unresolvable Flutter assets (ResolveAssetInputs returning ok=false) bypasses replay.
+	repNoRes, _, _, _ := run(func(o *Options) {
+		o.ResolveAssetInputs = func() ([]string, []string, bool) { return nil, nil, false }
+	})
+	if !repNoRes.OK() || repNoRes.Testers == 0 {
+		t.Fatalf("ResolveAssetInputs ok=false must bypass result cache, got testers=%d", repNoRes.Testers)
+	}
+
+	// 9. Non-.dart fixture edit invalidates cache.
 	if err := os.WriteFile(fixtureFile, []byte(`{"a":2}`), 0o644); err != nil {
 		t.Fatal(err)
 	}
@@ -236,13 +422,13 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		t.Fatalf("fixture edit must invalidate cache, got testers=%d", repFix.Testers)
 	}
 
-	// 7. --dart-define change invalidates the cache.
+	// 10. --dart-define change invalidates cache.
 	repDef, _, _, _ := run(func(o *Options) { o.Defines = []string{"ENV=staging"} })
 	if !repDef.OK() || repDef.Testers == 0 {
 		t.Fatalf("--dart-define change must invalidate cache, got testers=%d", repDef.Testers)
 	}
 
-	// 8. Bypass flags (NoCache, UpdateGoldens, SeedRandom, FailFast, HasNativeAssets, DARTGO_NO_CACHE=1).
+	// 11. Bypass flags (NoCache, UpdateGoldens, SeedRandom, FailFast, HasNativeAssets).
 	for _, tc := range []struct {
 		name string
 		mod  func(*Options)
@@ -259,15 +445,189 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 		}
 	}
 
-	// 9. Non-hermetic test file is never cached.
+	// 12. Non-hermetic test file is never cached.
 	nhPath := filepath.Join(fx.root, "test", "nh_test.dart")
-	if err := os.WriteFile(nhPath, []byte("import 'dart:io';\nvoid main() { Process.runSync('true', []); }\n"), 0o644); err != nil {
+	if err := os.WriteFile(nhPath, []byte("import 'dart:io';\nvoid main() { Process . runSync('true', []); }\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	repNH1, _, _, _ := run(func(o *Options) { o.Paths = []string{"test/nh_test.dart"} })
 	repNH2, _, _, _ := run(func(o *Options) { o.Paths = []string{"test/nh_test.dart"} })
 	if !repNH1.OK() || !repNH2.OK() || repNH1.Testers == 0 || repNH2.Testers == 0 {
 		t.Fatalf("non-hermetic test must never be cached: testers=(%d, %d)", repNH1.Testers, repNH2.Testers)
+	}
+}
+
+func TestResultCacheDetectsMidRunABAEdit(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "a_test.dart")
+	if err := os.WriteFile(f, []byte("void main() { fail(); }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	// Backdate file so it is strictly older than sessionStart.
+	old := time.Now().Add(-5 * time.Second)
+	if err := os.Chtimes(f, old, old); err != nil {
+		t.Fatal(err)
+	}
+
+	idx := loadFileIndex(filepath.Join(dir, "idx.bin"))
+	ent, ok := idx.statOrHash(f, true)
+	if !ok {
+		t.Fatal("statOrHash failed")
+	}
+	storeStart := time.Now()
+	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs}}
+	if !verifyWatchedUnchanged(storeStart, wf, nil) {
+		t.Fatal("expected untouched file to pass verifyWatchedUnchanged")
+	}
+
+	// Perform an A -> B -> A edit and even restore the original mtime via Chtimes.
+	// ctime advances and cannot be rolled back, so verifyWatchedUnchanged MUST reject!
+	time.Sleep(10 * time.Millisecond)
+	if err := os.WriteFile(f, []byte("void main() { pass(); }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(f, []byte("void main() { fail(); }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(f, old, old); err != nil {
+		t.Fatal(err)
+	}
+	if verifyWatchedUnchanged(storeStart, wf, nil) {
+		t.Fatal("A->B->A mid-run edit (even with restored mtime) must be rejected by verifyWatchedUnchanged")
+	}
+}
+
+func TestResultCacheInvalidatesOnHostedPubCacheEditAndNonExecutableTester(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("DARTGO_RESULT_CACHE", "")
+
+	fx := newFakeRunFixture(t, map[string]string{
+		"pkg_test.dart": "import 'package:hosted_helper/helper.dart';\nvoid main() {}\n",
+	})
+
+	// Place hosted_helper under a .pub-cache/hosted/pub.dev path and wire it into package_config.json.
+	hostedLib := filepath.Join(t.TempDir(), ".pub-cache", "hosted", "pub.dev", "hosted_helper-1.0.0", "lib")
+	if err := os.MkdirAll(hostedLib, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	hostedFile := filepath.Join(hostedLib, "helper.dart")
+	if err := os.WriteFile(hostedFile, []byte("const h = 1;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pkgCfgPath := filepath.Join(fx.root, ".dart_tool", "package_config.json")
+	cfgBytes, err := os.ReadFile(pkgCfgPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	var cfg map[string]any
+	if err := json.Unmarshal(cfgBytes, &cfg); err != nil {
+		t.Fatal(err)
+	}
+	pkgs := cfg["packages"].([]any)
+	pkgs = append(pkgs, map[string]any{
+		"name":       "hosted_helper",
+		"rootUri":    "file://" + filepath.Dir(hostedLib),
+		"packageUri": "lib/",
+	})
+	cfg["packages"] = pkgs
+	updatedCfg, err := json.MarshalIndent(cfg, "", "  ")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(pkgCfgPath, updatedCfg, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	run := func() *Report {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:        fx.root,
+			Jobs:        1,
+			ChunkSize:   10,
+			ResultCache: true,
+			Out:         &out,
+			Err:         &errOut,
+			Reporter:    "expanded",
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+
+	if rep := run(); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("cold run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	if rep := run(); !rep.OK() || rep.Testers != 0 {
+		t.Fatalf("warm run expected cache hit, got testers=%d", rep.Testers)
+	}
+
+	// In-place edit to hosted pub-cache file MUST invalidate the cache!
+	if err := os.WriteFile(hostedFile, []byte("const h = 2;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if rep := run(); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("in-place edit to hosted pub-cache file must invalidate cache, got testers=%d", rep.Testers)
+	}
+
+	// Non-executable flutter_tester must cause openResultCache to bypass replay.
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(env.Tester, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	defer os.Chmod(env.Tester, 0o755)
+	sess := openResultCache(env, Options{Root: fx.root, ResultCache: true}, GeneratedDir(fx.root), pkgCfgPath, nil, []TestFile{{Path: filepath.Join(fx.root, "test", "pkg_test.dart")}})
+	if sess != nil {
+		t.Fatalf("expected openResultCache to return nil when flutter_tester is not executable")
+	}
+}
+
+func TestSymlinkedDartTestYAMLResolvesIncludeLexically(t *testing.T) {
+	tmp := t.TempDir()
+	sharedDir := filepath.Join(tmp, "shared")
+	pkgDir := filepath.Join(tmp, "pkg")
+	if err := os.MkdirAll(sharedDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.MkdirAll(filepath.Join(pkgDir, ".config"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sharedYAML := filepath.Join(sharedDir, "base.yaml")
+	if err := os.WriteFile(sharedYAML, []byte("include: .config/options.yaml\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pkgInclude := filepath.Join(pkgDir, ".config", "options.yaml")
+	if err := os.WriteFile(pkgInclude, []byte("tags:\n  fast: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pkgYAML := filepath.Join(pkgDir, "dart_test.yaml")
+	if err := os.Symlink(sharedYAML, pkgYAML); err != nil {
+		t.Fatal(err)
+	}
+
+	hashTree := func() []byte {
+		var buf bytes.Buffer
+		idx := loadFileIndex(filepath.Join(tmp, "idx.bin"))
+		wc := newWatchedCollector()
+		if !hashDartTestConfigTree(&buf, idx, pkgYAML, map[string]bool{}, wc) {
+			t.Fatal("hashDartTestConfigTree returned false")
+		}
+		return buf.Bytes()
+	}
+
+	h1 := hashTree()
+	if err := os.WriteFile(pkgInclude, []byte("tags:\n  slow: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h2 := hashTree()
+	if bytes.Equal(h1, h2) {
+		t.Fatal("editing package-local .config/options.yaml included via symlinked dart_test.yaml must change hash")
 	}
 }
 
@@ -325,6 +685,7 @@ func TestResultCacheHostedDirAndAnnotatedImportInvalidation(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
 	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("DARTGO_RESULT_CACHE", "")
 
 	fx := newFakeRunFixture(t, map[string]string{
 		"hosted_test.dart": "@deprecated import '../lib/hosted/client.dart';\nvoid main() {}\n",
@@ -342,12 +703,13 @@ func TestResultCacheHostedDirAndAnnotatedImportInvalidation(t *testing.T) {
 		t.Helper()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
-			Root:      fx.root,
-			Jobs:      1,
-			ChunkSize: 10,
-			Out:       &out,
-			Err:       &errOut,
-			Reporter:  "expanded",
+			Root:        fx.root,
+			Jobs:        1,
+			ChunkSize:   10,
+			ResultCache: true,
+			Out:         &out,
+			Err:         &errOut,
+			Reporter:    "expanded",
 		})
 		if err != nil {
 			t.Fatalf("Run error: %v", err)
@@ -394,5 +756,32 @@ func TestMaybePruneResultCacheThrottled(t *testing.T) {
 	}
 	if !st1.ModTime().Equal(st2.ModTime()) {
 		t.Fatalf("expected second maybePruneResultCache call to be throttled")
+	}
+}
+
+func TestFailingFileExtraDepsSkipsUnresolvedImports(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{
+		"missing_import_test.dart": "import 'package:nonexistent_pkg/x.dart';\nvoid main() {}\n",
+		"valid_import_test.dart":   "import '../lib/local.dart';\nvoid main() {}\n",
+	})
+	if err := os.MkdirAll(filepath.Join(fx.root, "lib"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(fx.root, "lib", "local.dart"), []byte("const x = 1;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	r := &runner{
+		opts: Options{Root: fx.root},
+		env:  env,
+	}
+	if _, ok := r.failingFileExtraDeps(filepath.Join(fx.root, "test", "missing_import_test.dart")); ok {
+		t.Fatal("expected unresolved package import to reject single-file error caching")
+	}
+	if _, ok := r.failingFileExtraDeps(filepath.Join(fx.root, "test", "valid_import_test.dart")); !ok {
+		t.Fatal("expected resolved local import to allow single-file error caching")
 	}
 }

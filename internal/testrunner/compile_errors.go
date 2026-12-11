@@ -9,7 +9,6 @@ import (
 	"path/filepath"
 	"regexp"
 	"runtime"
-	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -239,9 +238,16 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	}
 	for _, f := range failures {
 		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
-		fSnap := snap
-		if !slices.Equal(fExtra, extra) {
-			fSnap, _ = packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, fExtra)
+		depExtra, complete := r.failingFileExtraDeps(f.Path)
+		if !complete {
+			continue
+		}
+		if len(depExtra) > 0 {
+			fExtra = append(fExtra, depExtra...)
+		}
+		fSnap, fNewest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, fExtra)
+		if !since.IsZero() && fNewest >= since.UnixNano() {
+			continue
 		}
 		fc := singleFileErrorCache{
 			Key:         keyHex,
@@ -253,6 +259,65 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 			_ = writeFileAtomic(fileErrorCachePath(cacheDir, f.Path, keyHex), fb, 0o644)
 		}
 	}
+}
+
+// failingFileExtraDeps walks the static import/export/part closure of testPath
+// and returns any resolved .dart files outside r.opts.Root and r.localDepRoots.
+// It returns ok=false when any non-dart: directive cannot be resolved or points
+// to a missing file so single-file error caching is skipped whenever the
+// unresolved dependency closure could be satisfied outside the snapshot.
+func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
+	pkgImports, err := mergedPackageImportMap(r.opts.Root, r.env.FlutterRoot)
+	if err != nil {
+		return nil, false
+	}
+	seen := map[string]bool{}
+	extraSet := map[string]bool{}
+	var walk func(p string) bool
+	walk = func(p string) bool {
+		if seen[p] {
+			return true
+		}
+		seen[p] = true
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return false
+		}
+		covered := isUnderDir(p, r.opts.Root)
+		if !covered {
+			for _, depRoot := range r.localDepRoots {
+				if isUnderDir(p, depRoot) {
+					covered = true
+					break
+				}
+			}
+		}
+		if !covered {
+			extraSet[p] = true
+		}
+		for _, ref := range extractDirectiveURIs(string(b)) {
+			if strings.HasPrefix(ref, "dart:") {
+				continue
+			}
+			dep := fontImportPath(p, ref, pkgImports)
+			if dep == "" {
+				return false
+			}
+			if !walk(dep) {
+				return false
+			}
+		}
+		return true
+	}
+	if !walk(testPath) {
+		return nil, false
+	}
+	extra := make([]string, 0, len(extraSet))
+	for p := range extraSet {
+		extra = append(extra, p)
+	}
+	sort.Strings(extra)
+	return extra, true
 }
 
 // isolateChunkCompileErrors partitions a failing chunk's test files into

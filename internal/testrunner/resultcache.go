@@ -12,14 +12,19 @@ import (
 	"sort"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
-var resultEntryMagic = [4]byte{'D', 'G', 'R', '1'}
+var (
+	resultEntryMagic = [4]byte{'D', 'G', 'R', '2'}
+	resultPruneBusy  atomic.Bool
+)
 
 type cachedSuiteResult struct {
-	Duration float64
-	Events   [][]byte
+	Duration   float64
+	StartEvent []byte
+	Events     [][]byte
 }
 
 const (
@@ -37,7 +42,7 @@ func globalResultCacheDir(noCache bool) string {
 	if err != nil || base == "" {
 		return ""
 	}
-	return filepath.Join(base, "dartgo", "test-results-v1")
+	return filepath.Join(base, "dartgo", "test-results-v2")
 }
 
 func resultEntryPath(cacheDir, keyHex string) string {
@@ -47,6 +52,8 @@ func resultEntryPath(cacheDir, keyHex string) string {
 func encodeResultEntry(res cachedSuiteResult) []byte {
 	var payload bytes.Buffer
 	_ = binary.Write(&payload, binary.LittleEndian, int64(res.Duration*1e9))
+	_ = binary.Write(&payload, binary.LittleEndian, uint32(len(res.StartEvent)))
+	_, _ = payload.Write(res.StartEvent)
 	_ = binary.Write(&payload, binary.LittleEndian, uint32(len(res.Events)))
 	for _, ev := range res.Events {
 		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ev)))
@@ -61,7 +68,7 @@ func encodeResultEntry(res cachedSuiteResult) []byte {
 }
 
 func decodeResultEntry(b []byte) (*cachedSuiteResult, bool) {
-	if len(b) < 20 || !bytes.Equal(b[:4], resultEntryMagic[:]) {
+	if len(b) < 24 || !bytes.Equal(b[:4], resultEntryMagic[:]) {
 		return nil, false
 	}
 	wantCRC := binary.LittleEndian.Uint32(b[4:8])
@@ -71,9 +78,21 @@ func decodeResultEntry(b []byte) (*cachedSuiteResult, bool) {
 	}
 	r := bytes.NewReader(payload)
 	var durNs int64
-	var count uint32
+	var startLen uint32
 	if binary.Read(r, binary.LittleEndian, &durNs) != nil ||
-		binary.Read(r, binary.LittleEndian, &count) != nil || count == 0 {
+		binary.Read(r, binary.LittleEndian, &startLen) != nil ||
+		int(startLen) > r.Len() {
+		return nil, false
+	}
+	var startEvent []byte
+	if startLen > 0 {
+		startEvent = make([]byte, startLen)
+		if _, err := io.ReadFull(r, startEvent); err != nil {
+			return nil, false
+		}
+	}
+	var count uint32
+	if binary.Read(r, binary.LittleEndian, &count) != nil || count == 0 {
 		return nil, false
 	}
 	events := make([][]byte, 0, min(int(count), 4096))
@@ -89,22 +108,43 @@ func decodeResultEntry(b []byte) (*cachedSuiteResult, bool) {
 		events = append(events, line)
 	}
 	return &cachedSuiteResult{
-		Duration: float64(durNs) / 1e9,
-		Events:   events,
+		Duration:   float64(durNs) / 1e9,
+		StartEvent: startEvent,
+		Events:     events,
 	}, true
 }
 
 type resultCacheSession struct {
 	cacheDir string
 	idx      *fileIndex
-	keys     map[string]string
 	hits     map[string]*cachedSuiteResult
-	mu       sync.Mutex
-	stored   int
+
+	storeMu       sync.RWMutex
+	storeStart    time.Time
+	storeRunFiles []watchedFile
+	storeRunDirs  []watchedDir
+	storeKeys     map[string]string
+	storeFiles    map[string][]watchedFile
+	storeDisabled bool
+
+	mu     sync.Mutex
+	stored int
 }
 
+func resultCacheEnvEnabled() bool {
+	v := strings.TrimSpace(strings.ToLower(os.Getenv("DARTGO_RESULT_CACHE")))
+	return v == "1" || v == "true"
+}
+
+// shouldUseResultCache reports whether opt-in per-file test result caching is
+// enabled for this run. Result replay is strictly opt-in (--dartgo-result-cache
+// or DARTGO_RESULT_CACHE=1/true) because arbitrary Dart tests can observe
+// external state outside the hermetic input contract.
 func shouldUseResultCache(opts Options) bool {
 	if cacheDisabled(opts.NoCache) {
+		return false
+	}
+	if !opts.ResultCache && !resultCacheEnvEnabled() {
 		return false
 	}
 	if opts.UpdateGoldens || opts.SeedRandom || opts.CompileOnly || opts.FailFast || opts.HasNativeAssets {
@@ -117,7 +157,7 @@ func openResultCache(
 	env Env,
 	opts Options,
 	genDir, projectConfig string,
-	localDepRoots []string,
+	fixtureDepRoots []string,
 	files []TestFile,
 ) *resultCacheSession {
 	if !shouldUseResultCache(opts) || projectConfig == "" {
@@ -127,24 +167,30 @@ func openResultCache(
 	if cacheDir == "" {
 		return nil
 	}
+	sessionStart := time.Now()
 	idx := loadFileIndex(filepath.Join(genDir, fileIndexName))
-	runBase, err := computeRunBaseHash(env, opts, projectConfig, localDepRoots, idx)
+	runBase, runFiles, runDirs, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, idx)
 	if err != nil {
 		return nil
 	}
-	pkgImports, _ := packageImportMap(opts.Root)
-	closure := newDartClosureHasher(idx, pkgImports, env.FlutterRoot)
+	pkgImports, err := mergedPackageImportMap(opts.Root, env.FlutterRoot)
+	if err != nil {
+		return nil
+	}
+	allLocal := localPathDepRoots(projectConfig, opts.Root, env.FlutterRoot)
+	closure := newDartClosureHasher(idx, pkgImports, opts.Root, allLocal)
 
 	type lookupRes struct {
-		path string
-		key  string
-		hit  *cachedSuiteResult
+		path    string
+		key     string
+		watched []watchedFile
+		hit     *cachedSuiteResult
 	}
 	out := make([]lookupRes, len(files))
 	workers := min(len(files), max(1, min(8, runtime.NumCPU())))
 	computeOne := func(i int) {
 		tf := files[i]
-		key, ok := closure.testFileKey(runBase, tf)
+		key, watched, ok := closure.testFileKey(runBase, tf)
 		if !ok {
 			return
 		}
@@ -154,7 +200,7 @@ func openResultCache(
 				hit = decoded
 			}
 		}
-		out[i] = lookupRes{path: tf.Path, key: key, hit: hit}
+		out[i] = lookupRes{path: tf.Path, key: key, watched: watched, hit: hit}
 	}
 	if workers <= 1 || len(files) < 4 {
 		for i := range files {
@@ -180,20 +226,75 @@ func openResultCache(
 	}
 
 	sess := &resultCacheSession{
-		cacheDir: cacheDir,
-		idx:      idx,
-		keys:     make(map[string]string, len(files)),
-		hits:     make(map[string]*cachedSuiteResult, len(files)),
+		cacheDir:      cacheDir,
+		idx:           idx,
+		hits:          make(map[string]*cachedSuiteResult, len(files)),
+		storeStart:    sessionStart,
+		storeRunFiles: runFiles,
+		storeRunDirs:  runDirs,
+		storeKeys:     make(map[string]string, len(files)),
+		storeFiles:    make(map[string][]watchedFile, len(files)),
 	}
 	for _, r := range out {
 		if r.key != "" {
-			sess.keys[r.path] = r.key
+			sess.storeKeys[r.path] = r.key
+			sess.storeFiles[r.path] = r.watched
 			if r.hit != nil {
 				sess.hits[r.path] = r.hit
 			}
 		}
 	}
 	return sess
+}
+
+// refreshStoreSnapshot takes a fresh pre-compile snapshot of dirty test inputs
+// after EnsureAssets completes. Any edit to inputs after this point (including
+// A->B->A edits) is detected before store() publishes a result.
+func (s *resultCacheSession) refreshStoreSnapshot(
+	env Env,
+	opts Options,
+	projectConfig string,
+	fixtureDepRoots []string,
+	dirty []TestFile,
+) {
+	if s == nil || len(dirty) == 0 {
+		return
+	}
+	start := time.Now()
+	runBase, runFiles, runDirs, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
+	if err != nil {
+		s.storeMu.Lock()
+		s.storeDisabled = true
+		s.storeMu.Unlock()
+		return
+	}
+	pkgImports, err := mergedPackageImportMap(opts.Root, env.FlutterRoot)
+	if err != nil {
+		s.storeMu.Lock()
+		s.storeDisabled = true
+		s.storeMu.Unlock()
+		return
+	}
+	allLocal := localPathDepRoots(projectConfig, opts.Root, env.FlutterRoot)
+	closure := newDartClosureHasher(s.idx, pkgImports, opts.Root, allLocal)
+
+	keys := make(map[string]string, len(dirty))
+	filesMap := make(map[string][]watchedFile, len(dirty))
+	for _, tf := range dirty {
+		key, watched, ok := closure.testFileKey(runBase, tf)
+		if ok {
+			keys[tf.Path] = key
+			filesMap[tf.Path] = watched
+		}
+	}
+	s.storeMu.Lock()
+	s.storeStart = start
+	s.storeRunFiles = runFiles
+	s.storeRunDirs = runDirs
+	s.storeKeys = keys
+	s.storeFiles = filesMap
+	s.storeDisabled = false
+	s.storeMu.Unlock()
 }
 
 func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
@@ -204,15 +305,32 @@ func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
 	return h, ok
 }
 
-func (s *resultCacheSession) store(path string, duration float64, events [][]byte) {
+func (s *resultCacheSession) store(path string, duration float64, startEvent []byte, events [][]byte) {
 	if s == nil || len(events) == 0 {
 		return
 	}
-	key, ok := s.keys[path]
-	if !ok || key == "" {
+	s.storeMu.RLock()
+	disabled := s.storeDisabled
+	start := s.storeStart
+	runFiles := s.storeRunFiles
+	runDirs := s.storeRunDirs
+	key := s.storeKeys[path]
+	testFiles := s.storeFiles[path]
+	s.storeMu.RUnlock()
+
+	if disabled || key == "" {
 		return
 	}
-	data := encodeResultEntry(cachedSuiteResult{Duration: duration, Events: events})
+	// Refuse to publish if any input file or watched directory changed or was
+	// touched at or after storeStart (prevents TOCTOU and A->B->A poisoning).
+	if !verifyWatchedUnchanged(start, runFiles, runDirs) || !verifyWatchedUnchanged(start, testFiles, nil) {
+		return
+	}
+	data := encodeResultEntry(cachedSuiteResult{
+		Duration:   duration,
+		StartEvent: startEvent,
+		Events:     events,
+	})
 	if writeFileAtomic(resultEntryPath(s.cacheDir, key), data, 0o644) == nil {
 		s.mu.Lock()
 		s.stored++
@@ -234,6 +352,10 @@ func (s *resultCacheSession) close() {
 }
 
 func maybePruneResultCache(cacheDir string) {
+	if !resultPruneBusy.CompareAndSwap(false, true) {
+		return
+	}
+	defer resultPruneBusy.Store(false)
 	stamp := filepath.Join(cacheDir, resultLastPruneStamp)
 	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < resultPruneInterval {
 		return
@@ -243,7 +365,7 @@ func maybePruneResultCache(cacheDir string) {
 }
 
 // pruneResultCache caps the global test-results cache by file count and total
-// bytes, evicting oldest entries first so CI caches cannot grow unboundedly.
+// bytes, evicting oldest entries first and removing stale temp files.
 func pruneResultCache(cacheDir string, maxFiles int, maxBytes int64) {
 	buckets, err := os.ReadDir(cacheDir)
 	if err != nil {
@@ -266,11 +388,20 @@ func pruneResultCache(cacheDir string, maxFiles int, maxBytes int64) {
 			continue
 		}
 		for _, e := range entries {
-			if e.IsDir() || !strings.HasSuffix(e.Name(), ".bin") {
+			if e.IsDir() {
 				continue
 			}
 			info, err := e.Info()
 			if err != nil {
+				continue
+			}
+			if strings.Contains(e.Name(), ".tmp.") {
+				if time.Since(info.ModTime()) > 5*time.Minute {
+					_ = os.Remove(filepath.Join(bdir, e.Name()))
+				}
+				continue
+			}
+			if !strings.HasSuffix(e.Name(), ".bin") {
 				continue
 			}
 			all = append(all, item{
@@ -302,13 +433,15 @@ func pruneResultCache(cacheDir string, maxFiles int, maxBytes int64) {
 	}
 }
 
-// suiteRecorder captures raw per-suite package:test JSON event lines from a
-// tester's event stream so passing test files can be stored in the result cache.
+// suiteRecorder captures the tester's start header and raw per-suite
+// package:test JSON event lines so passing test files can be stored in the
+// result cache and replayed with intact protocol metadata.
 type suiteRecorder struct {
-	mu      sync.Mutex
-	suiteOf map[int]int
-	pathOf  map[int]string
-	byPath  map[string][][]byte
+	mu        sync.Mutex
+	startLine []byte
+	suiteOf   map[int]int
+	pathOf    map[int]string
+	byPath    map[string][][]byte
 }
 
 func newSuiteRecorder() *suiteRecorder {
@@ -331,7 +464,12 @@ func (sr *suiteRecorder) Feed(line []byte) {
 	defer sr.mu.Unlock()
 	suite := -1
 	switch e.Type {
-	case "start", "allSuites", "done":
+	case "start":
+		if len(sr.startLine) == 0 {
+			sr.startLine = append([]byte(nil), line...)
+		}
+		return
+	case "allSuites", "done":
 		return
 	case "suite":
 		if e.Suite == nil {
@@ -373,6 +511,15 @@ func (sr *suiteRecorder) Feed(line []byte) {
 	sr.byPath[path] = append(sr.byPath[path], append([]byte(nil), line...))
 }
 
+func (sr *suiteRecorder) StartEvent() []byte {
+	if sr == nil {
+		return nil
+	}
+	sr.mu.Lock()
+	defer sr.mu.Unlock()
+	return sr.startLine
+}
+
 func (sr *suiteRecorder) Events(path string) [][]byte {
 	if sr == nil {
 		return nil
@@ -382,8 +529,31 @@ func (sr *suiteRecorder) Events(path string) [][]byte {
 	return sr.byPath[path]
 }
 
+// zeroEventTime rewrites an event's top-level "time" field to 0 so JSONStream
+// rebases it onto the current run's monotonic clock via its stream offset.
+func zeroEventTime(line []byte) []byte {
+	dec := json.NewDecoder(bytes.NewReader(line))
+	dec.UseNumber()
+	var e map[string]any
+	if dec.Decode(&e) != nil {
+		return line
+	}
+	if _, ok := e["time"]; !ok {
+		return line
+	}
+	e["time"] = 0
+	var b bytes.Buffer
+	enc := json.NewEncoder(&b)
+	enc.SetEscapeHTML(false)
+	if enc.Encode(e) != nil {
+		return line
+	}
+	return bytes.TrimSuffix(b.Bytes(), []byte("\n"))
+}
+
 // replayCachedFile feeds a cached suite's recorded package:test JSON events
-// directly into ShardState, JSONMerger, liveReporter, and Report.
+// into ShardState, JSONMerger (with preserved start header and rebased run
+// clock timestamps), liveReporter, and Report.
 func (r *runner) replayCachedFile(path string, entry *cachedSuiteResult) {
 	r.mu.Lock()
 	r.seq++
@@ -395,12 +565,19 @@ func (r *runner) replayCachedFile(path string, entry *cachedSuiteResult) {
 
 	var stream *JSONStream
 	if r.merger != nil {
-		stream = r.merger.Stream(0)
+		replayMs := time.Since(r.startedAt).Milliseconds()
+		if replayMs < 0 {
+			replayMs = 0
+		}
+		stream = r.merger.Stream(replayMs)
+		if len(entry.StartEvent) > 0 {
+			stream.Feed(entry.StartEvent)
+		}
 	}
 	for _, line := range entry.Events {
 		st.Feed(line)
 		if stream != nil {
-			stream.Feed(line)
+			stream.Feed(zeroEventTime(line))
 		}
 		if r.live != nil {
 			r.live.Feed(id, line)
@@ -422,6 +599,7 @@ func (r *runner) storePassingSuites(st *ShardState, rec *suiteRecorder, complete
 	for _, res := range st.Results(completed) {
 		byFile[res.File] = append(byFile[res.File], res)
 	}
+	startEv := rec.StartEvent()
 	for path, dur := range completed {
 		results := byFile[path]
 		visible := false
@@ -439,7 +617,7 @@ func (r *runner) storePassingSuites(st *ShardState, rec *suiteRecorder, complete
 			continue
 		}
 		if evs := rec.Events(path); len(evs) > 0 {
-			r.resCache.store(path, dur, evs)
+			r.resCache.store(path, dur, startEv, evs)
 		}
 	}
 }

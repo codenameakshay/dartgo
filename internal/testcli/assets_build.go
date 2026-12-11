@@ -821,6 +821,259 @@ type bundleFileJob struct {
 	kind      assetKind
 }
 
+// resolveAssetInputPaths mirrors buildAssetsNative's exact input resolution
+// (declared assets, symlinked directories, resolution variants, fonts, shaders
+// and their transitive #includes, Material icons/shaders, and license files).
+// If any manifest construct or asset input cannot be resolved cleanly (e.g.
+// native asset hooks, asset transformers, missing files, unresolved shader
+// includes), it returns an error so result-cache replay is bypassed.
+func resolveAssetInputPaths(
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+) ([]string, []string, error) {
+	if nativeAssetHook(closure) != "" {
+		return nil, nil, fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
+	}
+	rootPubspec := filepath.Join(root, "pubspec.yaml")
+	pubspecBytes, err := os.ReadFile(rootPubspec)
+	if err != nil {
+		return nil, nil, fmt.Errorf("%w: read pubspec.yaml: %v", errFallbackToProbe, err)
+	}
+	rootManifest, err := parseFlutterManifest(string(pubspecBytes))
+	if err != nil {
+		return nil, nil, err
+	}
+	if rootManifest.Empty {
+		return nil, nil, fmt.Errorf("%w: empty pubspec.yaml", errFallbackToProbe)
+	}
+	if appName == "" {
+		appName = rootManifest.AppName
+	}
+
+	pkgs := make(pkgLookup, len(allPkgs))
+	for _, p := range allPkgs {
+		pkgs[p.Name] = p
+	}
+
+	fileSet := map[string]struct{}{filepath.Clean(rootPubspec): {}}
+	dirSet := map[string]struct{}{}
+	addFile := func(p string) {
+		if p != "" {
+			fileSet[filepath.Clean(p)] = struct{}{}
+		}
+	}
+	addDir := func(d string) {
+		if d != "" {
+			dirSet[filepath.Clean(d)] = struct{}{}
+		}
+	}
+	addDeclaredDirs := func(fm parsedFlutterManifest, baseDir string) {
+		lists := [][]manifestAssetEntry{fm.Assets, fm.Shaders}
+		for _, dc := range fm.DeferredComponents {
+			lists = append(lists, dc.Assets)
+		}
+		for _, list := range lists {
+			for _, e := range list {
+				if strings.HasSuffix(e.Path, "/") {
+					dirPath := filepath.Join(baseDir, filepath.FromSlash(e.Path))
+					segs := strings.Split(strings.TrimSuffix(e.Path, "/"), "/")
+					if len(segs) >= 2 && segs[0] == "packages" && segs[1] != "" {
+						if st, err := os.Stat(dirPath); err != nil || !st.IsDir() {
+							if libDir, ok := pkgs.libDir(segs[1]); ok {
+								dirPath = filepath.Join(libDir, filepath.FromSlash(path.Join(segs[2:]...)))
+							}
+						}
+					}
+					addDir(dirPath)
+				}
+			}
+		}
+	}
+
+	assetVariants, err := parsePackageAssets(pkgs, rootManifest, root, "")
+	if err != nil {
+		return nil, nil, err
+	}
+	addDeclaredDirs(rootManifest, root)
+
+	var additionalLicenseFiles []string
+	for _, dep := range closure {
+		pkgPubspecPath := filepath.Join(dep.RootURI, "pubspec.yaml")
+		b, err := os.ReadFile(pkgPubspecPath)
+		if err != nil {
+			continue
+		}
+		addFile(pkgPubspecPath)
+		depManifest, err := parseFlutterManifest(string(b))
+		if err != nil {
+			return nil, nil, err
+		}
+		isApp := depManifest.AppName == appName || dep.Name == appName
+		if len(depManifest.AdditionalLicenses) > 0 {
+			var pkgRootAbs string
+			if !isApp {
+				pkgRootAbs, _ = filepath.Abs(dep.RootURI)
+			}
+			for _, rel := range depManifest.AdditionalLicenses {
+				absPath := filepath.Join(dep.RootURI, filepath.FromSlash(rel))
+				if !isApp {
+					resAbs, err := filepath.Abs(absPath)
+					if err != nil || (pkgRootAbs != resAbs && !isUnder(pkgRootAbs, resAbs)) {
+						return nil, nil, fmt.Errorf("%w: license escapes package %s", errFallbackToProbe, dep.Name)
+					}
+				}
+				additionalLicenseFiles = append(additionalLicenseFiles, absPath)
+			}
+		}
+		if isApp {
+			continue
+		}
+		depAssets, err := parsePackageAssets(pkgs, depManifest, dep.RootURI, dep.Name)
+		if err != nil {
+			return nil, nil, err
+		}
+		addDeclaredDirs(depManifest, dep.RootURI)
+		if err := assetVariants.merge(depAssets); err != nil {
+			return nil, nil, err
+		}
+	}
+
+	var shaderPaths []string
+	for _, key := range assetVariants.order {
+		e := assetVariants.byKey[key]
+		mainFile := e.main.lookupFile()
+		addDir(filepath.Dir(mainFile))
+		mainExists := false
+		if st, err := os.Stat(mainFile); err == nil && !st.IsDir() {
+			mainExists = true
+		}
+		if !mainExists && len(e.variants) == 0 {
+			return nil, nil, fmt.Errorf("%w: no file or variants found for %s", errFallbackToProbe, e.main.EntryPath)
+		}
+		variants := e.variants
+		if mainExists {
+			found := false
+			for _, v := range variants {
+				if v.EntryPath == e.main.EntryPath {
+					found = true
+					break
+				}
+			}
+			if !found {
+				variants = append([]resolvedAsset{e.main}, variants...)
+			}
+		}
+		for _, v := range variants {
+			vp := v.lookupFile()
+			addFile(vp)
+			addDir(filepath.Dir(vp))
+			if v.Kind == assetKindShader {
+				shaderPaths = append(shaderPaths, vp)
+			}
+		}
+	}
+
+	if rootManifest.UsesMaterialDesign {
+		matFont := filepath.Join(env.FlutterRoot, "bin", "cache", "artifacts", "material_fonts", "MaterialIcons-Regular.otf")
+		if _, err := os.Stat(matFont); err != nil {
+			return nil, nil, fmt.Errorf("%w: missing MaterialIcons font: %v", errFallbackToProbe, err)
+		}
+		addFile(matFont)
+	}
+	matShaderDir := filepath.Join(env.FlutterRoot, "packages", "flutter", "lib", "src", "material", "shaders")
+	if st, err := os.Stat(matShaderDir); err == nil && st.IsDir() {
+		src := filepath.Join(matShaderDir, "ink_sparkle.frag")
+		if _, err := os.Stat(src); err == nil {
+			addFile(src)
+			shaderPaths = append(shaderPaths, src)
+		}
+	}
+
+	if len(shaderPaths) > 0 {
+		imp := impellercPath(env.FlutterRoot)
+		if st, err := os.Stat(imp); err != nil || st.IsDir() {
+			return nil, nil, fmt.Errorf("%w: missing impellerc: %v", errFallbackToProbe, err)
+		}
+		addFile(imp)
+		for _, sp := range shaderPaths {
+			visited := map[string]bool{filepath.Clean(sp): true}
+			var collectIncludes func(includer string) error
+			collectIncludes = func(includer string) error {
+				src, err := os.ReadFile(includer)
+				if err != nil {
+					return err
+				}
+				for _, m := range shaderIncludeRE.FindAllSubmatch(src, -1) {
+					delim := string(m[1])
+					inc := string(m[2])
+					if delim == "<" && strings.HasPrefix(inc, "flutter/") {
+						continue
+					}
+					incPath, found := resolveShaderInclude(root, sp, includer, inc)
+					if !found {
+						return fmt.Errorf("%w: unresolved shader include %q in %s", errFallbackToProbe, inc, includer)
+					}
+					if visited[incPath] {
+						continue
+					}
+					visited[incPath] = true
+					addFile(incPath)
+					if err := collectIncludes(incPath); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+			if err := collectIncludes(sp); err != nil {
+				return nil, nil, err
+			}
+		}
+	}
+
+	for _, lf := range additionalLicenseFiles {
+		if st, err := os.Stat(lf); err != nil || st.IsDir() {
+			return nil, nil, fmt.Errorf("%w: missing license file %s", errFallbackToProbe, lf)
+		}
+		addFile(lf)
+	}
+	for _, p := range allPkgs {
+		if p.RootURI == "" {
+			continue
+		}
+		rootClean := filepath.Clean(p.RootURI)
+		base := rootClean
+		if p.PackageURI != "" {
+			pkgDir := filepath.Clean(filepath.Join(rootClean, filepath.FromSlash(p.PackageURI)))
+			if pkgDir != rootClean {
+				cand := filepath.Clean(filepath.Join(pkgDir, ".."))
+				if cand == rootClean || isUnder(rootClean, cand) {
+					base = cand
+				}
+			}
+		}
+		for _, candidate := range []string{"NOTICES", "LICENSE"} {
+			candPath := filepath.Join(base, candidate)
+			if st, err := os.Stat(candPath); err == nil && !st.IsDir() {
+				addFile(candPath)
+				break
+			}
+		}
+	}
+
+	files := make([]string, 0, len(fileSet))
+	for f := range fileSet {
+		files = append(files, f)
+	}
+	sort.Strings(files)
+	dirs := make([]string, 0, len(dirSet))
+	for d := range dirSet {
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+	return files, dirs, nil
+}
+
 // buildAssetsNative constructs build/unit_test_assets directly in Go for
 // TargetPlatform.tester (unflavored, includeAssetsFromDevDependencies=true),
 // matching Flutter 3.50.1's ManifestAssetBundle + writeBundle + NativeAssetsManifest.json.

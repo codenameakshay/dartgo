@@ -724,3 +724,67 @@ func TestShaderIncludesResolveLikeImpellerc(t *testing.T) {
 		t.Fatal("editing shaders/lib/b.glsl must make the bundle stale")
 	}
 }
+
+func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T) {
+	tmp := t.TempDir()
+	root := filepath.Join(tmp, "app")
+	extDir := filepath.Join(tmp, "external_shared")
+	flutterRoot := filepath.Join(tmp, "flutter")
+
+	writeTestFiles(t, extDir, map[string]string{
+		"data.txt":      "hello",
+		"snippet.dart":  "// dart file used as asset data\n",
+		"2.0x/data.txt": "hello2x",
+	})
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":            "name: app\nflutter:\n  assets:\n    - assets/shared/\n  shaders:\n    - shaders/main.frag\n",
+		"shaders/main.frag":       "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl": "float helper() { return 1.0; }\n",
+	})
+	if err := os.MkdirAll(filepath.Join(root, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(extDir, filepath.Join(root, "assets", "shared")); err != nil {
+		t.Fatal(err)
+	}
+	impPath := impellercPath(flutterRoot)
+	if err := os.MkdirAll(filepath.Dir(impPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(impPath, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	env := testrunner.Env{FlutterRoot: flutterRoot}
+	files, dirs, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths failed: %v", err)
+	}
+	fileSet := map[string]bool{}
+	for _, f := range files {
+		fileSet[f] = true
+	}
+	for _, want := range []string{
+		filepath.Join(root, "assets", "shared", "data.txt"),
+		filepath.Join(root, "assets", "shared", "snippet.dart"),
+		filepath.Join(root, "assets", "shared", "2.0x", "data.txt"),
+		filepath.Join(root, "shaders", "main.frag"),
+		filepath.Join(root, "shaders", "inc", "helper.glsl"),
+		impPath,
+	} {
+		if !fileSet[want] {
+			t.Errorf("missing resolved asset input %s in %v", want, files)
+		}
+	}
+	if len(dirs) == 0 {
+		t.Fatalf("expected non-empty watched asset dirs")
+	}
+
+	// Transformer asset construct must return error so result replay is bypassed.
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - path: assets/shared/data.txt\n      transformers:\n        - package: my_transformer\n",
+	})
+	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
+		t.Fatalf("expected error on asset transformer construct")
+	}
+}

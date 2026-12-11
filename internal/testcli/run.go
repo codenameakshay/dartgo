@@ -154,6 +154,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
 	var ensureAssets func(context.Context) error
+	var resolveAssetInputs func() ([]string, []string, bool)
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -170,6 +171,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			}
 			return nil
 		}
+		resolveAssetInputs = func() ([]string, []string, bool) {
+			files, dirs, err := resolveAssetInputPaths(env, root, appName, pkgs, closure)
+			if err != nil {
+				return nil, nil, false
+			}
+			return files, dirs, true
+		}
 	}
 
 	opts := testrunner.Options{
@@ -179,8 +187,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
 		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
-		EnsureAssets: ensureAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
-		NoCache: cfg.NoCache, Reporter: cfg.Reporter,
+		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize,
+		CompileOnly: cfg.CompileOnly, NoCache: cfg.NoCache, ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 60
