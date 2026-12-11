@@ -376,7 +376,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	var rootErr error
 	go func() {
 		defer close(rootDone)
-		p, err := r.env.compileRoot(rootCtx, r.dir, prep.cacheDir, prep.toolsConfig, prep.rootSrc)
+		p, err := r.env.compileRootWithCache(rootCtx, r.dir, prep.cacheDir, prep.toolsConfig, prep.rootSrc, cacheDisabled(r.opts.NoCache))
 		if err != nil {
 			rootErr = err
 			return
@@ -858,20 +858,22 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 		cached := filepath.Join(cacheDir, fmt.Sprintf("child%d.dill-%s", i, childKeyHex[:16]))
 		prep.cachedDills[i] = cached
 
-		if verifyDepCache(cached, childKeyHex, prep.entryHashes[i]) {
-			if err := linkOrCopy(cached, dill); err == nil {
-				prep.readyChunks[i] = chunkCompileResult{
-					chunkIdx:  i,
-					goodItems: chunk,
-					dillPath:  dill,
+		if !cacheDisabled(r.opts.NoCache) {
+			if verifyDepCache(cached, childKeyHex, prep.entryHashes[i]) {
+				if err := linkOrCopy(cached, dill); err == nil {
+					prep.readyChunks[i] = chunkCompileResult{
+						chunkIdx:  i,
+						goodItems: chunk,
+						dillPath:  dill,
+					}
+					continue
 				}
+			}
+			goodCached := filepath.Join(cacheDir, fmt.Sprintf("child%d-good.dill-%s", i, childKeyHex[:16]))
+			if res, ok := r.tryLoadErrorPartitionCache(cacheDir, i, childKeyHex, prep.entryHashes[i], chunk, dill, goodCached); ok {
+				prep.readyChunks[i] = res
 				continue
 			}
-		}
-		goodCached := filepath.Join(cacheDir, fmt.Sprintf("child%d-good.dill-%s", i, childKeyHex[:16]))
-		if res, ok := r.tryLoadErrorPartitionCache(cacheDir, i, childKeyHex, prep.entryHashes[i], chunk, dill, goodCached); ok {
-			prep.readyChunks[i] = res
-			continue
 		}
 		prep.uncachedIdxs = append(prep.uncachedIdxs, i)
 	}
@@ -884,11 +886,12 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 	initFrom := ""
 	var usedFWSeed frameworkSeedHit
 	fromFWSeed := false
-	if !rc.started {
+	noCache := cacheDisabled(r.opts.NoCache)
+	if !rc.started && !noCache {
 		if st, err := os.Stat(cached); err == nil && st.Mode().IsRegular() && st.Size() > 0 {
 			initFrom = cached
 		} else if hit, ok := prep.fwPlan.lookup(); ok {
-			initFrom = hit.spec.dillPath
+			initFrom = hit.dillPath
 			usedFWSeed = hit
 			fromFWSeed = true
 		}
@@ -907,8 +910,10 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 		}
 	}
 	if err == nil {
-		if saveCachedDillAtomic(dill, cached) == nil {
-			saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir, rc.startedAt)
+		if !noCache {
+			if saveCachedDillAtomic(dill, cached) == nil {
+				saveDepManifest(cached, prep.childKeyHex, prep.entryHashes[idx], deps, r.dir, rc.startedAt)
+			}
 		}
 		return chunkCompileResult{
 			chunkIdx:  idx,

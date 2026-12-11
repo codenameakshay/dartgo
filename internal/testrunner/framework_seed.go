@@ -16,26 +16,28 @@ import (
 const frameworkSeedSchemaVersion = "v1"
 
 // frameworkSeedMeta records the exact build version defines baked into a
-// cached framework seed dill so consumers with different FLUTTER_BUILD_NAME or
-// FLUTTER_BUILD_NUMBER values know to invalidate app_version.dart once.
+// cached framework seed dill and the content-addressed dill filename, so
+// concurrent writers never cause a torn read between metadata and dill bytes.
 type frameworkSeedMeta struct {
 	Schema      string `json:"schema"`
 	Key         string `json:"key"`
 	BuildName   string `json:"buildName"`
 	BuildNumber string `json:"buildNumber"`
+	DillFile    string `json:"dillFile"`
 }
 
 type frameworkSeedSpec struct {
 	tier     string // "full" or "core"
 	keyHex   string
-	dillPath string
+	cacheDir string
 	metaPath string
 	source   string
 }
 
 type frameworkSeedHit struct {
-	spec frameworkSeedSpec
-	meta frameworkSeedMeta
+	spec     frameworkSeedSpec
+	meta     frameworkSeedMeta
+	dillPath string
 }
 
 type frameworkSeedPlan struct {
@@ -91,8 +93,18 @@ import 'package:flutter/widgets.dart';
 void main() {}
 `
 
+// cacheDisabled reports whether dartgo test caches should be bypassed via
+// --dartgo-no-cache or DARTGO_NO_CACHE=1 / DARTGO_NO_CACHE=true.
+func cacheDisabled(noCache bool) bool {
+	if noCache {
+		return true
+	}
+	v := strings.TrimSpace(os.Getenv("DARTGO_NO_CACHE"))
+	return v == "1" || strings.EqualFold(v, "true")
+}
+
 func globalFrameworkCacheDir(noCache bool) string {
-	if noCache || os.Getenv("DARTGO_NO_CACHE") == "1" {
+	if cacheDisabled(noCache) {
 		return ""
 	}
 	base, err := os.UserCacheDir()
@@ -167,6 +179,33 @@ func graphClosure(deps map[string][]string, roots []string) []string {
 	return out
 }
 
+// isImmutableFrameworkPkgRoot reports whether rootURI points to an immutable
+// Flutter SDK package (under flutterRoot) or a hosted pub-cache package.
+// Mutable local path: or git: overrides are declined so the global framework
+// seed never serves stale compiled libraries after a local override is edited.
+func isImmutableFrameworkPkgRoot(rootURI, flutterRoot string) bool {
+	p, ok := fileURIToPath(rootURI)
+	if !ok {
+		return false
+	}
+	if resolved, err := filepath.EvalSymlinks(p); err == nil {
+		p = resolved
+	}
+	p = filepath.Clean(p)
+	if flutterRoot != "" {
+		if isUnderDir(p, flutterRoot) {
+			return true
+		}
+		if resolved, err := filepath.EvalSymlinks(flutterRoot); err == nil && isUnderDir(p, resolved) {
+			return true
+		}
+	}
+	sep := string(filepath.Separator)
+	return strings.Contains(p, sep+".pub-cache"+sep+"hosted"+sep) ||
+		strings.Contains(p, sep+"pub-cache"+sep+"hosted"+sep) ||
+		strings.Contains(p, sep+"hosted"+sep+"pub.dev"+sep)
+}
+
 func frameworkSeedKeyHex(
 	e Env,
 	tier string,
@@ -199,6 +238,9 @@ func frameworkSeedKeyHex(
 			return "", false
 		}
 		rootURI, _ := p["rootUri"].(string)
+		if !isImmutableFrameworkPkgRoot(rootURI, e.FlutterRoot) {
+			return "", false
+		}
 		pkgURI, _ := p["packageUri"].(string)
 		langVer, _ := p["languageVersion"].(string)
 		_, _ = io.WriteString(h, name+"\x00"+rootURI+"\x00"+pkgURI+"\x00"+langVer+"\x00")
@@ -269,12 +311,12 @@ func prepareFrameworkSeeds(
 		if !ok {
 			return nil
 		}
-		dillPath := filepath.Join(cacheDir, "fw-"+tier+"-"+keyHex[:16]+".dill")
+		metaPath := filepath.Join(cacheDir, "fw-"+tier+"-"+keyHex[:16]+".meta.json")
 		return &frameworkSeedSpec{
 			tier:     tier,
 			keyHex:   keyHex,
-			dillPath: dillPath,
-			metaPath: dillPath + ".meta.json",
+			cacheDir: cacheDir,
+			metaPath: metaPath,
 			source:   src,
 		}
 	}
@@ -291,10 +333,6 @@ func (p *frameworkSeedPlan) readHit(spec *frameworkSeedSpec) (frameworkSeedHit, 
 	if spec == nil {
 		return frameworkSeedHit{}, false
 	}
-	st, err := os.Stat(spec.dillPath)
-	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
-		return frameworkSeedHit{}, false
-	}
 	b, err := os.ReadFile(spec.metaPath)
 	if err != nil {
 		return frameworkSeedHit{}, false
@@ -303,10 +341,20 @@ func (p *frameworkSeedPlan) readHit(spec *frameworkSeedSpec) (frameworkSeedHit, 
 	if json.Unmarshal(b, &meta) != nil {
 		return frameworkSeedHit{}, false
 	}
-	if meta.Schema != frameworkSeedSchemaVersion || meta.Key != spec.keyHex {
+	if meta.Schema != frameworkSeedSchemaVersion || meta.Key != spec.keyHex || meta.DillFile == "" {
 		return frameworkSeedHit{}, false
 	}
-	return frameworkSeedHit{spec: *spec, meta: meta}, true
+	// Reject any path traversal in DillFile; it must be a plain basename inside cacheDir.
+	base := filepath.Base(meta.DillFile)
+	if base != meta.DillFile || base == "." || base == ".." {
+		return frameworkSeedHit{}, false
+	}
+	dillPath := filepath.Join(spec.cacheDir, base)
+	st, err := os.Stat(dillPath)
+	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
+		return frameworkSeedHit{}, false
+	}
+	return frameworkSeedHit{spec: *spec, meta: meta, dillPath: dillPath}, true
 }
 
 // lookup returns the best available cached global framework seed: Tier 1
@@ -352,8 +400,11 @@ func (p *frameworkSeedPlan) emitMissing(ctx context.Context, rc *residentCompile
 	}
 	specs := []*frameworkSeedSpec{p.full, p.core}
 	for _, spec := range specs {
-		if spec == nil || ctx.Err() != nil {
+		if ctx.Err() != nil {
 			return
+		}
+		if spec == nil {
+			continue
 		}
 		if _, exists := p.readHit(spec); exists {
 			continue
@@ -374,14 +425,23 @@ func (p *frameworkSeedPlan) emitMissing(ctx context.Context, rc *residentCompile
 			}
 			continue
 		}
-		metaBytes, err := json.Marshal(frameworkSeedMeta{
-			Schema:      frameworkSeedSchemaVersion,
-			Key:         spec.keyHex,
-			BuildName:   p.buildName,
-			BuildNumber: p.buildNumber,
-		})
-		if err == nil && saveCachedDillAtomic(tmpDill, spec.dillPath) == nil {
-			_ = writeFileAtomic(spec.metaPath, metaBytes, 0o644)
+		// Write dill under a content-addressed filename before atomically
+		// updating metaPath so concurrent writers with different build
+		// versions can never leave metadata pointing at mismatched dill bytes.
+		dillHash := fileHashHex(tmpDill)
+		if len(dillHash) >= 12 {
+			dillFile := "fw-" + spec.tier + "-" + spec.keyHex[:16] + "-" + dillHash[:12] + ".dill"
+			dillPath := filepath.Join(spec.cacheDir, dillFile)
+			metaBytes, err := json.Marshal(frameworkSeedMeta{
+				Schema:      frameworkSeedSchemaVersion,
+				Key:         spec.keyHex,
+				BuildName:   p.buildName,
+				BuildNumber: p.buildNumber,
+				DillFile:    dillFile,
+			})
+			if err == nil && saveCachedDillAtomic(tmpDill, dillPath) == nil {
+				_ = writeFileAtomic(spec.metaPath, metaBytes, 0o644)
+			}
 		}
 		_ = os.Remove(tmpDill)
 	}

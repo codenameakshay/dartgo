@@ -215,9 +215,9 @@ func (r *runner) isolateChunkCompileErrors(
 	var fwHit frameworkSeedHit
 	sharedFromFW := false
 	needsAppVerRefresh := false
-	if sharedSeed == "" {
+	if sharedSeed == "" && !cacheDisabled(r.opts.NoCache) {
 		if hit, ok := fwPlan.lookup(); ok {
-			sharedSeed = hit.spec.dillPath
+			sharedSeed = hit.dillPath
 			fwHit = hit
 			sharedFromFW = true
 			needsAppVerRefresh = fwPlan.appVersionRefreshURI(hit) != ""
@@ -547,12 +547,14 @@ func (r *runner) isolateChunkCompileErrors(
 		}
 		goodSrcPath := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
 		goodEntryHash := fileHashHex(goodSrcPath)
-		if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
-			saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir, rc.startedAt)
+		if !cacheDisabled(r.opts.NoCache) {
+			if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
+				saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir, rc.startedAt)
+			}
 		}
 	}
 
-	if len(failures) > 0 {
+	if len(failures) > 0 && !cacheDisabled(r.opts.NoCache) {
 		r.saveErrorPartitionCache(cacheDir, chunkIdx, keyHex, origEntryHash, goodItems, failures, since)
 	}
 

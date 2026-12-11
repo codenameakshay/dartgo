@@ -1,6 +1,7 @@
 package testrunner
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"os"
@@ -59,11 +60,11 @@ func writeFakeFrameworkWorkspace(t *testing.T, dir, vmServiceVer, vectorMathVer 
 	pkgs := []map[string]any{
 		{"name": "flutter", "rootUri": "file://" + filepath.Join(flutterRoot, "packages", "flutter") + "/", "packageUri": "lib/", "languageVersion": "3.7"},
 		{"name": "flutter_test", "rootUri": "file://" + filepath.Join(flutterRoot, "packages", "flutter_test") + "/", "packageUri": "lib/", "languageVersion": "3.7"},
-		{"name": "vector_math", "rootUri": "file:///pub/vector_math-" + vectorMathVer + "/", "packageUri": "lib/", "languageVersion": "3.0"},
-		{"name": "vm_service", "rootUri": "file:///pub/vm_service-" + vmServiceVer + "/", "packageUri": "lib/", "languageVersion": "3.0"},
-		{"name": "test_api", "rootUri": "file:///pub/test_api-0.7.14/", "packageUri": "lib/", "languageVersion": "3.0"},
-		{"name": "stream_channel", "rootUri": "file:///pub/stream_channel-2.1.4/", "packageUri": "lib/", "languageVersion": "3.0"},
-		{"name": "ffi", "rootUri": "file:///pub/ffi-2.1.4/", "packageUri": "lib/", "languageVersion": "3.0"},
+		{"name": "vector_math", "rootUri": "file:///home/.pub-cache/hosted/pub.dev/vector_math-" + vectorMathVer + "/", "packageUri": "lib/", "languageVersion": "3.0"},
+		{"name": "vm_service", "rootUri": "file:///home/.pub-cache/hosted/pub.dev/vm_service-" + vmServiceVer + "/", "packageUri": "lib/", "languageVersion": "3.0"},
+		{"name": "test_api", "rootUri": "file:///home/.pub-cache/hosted/pub.dev/test_api-0.7.14/", "packageUri": "lib/", "languageVersion": "3.0"},
+		{"name": "stream_channel", "rootUri": "file:///home/.pub-cache/hosted/pub.dev/stream_channel-2.1.4/", "packageUri": "lib/", "languageVersion": "3.0"},
+		{"name": "ffi", "rootUri": "file:///home/.pub-cache/hosted/pub.dev/ffi-2.1.4/", "packageUri": "lib/", "languageVersion": "3.0"},
 		{"name": "my_app", "rootUri": "file://" + projDir + "/", "packageUri": "lib/", "languageVersion": "3.7"},
 	}
 	cfgBytes, _ := json.Marshal(map[string]any{"configVersion": 2, "packages": pkgs})
@@ -96,7 +97,6 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 
 	baseDir := t.TempDir()
 	envA, cfgA, _, mergedA := writeFakeFrameworkWorkspace(t, filepath.Join(baseDir, "a"), "15.4.0", "2.4.4")
-	// Project B shares the exact same FlutterRoot/env and deps, differing only in FLUTTER_BUILD_NAME.
 	planA := prepareFrameworkSeeds(envA, cfgA, "", mergedA, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
 	planB := prepareFrameworkSeeds(envA, cfgA, "", mergedA, []string{"FLUTTER_BUILD_NAME=2.0.0", "FLUTTER_BUILD_NUMBER=9"}, true, false)
 	if planA == nil || planB == nil || planA.full == nil || planA.core == nil {
@@ -113,22 +113,22 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 		t.Fatalf("custom --dart-define must change both full and core seed keys")
 	}
 
-	// DARTGO_NO_CACHE=1 or noCache=true disables framework seeds.
+	// DARTGO_NO_CACHE=1, DARTGO_NO_CACHE=true, or noCache=true disables framework seeds.
 	if p := prepareFrameworkSeeds(envA, cfgA, "", mergedA, nil, true, true); p != nil {
 		t.Fatalf("expected nil plan with noCache=true")
 	}
-	t.Setenv("DARTGO_NO_CACHE", "1")
-	if p := prepareFrameworkSeeds(envA, cfgA, "", mergedA, nil, true, false); p != nil {
-		t.Fatalf("expected nil plan with DARTGO_NO_CACHE=1")
+	for _, val := range []string{"1", "true", "TRUE"} {
+		t.Setenv("DARTGO_NO_CACHE", val)
+		if p := prepareFrameworkSeeds(envA, cfgA, "", mergedA, nil, true, false); p != nil {
+			t.Fatalf("expected nil plan with DARTGO_NO_CACHE=%s", val)
+		}
 	}
 	t.Setenv("DARTGO_NO_CACHE", "")
 
 	// A project with a different vm_service version (flutter_test dep, NOT flutter dep)
 	// gets a different Tier 1 (full) key, but shares the exact same Tier 2 (core) key!
 	envC, cfgC, _, mergedC := writeFakeFrameworkWorkspace(t, filepath.Join(baseDir, "c"), "15.2.0", "2.4.4")
-	// Point envC at envA's FlutterRoot so SDK keys match.
 	envC = envA
-	// Rewrite flutter/flutter_test rootUris in cfgC to match envA's FlutterRoot.
 	rawC, _ := os.ReadFile(cfgC)
 	rewritten := strings.ReplaceAll(string(rawC), filepath.Join(baseDir, "c", "flutter"), envA.FlutterRoot)
 	_ = os.WriteFile(cfgC, []byte(rewritten), 0o644)
@@ -141,32 +141,147 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 			planC.core.keyHex, planA.core.keyHex)
 	}
 
-	// Populate only Tier 2 (core) and verify planC falls back cleanly to Tier 2.
-	if err := os.MkdirAll(filepath.Dir(planA.core.dillPath), 0o755); err != nil {
+	// Populate only Tier 2 (core) with content-addressed DillFile and verify fallback.
+	if err := os.MkdirAll(planA.core.cacheDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(planA.core.dillPath, []byte("core-dill"), 0o644); err != nil {
+	dillFile := "fw-core-" + planA.core.keyHex[:16] + "-deadbeefcafe.dill"
+	if err := os.WriteFile(filepath.Join(planA.core.cacheDir, dillFile), []byte("core-dill"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	metaCore, _ := json.Marshal(frameworkSeedMeta{
 		Schema:    frameworkSeedSchemaVersion,
 		Key:       planA.core.keyHex,
 		BuildName: "1.0.0",
+		DillFile:  dillFile,
 	})
 	if err := os.WriteFile(planA.core.metaPath, metaCore, 0o644); err != nil {
 		t.Fatal(err)
 	}
 	hit, ok := planC.lookup()
-	if !ok || hit.spec.tier != "core" {
-		t.Fatalf("expected fallback to core tier, got ok=%v tier=%q", ok, hit.spec.tier)
+	if !ok || hit.spec.tier != "core" || filepath.Base(hit.dillPath) != dillFile {
+		t.Fatalf("expected fallback to core tier (%s), got ok=%v tier=%q dill=%q", dillFile, ok, hit.spec.tier, hit.dillPath)
 	}
-	// planC has buildName="" while seed had buildName="1.0.0" -> must request app_version.dart refresh.
 	if uri := planC.appVersionRefreshURI(hit); !strings.HasSuffix(uri, "/app_version.dart") {
 		t.Fatalf("expected app_version.dart refresh URI, got %q", uri)
 	}
-	// planA has matching buildName="1.0.0" and buildNumber="" -> no refresh needed!
 	if uri := planA.appVersionRefreshURI(hit); uri != "" {
 		t.Fatalf("expected no refresh when build version matches, got %q", uri)
+	}
+
+	// Reject path traversal in DillFile.
+	badMeta, _ := json.Marshal(frameworkSeedMeta{
+		Schema:    frameworkSeedSchemaVersion,
+		Key:       planA.core.keyHex,
+		BuildName: "1.0.0",
+		DillFile:  "../escape.dill",
+	})
+	if err := os.WriteFile(planA.core.metaPath, badMeta, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := planC.lookup(); ok {
+		t.Fatalf("expected path traversal DillFile to be rejected")
+	}
+}
+
+func TestFrameworkSeedDeclinesLocalPathOverride(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	baseDir := t.TempDir()
+	env, cfg, _, merged := writeFakeFrameworkWorkspace(t, baseDir, "15.4.0", "2.4.4")
+
+	// Override vm_service (in flutter_test closure, NOT flutter core) with a local path: dep.
+	raw, _ := os.ReadFile(cfg)
+	overriddenVM := strings.ReplaceAll(string(raw),
+		"file:///home/.pub-cache/hosted/pub.dev/vm_service-15.4.0/",
+		"file:///workspace/local_overrides/vm_service/")
+	_ = os.WriteFile(cfg, []byte(overriddenVM), 0o644)
+
+	plan := prepareFrameworkSeeds(env, cfg, "", merged, nil, true, false)
+	if plan == nil {
+		t.Fatalf("expected core tier to remain eligible when only vm_service is overridden")
+	}
+	if plan.full != nil {
+		t.Fatalf("full tier must be declined when flutter_test closure has a local path override")
+	}
+	if plan.core == nil {
+		t.Fatalf("core tier should stay available when flutter closure is immutable")
+	}
+
+	// Override vector_math (in flutter core closure) with a local path: dep -> BOTH tiers declined!
+	overriddenVec := strings.ReplaceAll(overriddenVM,
+		"file:///home/.pub-cache/hosted/pub.dev/vector_math-2.4.4/",
+		"file:///workspace/local_overrides/vector_math/")
+	_ = os.WriteFile(cfg, []byte(overriddenVec), 0o644)
+	if p := prepareFrameworkSeeds(env, cfg, "", merged, nil, true, false); p != nil {
+		t.Fatalf("both tiers must be declined when flutter core closure has a local path override")
+	}
+}
+
+func TestFrameworkSeedEmitCoreWhenFullIsNil(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	baseDir := t.TempDir()
+	env, cfg, _, merged := writeFakeFrameworkWorkspace(t, baseDir, "15.4.0", "2.4.4")
+	// Force full == nil by overriding vm_service to a local path while keeping flutter core immutable.
+	raw, _ := os.ReadFile(cfg)
+	_ = os.WriteFile(cfg, []byte(strings.ReplaceAll(string(raw),
+		"file:///home/.pub-cache/hosted/pub.dev/vm_service-15.4.0/",
+		"file:///workspace/local/vm_service/")), 0o644)
+
+	fakeDart := filepath.Join(baseDir, "fake_dart.sh")
+	script := `#!/bin/sh
+out=""
+for a in "$@"; do
+  [ "$prev" = "--output-dill" ] && out="$a"
+  prev="$a"
+done
+while IFS= read -r line; do
+  case "$line" in
+    compile\ *)
+      src="${line#compile }"
+      printf 'dill:%s' "$src" > "$out"
+      printf 'result k0\nk0\n+%s\nk0 %s 0\n' "$src" "$out"
+      ;;
+    recompile\ *)
+      rest="${line#recompile }"
+      src="${rest%% *}"
+      key="${rest##* }"
+      while IFS= read -r iline; do [ "$iline" = "$key" ] && break; done
+      printf 'dill:%s' "$src" > "$out"
+      printf 'result %s\n%s\n+%s\n%s %s 0\n' "$key" "$key" "$src" "$key" "$out"
+      ;;
+    quit) exit 0 ;;
+  esac
+done
+`
+	if err := os.WriteFile(fakeDart, []byte(script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env.DartAOT = fakeDart
+
+	plan := prepareFrameworkSeeds(env, cfg, "", merged, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
+	if plan == nil || plan.full != nil || plan.core == nil {
+		t.Fatalf("expected full==nil && core!=nil, got %+v", plan)
+	}
+	work := filepath.Join(baseDir, "work")
+	_ = os.MkdirAll(work, 0o755)
+	child := filepath.Join(work, "child0.dart")
+	_ = os.WriteFile(child, []byte("void main() {}\n"), 0o644)
+	rc := newResidentCompiler(env, work, merged, filepath.Join(work, "resident.dill"), nil, true)
+	defer rc.close()
+	if _, err := rc.compile(context.Background(), child, filepath.Join(work, "child0.dill"), ""); err != nil {
+		t.Fatalf("compile failed: %v", err)
+	}
+	plan.emitMissing(context.Background(), rc, work)
+
+	hit, ok := plan.lookup()
+	if !ok || hit.spec.tier != "core" {
+		t.Fatalf("emitMissing must still emit core tier when full is nil, got ok=%v tier=%q", ok, hit.spec.tier)
 	}
 }
 
@@ -178,8 +293,6 @@ func TestFrameworkSeedEmitAndAppVersionRefresh(t *testing.T) {
 	baseDir := t.TempDir()
 	env, cfg, _, merged := writeFakeFrameworkWorkspace(t, baseDir, "15.4.0", "2.4.4")
 
-	// Create a fake dartaotruntime shell script that logs args and stdin commands,
-	// and produces valid dill outputs for compile and recompile commands.
 	logFile := filepath.Join(baseDir, "fe.log")
 	fakeDart := filepath.Join(baseDir, "fake_dart.sh")
 	script := `#!/bin/sh
@@ -241,7 +354,6 @@ done
 	}
 	plan1.emitMissing(context.Background(), rc1, work1)
 
-	// Both full and core seeds should now exist on disk.
 	if hit, ok := plan1.lookup(); !ok || hit.spec.tier != "full" {
 		t.Fatalf("expected full seed after emitMissing, got ok=%v tier=%q", ok, hit.spec.tier)
 	}
@@ -262,7 +374,7 @@ done
 	rc2 := newResidentCompiler(env, work2, merged, filepath.Join(work2, "resident.dill"), []string{"FLUTTER_BUILD_NAME=2.0.0"}, true)
 	defer rc2.close()
 	out2 := filepath.Join(work2, "child0.dill")
-	if _, err := rc2.compile(context.Background(), child2, out2, hit2.spec.dillPath); err != nil {
+	if _, err := rc2.compile(context.Background(), child2, out2, hit2.dillPath); err != nil {
 		t.Fatalf("run 2 seeded compile failed: %v", err)
 	}
 	appVerURI := plan2.appVersionRefreshURI(hit2)
@@ -278,11 +390,66 @@ done
 		t.Fatal(err)
 	}
 	logText := string(logBytes)
-	if !strings.Contains(logText, "START init="+hit2.spec.dillPath) {
+	if !strings.Contains(logText, "START init="+hit2.dillPath) {
 		t.Fatalf("expected run 2 to initialize from framework seed; log:\n%s", logText)
 	}
 	if !strings.Contains(logText, "app_version.dart") {
 		t.Fatalf("expected run 2 to invalidate app_version.dart; log:\n%s", logText)
+	}
+}
+
+func TestNoCacheBypassesChunkRootAndErrorCaches(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "void main() {}\n",
+		"b_test.dart": "// BROKEN\nvoid main() {}\n",
+	})
+	run := func(noCache bool) {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		_, err := Run(context.Background(), Options{
+			Root:      fx.root,
+			Jobs:      1,
+			ChunkSize: 1,
+			NoCache:   noCache,
+			Out:       &out,
+			Err:       &errOut,
+			Reporter:  "expanded",
+		})
+		if err != nil {
+			t.Fatalf("Run(noCache=%v) error: %v", noCache, err)
+		}
+	}
+
+	// Run 1 with caching populates root.dill, chunk0 dill, and chunk1 error cache.
+	run(false)
+	afterFresh := fx.compileCalls(t)
+	if afterFresh < 2 {
+		t.Fatalf("expected >= 2 frontend spawns on fresh run (root + resident), got %d", afterFresh)
+	}
+
+	// Run 2 with caching enabled should hit all caches (0 frontend spawns).
+	run(false)
+	if got := fx.compileCalls(t); got != afterFresh {
+		t.Fatalf("warm cached run spawned frontend again: %d vs %d", got, afterFresh)
+	}
+
+	// Run 3 with NoCache: true must bypass ALL caches (root + chunk0 + chunk1).
+	run(true)
+	afterNoCache := fx.compileCalls(t)
+	if afterNoCache-afterFresh < 2 {
+		t.Fatalf("NoCache=true must bypass root, chunk, and error caches: got %d new spawns, want >= 2", afterNoCache-afterFresh)
+	}
+
+	// Run 4 with DARTGO_NO_CACHE=true must also bypass ALL caches.
+	t.Setenv("DARTGO_NO_CACHE", "true")
+	run(false)
+	afterEnvNoCache := fx.compileCalls(t)
+	if afterEnvNoCache-afterNoCache < 2 {
+		t.Fatalf("DARTGO_NO_CACHE=true must bypass root, chunk, and error caches: got %d new spawns, want >= 2", afterEnvNoCache-afterNoCache)
 	}
 }
 
@@ -298,7 +465,6 @@ func TestEstimateColdWeightPrioritizesGoldenAndDirLoops(t *testing.T) {
 		t.Fatalf("expected dirLoop weight (%v) > plain weight (%v)", dirLoop, plain)
 	}
 
-	// Weights() uses EstimatedWeight on cold runs, and exact timings when known.
 	files := []TestFile{
 		{Path: "plain_test.dart", Size: 5000, EstimatedWeight: plain},
 		{Path: "dir_test.dart", Size: 1200, EstimatedWeight: dirLoop},
