@@ -416,6 +416,7 @@ func (s *Store) SaveLib(key [32]byte, files []CachedLibFile) {
 	}
 	encoded := encodeLibEntry(files)
 	_ = writeAtomic(s.entryPath("lib", key), encoded)
+	s.maybePrune()
 }
 
 // PackDiagnostics converts []*diagnostic.Diagnostic to its serializable form.

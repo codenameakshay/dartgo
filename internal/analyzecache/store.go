@@ -320,6 +320,12 @@ func (s *Store) Prune(maxCtx, maxLib int, maxBytes int64) {
 			if err != nil || d.IsDir() {
 				return nil
 			}
+			if strings.HasPrefix(d.Name(), ".tmp-") {
+				if info, err := d.Info(); err == nil && time.Since(info.ModTime()) > 5*time.Minute {
+					_ = os.Remove(p)
+				}
+				return nil
+			}
 			if !strings.HasSuffix(d.Name(), ".bin") {
 				return nil
 			}

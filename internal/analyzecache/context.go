@@ -1,6 +1,7 @@
 package analyzecache
 
 import (
+	"crypto/md5"
 	"crypto/sha256"
 	"encoding/binary"
 	"os"
@@ -9,6 +10,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -69,12 +71,46 @@ func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalIte
 	return entry.Items, true
 }
 
+// ContextSnapshot captures the pre-analysis filesystem state of watched roots,
+// options, YAML files, directories, and probes so SaveContextWithSnapshot can
+// detect mid-run edits and refuse to save stale diagnostics under new hashes.
+type ContextSnapshot struct {
+	dirSet         map[string]bool
+	fileSet        map[string]bool
+	probeSet       map[WatchedProbe]bool
+	protectedRoots []string
+	allowHosted    bool
+	dirs           []WatchedDir
+	files          []WatchedFile
+	probes         []WatchedProbe
+	startTime      time.Time
+}
+
+// SnapshotContext hashes all pre-analysis watched directories, files, and probes
+// before analysis begins. Returns nil if the store is nil or snapshotting fails.
+func (s *Store) SnapshotContext(targetItems []string, roots []ContextRootInput) *ContextSnapshot {
+	if s == nil {
+		return nil
+	}
+	snap := s.collectBaseWatchSet(targetItems, roots)
+	snap.startTime = time.Now()
+	dirPaths := sortedKeys(snap.dirSet)
+	filePaths := sortedKeys(snap.fileSet)
+	snap.dirs = make([]WatchedDir, len(dirPaths))
+	snap.files = make([]WatchedFile, len(filePaths))
+	if !hashAll(dirPaths, snap.dirs, filePaths, snap.files) {
+		return nil
+	}
+	return snap
+}
+
 // SaveContext builds the sound whole-context manifest and persists it atomically.
 // I/O errors are ignored gracefully so caching never breaks analysis.
 func (s *Store) SaveContext(targetItems []string, usePlugins bool, roots []ContextRootInput, loadedFiles []*libgraph.File, items []FinalItem) {
 	if s == nil {
 		return
 	}
+	defer s.maybePrune()
 	entry, ok := s.buildContextEntry(targetItems, roots, loadedFiles, items)
 	if !ok {
 		return
@@ -82,10 +118,165 @@ func (s *Store) SaveContext(targetItems []string, usePlugins bool, roots []Conte
 	key := s.contextKey(targetItems, usePlugins)
 	encoded := encodeContextEntry(entry)
 	_ = writeAtomic(s.entryPath("ctx", key), encoded)
-	s.maybePrune()
+}
+
+// SaveContextWithSnapshot persists the whole-context manifest only if no watched
+// input changed between SnapshotContext (before analysis) and now, and every
+// additional transitive dependency loaded by libgraph still matches the exact
+// bytes libgraph read.
+func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, snap *ContextSnapshot, loadedFiles []*libgraph.File, items []FinalItem) {
+	if s == nil {
+		return
+	}
+	defer s.maybePrune()
+	if snap == nil {
+		return
+	}
+	// If any pre-analysis directory, file, or probe changed during analysis,
+	// skip saving so stale diagnostics are never frozen under new content hashes.
+	if !verifyAll(snap.dirs, snap.files, snap.probes) {
+		return
+	}
+
+	extraDirSet := map[string]bool{}
+	extraFiles := map[string]*libgraph.File{}
+	for _, f := range loadedFiles {
+		if f == nil || f.Path == "" {
+			continue
+		}
+		if s.isImmutablePath(f.Path, snap.protectedRoots, snap.allowHosted) {
+			continue
+		}
+		if f.Kind == libgraph.PartOfName {
+			dir := filepath.Dir(f.Path)
+			if !snap.dirSet[dir] {
+				extraDirSet[dir] = true
+			}
+		}
+		if !snap.fileSet[f.Path] {
+			if prev, dup := extraFiles[f.Path]; dup {
+				if prev.Exists != f.Exists || prev.Size != f.Size || prev.Hash != f.Hash {
+					return
+				}
+			} else {
+				extraFiles[f.Path] = f
+			}
+		}
+	}
+
+	watchedDirs := slices.Clone(snap.dirs)
+	if len(extraDirSet) > 0 {
+		for _, dir := range sortedKeys(extraDirSet) {
+			if st, err := os.Stat(dir); err == nil {
+				mt := st.ModTime()
+				if mt.Nanosecond() != 0 && !mt.Before(snap.startTime) {
+					return
+				}
+			}
+			sum, ok := hashDir(dir)
+			if !ok {
+				return
+			}
+			watchedDirs = append(watchedDirs, WatchedDir{Path: dir, EntriesHash: sum})
+		}
+		slices.SortFunc(watchedDirs, func(a, b WatchedDir) int {
+			return strings.Compare(a.Path, b.Path)
+		})
+	}
+
+	watchedFiles := slices.Clone(snap.files)
+	if len(extraFiles) > 0 {
+		extraPaths := make([]string, 0, len(extraFiles))
+		for p := range extraFiles {
+			extraPaths = append(extraPaths, p)
+		}
+		slices.Sort(extraPaths)
+		for _, path := range extraPaths {
+			wf, ok := hashAndVerifyLoadedFile(extraFiles[path])
+			if !ok {
+				return
+			}
+			watchedFiles = append(watchedFiles, wf)
+		}
+		slices.SortFunc(watchedFiles, func(a, b WatchedFile) int {
+			return strings.Compare(a.Path, b.Path)
+		})
+	}
+
+	entry := &ContextEntry{
+		WatchedDirs:   watchedDirs,
+		WatchedFiles:  watchedFiles,
+		WatchedProbes: snap.probes,
+		Items:         slices.Clone(items),
+	}
+	key := s.contextKey(targetItems, usePlugins)
+	encoded := encodeContextEntry(entry)
+	_ = writeAtomic(s.entryPath("ctx", key), encoded)
+}
+
+func hashAndVerifyLoadedFile(f *libgraph.File) (WatchedFile, bool) {
+	if !f.Exists {
+		_, _, exists, err := hashFile(f.Path)
+		if err != nil || exists {
+			return WatchedFile{}, false
+		}
+		return WatchedFile{Path: f.Path, Exists: false}, true
+	}
+	data, err := os.ReadFile(f.Path)
+	if err != nil {
+		return WatchedFile{}, false
+	}
+	if len(data) != f.Size || md5.Sum(data) != f.Hash {
+		return WatchedFile{}, false
+	}
+	return WatchedFile{
+		Path:        f.Path,
+		Exists:      true,
+		Size:        int64(len(data)),
+		ContentHash: sha256.Sum256(data),
+	}, true
 }
 
 func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput, loadedFiles []*libgraph.File, items []FinalItem) (*ContextEntry, bool) {
+	snap := s.collectBaseWatchSet(targetItems, roots)
+	dirSet := snap.dirSet
+	fileSet := snap.fileSet
+	protectedRoots := snap.protectedRoots
+	allowHostedImmutable := snap.allowHosted
+	probes := snap.probes
+
+	// Watch every non-immutable transitive dependency file loaded by libgraph,
+	// including non-existent resolved targets (e.g. conditional URIs or missing imports).
+	for _, f := range loadedFiles {
+		if f == nil || f.Path == "" {
+			continue
+		}
+		if !s.isImmutablePath(f.Path, protectedRoots, allowHostedImmutable) {
+			if f.Kind == libgraph.PartOfName {
+				dirSet[filepath.Dir(f.Path)] = true
+			}
+			fileSet[f.Path] = true
+		}
+	}
+
+	dirPaths := sortedKeys(dirSet)
+	filePaths := sortedKeys(fileSet)
+
+	watchedDirs := make([]WatchedDir, len(dirPaths))
+	watchedFiles := make([]WatchedFile, len(filePaths))
+	if !hashAll(dirPaths, watchedDirs, filePaths, watchedFiles) {
+		return nil, false
+	}
+
+	return &ContextEntry{
+		WatchedDirs:   watchedDirs,
+		WatchedFiles:  watchedFiles,
+		WatchedProbes: probes,
+		Items:         slices.Clone(items),
+	}, true
+}
+
+func (s *Store) collectBaseWatchSet(targetItems []string, roots []ContextRootInput) *ContextSnapshot {
 	dirSet := map[string]bool{}
 	fileSet := map[string]bool{}
 	probeSet := map[WatchedProbe]bool{}
@@ -222,22 +413,6 @@ func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput
 		}
 	}
 
-	// Watch every non-immutable transitive dependency file loaded by libgraph,
-	// including non-existent resolved targets (e.g. conditional URIs or missing imports).
-	for _, f := range loadedFiles {
-		if f == nil || f.Path == "" {
-			continue
-		}
-		if !s.isImmutablePath(f.Path, protectedRoots, allowHostedImmutable) {
-			if f.Kind == libgraph.PartOfName {
-				dirSet[filepath.Dir(f.Path)] = true
-			}
-			fileSet[f.Path] = true
-		}
-	}
-
-	dirPaths := sortedKeys(dirSet)
-	filePaths := sortedKeys(fileSet)
 	probes := make([]WatchedProbe, 0, len(probeSet))
 	for p := range probeSet {
 		probes = append(probes, p)
@@ -249,18 +424,14 @@ func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput
 		return int(a.Kind) - int(b.Kind)
 	})
 
-	watchedDirs := make([]WatchedDir, len(dirPaths))
-	watchedFiles := make([]WatchedFile, len(filePaths))
-	if !hashAll(dirPaths, watchedDirs, filePaths, watchedFiles) {
-		return nil, false
+	return &ContextSnapshot{
+		dirSet:         dirSet,
+		fileSet:        fileSet,
+		probeSet:       probeSet,
+		protectedRoots: protectedRoots,
+		allowHosted:    allowHostedImmutable,
+		probes:         probes,
 	}
-
-	return &ContextEntry{
-		WatchedDirs:   watchedDirs,
-		WatchedFiles:  watchedFiles,
-		WatchedProbes: probes,
-		Items:         slices.Clone(items),
-	}, true
 }
 
 func (s *Store) isImmutablePath(path string, protectedRoots []string, allowHosted bool) bool {

@@ -355,12 +355,7 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 	if reason := analyzeSupportWithPlugins(allRoots, usePlugins); reason != "" {
 		return nil, errors.New(reason)
 	}
-	var loadedFiles []*libgraph.File
-	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store)
-	if err != nil {
-		err = fmt.Errorf("dartgo failed: %w", err)
-		return nil, err
-	}
+	var snap *analyzecache.ContextSnapshot
 	if store != nil {
 		rootInputs := make([]analyzecache.ContextRootInput, len(allRoots))
 		for i, dr := range allRoots {
@@ -372,7 +367,16 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 				FixData:  dr.fixData,
 			}
 		}
-		store.SaveContext(targetItems, usePlugins, rootInputs, loadedFiles, toCachedFinalItems(items))
+		snap = store.SnapshotContext(targetItems, rootInputs)
+	}
+	var loadedFiles []*libgraph.File
+	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store)
+	if err != nil {
+		err = fmt.Errorf("dartgo failed: %w", err)
+		return nil, err
+	}
+	if store != nil && snap != nil {
+		store.SaveContextWithSnapshot(targetItems, usePlugins, snap, loadedFiles, toCachedFinalItems(items))
 	}
 	return items, nil
 }

@@ -346,8 +346,23 @@ func TestStorePruneEnforcesEntryAndByteCaps(t *testing.T) {
 		_ = os.Chtimes(p, mt, mt)
 	}
 
+	// Stale .tmp-* files from crashed runs should also be removed by Prune, while
+	// fresh in-flight .tmp-* files are left untouched.
+	staleTmp := filepath.Join(s.dir, "ctx", "01", ".tmp-stale")
+	freshTmp := filepath.Join(s.dir, "ctx", "01", ".tmp-fresh")
+	_ = os.WriteFile(staleTmp, []byte("x"), 0644)
+	_ = os.WriteFile(freshTmp, []byte("y"), 0644)
+	oldTime := now.Add(-10 * time.Minute)
+	_ = os.Chtimes(staleTmp, oldTime, oldTime)
+
 	// Enforce entry-count caps: keep 2 newest ctx and 3 newest lib.
 	s.Prune(2, 3, 1<<20)
+	if _, err := os.Stat(staleTmp); !os.IsNotExist(err) {
+		t.Fatalf("stale .tmp-* file should have been removed by Prune")
+	}
+	if _, err := os.Stat(freshTmp); err != nil {
+		t.Fatalf("fresh .tmp-* file should not have been removed by Prune: %v", err)
+	}
 	for i, k := range ctxKeys {
 		_, err := os.Stat(s.entryPath("ctx", k))
 		wantExist := i >= 3

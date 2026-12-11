@@ -448,3 +448,169 @@ func TestAnalyzePerLibraryCacheInvalidatesOnImportedFileDepPubspecEdit(t *testin
 			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
 	}
 }
+
+func TestAnalyzeMidRunEditDoesNotPoisonContextCache(t *testing.T) {
+	_, store := setupRealAnalyzeEnv(t)
+
+	root := t.TempDir()
+	for rel, content := range map[string]string{
+		"pubspec.yaml": "name: midrun_pkg\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"lib/a.dart":   "int ok() => 1;\n",
+	} {
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	aPath := filepath.Join(root, "lib", "a.dart")
+
+	// Inject a mid-run edit inside analyzeContext: analysis reads the old clean
+	// file, then an edit introduces a compile error before SaveContext runs.
+	origAnalyzeContext := analyzeContext
+	injected := false
+	analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+		res, err := origAnalyzeContext(s, dr)
+		if !injected {
+			injected = true
+			if werr := os.WriteFile(aPath, []byte("int ok() => 'broken';\n"), 0644); werr != nil {
+				t.Errorf("mid-run edit failed: %v", werr)
+			}
+		}
+		return res, err
+	}
+	defer func() { analyzeContext = origAnalyzeContext }()
+
+	// First run observes the clean pre-edit content; SaveContextWithSnapshot MUST
+	// detect the mid-run edit and refuse to cache the stale clean result under
+	// the new broken file's hash.
+	code, _, _ := runAnalyzeCapture(t, root, "--no-pub")
+	if code != 0 {
+		t.Fatalf("first run (pre-edit content) exit=%d, want 0", code)
+	}
+	if !injected {
+		t.Fatalf("expected mid-run edit hook to execute")
+	}
+
+	// Next run MUST NOT get a stale whole-context cache hit and MUST report the error.
+	ctxHitsBefore := store.Stats.ContextHits.Load()
+	code, out, _ := assertMatchesUncached(t, root, "--no-pub")
+	if store.Stats.ContextHits.Load() != ctxHitsBefore {
+		t.Fatalf("mid-run edit poisoned whole-context cache (got spurious context hit)")
+	}
+	if code != 1 || !strings.Contains(out, "return_of_invalid_type") {
+		t.Fatalf("expected return_of_invalid_type after mid-run edit, got exit=%d out=%q", code, out)
+	}
+}
+
+func TestAnalyzePerLibraryCacheParityWithUpstreamConstAndAnnotations(t *testing.T) {
+	_, store := setupRealAnalyzeEnv(t)
+
+	root := t.TempDir()
+	for rel, content := range map[string]string{
+		"pubspec.yaml": "name: parity_pkg\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"lib/defs.dart": `class Tag {
+  const Tag(this.label, {this.count = 1});
+  final String label;
+  final int count;
+}
+
+const defaultList = <int>[1, 2];
+
+class Base {
+  const Base({this.x = 10, this.tags = defaultList}) : assert(x > 0);
+  final int x;
+  final List<int> tags;
+}
+
+@Deprecated('use modern')
+int legacy([int v = 42]) => v;
+
+@Tag('alpha', count: 3)
+int tagged([Base b = const Base()]) => b.x;
+`,
+		"lib/use.dart": `import 'defs.dart';
+
+int run() {
+  const b = Base();
+  return b.x + tagged();
+}
+`,
+	} {
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	writePkgConfig(t, root, []map[string]string{
+		{"name": "parity_pkg", "rootUri": "../", "packageUri": "lib/", "languageVersion": "3.14"},
+	})
+	// 1. Cold run populates per-library cache for both defs.dart and use.dart.
+	code, _, _ := assertMatchesUncached(t, root, "--no-pub")
+	if code != 0 {
+		t.Fatalf("cold run exit=%d, want 0", code)
+	}
+
+	// 2. Edit ONLY downstream use.dart so upstream defs.dart hits the per-library
+	// cache (not body-resolved) while use.dart misses and exercises upstream const
+	// defaults, const constructors, and annotations. Must match DARTGO_NO_CACHE=1
+	// byte-for-byte on both clean and diagnostic cases.
+	usePath := filepath.Join(root, "lib", "use.dart")
+	if err := os.WriteFile(usePath, []byte(`import 'defs.dart';
+
+int run() {
+  const bad = Base(x: 0);
+  const t = Tag('beta');
+  return bad.x + t.count + legacy() + tagged();
+}
+`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	hitsBefore := store.Stats.LibHits.Load()
+	missesBefore := store.Stats.LibMisses.Load()
+	code, out, _ := assertMatchesUncached(t, root, "--no-pub")
+	if code != 1 || !strings.Contains(out, "const_eval_throws_exception") {
+		t.Fatalf("expected const_eval_throws_exception on downstream edit, got exit=%d out=%q", code, out)
+	}
+	if store.Stats.LibHits.Load()-hitsBefore != 1 || store.Stats.LibMisses.Load()-missesBefore != 1 {
+		t.Fatalf("expected 1 upstream lib hit and 1 downstream lib miss, got %d / %d",
+			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
+	}
+
+	// 3. Also test upstream library with an invalid const default parameter value
+	// hitting cache while downstream misses.
+	defsPath := filepath.Join(root, "lib", "defs.dart")
+	if err := os.WriteFile(defsPath, []byte(`int nonConst() => 1;
+class C {
+  const C([this.v = 1]);
+  final int v;
+}
+int withBadDefault([int x = nonConst()]) => x;
+`), 0644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(usePath, []byte("import 'defs.dart';\nint run() => withBadDefault();\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	// Populate cache for broken defs.dart + use.dart.
+	_, _, _ = assertMatchesUncached(t, root, "--no-pub")
+
+	// Edit ONLY downstream use.dart -> defs.dart hits cache, use.dart misses;
+	// assertMatchesUncached checks exact parity with DARTGO_NO_CACHE=1.
+	if err := os.WriteFile(usePath, []byte("import 'defs.dart';\nint run() => const C().v + withBadDefault();\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	hitsBefore = store.Stats.LibHits.Load()
+	missesBefore = store.Stats.LibMisses.Load()
+	_, _, _ = assertMatchesUncached(t, root, "--no-pub")
+	if store.Stats.LibHits.Load()-hitsBefore != 1 || store.Stats.LibMisses.Load()-missesBefore != 1 {
+		t.Fatalf("expected 1 upstream lib hit and 1 downstream lib miss on bad-default parity test, got %d / %d",
+			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
+	}
+}
