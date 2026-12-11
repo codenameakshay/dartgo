@@ -614,3 +614,55 @@ int withBadDefault([int x = nonConst()]) => x;
 			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
 	}
 }
+
+func TestAnalyzeMidDiscoveryFileAddDoesNotPoisonContextCache(t *testing.T) {
+	_, store := setupRealAnalyzeEnv(t)
+
+	root := t.TempDir()
+	for rel, content := range map[string]string{
+		"pubspec.yaml": "name: middisc_pkg\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"lib/a.dart":   "int ok() => 1;\n",
+	} {
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Simulate creating an erroring lib/b.dart AFTER locateDiags listed lib/
+	// but BEFORE SnapshotContext hashes lib/.
+	bPath := filepath.Join(root, "lib", "b.dart")
+	injected := false
+	afterLocateDiagsHook = func() {
+		if !injected {
+			injected = true
+			if err := os.WriteFile(bPath, []byte("int bad() => 'oops';\n"), 0644); err != nil {
+				t.Errorf("mid-discovery write failed: %v", err)
+			}
+		}
+	}
+	defer func() { afterLocateDiagsHook = nil }()
+
+	// First run analyzed only lib/a.dart (clean), so SnapshotContext MUST notice
+	// lib/ was modified at/after discoveryStart and skip saving the context cache.
+	code, _, _ := runAnalyzeCapture(t, root, "--no-pub")
+	if code != 0 {
+		t.Fatalf("first run (pre-b.dart discovery) exit=%d, want 0", code)
+	}
+	if !injected {
+		t.Fatalf("expected mid-discovery hook to run")
+	}
+
+	// Next run MUST NOT get a stale context hit hiding lib/b.dart's error.
+	ctxHitsBefore := store.Stats.ContextHits.Load()
+	code, out, _ := assertMatchesUncached(t, root, "--no-pub")
+	if store.Stats.ContextHits.Load() != ctxHitsBefore {
+		t.Fatalf("mid-discovery file creation poisoned whole-context cache")
+	}
+	if code != 1 || !strings.Contains(out, "return_of_invalid_type") {
+		t.Fatalf("expected return_of_invalid_type on lib/b.dart, got exit=%d out=%q", code, out)
+	}
+}

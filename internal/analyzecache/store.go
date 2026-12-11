@@ -52,6 +52,7 @@ type Store struct {
 	flutterPackageDirs []string
 	hasFlutterVersion  bool
 	pubCacheHostedDirs []string
+	pruning            atomic.Bool
 
 	Stats Stats
 }
@@ -289,6 +290,10 @@ func (s *Store) maybePrune() {
 	if s == nil || s.dir == "" {
 		return
 	}
+	if !s.pruning.CompareAndSwap(false, true) {
+		return
+	}
+	defer s.pruning.Store(false)
 	stamp := filepath.Join(s.dir, pruneStampFilename)
 	if st, err := os.Stat(stamp); err == nil && time.Since(st.ModTime()) < pruneMinInterval {
 		return

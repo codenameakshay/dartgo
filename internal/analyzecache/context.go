@@ -86,19 +86,61 @@ type ContextSnapshot struct {
 	startTime      time.Time
 }
 
+// modifiedAtOrAfter reports whether timestamp mt could have occurred at or
+// after cutoff. On filesystems with coarse 1-second timestamps (Nanosecond()==0),
+// the entire cutoff second is treated conservatively as potentially racy.
+func modifiedAtOrAfter(mt, cutoff time.Time) bool {
+	if cutoff.IsZero() {
+		return false
+	}
+	if mt.Nanosecond() == 0 {
+		return !mt.Before(cutoff.Truncate(time.Second))
+	}
+	return !mt.Before(cutoff)
+}
+
+func anyModifiedAtOrAfter(paths []string, cutoff time.Time) bool {
+	if cutoff.IsZero() {
+		return false
+	}
+	for _, p := range paths {
+		st, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		if modifiedAtOrAfter(st.ModTime(), cutoff) {
+			return true
+		}
+	}
+	return false
+}
+
 // SnapshotContext hashes all pre-analysis watched directories, files, and probes
-// before analysis begins. Returns nil if the store is nil or snapshotting fails.
-func (s *Store) SnapshotContext(targetItems []string, roots []ContextRootInput) *ContextSnapshot {
+// before analysis begins. If discoveryStart is non-zero and any watched file or
+// directory was modified at or after discoveryStart (indicating a concurrent
+// edit during discovery before the snapshot), it returns nil so SaveContextWithSnapshot
+// skips caching rather than freezing stale discovery state.
+func (s *Store) SnapshotContext(targetItems []string, roots []ContextRootInput, discoveryStart time.Time) *ContextSnapshot {
 	if s == nil {
 		return nil
 	}
 	snap := s.collectBaseWatchSet(targetItems, roots)
-	snap.startTime = time.Now()
+	if !discoveryStart.IsZero() {
+		snap.startTime = discoveryStart
+	} else {
+		snap.startTime = time.Now()
+	}
 	dirPaths := sortedKeys(snap.dirSet)
 	filePaths := sortedKeys(snap.fileSet)
+	if anyModifiedAtOrAfter(dirPaths, discoveryStart) || anyModifiedAtOrAfter(filePaths, discoveryStart) {
+		return nil
+	}
 	snap.dirs = make([]WatchedDir, len(dirPaths))
 	snap.files = make([]WatchedFile, len(filePaths))
 	if !hashAll(dirPaths, snap.dirs, filePaths, snap.files) {
+		return nil
+	}
+	if anyModifiedAtOrAfter(dirPaths, discoveryStart) || anyModifiedAtOrAfter(filePaths, discoveryStart) {
 		return nil
 	}
 	return snap
@@ -167,11 +209,9 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 	watchedDirs := slices.Clone(snap.dirs)
 	if len(extraDirSet) > 0 {
 		for _, dir := range sortedKeys(extraDirSet) {
-			if st, err := os.Stat(dir); err == nil {
-				mt := st.ModTime()
-				if mt.Nanosecond() != 0 && !mt.Before(snap.startTime) {
-					return
-				}
+			st, err := os.Stat(dir)
+			if err != nil || modifiedAtOrAfter(st.ModTime(), snap.startTime) {
+				return
 			}
 			sum, ok := hashDir(dir)
 			if !ok {

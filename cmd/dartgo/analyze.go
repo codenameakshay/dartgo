@@ -323,6 +323,7 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 			return fromCachedFinalItems(cached), nil
 		}
 	}
+	discoveryStart := time.Now()
 	var allRoots []diagsRoot
 	for _, item := range targetItems {
 		root, isFile, err := elementsRoot(item)
@@ -355,6 +356,9 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 	if reason := analyzeSupportWithPlugins(allRoots, usePlugins); reason != "" {
 		return nil, errors.New(reason)
 	}
+	if afterLocateDiagsHook != nil {
+		afterLocateDiagsHook()
+	}
 	var snap *analyzecache.ContextSnapshot
 	if store != nil {
 		rootInputs := make([]analyzecache.ContextRootInput, len(allRoots))
@@ -367,7 +371,7 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 				FixData:  dr.fixData,
 			}
 		}
-		snap = store.SnapshotContext(targetItems, rootInputs)
+		snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
 	}
 	var loadedFiles []*libgraph.File
 	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store)
@@ -380,6 +384,9 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 	}
 	return items, nil
 }
+
+// afterLocateDiagsHook runs in collectAnalyze between discovery and snapshotting. Tests only.
+var afterLocateDiagsHook func()
 
 // openAnalyzeCache opens the persistent analyze cache. Tests may replace it.
 var openAnalyzeCache = func(sdk string) *analyzecache.Store {
