@@ -415,6 +415,7 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
+		r.storePassingSuites(st, out.recorder, completed)
 		return
 	}
 
@@ -509,6 +510,10 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
+	if r.resCache != nil {
+		out.recorder = newSuiteRecorder()
+		tail.recorder = out.recorder
+	}
 	defer tail.close()
 	if r.merger != nil {
 		tail.stream = r.merger.Stream(time.Since(r.startedAt).Milliseconds())

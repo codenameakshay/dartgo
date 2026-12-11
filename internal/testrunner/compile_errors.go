@@ -102,21 +102,69 @@ func errorCachePath(cacheDir string, chunkIdx int, keyHex string) string {
 	return filepath.Join(cacheDir, fmt.Sprintf("chunk%d-errors-%s.json", chunkIdx, shortKey))
 }
 
+func fileErrorCachePath(cacheDir, testPath, keyHex string) string {
+	shortKey := keyHex
+	if len(shortKey) > 16 {
+		shortKey = shortKey[:16]
+	}
+	pathHash := bytesHashHex([]byte(testPath))[:16]
+	return filepath.Join(cacheDir, fmt.Sprintf("file-err-%s-%s.json", pathHash, shortKey))
+}
+
+type singleFileErrorCache struct {
+	Key         string               `json:"key"`
+	PkgSnapshot string               `json:"pkgSnapshot"`
+	ExtraPaths  []string             `json:"extraPaths,omitempty"`
+	Failure     cachedCompileFailure `json:"failure"`
+}
+
+func (r *runner) tryLoadPerFileErrorCache(cacheDir, keyHex string, chunkIdx int, chunkItems []Item) (chunkCompileResult, bool) {
+	if len(chunkItems) == 0 {
+		return chunkCompileResult{}, false
+	}
+	failures := make([]cachedCompileFailure, 0, len(chunkItems))
+	snapCache := map[string]string{}
+	for _, it := range chunkItems {
+		b, err := os.ReadFile(fileErrorCachePath(cacheDir, it.Path, keyHex))
+		if err != nil {
+			return chunkCompileResult{}, false
+		}
+		var fc singleFileErrorCache
+		if json.Unmarshal(b, &fc) != nil || fc.Key != keyHex || fc.Failure.Path != it.Path {
+			return chunkCompileResult{}, false
+		}
+		extraKey := strings.Join(fc.ExtraPaths, "\x00")
+		snap, ok := snapCache[extraKey]
+		if !ok {
+			snap = packageDartSnapshot(r.opts.Root, r.localDepRoots, fc.ExtraPaths)
+			snapCache[extraKey] = snap
+		}
+		if snap != fc.PkgSnapshot {
+			return chunkCompileResult{}, false
+		}
+		failures = append(failures, fc.Failure)
+	}
+	return chunkCompileResult{
+		chunkIdx: chunkIdx,
+		failures: failures,
+	}, true
+}
+
 func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, chunkItems []Item, dillPath, goodCachedDill string) (chunkCompileResult, bool) {
 	p := errorCachePath(cacheDir, chunkIdx, keyHex)
 	b, err := os.ReadFile(p)
 	if err != nil {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	var ec errorPartitionCache
 	if json.Unmarshal(b, &ec) != nil {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	if ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	if packageDartSnapshot(r.opts.Root, r.localDepRoots, ec.ExtraPaths) != ec.PkgSnapshot {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	itemByPath := make(map[string]Item, len(chunkItems))
 	for _, it := range chunkItems {
@@ -187,6 +235,22 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	}
 	if b, err := json.Marshal(ec); err == nil {
 		_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
+	}
+	for _, f := range failures {
+		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
+		fSnap := snap
+		if len(fExtra) != len(extra) {
+			fSnap, _ = packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, fExtra)
+		}
+		fc := singleFileErrorCache{
+			Key:         keyHex,
+			PkgSnapshot: fSnap,
+			ExtraPaths:  fExtra,
+			Failure:     f,
+		}
+		if fb, err := json.Marshal(fc); err == nil {
+			_ = writeFileAtomic(fileErrorCachePath(cacheDir, f.Path, keyHex), fb, 0o644)
+		}
 	}
 }
 

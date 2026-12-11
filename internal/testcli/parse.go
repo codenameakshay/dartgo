@@ -37,6 +37,7 @@ type Config struct {
 	ConfigTimeout  bool // a loaded dart_test.yaml sets timeout
 	IgnoreTimeouts bool
 	Seed           string
+	SeedRandom     bool
 	Reporter       string
 	FileReporter   string
 	Defines        []string
@@ -367,6 +368,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	if v, ok := last("test-randomize-ordering-seed"); ok {
 		if v == "random" {
 			cfg.Seed = strconv.FormatUint(uint64(rand.Uint32N(4294967295)), 10)
+			cfg.SeedRandom = true
 		} else if n, err := strconv.ParseUint(v, 10, 32); err != nil {
 			return cfg, "unparsable --test-randomize-ordering-seed"
 		} else {

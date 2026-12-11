@@ -149,9 +149,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "package configuration does not contain test_api", stderr)
 	}
 	closure, _ := transitivePackages(root, appName, config, pkgs)
-	if name := nativeAssetHook(closure); name != "" && !cfg.TestAssets {
-		return handOff(cfg, "package "+name+" builds native assets and --no-test-assets is set", stderr)
+	nativeHook := nativeAssetHook(closure)
+	if nativeHook != "" && !cfg.TestAssets {
+		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
+	var ensureAssets func(context.Context) error
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -159,17 +161,14 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			home, _ := os.UserHomeDir()
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
-		if !assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure) {
-			if cfg.Verbose { // stock flutter test prints no such line
-				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+		ensureAssets = func(actx context.Context) error {
+			if !assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure) {
+				if cfg.Verbose { // stock flutter test prints no such line
+					fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+				}
+				return buildAssets(actx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
 			}
-			err := buildAssets(ctx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
-			if ctx.Err() != nil {
-				return interrupted()
-			}
-			if err != nil {
-				return handOff(cfg, err.Error(), stderr)
-			}
+			return nil
 		}
 	}
 
@@ -178,8 +177,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: idleTimeout(cfg),
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
-		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
-		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, NoCache: cfg.NoCache, Reporter: cfg.Reporter,
+		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
+		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
+		EnsureAssets: ensureAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
+		NoCache: cfg.NoCache, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 60
