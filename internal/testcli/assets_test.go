@@ -907,6 +907,29 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 		t.Fatalf("symlinked shader input must not publish to global shader cache, found %d entries", len(entries))
 	}
 
+	// Temporarily swapping an ordinary include directory for a symlink and
+	// restoring it during compilation must ALSO prevent global shader cache writes.
+	dirSwapCache := filepath.Join(tmp, "shader-cache-dirswap")
+	altIncDir := filepath.Join(tmp, "alt_inc")
+	writeTestFiles(t, altIncDir, map[string]string{"helper.glsl": "float helper() { return 9.0; }\n"})
+	writeTestFiles(t, root, map[string]string{
+		"shaders/swap_main.frag":  "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl": "float helper() { return 1.0; }\n",
+	})
+	incDir := filepath.Join(root, "shaders", "inc")
+	incBak := filepath.Join(tmp, "inc_bak")
+	swapImp := filepath.Join(filepath.Dir(impPath), "impellerc-dirswap")
+	swapScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nmv %q %q\nln -s %q %q\nrm %q\nmv %q %q\nprintf 'compiled' > \"$out\"\n", incDir, incBak, altIncDir, incDir, incDir, incBak, incDir)
+	if err := os.WriteFile(swapImp, []byte(swapScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, swapImp, dirSwapCache, filepath.Join(root, "shaders", "swap_main.frag"), filepath.Join(tmp, "swap_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dir swap failed: %v", err)
+	}
+	if entries, err := os.ReadDir(dirSwapCache); err == nil && len(entries) > 0 {
+		t.Fatalf("include-dir symlink swap during compile must not publish to global shader cache, found %d entries", len(entries))
+	}
+
 	// buildAssetsNativeWithDigest computes the bundle digest from stageDir before publish.
 	writeTestFiles(t, root, map[string]string{
 		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - assets/shared/\n",

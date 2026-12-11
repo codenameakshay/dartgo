@@ -179,6 +179,42 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 	return verifyWatchedUnchanged(start, files, nil)
 }
 
+// StatDirStamp snapshots a non-symlink directory's (mtime, ctime) identity.
+func StatDirStamp(path string) (FileStamp, bool) {
+	lst, err := os.Lstat(path)
+	if err != nil || lst.Mode()&os.ModeSymlink != 0 || !lst.IsDir() {
+		return FileStamp{}, false
+	}
+	return FileStamp{
+		Path:    filepath.Clean(path),
+		MtimeNs: lst.ModTime().UnixNano(),
+		CtimeNs: ctimeNs(lst),
+	}, true
+}
+
+// DirStampsUnchangedSince reports whether every stamped directory is still a
+// real (non-symlink) directory with unchanged (mtime, ctime) strictly older
+// than start.
+func DirStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
+	for _, s := range stamps {
+		lst, err := os.Lstat(s.Path)
+		if err != nil || lst.Mode()&os.ModeSymlink != 0 || !lst.IsDir() {
+			return false
+		}
+		ct := ctimeNs(lst)
+		if lst.ModTime().UnixNano() != s.MtimeNs || ct != s.CtimeNs {
+			return false
+		}
+		if modifiedAtOrAfter(lst.ModTime(), start) {
+			return false
+		}
+		if ct > 0 && modifiedAtOrAfter(time.Unix(0, ct), start) {
+			return false
+		}
+	}
+	return true
+}
+
 func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watchedDir) bool {
 	for _, wf := range files {
 		st, err := os.Stat(wf.path)

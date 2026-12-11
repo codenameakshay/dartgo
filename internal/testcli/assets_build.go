@@ -1543,67 +1543,111 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 	return hex.EncodeToString(h.Sum(nil)), stamps, true
 }
 
-func pathCrossesSymlink(p string) bool {
-	abs, err := filepath.Abs(p)
-	if err != nil {
+// pathHasSymlinkRelativeTo checks every path segment of target under base
+// (plus target itself via Lstat) and reports true if any segment is a symlink.
+func pathHasSymlinkRelativeTo(target, base string) bool {
+	if lst, err := os.Lstat(target); err != nil || lst.Mode()&os.ModeSymlink != 0 {
 		return true
 	}
-	abs = filepath.Clean(abs)
-	eval, err := filepath.EvalSymlinks(abs)
-	if err != nil {
+	cleanBase := filepath.Clean(base)
+	cleanTarget := filepath.Clean(target)
+	rel, err := filepath.Rel(cleanBase, cleanTarget)
+	if err != nil || strings.HasPrefix(rel, "..") {
+		return false
+	}
+	cur := cleanBase
+	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
+		if seg == "" || seg == "." {
+			continue
+		}
+		cur = filepath.Join(cur, seg)
+		if lst, err := os.Lstat(cur); err != nil || lst.Mode()&os.ModeSymlink != 0 {
+			return true
+		}
+	}
+	return false
+}
+
+// collectShaderDirStamps snapshots all non-symlink directories involved in
+// resolving shader inputs (search bases plus every directory component from
+// each search base down to each input file) so temporarily swapping an include
+// directory for a symlink and restoring it during compilation is detected via
+// parent directory mtime/ctime changes.
+func collectShaderDirStamps(bases []string, inputStamps []testrunner.FileStamp) ([]testrunner.FileStamp, bool) {
+	seen := map[string]bool{}
+	var out []testrunner.FileStamp
+	addDir := func(d string) bool {
+		if d == "" {
+			return true
+		}
+		clean := filepath.Clean(d)
+		if seen[clean] {
+			return true
+		}
+		seen[clean] = true
+		st, ok := testrunner.StatDirStamp(clean)
+		if !ok {
+			return false
+		}
+		out = append(out, st)
 		return true
 	}
-	return filepath.Clean(eval) != abs
+	for _, b := range bases {
+		if b == "" {
+			continue
+		}
+		if _, err := os.Stat(b); err != nil {
+			continue
+		}
+		if !addDir(b) {
+			return nil, false
+		}
+	}
+	for _, st := range inputStamps {
+		dir := filepath.Dir(st.Path)
+		if !addDir(dir) {
+			return nil, false
+		}
+		for _, b := range bases {
+			if b == "" {
+				continue
+			}
+			cleanB := filepath.Clean(b)
+			rel, err := filepath.Rel(cleanB, dir)
+			if err != nil || strings.HasPrefix(rel, "..") {
+				continue
+			}
+			cur := cleanB
+			if !addDir(cur) {
+				return nil, false
+			}
+			for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
+				if seg == "" || seg == "." {
+					continue
+				}
+				cur = filepath.Join(cur, seg)
+				if !addDir(cur) {
+					return nil, false
+				}
+			}
+		}
+	}
+	return out, true
 }
 
 func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath, dstPath string) error {
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
-	// Canonicalize root, impellerc, and srcPath before both keying and invoking
-	// impellerc so fixed OS prefixes (like macOS /var -> /private/var) are
-	// resolved once, while any symlink in the shader source, compiler, or
-	// resolved #include paths disables global cache publication (preventing
-	// symlink A->B->A races during compilation).
-	canPublishCache := true
-	evalOrKeep := func(p string) string {
-		abs, err := filepath.Abs(p)
-		if err != nil {
-			canPublishCache = false
-			return p
-		}
-		abs = filepath.Clean(abs)
-		eval, err := filepath.EvalSymlinks(abs)
-		if err != nil {
-			canPublishCache = false
-			return abs
-		}
-		return filepath.Clean(eval)
-	}
-	canonRoot := evalOrKeep(root)
-	canonImp := evalOrKeep(impellerc)
-	canonSrc := evalOrKeep(srcPath)
-	// If srcPath or impellerc itself crossed a symlink relative to canonRoot or
-	// its parent, check if the original path crosses a non-OS symlink by
-	// checking Lstat on srcPath/impellerc and every component under canonRoot.
-	if lst, err := os.Lstat(srcPath); err != nil || lst.Mode()&os.ModeSymlink != 0 {
-		canPublishCache = false
-	}
-	if lst, err := os.Lstat(impellerc); err != nil || lst.Mode()&os.ModeSymlink != 0 {
-		canPublishCache = false
-	}
-	// If srcPath was inside root, check whether its path relative to root
-	// crossed a symlinked directory.
-	if rel, err := filepath.Rel(root, srcPath); err == nil && !strings.HasPrefix(rel, "..") {
-		if pathCrossesSymlink(filepath.Join(canonRoot, rel)) {
-			canPublishCache = false
-		}
-	}
+	shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	searchBases := []string{root, filepath.Dir(srcPath), shaderLibPath}
 
 	var cacheFile string
 	var keyBefore string
 	var inputStamps []testrunner.FileStamp
+	var dirStamps []testrunner.FileStamp
+	canPublishCache := true
 	compileStart := time.Now()
 	if cacheDir != "" {
-		if key, stamps, ok := computeShaderCacheKeyWithInputs(canonRoot, canonImp, canonSrc, targetFlags); ok {
+		if key, stamps, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
 			keyBefore = key
 			inputStamps = stamps
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
@@ -1611,15 +1655,28 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 				return nil
 			}
 			for _, st := range stamps {
-				if pathCrossesSymlink(st.Path) {
-					canPublishCache = false
+				for _, b := range searchBases {
+					if pathHasSymlinkRelativeTo(st.Path, b) {
+						canPublishCache = false
+						break
+					}
+				}
+				if !canPublishCache {
 					break
+				}
+			}
+			if canPublishCache {
+				var okDirs bool
+				dirStamps, okDirs = collectShaderDirStamps(searchBases, stamps)
+				if !okDirs {
+					canPublishCache = false
 				}
 			}
 		}
 	}
 
-	shaderLibPath := filepath.Join(filepath.Dir(canonImp), "shader_lib")
+	// Invoke impellerc with the exact same root, srcPath, impellerc, and
+	// shaderLibPath used by planNativeAssets and computeShaderCacheKeyWithInputs.
 	runImpellerc := func(targets []string) error {
 		abs := func(p string) string { // cmd.Dir changes, so pass absolute paths
 			if a, err := filepath.Abs(p); err == nil {
@@ -1632,13 +1689,13 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 			"--iplr",
 			"--sl="+abs(dstPath),
 			"--spirv="+abs(dstPath)+".spirv",
-			"--input="+abs(canonSrc),
+			"--input="+abs(srcPath),
 			"--input-type=frag",
-			"--include="+abs(filepath.Dir(canonSrc)),
+			"--include="+abs(filepath.Dir(srcPath)),
 			"--include="+abs(shaderLibPath),
 		)
-		cmd := prepCommand(ctx, canonImp, args...)
-		cmd.Dir = canonRoot // includes resolve against the working directory first
+		cmd := prepCommand(ctx, impellerc, args...)
+		cmd.Dir = root // includes resolve against the working directory first
 		var out bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &out
 		return runPrep(cmd)
@@ -1657,11 +1714,13 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 		return fmt.Errorf("%w: impellerc failed on %s: %v", errFallbackToProbe, srcPath, err)
 	}
 
-	// Revalidate shader inputs before publishing into the global shader cache
-	// so mid-compile edits (including A->B->A) and symlinked inputs never poison
-	// cacheFile.
-	if canPublishCache && cacheFile != "" && testrunner.FileStampsUnchangedSince(compileStart, inputStamps) {
-		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(canonRoot, canonImp, canonSrc, targetFlags); ok && keyAfter == keyBefore {
+	// Revalidate shader files AND include resolution directories before
+	// publishing into the global shader cache so mid-compile file edits or
+	// temporary include-directory symlink swaps never poison cacheFile.
+	if canPublishCache && cacheFile != "" &&
+		testrunner.FileStampsUnchangedSince(compileStart, inputStamps) &&
+		testrunner.DirStampsUnchangedSince(compileStart, dirStamps) {
+		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
 			if err := os.MkdirAll(cacheDir, 0o755); err == nil {
 				tmp, err := os.CreateTemp(cacheDir, ".shader-*")
 				if err == nil {
