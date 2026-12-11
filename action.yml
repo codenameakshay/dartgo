@@ -10,6 +10,12 @@ inputs:
   token:
     description: Token used to download the release.
     default: ${{ github.token }}
+  cache:
+    description: >-
+      Cache dartgo's global cache (format, analyze, test harness/framework/shader
+      caches) and per-package .dart_tool/dartgo_test between CI runs. Set up
+      Flutter before this action so the Dart SDK version is part of the key.
+    default: 'false'
   cache-build-runner:
     description: >-
       Cache build_runner's compiled build script between runs, so dart run build_runner
@@ -52,6 +58,64 @@ runs:
         echo "$dir" >> "$GITHUB_PATH"
         echo "version=$version" >> "$GITHUB_OUTPUT"
         "$dir/dartgo" --version
+    # dartgo's global caches (format, analyze, compiled test harness/framework seeds,
+    # shaders) live under $XDG_CACHE_HOME/dartgo (or ~/.cache/dartgo on Linux, and
+    # ~/Library/Caches/dartgo + ~/.cache/dartgo on macOS), and per-package test chunk
+    # caches live under **/.dart_tool/dartgo_test. All dartgo caches self-validate by
+    # content hashes and SDK/version metadata, so fallback restores via restore-keys
+    # safely reuse unchanged entries and incrementally update on source edits.
+    - id: dartgo-cache-key
+      if: inputs.cache == 'true'
+      shell: bash
+      env:
+        DARTGO_VERSION_LINE: ${{ steps.install.outputs.version }}
+      run: |
+        set -euo pipefail
+        dg_ver=$(printf '%s\n' "$DARTGO_VERSION_LINE" | shasum -a 256 | cut -c1-16)
+        sdk_raw=""
+        if command -v dart >/dev/null 2>&1; then
+          # Warm up Flutter's dart wrapper before hashing its version output.
+          dart --version >/dev/null 2>&1 || true
+          sdk_raw=$(dart --version 2>/dev/null || true)
+          if [ -z "$sdk_raw" ]; then
+            sdk_raw=$(dart --version 2>&1 || true)
+          fi
+        elif [ -n "${FLUTTER_ROOT:-}" ] && [ -x "$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" ]; then
+          sdk_raw=$("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --version 2>&1 || true)
+        fi
+        if [ -n "$sdk_raw" ]; then
+          sdk=$(printf '%s\n' "$sdk_raw" | shasum -a 256 | cut -c1-16)
+        else
+          sdk="nosdk"
+        fi
+        echo "prefix=dartgo-cache-$RUNNER_OS-$RUNNER_ARCH-$dg_ver-$sdk-" >> "$GITHUB_OUTPUT"
+        xdg_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dartgo"
+        {
+          echo "paths<<EOF"
+          if [ "$RUNNER_OS" = macOS ]; then
+            mac_dir="$HOME/Library/Caches/dartgo"
+            echo "$mac_dir"
+            if [ "$xdg_dir" != "$mac_dir" ]; then
+              echo "$xdg_dir"
+            fi
+          else
+            echo "$xdg_dir"
+          fi
+          echo "**/.dart_tool/dartgo_test"
+          echo "EOF"
+        } >> "$GITHUB_OUTPUT"
+    - if: inputs.cache == 'true'
+      uses: actions/cache@v6
+      with:
+        path: ${{ steps.dartgo-cache-key.outputs.paths }}
+        # Primary key includes lockfiles and Dart/config hashes so exact reruns hit
+        # without re-uploading, while source edits miss the primary key, restore the
+        # job's previous cache via restore-keys, and save the refreshed cache at job end.
+        key: ${{ steps.dartgo-cache-key.outputs.prefix }}${{ github.job }}-${{ hashFiles('**/pubspec.lock', '**/pubspec.yaml') }}-${{ hashFiles('**/*.dart', '**/analysis_options.yaml', '**/dart_test.yaml') }}
+        restore-keys: |
+          ${{ steps.dartgo-cache-key.outputs.prefix }}${{ github.job }}-${{ hashFiles('**/pubspec.lock', '**/pubspec.yaml') }}-
+          ${{ steps.dartgo-cache-key.outputs.prefix }}${{ github.job }}-
+          ${{ steps.dartgo-cache-key.outputs.prefix }}
     # build_runner reuses .dart_tool/build/entrypoint when the contents of its inputs match,
     # but its depfile holds absolute paths, so the key includes the workspace path: restored
     # at another path next to the original checkout, it can run stale builders. The SDK goes
