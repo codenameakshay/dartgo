@@ -644,10 +644,10 @@ func TestPrepareSourcesPreservesActiveWorkDir(t *testing.T) {
 	if _, err := os.Stat(activeArtifact); err != nil {
 		t.Fatalf("concurrent run startup sweep deleted active work artifact: %v", err)
 	}
+	if _, err := os.Stat(staleArtifact); err != nil {
+		t.Fatalf("concurrent run startup sweep must not prune work directories by mtime: %v", err)
+	}
 	if _, err := os.Stat(topStale); !os.IsNotExist(err) {
 		t.Fatalf("expected top-level stray file to be swept, err=%v", err)
-	}
-	if _, err := os.Stat(staleRunDir); !os.IsNotExist(err) {
-		t.Fatalf("expected stale (>2h) work dir to be pruned, err=%v", err)
 	}
 }

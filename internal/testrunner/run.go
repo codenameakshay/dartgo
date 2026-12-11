@@ -807,15 +807,6 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 			}
 		}
 	}
-	// Prune stale crashed-run work directories older than 2 hours without
-	// touching active concurrent runs.
-	if workEntries, err := os.ReadDir(filepath.Join(r.dir, workDirName)); err == nil {
-		for _, we := range workEntries {
-			if info, err := we.Info(); err == nil && time.Since(info.ModTime()) > 2*time.Hour {
-				_ = os.RemoveAll(filepath.Join(r.dir, workDirName, we.Name()))
-			}
-		}
-	}
 	r.pc = filepath.Join(r.dir, ".dart_tool", "package_config.json")
 	projectConfig, err := FindPackageConfig(r.opts.Root)
 	if err != nil {
