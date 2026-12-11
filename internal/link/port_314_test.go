@@ -189,7 +189,8 @@ func TestPort314ConstantInitializerAlreadyInferred(t *testing.T) {
 	fragment.SetConstantInitializer(node.Initializer())
 	cached := element.ConstantInitializerData()
 	node.SetInitializer(replacement)
-	linker := &linkerObj{f__fragmentNodes: map[FragmentImpl]ASTAstNode{fragment: node}}
+	linker := &linkerObj{}
+	linker.SetFragmentNode(fragment, node)
 	// No scope is needed: inference has already resolved the initializer.
 	resolveConstantVariable(linker, nil, element)
 	if fragment.ConstantInitializer() != replacement {

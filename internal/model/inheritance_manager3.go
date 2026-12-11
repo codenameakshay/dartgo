@@ -371,32 +371,55 @@ func (this *inheritanceManager3Obj) GetOverridden(element InterfaceElement, name
 
 func (this *inheritanceManager3Obj) _addCandidates(interface_ Interface, namedCandidates *rtHashMap[Name, []InternalExecutableElement], substitution MapSubstitution) {
 	var map_ *rtHashMap[Name, InternalExecutableElement] = interface_.Map()
+	if map_ == nil || map_.n == 0 {
+		return
+	}
+	if namedCandidates.n == 0 && len(map_.ents) == map_.n {
+		ents := make([]rtHashEntry[Name, []InternalExecutableElement], len(map_.ents))
+		if substitution == Substitution_empty {
+			for i := range map_.ents {
+				e := &map_.ents[i]
+				ents[i] = rtHashEntry[Name, []InternalExecutableElement]{k: e.k, v: []InternalExecutableElement{e.v}, h: e.h, live: true}
+			}
+		} else {
+			for i := range map_.ents {
+				e := &map_.ents[i]
+				ents[i] = rtHashEntry[Name, []InternalExecutableElement]{k: e.k, v: []InternalExecutableElement{e.v.Substitute(substitution)}, h: e.h, live: true}
+			}
+		}
+		namedCandidates.ents = ents
+		if map_.tab != nil {
+			namedCandidates.tab = make([]int32, len(map_.tab))
+			copy(namedCandidates.tab, map_.tab)
+			namedCandidates.shift = map_.shift
+		}
+		namedCandidates.n = map_.n
+		namedCandidates.version++
+		return
+	}
 	if substitution == Substitution_empty {
-		for _, entry := range map_.Entries() {
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			{
-				candidates = append(candidates, entry.Value)
-				namedCandidates.Put(entry.Key, candidates)
+		for i := range map_.ents {
+			e := &map_.ents[i]
+			if !e.live {
+				continue
+			}
+			if idx := namedCandidates.findH(e.k, e.h); idx >= 0 {
+				namedCandidates.ents[idx].v = append(namedCandidates.ents[idx].v, e.v)
+			} else {
+				namedCandidates.putH(e.k, e.h, []InternalExecutableElement{e.v})
 			}
 		}
 	} else {
-		for _, entry := range map_.Entries() {
-			var candidate InternalExecutableElement = entry.Value
-			candidate = candidate.Substitute(substitution)
-			var candidates []InternalExecutableElement = func() []InternalExecutableElement {
-				if namedCandidates.Get(entry.Key) == nil {
-					namedCandidates.Put(entry.Key, []InternalExecutableElement{})
-				}
-				return namedCandidates.Get(entry.Key)
-			}()
-			{
-				candidates = append(candidates, candidate)
-				namedCandidates.Put(entry.Key, candidates)
+		for i := range map_.ents {
+			e := &map_.ents[i]
+			if !e.live {
+				continue
+			}
+			candidate := e.v.Substitute(substitution)
+			if idx := namedCandidates.findH(e.k, e.h); idx >= 0 {
+				namedCandidates.ents[idx].v = append(namedCandidates.ents[idx].v, candidate)
+			} else {
+				namedCandidates.putH(e.k, e.h, []InternalExecutableElement{candidate})
 			}
 		}
 	}
@@ -537,10 +560,28 @@ func (this *inheritanceManager3Obj) _getInterfaceClass(element InterfaceElementI
 		if substitution == Substitution_empty {
 			implemented.AddAll(superTypeInterface.Implemented())
 		} else {
-			for _, entry := range superTypeInterface.Implemented().Entries() {
-				var executable InternalExecutableElement = entry.Value
-				executable = executable.Substitute(substitution)
-				implemented.Put(entry.Key, executable)
+			if src := superTypeInterface.Implemented(); src != nil && src.n > 0 {
+				if implemented.n == 0 && len(src.ents) == src.n {
+					ents := make([]rtHashEntry[Name, InternalExecutableElement], len(src.ents))
+					for i := range src.ents {
+						e := &src.ents[i]
+						ents[i] = rtHashEntry[Name, InternalExecutableElement]{k: e.k, v: e.v.Substitute(substitution), h: e.h, live: true}
+					}
+					implemented.ents = ents
+					if src.tab != nil {
+						implemented.tab = make([]int32, len(src.tab))
+						copy(implemented.tab, src.tab)
+						implemented.shift = src.shift
+					}
+					implemented.n = src.n
+					implemented.version++
+				} else {
+					for i := range src.ents {
+						if e := &src.ents[i]; e.live {
+							implemented.putH(e.k, e.h, e.v.Substitute(substitution))
+						}
+					}
+				}
 			}
 		}
 		superImplemented = append(superImplemented, implemented)
@@ -1308,12 +1349,45 @@ func (this *nameObj) LibraryUri() *string { return this.f_libraryUri }
 func (this *nameObj) Name() string        { return this.f_name }
 func (this *nameObj) IsPublic() bool      { return this.f_isPublic }
 func (this *nameObj) Hash() int           { return this.f_hashCode }
+
+type publicNameShard struct {
+	mu sync.RWMutex
+	m  map[string]Name
+}
+
+var publicNameShards [64]publicNameShard
+
+func internPublicName(name string) Name {
+	h := rtHash(name)
+	sh := &publicNameShards[uint64(h)&63]
+	sh.mu.RLock()
+	if n, ok := sh.m[name]; ok {
+		sh.mu.RUnlock()
+		return n
+	}
+	sh.mu.RUnlock()
+	sh.mu.Lock()
+	if sh.m == nil {
+		sh.m = make(map[string]Name, 64)
+	} else if n, ok := sh.m[name]; ok {
+		sh.mu.Unlock()
+		return n
+	}
+	cloned := strings.Clone(name)
+	n := NewName_internal(nil, cloned, true, h)
+	if len(sh.m) < 2048 {
+		sh.m[cloned] = n
+	}
+	sh.mu.Unlock()
+	return n
+}
+
 func NewName(libraryUri *string, name string) Name {
 	if strings.HasPrefix(name, "_") {
 		var hashCode int = rtHashAll(libraryUri, name)
 		return NewName_internal(libraryUri, name, false, hashCode)
 	} else {
-		return NewName_internal(nil, name, true, rtHash(name))
+		return internPublicName(name)
 	}
 }
 
@@ -1358,17 +1432,17 @@ func (this *nameObj) ForSetter() Name {
 }
 
 func (this *nameObj) IsSetter() bool {
-	return strings.HasSuffix(this.f_name, "=") && !func() *rtOrderedSet[string] {
-		_m329 := rtNewOrderedSet[string]()
-		_m329.Add("[]=")
-		_m329.Add("==")
-		_m329.Add("<=")
-		_m329.Add(">=")
-		return _m329
-	}().Has(this.f_name)
+	return strings.HasSuffix(this.f_name, "=") &&
+		this.f_name != "[]=" && this.f_name != "==" && this.f_name != "<=" && this.f_name != ">="
 }
 
 func (this *nameObj) Equal(other any) bool {
+	if o, ok := other.(*nameObj); ok {
+		if this == o {
+			return true
+		}
+		return this.f_name == o.f_name && rtPtrEqP(this.f_libraryUri, o.f_libraryUri)
+	}
 	return rtIs[Name](other) && this.f_name == other.(Name).Name() && rtPtrEqP(this.f_libraryUri, other.(Name).LibraryUri())
 }
 

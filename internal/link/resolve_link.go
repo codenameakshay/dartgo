@@ -63,18 +63,49 @@ func primaryConstructorParametersInScope(element PropertyInducingElementImpl) []
 
 // resolveConstantInitializers is ConstantInitializersResolver.perform.
 func resolveConstantInitializers(linker *linkerObj) {
-	for _, builder := range linker.f_builderList {
-		resolvers := astResolvers{linker: linker.self, options: analysisOptionsOf(builder)}
+	resolveBuilder := func(builder LibBuilder) {
 		library := builder.Element()
+		var vars []PropertyInducingElementImpl
 		for _, instance := range instanceElementsOf(library) {
 			for _, field := range instance.Fields() {
-				resolveConstantVariable(linker, &resolvers, field.(PropertyInducingElementImpl))
+				f := field.(PropertyInducingElementImpl)
+				if fe, ok := f.(FieldElementImpl); ok && fe.IsEnumConstant() {
+					continue
+				}
+				if f.ConstantInitializerData() != nil {
+					vars = append(vars, f)
+				}
 			}
 		}
 		for _, variable := range library.TopLevelVariables() {
-			resolveConstantVariable(linker, &resolvers, variable.(PropertyInducingElementImpl))
+			v := variable.(PropertyInducingElementImpl)
+			if v.ConstantInitializerData() != nil {
+				vars = append(vars, v)
+			}
+		}
+		if len(vars) == 0 {
+			return
+		}
+		opts := analysisOptionsOf(builder)
+		const chunkSize = 128
+		if len(vars) >= chunkSize*2 && linker.parallel != nil {
+			chunks := (len(vars) + chunkSize - 1) / chunkSize
+			linker.parallelIndex(chunks, func(ci int) {
+				start := ci * chunkSize
+				end := min(start+chunkSize, len(vars))
+				resolvers := astResolvers{linker: linker.self, options: opts}
+				for _, v := range vars[start:end] {
+					resolveConstantVariable(linker, &resolvers, v)
+				}
+			})
+			return
+		}
+		resolvers := astResolvers{linker: linker.self, options: opts}
+		for _, v := range vars {
+			resolveConstantVariable(linker, &resolvers, v)
 		}
 	}
+	linker.forEachLibrary(resolveBuilder)
 }
 
 // astResolvers reuses one AstResolver per unit and scope for expressions with no
@@ -286,23 +317,43 @@ func (this *libraryBuilderObj) resolveConstructor(interfaceElement InterfaceElem
 // ResolveDefaultValues is DefaultValueResolver.resolve.
 func (this *libraryBuilderObj) ResolveDefaultValues() {
 	library := this.f_element
+	opts := analysisOptionsOf(this.self)
+	type defaultResolverKey struct {
+		fragment LibraryFragmentImpl
+		scope    Scope
+		cls      InterfaceElementImpl
+		exec     ExecutableElementImpl
+	}
+	var byKey map[defaultResolverKey]resolve.AstResolver
+	getResolver := func(fragment LibraryFragmentImpl, scope Scope, cls InterfaceElementImpl, exec ExecutableElementImpl) resolve.AstResolver {
+		k := defaultResolverKey{fragment, scope, cls, exec}
+		if a, ok := byKey[k]; ok {
+			return a
+		}
+		if byKey == nil {
+			byKey = make(map[defaultResolverKey]resolve.AstResolver, 8)
+		}
+		a := resolve.NewAstResolver(this.f_linker, fragment, scope, opts, cls, exec)
+		byKey[k] = a
+		return a
+	}
 	for _, instance := range instanceElementsOf(library) {
 		interfaceElement, _ := instance.(InterfaceElementImpl)
 		for _, method := range instance.Methods() {
-			this.resolveDefaultValuesOf(method.(ExecutableElementImpl), interfaceElement)
+			this.resolveDefaultValuesOf(method.(ExecutableElementImpl), interfaceElement, getResolver)
 		}
 		if interfaceElement != nil {
 			for _, constructor := range interfaceElement.Constructors() {
-				this.resolveDefaultValuesOf(constructor.(ExecutableElementImpl), interfaceElement)
+				this.resolveDefaultValuesOf(constructor.(ExecutableElementImpl), interfaceElement, getResolver)
 			}
 		}
 	}
 	for _, function := range library.TopLevelFunctions() {
-		this.resolveDefaultValuesOf(function.(ExecutableElementImpl), nil)
+		this.resolveDefaultValuesOf(function.(ExecutableElementImpl), nil, getResolver)
 	}
 }
 
-func (this *libraryBuilderObj) resolveDefaultValuesOf(element ExecutableElementImpl, enclosingInterfaceElement InterfaceElementImpl) {
+func (this *libraryBuilderObj) resolveDefaultValuesOf(element ExecutableElementImpl, enclosingInterfaceElement InterfaceElementImpl, getResolver func(LibraryFragmentImpl, Scope, InterfaceElementImpl, ExecutableElementImpl) resolve.AstResolver) {
 	typeSystem := this.f_element.TypeSystem().(TypeSystemImpl)
 	for _, p := range element.FormalParameters() {
 		formalParameter := p.(FormalParameterElementImpl)
@@ -312,7 +363,7 @@ func (this *libraryBuilderObj) resolveDefaultValuesOf(element ExecutableElementI
 			continue
 		}
 		contextType := typeSystem.EliminateTypeVariables(formalParameter.Type())
-		astResolver := resolve.NewAstResolver(this.f_linker, firstFragment.LibraryFragment().(LibraryFragmentImpl), firstNode.Scope(), analysisOptionsOf(this.self), enclosingInterfaceElement, element)
+		astResolver := getResolver(firstFragment.LibraryFragment().(LibraryFragmentImpl), firstNode.Scope(), enclosingInterfaceElement, element)
 		astResolver.ResolveExpression(func() ast.Expression { return firstNode.DefaultClause().Value() }, contextType, nil)
 		firstFragment.SetConstantInitializer(firstNode.DefaultClause().Value())
 	}
@@ -355,6 +406,17 @@ func (r *metadataResolver) primaryConstructorParameters(namePart ast.ClassNamePa
 
 func (r *metadataResolver) VisitAnnotation(node *ast.Annotation) {
 	if _, ok := node.ElementAnnotation().(ElementAnnotationImpl); ok {
+		if node.Arguments() == nil && node.ConstructorName() == nil && node.TypeArguments() == nil {
+			if name1, ok := node.Name().(*ast.SimpleIdentifier); ok {
+				lookup := r.scope.Lookup(name1.Name())
+				if accessor, ok := lookup.Getter().(PropertyAccessorElement); ok {
+					name1.SetScopeLookupResult(lookup)
+					name1.SetElement(accessor)
+					node.SetElement(accessor)
+					return
+				}
+			}
+		}
 		r.resolvers.get(r.libraryFragment, r.scope).ResolveAnnotation(node)
 	}
 }

@@ -2152,7 +2152,11 @@ func (this *_enclosingContextObj) AddTypeParameter(fragment TypeParameterFragmen
 
 func _LinkerExtension_getDeclaringFormalInfo(this Linker, node FormalParameterImpl) DeclaringFormalParameterInfo {
 	l := this.(*linkerObj)
-	l.nodesMu.RLock()
-	defer l.nodesMu.RUnlock()
-	return l.f_declaringFormalParameters[node]
+	if l.nodesFrozen {
+		return l.f_declaringFormalParameters[node]
+	}
+	l.declaringMu.RLock()
+	info := l.f_declaringFormalParameters[node]
+	l.declaringMu.RUnlock()
+	return info
 }

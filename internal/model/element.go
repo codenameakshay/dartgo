@@ -9777,12 +9777,20 @@ func init_MetadataImpl(this *metadataImplObj, self MetadataImpl, annotations []E
 }
 
 func NewMetadataImpl(annotations []ElementAnnotationImpl) MetadataImpl {
+	if len(annotations) == 0 && MetadataImpl_empty != nil {
+		return MetadataImpl_empty
+	}
 	o := &metadataImplObj{}
 	init_MetadataImpl(o, o, annotations)
 	return o
 }
 
-var MetadataImpl_empty MetadataImpl = NewMetadataImpl([]ElementAnnotationImpl{})
+var MetadataImpl_empty MetadataImpl = func() MetadataImpl {
+	o := &metadataImplObj{}
+	init_MetadataImpl(o, o, nil)
+	o.f__metadataFlags2.Store(MetadataImpl__isReady)
+	return o
+}()
 
 var MetadataImpl__isReady int = 1 << 0
 
@@ -9791,7 +9799,7 @@ var MetadataImpl__hasDeprecated int = 1 << 1
 var MetadataImpl__hasOverride int = 1 << 2
 
 func (this *metadataImplObj) HasAlwaysThrows() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsAlwaysThrows() {
@@ -9802,7 +9810,7 @@ func (this *metadataImplObj) HasAlwaysThrows() bool {
 }
 
 func (this *metadataImplObj) HasAwaitNotRequired() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsAwaitNotRequired() {
@@ -9817,7 +9825,7 @@ func (this *metadataImplObj) HasDeprecated() bool {
 }
 
 func (this *metadataImplObj) HasDoNotStore() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsDoNotStore() {
@@ -9828,7 +9836,7 @@ func (this *metadataImplObj) HasDoNotStore() bool {
 }
 
 func (this *metadataImplObj) HasDoNotSubmit() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsDoNotSubmit() {
@@ -9839,7 +9847,7 @@ func (this *metadataImplObj) HasDoNotSubmit() bool {
 }
 
 func (this *metadataImplObj) HasExperimental() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsExperimental() {
@@ -9850,7 +9858,7 @@ func (this *metadataImplObj) HasExperimental() bool {
 }
 
 func (this *metadataImplObj) HasFactory() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsFactory() {
@@ -9861,7 +9869,7 @@ func (this *metadataImplObj) HasFactory() bool {
 }
 
 func (this *metadataImplObj) HasImmutable() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsImmutable() {
@@ -9872,7 +9880,7 @@ func (this *metadataImplObj) HasImmutable() bool {
 }
 
 func (this *metadataImplObj) HasInternal() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsInternal() {
@@ -9883,7 +9891,7 @@ func (this *metadataImplObj) HasInternal() bool {
 }
 
 func (this *metadataImplObj) HasIsTest() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsIsTest() {
@@ -9894,7 +9902,7 @@ func (this *metadataImplObj) HasIsTest() bool {
 }
 
 func (this *metadataImplObj) HasIsTestGroup() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsIsTestGroup() {
@@ -9905,7 +9913,7 @@ func (this *metadataImplObj) HasIsTestGroup() bool {
 }
 
 func (this *metadataImplObj) HasJS() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsJS() {
@@ -9916,7 +9924,7 @@ func (this *metadataImplObj) HasJS() bool {
 }
 
 func (this *metadataImplObj) HasLiteral() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsLiteral() {
@@ -9927,7 +9935,7 @@ func (this *metadataImplObj) HasLiteral() bool {
 }
 
 func (this *metadataImplObj) HasMustBeConst() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsMustBeConst() {
@@ -9938,7 +9946,7 @@ func (this *metadataImplObj) HasMustBeConst() bool {
 }
 
 func (this *metadataImplObj) HasMustBeOverridden() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsMustBeOverridden() {
@@ -9949,7 +9957,7 @@ func (this *metadataImplObj) HasMustBeOverridden() bool {
 }
 
 func (this *metadataImplObj) HasMustCallSuper() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsMustCallSuper() {
@@ -9960,7 +9968,7 @@ func (this *metadataImplObj) HasMustCallSuper() bool {
 }
 
 func (this *metadataImplObj) HasNonVirtual() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsNonVirtual() {
@@ -9971,7 +9979,7 @@ func (this *metadataImplObj) HasNonVirtual() bool {
 }
 
 func (this *metadataImplObj) HasOptionalTypeArgs() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsOptionalTypeArgs() {
@@ -9986,7 +9994,7 @@ func (this *metadataImplObj) HasOverride() bool {
 }
 
 func (this *metadataImplObj) HasPragmaVmEntryPoint() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsPragmaVmEntryPoint() {
@@ -9997,7 +10005,7 @@ func (this *metadataImplObj) HasPragmaVmEntryPoint() bool {
 }
 
 func (this *metadataImplObj) HasProtected() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsProtected() {
@@ -10008,7 +10016,7 @@ func (this *metadataImplObj) HasProtected() bool {
 }
 
 func (this *metadataImplObj) HasRedeclare() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsRedeclare() {
@@ -10019,7 +10027,7 @@ func (this *metadataImplObj) HasRedeclare() bool {
 }
 
 func (this *metadataImplObj) HasReopen() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsReopen() {
@@ -10030,7 +10038,7 @@ func (this *metadataImplObj) HasReopen() bool {
 }
 
 func (this *metadataImplObj) HasRequired() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsRequired() {
@@ -10041,7 +10049,7 @@ func (this *metadataImplObj) HasRequired() bool {
 }
 
 func (this *metadataImplObj) HasSealed() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsSealed() {
@@ -10052,7 +10060,7 @@ func (this *metadataImplObj) HasSealed() bool {
 }
 
 func (this *metadataImplObj) HasUseResult() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsUseResult() {
@@ -10063,7 +10071,7 @@ func (this *metadataImplObj) HasUseResult() bool {
 }
 
 func (this *metadataImplObj) HasVisibleForOverriding() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsVisibleForOverriding() {
@@ -10074,7 +10082,7 @@ func (this *metadataImplObj) HasVisibleForOverriding() bool {
 }
 
 func (this *metadataImplObj) HasVisibleForTemplate() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsVisibleForTemplate() {
@@ -10085,7 +10093,7 @@ func (this *metadataImplObj) HasVisibleForTemplate() bool {
 }
 
 func (this *metadataImplObj) HasVisibleForTesting() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsVisibleForTesting() {
@@ -10096,7 +10104,7 @@ func (this *metadataImplObj) HasVisibleForTesting() bool {
 }
 
 func (this *metadataImplObj) HasVisibleOutsideTemplate() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsVisibleOutsideTemplate() {
@@ -10107,7 +10115,7 @@ func (this *metadataImplObj) HasVisibleOutsideTemplate() bool {
 }
 
 func (this *metadataImplObj) HasWidgetFactory() bool {
-	var annotations []ElementAnnotationImpl = rtConvSlice[ElementAnnotationImpl, ElementAnnotation](this.self.Annotations())
+	annotations := this.f_annotations
 	for i := 0; i < len(annotations); i++ {
 		var annotation ElementAnnotationImpl = annotations[i]
 		if annotation.IsWidgetFactory() {
@@ -10118,10 +10126,16 @@ func (this *metadataImplObj) HasWidgetFactory() bool {
 }
 
 func (this *metadataImplObj) ResetCache() {
+	if len(this.f_annotations) == 0 {
+		return
+	}
 	this.f__metadataFlags2.Store(0)
 }
 
 func (this *metadataImplObj) _getMetadataFlags() int {
+	if len(this.f_annotations) == 0 {
+		return MetadataImpl__isReady
+	}
 	var result int = this.f__metadataFlags2.Load()
 	if result != 0 {
 		return result

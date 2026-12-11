@@ -70,21 +70,27 @@ type Linker interface {
 	is_Linker()
 }
 
+type fragmentNodeShard struct {
+	mu sync.RWMutex
+	m  map[FragmentImpl]ASTAstNode
+}
+
 type linkerObj struct {
 	self                        Linker
 	f_elementFactory            ElementFactory
 	f_parse                     ParseFunc
 	f_builders                  map[string]LibBuilder
 	f_builderList               []LibBuilder
-	f__fragmentNodes            map[FragmentImpl]ASTAstNode
+	fragmentNodes               [32]fragmentNodeShard
+	nodesFrozen                 bool
 	f_declaringFormalParameters map[FormalParameterImpl]DeclaringFormalParameterInfo
 	f_inheritance               InheritanceManager3
 
 	// parallel runs f(0..n-1), on more cores when some are idle; nil runs them in
 	// order. Steps given to it touch only their own library, apart from the maps
-	// under nodesMu.
-	parallel func(n int, f func(i int))
-	nodesMu  sync.RWMutex // f__fragmentNodes and f_declaringFormalParameters
+	// under fragmentNodes/declaringMu.
+	parallel    func(n int, f func(i int))
+	declaringMu sync.RWMutex // f_declaringFormalParameters
 }
 
 // forEachLibrary runs f for each library of the cycle, in parallel when it can.
@@ -103,9 +109,9 @@ func (this *linkerObj) parallelIndex(n int, f func(i int)) {
 }
 
 func (this *linkerObj) declareFormal(node FormalParameterImpl, info DeclaringFormalParameterInfo) {
-	this.nodesMu.Lock()
+	this.declaringMu.Lock()
 	this.f_declaringFormalParameters[node] = info
-	this.nodesMu.Unlock()
+	this.declaringMu.Unlock()
 }
 
 func (this *linkerObj) is_Linker()                       {}
@@ -123,7 +129,6 @@ func NewLinker(elementFactory ElementFactory, parse ParseFunc) Linker {
 		f_elementFactory:            elementFactory,
 		f_parse:                     parse,
 		f_builders:                  map[string]LibBuilder{},
-		f__fragmentNodes:            map[FragmentImpl]ASTAstNode{},
 		f_declaringFormalParameters: map[FormalParameterImpl]DeclaringFormalParameterInfo{},
 	}
 	o.self = o
@@ -152,9 +157,17 @@ func (this *linkerObj) isLinkingDartCore() bool {
 }
 
 func (this *linkerObj) GetLinkingNode(fragment FragmentImpl) ASTAstNode {
-	this.nodesMu.RLock()
-	defer this.nodesMu.RUnlock()
-	return this.f__fragmentNodes[fragment]
+	if fragment == nil {
+		return nil
+	}
+	shard := &this.fragmentNodes[uint(fragment.Id())&31]
+	if this.nodesFrozen {
+		return shard.m[fragment]
+	}
+	shard.mu.RLock()
+	node := shard.m[fragment]
+	shard.mu.RUnlock()
+	return node
 }
 
 func (this *linkerObj) IsLinkingElement(element Element) bool {
@@ -173,9 +186,16 @@ func (this *linkerObj) Link(inputLibraries []*libgraph.File) {
 }
 
 func (this *linkerObj) SetFragmentNode(fragment FragmentImpl, node ASTAstNode) {
-	this.nodesMu.Lock()
-	this.f__fragmentNodes[fragment] = node
-	this.nodesMu.Unlock()
+	if fragment == nil {
+		return
+	}
+	shard := &this.fragmentNodes[uint(fragment.Id())&31]
+	shard.mu.Lock()
+	if shard.m == nil {
+		shard.m = make(map[FragmentImpl]ASTAstNode, 16)
+	}
+	shard.m[fragment] = node
+	shard.mu.Unlock()
 }
 
 func (this *linkerObj) buildOutlines() {
@@ -204,28 +224,18 @@ func (this *linkerObj) buildOutlines() {
 	for _, library := range this.f_builderList {
 		library.BuildEnumChildren()
 	}
-	for _, library := range this.f_builderList {
-		library.ComputeFieldPromotability()
-	}
+	this.forEachLibrary(LibBuilder.ComputeFieldPromotability)
 	NewSuperConstructorResolver(this.self).Perform()
 	performTopLevelInference(this)
 	BuildExtensionTypes(this.self)
-	for _, library := range this.f_builderList {
-		library.ResolveConstructors()
-	}
+	this.forEachLibrary(LibBuilder.ResolveConstructors)
 	computeRedirectingConstructorCycles(this)
 	resolveConstantInitializers(this)
-	for _, library := range this.f_builderList {
-		library.ResolveDefaultValues()
-	}
-	for _, library := range this.f_builderList {
-		library.ResolveMetadata()
-	}
-	for _, library := range this.f_builderList {
-		library.CollectMixinSuperInvokedNames()
-	}
+	this.forEachLibrary(LibBuilder.ResolveDefaultValues)
+	this.forEachLibrary(LibBuilder.ResolveMetadata)
+	this.forEachLibrary(LibBuilder.CollectMixinSuperInvokedNames)
 	NewEnclosingTypeParameterReferenceFlag(this.self).Perform()
-	for _, builder := range this.f_builderList {
+	this.forEachLibrary(func(builder LibBuilder) {
 		element := builder.Element()
 		element.SetNameUnion(ElementNameUnion_forLibrary(element))
 		// Import scopes in dependent cycles read these lazily cached flags.
@@ -235,7 +245,7 @@ func (this *linkerObj) buildOutlines() {
 			}
 		}
 		MarkLinked(element)
-	}
+	})
 }
 
 func (this *linkerObj) buildExportScopes() {
@@ -336,6 +346,8 @@ func (this *linkerObj) computeHasNonFinalField() {
 
 func (this *linkerObj) computeLibraryScopes() {
 	this.forEachLibrary(LibBuilder.BuildElements)
+	// All SetFragmentNode calls happen in BuildElements; fragmentNodes is read-only hereafter.
+	this.nodesFrozen = true
 	this.buildExportScopes()
 }
 

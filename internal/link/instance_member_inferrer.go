@@ -102,7 +102,7 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 	var elementLibraryUri string
 	var elementName string
 	if getter != nil {
-		if getter.IsOriginVariable() || getter.IsStatic() {
+		if getter.IsOriginVariable() || getter.IsStatic() || !getter.HasImplicitReturnType() {
 			return
 		}
 		elementLibraryUri = getter.Library().(LibraryElementImpl).Uri()
@@ -120,6 +120,9 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 		if field.IsOriginGetterSetter() {
 			return
 		}
+		if !field.HasImplicitType() && rtAsNil[SetterElementImpl](field.Setter()) == nil {
+			return
+		}
 		elementLibraryUri = field.Library().(LibraryElementImpl).Uri()
 		elementName = func() string {
 			if _v0 := field.Name(); _v0 != nil {
@@ -130,17 +133,22 @@ func (this *instanceMemberInferrerObj) _inferAccessorOrField(field FieldElementI
 	} else {
 		panic("UnimplementedError")
 	}
-	var getterName Name = NewName(rtPtr(elementLibraryUri), elementName)
-	var overriddenGetters []InternalExecutableElement = this.f_inheritance.GetOverridden(this.f_currentInterfaceElement, getterName)
-	if overriddenGetters != nil {
-		overriddenGetters = rtConvSlice[InternalExecutableElement, InternalGetterElement](rtCopy(rtWhereType[InternalGetterElement](overriddenGetters)))
-	} else {
-		overriddenGetters = []InternalExecutableElement{}
+	var getterName Name
+	var overriddenGetters []InternalExecutableElement
+	needGetters := getter != nil || (setter != nil && setter.ValueFormalParameter().HasImplicitType()) || (field != nil && field.HasImplicitType())
+	if needGetters {
+		getterName = NewName(rtPtr(elementLibraryUri), elementName)
+		overriddenGetters = this.f_inheritance.GetOverridden(this.f_currentInterfaceElement, getterName)
+		if overriddenGetters != nil {
+			overriddenGetters = rtConvSlice[InternalExecutableElement, InternalGetterElement](rtCopy(rtWhereType[InternalGetterElement](overriddenGetters)))
+		}
 	}
-	var setterName Name = NewName(rtPtr(elementLibraryUri), elementName+"=")
-	var overriddenSetters []InternalExecutableElement = this.f_inheritance.GetOverridden(this.f_currentInterfaceElement, setterName)
-	if overriddenSetters == nil {
-		overriddenSetters = []InternalExecutableElement{}
+	var setterName Name
+	var overriddenSetters []InternalExecutableElement
+	needSetters := setter != nil || field != nil || (getter != nil && len(overriddenGetters) == 0)
+	if needSetters {
+		setterName = NewName(rtPtr(elementLibraryUri), elementName+"=")
+		overriddenSetters = this.f_inheritance.GetOverridden(this.f_currentInterfaceElement, setterName)
 	}
 	var combinedGetterType func() TypeImpl
 	combinedGetterType = func() TypeImpl {
@@ -326,6 +334,9 @@ func (this *instanceMemberInferrerObj) _inferConstructor(constructor Constructor
 
 func (this *instanceMemberInferrerObj) _inferExecutable(element MethodElementImpl) {
 	if !element.IsOriginDeclaration() || element.IsStatic() {
+		return
+	}
+	if !element.HasImplicitReturnType() && len(element.FormalParameters()) == 0 {
 		return
 	}
 	var name Name = Name_forElement(element)
