@@ -358,7 +358,10 @@ type cachedCompileFailure struct {
 	Diagnostics string `json:"diagnostics"`
 }
 
+const errorCacheSchemaVersion = 2
+
 type errorPartitionCache struct {
+	Schema         int                    `json:"schema"`
 	Key            string                 `json:"key"`
 	EntrypointHash string                 `json:"entrypointHash"`
 	PkgSnapshot    string                 `json:"pkgSnapshot"`

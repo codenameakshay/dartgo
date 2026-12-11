@@ -112,6 +112,7 @@ func fileErrorCachePath(cacheDir, testPath, keyHex string) string {
 }
 
 type singleFileErrorCache struct {
+	Schema      int                  `json:"schema"`
 	Key         string               `json:"key"`
 	PkgSnapshot string               `json:"pkgSnapshot"`
 	ExtraPaths  []string             `json:"extraPaths,omitempty"`
@@ -130,7 +131,7 @@ func (r *runner) tryLoadPerFileErrorCache(cacheDir, keyHex string, chunkIdx int,
 			return chunkCompileResult{}, false
 		}
 		var fc singleFileErrorCache
-		if json.Unmarshal(b, &fc) != nil || fc.Key != keyHex || fc.Failure.Path != it.Path {
+		if json.Unmarshal(b, &fc) != nil || fc.Schema != errorCacheSchemaVersion || fc.Key != keyHex || fc.Failure.Path != it.Path {
 			return chunkCompileResult{}, false
 		}
 		extraKey := strings.Join(fc.ExtraPaths, "\x00")
@@ -160,7 +161,7 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 	if json.Unmarshal(b, &ec) != nil {
 		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
-	if ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
+	if ec.Schema != errorCacheSchemaVersion || ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
 		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	if packageDartSnapshot(r.opts.Root, r.localDepRoots, ec.ExtraPaths) != ec.PkgSnapshot {
@@ -240,6 +241,7 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 		snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
 		if since.IsZero() || newest < since.UnixNano() {
 			ec := errorPartitionCache{
+				Schema:         errorCacheSchemaVersion,
 				Key:            keyHex,
 				EntrypointHash: origEntryHash,
 				PkgSnapshot:    snap,
@@ -261,6 +263,7 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 			continue
 		}
 		fc := singleFileErrorCache{
+			Schema:      errorCacheSchemaVersion,
 			Key:         keyHex,
 			PkgSnapshot: fSnap,
 			ExtraPaths:  pf.extra,
@@ -273,7 +276,9 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 }
 
 // isCoveredBySnapshotRoot reports whether p is visited by packageDartSnapshot's
-// walk of root (under root and not inside a skipped hidden/build/Pods/node_modules dir).
+// walk of root: under root, not inside a skipped hidden/build/Pods/node_modules
+// dir, and without crossing any symlink (since filepath.WalkDir does not descend
+// through symlinked directories).
 func isCoveredBySnapshotRoot(p, root string) bool {
 	if !isUnderDir(p, root) {
 		return false
@@ -282,12 +287,18 @@ func isCoveredBySnapshotRoot(p, root string) bool {
 	if err != nil || rel == "." || strings.HasPrefix(rel, "..") {
 		return false
 	}
-	dirPart := filepath.Dir(rel)
-	if dirPart == "." {
-		return true
-	}
-	for _, seg := range strings.Split(filepath.ToSlash(dirPart), "/") {
-		if seg != "" && seg != "." && isSkippedSnapshotDir(seg) {
+	cur := filepath.Clean(root)
+	segs := strings.Split(filepath.ToSlash(rel), "/")
+	for i, seg := range segs {
+		if seg == "" || seg == "." {
+			continue
+		}
+		if i < len(segs)-1 && isSkippedSnapshotDir(seg) {
+			return false
+		}
+		cur = filepath.Join(cur, seg)
+		lst, err := os.Lstat(cur)
+		if err != nil || lst.Mode()&os.ModeSymlink != 0 {
 			return false
 		}
 	}
@@ -326,6 +337,9 @@ func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
 		}
 		if !covered {
 			extraSet[p] = true
+			if resolved, rerr := filepath.EvalSymlinks(p); rerr == nil && resolved != "" {
+				extraSet[filepath.Clean(resolved)] = true
+			}
 		}
 		for _, ref := range extractDirectiveURIs(string(b)) {
 			if strings.HasPrefix(ref, "dart:") {

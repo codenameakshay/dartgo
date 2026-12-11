@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"os"
@@ -863,5 +864,21 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	d2, err := hashBundleDir(bdir)
 	if err != nil || d1 == d2 {
 		t.Fatalf("tampering with bundled file must change hashBundleDir: d1=%s d2=%s err=%v", d1, d2, err)
+	}
+
+	// compileOrCopyShader must NOT publish into global shader cache if an
+	// included header changes during compilation.
+	shaderCacheDir := filepath.Join(tmp, "shader-cache")
+	mutatingImp := filepath.Join(filepath.Dir(impPath), "impellerc-mut")
+	mutScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf '// edited during compile\\n' > %q\nprintf 'compiled' > \"$out\"\n", shaderLibHeader)
+	if err := os.WriteFile(mutatingImp, []byte(mutScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dstShader := filepath.Join(tmp, "out.iplr")
+	if err := compileOrCopyShader(context.Background(), root, mutatingImp, shaderCacheDir, filepath.Join(root, "shaders", "main.frag"), dstShader); err != nil {
+		t.Fatalf("compileOrCopyShader failed: %v", err)
+	}
+	if entries, err := os.ReadDir(shaderCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("raced shader compile must not publish to global shader cache, found %d entries", len(entries))
 	}
 }

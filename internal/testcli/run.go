@@ -160,6 +160,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	var ensureAssets func(context.Context) error
 	var resolveAssetInputs func() ([]string, []string, bool)
+	var expectedBundleDigest func() string
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -169,7 +170,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		assetDigestPath := filepath.Join(root, "build", ".dartgo_asset_inputs.sha256")
 		bundleDir := filepath.Join(root, "build", assetsDirName)
+		var verifiedBundle string
 		ensureAssets = func(actx context.Context) error {
+			verifiedBundle = ""
 			fresh := assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure)
 			var wantDigest string
 			if resultCacheOn {
@@ -183,6 +186,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 								fresh = false
 							} else if bDigest, berr := hashBundleDir(bundleDir); berr != nil || lines[1] != bDigest {
 								fresh = false
+							} else {
+								verifiedBundle = bDigest
 							}
 						}
 					}
@@ -197,6 +202,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				}
 				if wantDigest != "" {
 					if bDigest, berr := hashBundleDir(bundleDir); berr == nil {
+						verifiedBundle = bDigest
 						_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"+bDigest+"\n"), 0o644)
 					} else {
 						_ = os.Remove(assetDigestPath)
@@ -213,6 +219,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				return nil, nil, false
 			}
 			return files, dirs, true
+		}
+		if resultCacheOn {
+			expectedBundleDigest = func() string { return verifiedBundle }
 		}
 	}
 
@@ -232,9 +241,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
 		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
-		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, IgnoreOutputPaths: ignoreOutputs,
-		Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, NoCache: cfg.NoCache,
-		ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
+		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, ExpectedBundleDigest: expectedBundleDigest,
+		IgnoreOutputPaths: ignoreOutputs, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
+		NoCache: cfg.NoCache, ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 60

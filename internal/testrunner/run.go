@@ -58,27 +58,28 @@ type Options struct {
 	Out           io.Writer
 	Err           io.Writer
 
-	Tags               []string
-	ExcludeTags        []string
-	FailFast           bool
-	RunSkipped         bool
-	Timeout            string
-	IgnoreTimeouts     bool
-	Seed               string
-	SeedRandom         bool
-	Defines            []string
-	NoAssets           bool
-	HasNativeAssets    bool
-	EnsureAssets       func(context.Context) error
-	ResolveAssetInputs func() (files []string, dirs []string, ok bool)
-	IgnoreOutputPaths  []string
-	Batch              int
-	ChunkSize          int
-	CompileOnly        bool
-	NoCache            bool
-	ResultCache        bool
-	Reporter           string
-	Color              *bool
+	Tags                 []string
+	ExcludeTags          []string
+	FailFast             bool
+	RunSkipped           bool
+	Timeout              string
+	IgnoreTimeouts       bool
+	Seed                 string
+	SeedRandom           bool
+	Defines              []string
+	NoAssets             bool
+	HasNativeAssets      bool
+	EnsureAssets         func(context.Context) error
+	ResolveAssetInputs   func() (files []string, dirs []string, ok bool)
+	ExpectedBundleDigest func() string
+	IgnoreOutputPaths    []string
+	Batch                int
+	ChunkSize            int
+	CompileOnly          bool
+	NoCache              bool
+	ResultCache          bool
+	Reporter             string
+	Color                *bool
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer

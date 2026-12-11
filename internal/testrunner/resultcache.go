@@ -2,7 +2,9 @@ package testrunner
 
 import (
 	"bytes"
+	"crypto/sha256"
 	"encoding/binary"
+	"encoding/hex"
 	"encoding/json"
 	"hash/crc32"
 	"io"
@@ -295,10 +297,13 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	}
 	// Watch the materialized build/unit_test_assets bundle that the testers
 	// actually execute against so any mid-run bundle mutation aborts storing.
+	// When EnsureAssets provided an expected bundle digest, verify that the
+	// snapshotted bundle bytes match that exact verified digest.
 	runFiles := snap.runFiles
 	runDirs := snap.runDirs
 	if !opts.NoAssets {
-		bundleFiles, bundleDirs, berr := collectAllFilesInDir(filepath.Join(opts.Root, "build", "unit_test_assets"))
+		bundleDir := filepath.Clean(filepath.Join(opts.Root, "build", "unit_test_assets"))
+		bundleFiles, bundleDirs, berr := collectAllFilesInDir(bundleDir)
 		if berr != nil {
 			s.storeMu.Lock()
 			s.storeDisabled = true
@@ -309,6 +314,11 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 		for _, d := range bundleDirs {
 			bwc.addDir(d)
 		}
+		type relHash struct {
+			rel string
+			sha [32]byte
+		}
+		rels := make([]relHash, 0, len(bundleFiles))
 		for _, f := range bundleFiles {
 			ent, ok := s.idx.statOrHash(f, false)
 			if !ok {
@@ -318,6 +328,31 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 				return
 			}
 			bwc.addFile(f, ent)
+			rel, rerr := filepath.Rel(bundleDir, f)
+			if rerr != nil {
+				s.storeMu.Lock()
+				s.storeDisabled = true
+				s.storeMu.Unlock()
+				return
+			}
+			rels = append(rels, relHash{rel: filepath.ToSlash(rel), sha: ent.SHA256})
+		}
+		if opts.ExpectedBundleDigest != nil {
+			want := opts.ExpectedBundleDigest()
+			sort.Slice(rels, func(i, j int) bool { return rels[i].rel < rels[j].rel })
+			bh := sha256.New()
+			for _, rh := range rels {
+				_, _ = io.WriteString(bh, rh.rel)
+				_, _ = io.WriteString(bh, "\x00")
+				_, _ = bh.Write(rh.sha[:])
+			}
+			actual := hex.EncodeToString(bh.Sum(nil))
+			if want == "" || actual != want {
+				s.storeMu.Lock()
+				s.storeDisabled = true
+				s.storeMu.Unlock()
+				return
+			}
 		}
 		runFiles = append(append([]watchedFile(nil), runFiles...), bwc.files...)
 		runDirs = append(append([]watchedDir(nil), runDirs...), bwc.dirs...)

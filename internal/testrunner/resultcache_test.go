@@ -846,6 +846,43 @@ func TestFailingFileExtraDepsSkipsUnresolvedImports(t *testing.T) {
 	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 0, "k1234567890abcdef", "entry1", chunkItems, "", ""); hit {
 		t.Fatal("editing .hidden/answer.dart must invalidate chunk errorPartitionCache")
 	}
+
+	// Pre-upgrade unversioned (schema=0) chunk error record must be rejected.
+	legacyJSON := `{"key":"k1234567890abcdef","entrypointHash":"entry1","pkgSnapshot":"` + packageDartSnapshot(fx.root, nil, nil) + `","goodPaths":[],"failures":[{"path":"` + hiddenTest + `","diagnostics":"old"}]}`
+	if err := os.WriteFile(errorCachePath(cacheDir, 0, "k1234567890abcdef"), []byte(legacyJSON), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 0, "k1234567890abcdef", "entry1", chunkItems, "", ""); hit {
+		t.Fatal("legacy schema=0 errorPartitionCache record must be rejected on upgrade")
+	}
+
+	// Symlinked directory import (lib/link/answer.dart -> external dir) is not
+	// walked by packageDartSnapshot and MUST be added to ExtraPaths so editing
+	// the external target invalidates both chunk and per-file error caches.
+	extDir := t.TempDir()
+	extTarget := filepath.Join(extDir, "answer.dart")
+	if err := os.WriteFile(extTarget, []byte("const ans = 1;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(extDir, filepath.Join(fx.root, "lib", "link")); err != nil {
+		t.Fatal(err)
+	}
+	symTest := filepath.Join(fx.root, "test", "sym_import_test.dart")
+	if err := os.WriteFile(symTest, []byte("import '../lib/link/answer.dart';\nvoid main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	symItems := []Item{{Path: symTest}}
+	symFailures := []cachedCompileFailure{{Path: symTest, Diagnostics: "test/sym_import_test.dart:2:1: Error: Undefined name 'answer'"}}
+	r.saveErrorPartitionCache(cacheDir, 1, "k2234567890abcdef", "entry2", nil, symFailures, time.Time{})
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 1, "k2234567890abcdef", "entry2", symItems, "", ""); !hit {
+		t.Fatal("expected symlink-import error cache hit before editing external target")
+	}
+	if err := os.WriteFile(extTarget, []byte("const ans = 1;\nconst answer = 2;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 1, "k2234567890abcdef", "entry2", symItems, "", ""); hit {
+		t.Fatal("editing symlinked external target must invalidate chunk and per-file error caches")
+	}
 }
 
 func TestSharedSymlinkGlobalAndLocalDartTestYAML(t *testing.T) {
@@ -1074,5 +1111,34 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 	}
 	if rep := runVariantRace(false); !rep.OK() || rep.Testers == 0 {
 		t.Fatalf("new variant added during EnsureAssets must not publish under new variant key, got testers=%d", rep.Testers)
+	}
+
+	// ExpectedBundleDigest mismatch (bundle mutated between EnsureAssets
+	// verification and refreshStoreSnapshot) must disable storing.
+	runBundleMismatch := func(wantDigest string) *Report {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:                 fx.root,
+			Jobs:                 1,
+			ChunkSize:            10,
+			ResultCache:          true,
+			Out:                  &out,
+			Err:                  &errOut,
+			Reporter:             "expanded",
+			ExpectedBundleDigest: func() string { return wantDigest },
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+	if rep := runBundleMismatch("mismatched-bundle-digest"); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("mismatch run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	// Because the prior run's store was disabled by the bundle digest mismatch,
+	// a subsequent normal run must still miss (no poisoned cache entry stored).
+	if rep := runBundleMismatch("still-mismatched"); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("post-mismatch run must miss cache, got testers=%d", rep.Testers)
 	}
 }

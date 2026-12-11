@@ -142,6 +142,43 @@ func modifiedAtOrAfter(mod, start time.Time) bool {
 	return !mod.Before(wall)
 }
 
+// FileStamp captures a file's (size, mtime, ctime) identity for TOCTOU checks.
+type FileStamp struct {
+	Path    string
+	Size    int64
+	MtimeNs int64
+	CtimeNs int64
+}
+
+// StatFileStamp snapshots path's regular-file metadata.
+func StatFileStamp(path string) (FileStamp, bool) {
+	st, err := os.Stat(path)
+	if err != nil || !st.Mode().IsRegular() {
+		return FileStamp{}, false
+	}
+	return FileStamp{
+		Path:    path,
+		Size:    st.Size(),
+		MtimeNs: st.ModTime().UnixNano(),
+		CtimeNs: ctimeNs(st),
+	}, true
+}
+
+// FileStampsUnchangedSince reports whether every stamped file still has the
+// exact same (size, mtime, ctime) and was not modified at or after start.
+func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
+	files := make([]watchedFile, len(stamps))
+	for i, s := range stamps {
+		files[i] = watchedFile{
+			path:    s.Path,
+			size:    s.Size,
+			mtimeNs: s.MtimeNs,
+			ctimeNs: s.CtimeNs,
+		}
+	}
+	return verifyWatchedUnchanged(start, files, nil)
+}
+
 func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watchedDir) bool {
 	for _, wf := range files {
 		st, err := os.Stat(wf.path)

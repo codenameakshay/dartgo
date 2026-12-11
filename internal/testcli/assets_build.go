@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -1433,17 +1434,32 @@ func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) 
 }
 
 func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []string) (string, bool) {
+	key, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, flags)
+	return key, ok
+}
+
+func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []string) (string, []testrunner.FileStamp, bool) {
+	srcStamp, ok := testrunner.StatFileStamp(srcPath)
+	if !ok {
+		return "", nil, false
+	}
 	b, err := os.ReadFile(srcPath)
 	if err != nil {
-		return "", false
+		return "", nil, false
 	}
+	stamps := []testrunner.FileStamp{srcStamp}
 	h := sha256.New()
 	var shaderLibDir string
 	if impellerc != "" {
+		impStamp, ok := testrunner.StatFileStamp(impellerc)
+		if !ok {
+			return "", nil, false
+		}
 		impBytes, err := os.ReadFile(impellerc)
 		if err != nil {
-			return "", false
+			return "", nil, false
 		}
+		stamps = append(stamps, impStamp)
 		impSum := sha256.Sum256(impBytes)
 		h.Write([]byte("impellerc:"))
 		h.Write(impSum[:])
@@ -1475,10 +1491,15 @@ func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []
 				continue
 			}
 			visited[incPath] = true
+			incStamp, ok := testrunner.StatFileStamp(incPath)
+			if !ok {
+				return false
+			}
 			ib, err := os.ReadFile(incPath)
 			if err != nil {
 				return false
 			}
+			stamps = append(stamps, incStamp)
 			h.Write([]byte(inc))
 			h.Write([]byte{0})
 			h.Write(ib)
@@ -1490,16 +1511,21 @@ func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []
 		return true
 	}
 	if !hashIncludes(srcPath, b) {
-		return "", false
+		return "", nil, false
 	}
-	return hex.EncodeToString(h.Sum(nil)), true
+	return hex.EncodeToString(h.Sum(nil)), stamps, true
 }
 
 func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath, dstPath string) error {
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
 	var cacheFile string
+	var keyBefore string
+	var inputStamps []testrunner.FileStamp
+	compileStart := time.Now()
 	if cacheDir != "" {
-		if key, ok := computeShaderCacheKeyWithCompiler(root, impellerc, srcPath, targetFlags); ok {
+		if key, stamps, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
+			keyBefore = key
+			inputStamps = stamps
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil
@@ -1545,18 +1571,22 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 		return fmt.Errorf("%w: impellerc failed on %s: %v", errFallbackToProbe, srcPath, err)
 	}
 
-	if cacheFile != "" {
-		if err := os.MkdirAll(cacheDir, 0o755); err == nil {
-			tmp, err := os.CreateTemp(cacheDir, ".shader-*")
-			if err == nil {
-				tmpPath := tmp.Name()
-				_ = tmp.Close()
-				if copyFile(dstPath, tmpPath) == nil {
-					if os.Rename(tmpPath, cacheFile) != nil {
+	// Revalidate shader inputs before publishing into the global shader cache
+	// so mid-compile edits (including A->B->A) never poison cacheFile.
+	if cacheFile != "" && testrunner.FileStampsUnchangedSince(compileStart, inputStamps) {
+		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
+			if err := os.MkdirAll(cacheDir, 0o755); err == nil {
+				tmp, err := os.CreateTemp(cacheDir, ".shader-*")
+				if err == nil {
+					tmpPath := tmp.Name()
+					_ = tmp.Close()
+					if copyFile(dstPath, tmpPath) == nil {
+						if os.Rename(tmpPath, cacheFile) != nil {
+							_ = os.Remove(tmpPath)
+						}
+					} else {
 						_ = os.Remove(tmpPath)
 					}
-				} else {
-					_ = os.Remove(tmpPath)
 				}
 			}
 		}
