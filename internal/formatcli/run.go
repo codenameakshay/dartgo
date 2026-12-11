@@ -620,13 +620,19 @@ func (r *runner) formatPaths(paths []string) {
 		g := &group{}
 		add := func(file, display string) {
 			fo := r.resolve(file, display)
-			j := &job{path: file, display: display, fo: fo, grp: g, result: make(chan jobResult, 1), emitted: make(chan struct{})}
+			j := &job{path: file, display: display, fo: fo, grp: g, result: make(chan jobResult, 1)}
 			if r.fcache != nil {
 				j.optHash = r.optionsHash(fo)
 			}
 			if r.o.output == "write" {
 				key := writeKey(file)
-				j.prev, last[key] = last[key], j
+				if prev := last[key]; prev != nil {
+					if prev.emitted == nil {
+						prev.emitted = make(chan struct{})
+					}
+					j.prev = prev
+				}
+				last[key] = j
 			}
 			jobs = append(jobs, j)
 			steps = append(steps, step{j: j})
@@ -1126,13 +1132,12 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		f.Close()
 	}
 	defer putReadBuf(bp)
-	if err == nil && !utf8.Valid(data) {
-		err = fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)
-	}
 	if err != nil {
 		return jobResult{}, &readResult{err: err}, false
 	}
 
+	// Check the content-addressed cache before utf8.Valid: invalid UTF-8 is never
+	// cached, so any cache hit is guaranteed to have already passed UTF-8 validation.
 	trimmed := bytes.TrimPrefix(data, utf8BOM)
 	key := formatCacheKeyBytes(j.optHash, trimmed)
 	status := fcache.get(key)
@@ -1145,6 +1150,10 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 	}
 	if status == cacheStatusDirty && output == "none" && j.prev == nil {
 		return jobResult{changed: true}, nil, true
+	}
+
+	if !utf8.Valid(data) {
+		return jobResult{}, &readResult{err: fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)}, false
 	}
 
 	src := string(trimmed)
@@ -1226,7 +1235,9 @@ func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-ch
 }
 
 func (r *runner) emit(j *job, result jobResult) {
-	defer close(j.emitted)
+	if j.emitted != nil {
+		defer close(j.emitted)
+	}
 	if result.err == nil {
 		r.afterFile(j, result.snapshot, j.display, result.out, nil, result.changed)
 		return
@@ -1299,53 +1310,160 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, 
 	}
 }
 
+func readDirUnsorted(dir string) ([]os.DirEntry, error) {
+	f, err := os.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	es, err := f.ReadDir(-1)
+	f.Close()
+	return es, err
+}
+
 // listDartFiles is _processDirectory's file list: every .dart file below dir, links
 // skipped unless follow (then links to files and directories count as what they point
 // to), anything below a path component that starts with "." dropped, sorted by path in
 // UTF-16 code units. Directory.listSync order does not matter because Dart sorts too.
 func listDartFiles(dir string, follow bool) []string {
-	var files []string
-	seen := map[string]bool{}
-	var walk func(cur string)
-	walk = func(cur string) {
-		if follow {
+	if follow {
+		var files []string
+		seen := map[string]bool{}
+		var walk func(cur string)
+		walk = func(cur string) {
 			real, err := filepath.EvalSymlinks(cur)
 			if err != nil || seen[real] {
 				return
 			}
 			seen[real] = true
 			defer delete(seen, real)
-		}
-		entries, err := os.ReadDir(cur)
-		if err != nil {
-			return
-		}
-		for _, e := range entries {
-			name := e.Name()
-			if strings.HasPrefix(name, ".") {
-				continue
+			entries, err := os.ReadDir(cur)
+			if err != nil {
+				return
 			}
-			path := cur + "/" + name
-			if strings.HasSuffix(cur, "/") {
-				path = cur + name
-			}
-			typ := e.Type()
-			if typ&fs.ModeSymlink != 0 {
-				st, err := os.Stat(path)
-				if !follow || err != nil {
+			for _, e := range entries {
+				name := e.Name()
+				if strings.HasPrefix(name, ".") {
 					continue
 				}
-				typ = st.Mode().Type()
+				path := joinDirPath(cur, name)
+				typ := e.Type()
+				if typ&fs.ModeSymlink != 0 {
+					st, err := os.Stat(path)
+					if err != nil {
+						continue
+					}
+					typ = st.Mode().Type()
+				}
+				switch {
+				case typ.IsDir():
+					walk(path)
+				case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+					files = append(files, path)
+				}
 			}
-			switch {
-			case typ.IsDir():
-				walk(path)
-			case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
-				files = append(files, path)
+		}
+		walk(dir)
+		slices.SortFunc(files, compareUTF16)
+		return files
+	}
+
+	entries, err := readDirUnsorted(dir)
+	if err != nil {
+		return nil
+	}
+	var files []string
+	var subDirs []string
+	for _, e := range entries {
+		name := e.Name()
+		if strings.HasPrefix(name, ".") {
+			continue
+		}
+		typ := e.Type()
+		if typ&fs.ModeSymlink != 0 {
+			continue
+		}
+		path := joinDirPath(dir, name)
+		switch {
+		case typ.IsDir():
+			subDirs = append(subDirs, path)
+		case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+			files = append(files, path)
+		}
+	}
+	if len(subDirs) == 0 {
+		slices.SortFunc(files, compareUTF16)
+		return files
+	}
+	walkNoFollow := func(root string, dst *[]string) {
+		stack := []string{root}
+		for len(stack) > 0 {
+			cur := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			es, err := readDirUnsorted(cur)
+			if err != nil {
+				continue
+			}
+			for _, e := range es {
+				name := e.Name()
+				if strings.HasPrefix(name, ".") {
+					continue
+				}
+				typ := e.Type()
+				if typ&fs.ModeSymlink != 0 {
+					continue
+				}
+				path := joinDirPath(cur, name)
+				switch {
+				case typ.IsDir():
+					stack = append(stack, path)
+				case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+					*dst = append(*dst, path)
+				}
 			}
 		}
 	}
-	walk(dir)
+
+	workers := min(runtime.GOMAXPROCS(0), len(subDirs))
+	if workers <= 1 {
+		for _, sd := range subDirs {
+			walkNoFollow(sd, &files)
+		}
+	} else {
+		perSub := make([][]string, len(subDirs))
+		next := make(chan int, len(subDirs))
+		for i := range subDirs {
+			next <- i
+		}
+		close(next)
+		var wg sync.WaitGroup
+		for range workers {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := range next {
+					walkNoFollow(subDirs[i], &perSub[i])
+				}
+			}()
+		}
+		wg.Wait()
+		total := len(files)
+		for _, s := range perSub {
+			total += len(s)
+		}
+		all := make([]string, 0, total)
+		all = append(all, files...)
+		for _, s := range perSub {
+			all = append(all, s...)
+		}
+		files = all
+	}
 	slices.SortFunc(files, compareUTF16)
 	return files
+}
+
+func joinDirPath(cur, name string) string {
+	if strings.HasSuffix(cur, "/") {
+		return cur + name
+	}
+	return cur + "/" + name
 }
