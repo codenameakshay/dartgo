@@ -81,7 +81,10 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 				prevTok = end
 				prevAtom = end.IsA(scanner.TokenTypeCloseParen) ||
 					end.IsA(scanner.TokenTypeCloseSquareBracket) ||
-					end.IsA(scanner.TokenTypeCloseCurlyBracket)
+					end.IsA(scanner.TokenTypeCloseCurlyBracket) ||
+					end.IsA(scanner.TokenTypeGt) ||
+					end.IsA(scanner.TokenTypeGtGt) ||
+					end.IsA(scanner.TokenTypeGtGtGt)
 				t = end.Next
 				continue
 			}
@@ -126,7 +129,8 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 			}
 			prevTok = t
 			prevAtom = kw == scanner.KeywordThis || kw == scanner.KeywordTrue ||
-				kw == scanner.KeywordFalse || kw == scanner.KeywordNull || kw == scanner.KeywordSuper
+				kw == scanner.KeywordFalse || kw == scanner.KeywordNull || kw == scanner.KeywordSuper ||
+				(kw.IsBuiltInOrPseudo() && kw != scanner.KeywordAs && kw != scanner.KeywordAwait && kw != scanner.KeywordYield)
 			t = t.Next
 			continue
 		}
@@ -143,7 +147,7 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 				return nil
 			}
 			prevAtom = true
-		case scanner.TokenTypeString:
+		case scanner.TokenTypeString, scanner.TokenTypeIndex, scanner.TokenTypeQuestion:
 			prevAtom = true
 		case scanner.TokenTypeBang, scanner.TokenTypePlusPlus, scanner.TokenTypeMinusMinus:
 			// Postfix `!`, `++`, `--` preserve prevAtom; prefix variants keep prevAtom false.

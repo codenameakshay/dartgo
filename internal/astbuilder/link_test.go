@@ -222,6 +222,11 @@ func TestParseLinkMissingSemicolonInExpressionBodyDoesNotSwallowNextMember(t *te
 		{"void_after_bang", "class A {\n  int foo(int? x) => x!\n  void bar() => 2;\n}\n", 2},
 		{"void_after_empty_arrow", "class A {\n  int foo() =>\n  void bar() => 2;\n}\n", 0},
 		{"getter_after_int", "class A {\n  int foo() => 1\n  get bar => 2;\n}\n", 2},
+		{"field_after_empty_list_index", "class A {\n  List<int> get a => []\n  List<int> b = [];\n}\n", 2},
+		{"field_after_generic_is_gt", "class A {\n  bool f(Object x) => x is List<int>\n  Map<String, int> m = {};\n}\n", 2},
+		{"field_after_nested_generic_gtgt", "class A {\n  bool f(Object x) => x is List<Map<String, int>>\n  Map<String, int> m = {};\n}\n", 2},
+		{"field_after_nullable_type_question", "class A {\n  bool f(Object x) => x is List<int>?\n  Map<String, int> m = {};\n}\n", 0},
+		{"field_after_contextual_keyword", "class A {\n  Object get a => type\n  List<int> b = [];\n}\n", 2},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {

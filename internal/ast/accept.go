@@ -23,7 +23,9 @@ type visitCacheEntry struct {
 	tab *visitTable
 }
 
-type visitCacheTable [visitCacheSize]visitCacheEntry
+type visitCacheBucket [2]visitCacheEntry
+
+type visitCacheTable [visitCacheSize]visitCacheBucket
 
 var (
 	visitTables   atomic.Pointer[map[reflect.Type]*visitTable]
@@ -47,22 +49,40 @@ func visitCacheSlot(typ uintptr) uint32 {
 
 func visitTableOfFast(visitor any) *visitTable {
 	typ := visitorTypeWord(visitor)
-	e := &(*visitCache.Load())[visitCacheSlot(typ)]
-	if e.typ == typ {
-		return e.tab
+	b := &(*visitCache.Load())[visitCacheSlot(typ)]
+	if b[0].typ == typ {
+		return b[0].tab
+	}
+	if b[1].typ == typ {
+		return b[1].tab
 	}
 	return visitTableOfSlow(reflect.TypeOf(visitor), typ)
 }
 
 func visitTableOfSlow(t reflect.Type, typ uintptr) *visitTable {
 	tab := visitTableOf(t)
-	visitTablesMu.Lock()
+	// Never evict an occupied 2-way bucket; if both ways are already taken,
+	// leave the newcomer on the lock-free visitTables map lookup above.
 	old := visitCache.Load()
 	slot := visitCacheSlot(typ)
-	if old[slot].typ != typ {
-		next := *old
-		next[slot] = visitCacheEntry{typ: typ, tab: tab}
-		visitCache.Store(&next)
+	if old[slot][0].typ != 0 && old[slot][1].typ != 0 {
+		return tab
+	}
+	visitTablesMu.Lock()
+	old = visitCache.Load()
+	b := old[slot]
+	if b[0].typ != typ && b[1].typ != typ {
+		way := -1
+		if b[0].typ == 0 {
+			way = 0
+		} else if b[1].typ == 0 {
+			way = 1
+		}
+		if way >= 0 {
+			next := *old
+			next[slot][way] = visitCacheEntry{typ: typ, tab: tab}
+			visitCache.Store(&next)
+		}
 	}
 	visitTablesMu.Unlock()
 	return tab
