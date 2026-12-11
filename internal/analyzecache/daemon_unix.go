@@ -34,6 +34,26 @@ func socketID(path string) socketIdentity {
 	}
 }
 
+// verifyPrivateSocketDir checks (read-only) that dir is a non-symlink directory
+// owned by the current UID with strict 0700 permissions. Returns os.ErrNotExist
+// if dir does not exist yet.
+func verifyPrivateSocketDir(dir string) error {
+	info, err := os.Lstat(dir)
+	if err != nil {
+		return err
+	}
+	if info.Mode()&os.ModeSymlink != 0 || !info.IsDir() {
+		return errors.New("analyzecache: socket directory is not a regular directory")
+	}
+	if st, ok := info.Sys().(*syscall.Stat_t); ok && st.Uid != uint32(os.Getuid()) {
+		return errors.New("analyzecache: socket directory owned by another user")
+	}
+	if info.Mode().Perm() != 0700 {
+		return errors.New("analyzecache: socket directory permissions are not 0700")
+	}
+	return nil
+}
+
 // ensurePrivateSocketDir creates dir with 0700 permissions and verifies it is
 // a non-symlink directory owned by the current UID so sockets are never exposed
 // in a world-writable directory.
@@ -51,7 +71,10 @@ func ensurePrivateSocketDir(dir string) error {
 	if st, ok := info.Sys().(*syscall.Stat_t); ok && st.Uid != uint32(os.Getuid()) {
 		return errors.New("analyzecache: socket directory owned by another user")
 	}
-	return os.Chmod(dir, 0700)
+	if err := os.Chmod(dir, 0700); err != nil {
+		return err
+	}
+	return verifyPrivateSocketDir(dir)
 }
 
 func lockDaemonFile(lockPath string) (func(), error) {
@@ -94,6 +117,8 @@ func spawnDetachedDaemon(sockPath, sdk string, idle time.Duration) error {
 		"--sdk="+sdk,
 		"--idle="+idle.String(),
 	)
+	cmd.Dir = "/"
+	cmd.Env = daemonChildEnv()
 	cmd.Stdin = devNull
 	cmd.Stdout = devNull
 	cmd.Stderr = devNull

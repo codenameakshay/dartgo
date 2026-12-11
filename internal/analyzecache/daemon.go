@@ -27,6 +27,13 @@ const (
 	daemonSpawnWaitLimit = 1500 * time.Millisecond
 )
 
+var (
+	// daemonFrameDeadline bounds individual frame reads/writes on both client and server.
+	daemonFrameDeadline = 5 * time.Second
+	// daemonRPCTimeout bounds how long a client waits for a connected daemon to reply.
+	daemonRPCTimeout = 5 * time.Minute
+)
+
 // DaemonRequest is sent from a CLI invocation to the resident analyze worker.
 type DaemonRequest struct {
 	TargetItems []string `json:"targetItems"`
@@ -47,8 +54,10 @@ func DaemonDisabled() bool {
 		return true
 	}
 	// Bypass the detached worker when the caller asked for diagnostic timing
-	// output on stderr (daemon stderr is redirected to /dev/null).
-	if os.Getenv("DARTGO_TIMING") != "" || os.Getenv("DARTGO_PHASE_TIMINGS") != "" || os.Getenv("DARTGO_CYCLE_TIMINGS") != "" {
+	// output on stderr (daemon stderr is redirected to /dev/null) or profiling
+	// (so two processes never race on the same profile output path).
+	if os.Getenv("DARTGO_TIMING") != "" || os.Getenv("DARTGO_PHASE_TIMINGS") != "" || os.Getenv("DARTGO_CYCLE_TIMINGS") != "" ||
+		os.Getenv("DARTGO_CPUPROFILE") != "" || os.Getenv("DARTGO_ALLOCPROFILE") != "" || os.Getenv("DARTGO_HEAPPROFILE") != "" {
 		return true
 	}
 	v := strings.TrimSpace(os.Getenv("DARTGO_NO_DAEMON"))
@@ -65,10 +74,54 @@ func DaemonIdleTimeout() time.Duration {
 	return defaultDaemonIdle
 }
 
+// CanonicalPath resolves relative paths and symlinks (when the path exists) so
+// daemon keys and requests never depend on the daemon's launch directory.
+func CanonicalPath(p string) string {
+	if p == "" {
+		return ""
+	}
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return filepath.Clean(p)
+	}
+	if resolved, err := filepath.EvalSymlinks(abs); err == nil {
+		return resolved
+	}
+	return abs
+}
+
+// daemonChildEnv returns os.Environ() with path-valued env vars canonicalized
+// against the caller's working directory so the detached worker (running in "/")
+// never resolves relative FLUTTER_ROOT, PUB_CACHE, or cache paths wrong.
+func daemonChildEnv() []string {
+	env := os.Environ()
+	out := make([]string, 0, len(env))
+	for _, kv := range env {
+		k, v, ok := strings.Cut(kv, "=")
+		if !ok {
+			out = append(out, kv)
+			continue
+		}
+		switch k {
+		case "FLUTTER_ROOT", "PUB_CACHE", "DARTGO_SDK", "XDG_CACHE_HOME":
+			if v != "" {
+				v = CanonicalPath(v)
+			}
+			out = append(out, k+"="+v)
+		default:
+			out = append(out, kv)
+		}
+	}
+	return out
+}
+
 // DaemonSocketPath returns a short Unix domain socket path inside a per-user
 // 0700 directory, uniquely keyed by binary fingerprint, Dart/Flutter SDK
-// fingerprint, PUB_CACHE, UID, and cache directory.
+// fingerprint, canonical PUB_CACHE, UID, and canonical cache directory.
 func DaemonSocketPath(version, sdkDir, cacheDir string) string {
+	sdkDir = CanonicalPath(sdkDir)
+	cacheDir = CanonicalPath(cacheDir)
+	pubCache := CanonicalPath(os.Getenv("PUB_CACHE"))
 	binFP := BinaryFingerprint(version)
 	sdkFP := SDKFingerprint(sdkDir)
 	h := sha256.New()
@@ -76,7 +129,7 @@ func DaemonSocketPath(version, sdkDir, cacheDir string) string {
 	h.Write(binFP[:])
 	h.Write(sdkFP[:])
 	writeHashString(h, cacheDir)
-	writeHashString(h, os.Getenv("PUB_CACHE"))
+	writeHashString(h, pubCache)
 	uid := os.Getuid()
 	var ub [8]byte
 	binary.LittleEndian.PutUint64(ub[:], uint64(uid))
@@ -128,13 +181,32 @@ func CallDaemon(sockPath string, req DaemonRequest, autoSpawn bool) ([]FinalItem
 }
 
 func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysisErr error, dialed bool, ok bool) {
+	if err := verifyPrivateSocketDir(filepath.Dir(sockPath)); err != nil {
+		if os.IsNotExist(err) {
+			return nil, nil, false, false
+		}
+		// Untrusted/unsafe socket directory (e.g. owned by another user or wrong
+		// perms): do NOT dial or spawn; immediately fall back in-process.
+		return nil, nil, true, false
+	}
 	conn, err := net.DialTimeout("unix", sockPath, daemonDialTimeout)
 	if err != nil {
 		return nil, nil, false, false
 	}
 	defer conn.Close()
+	if err := verifyPeerUID(conn); err != nil {
+		return nil, nil, true, false
+	}
+	req.SDK = CanonicalPath(req.SDK)
+	req.CacheDir = CanonicalPath(req.CacheDir)
+	if daemonFrameDeadline > 0 {
+		_ = conn.SetWriteDeadline(time.Now().Add(daemonFrameDeadline))
+	}
 	if err := writeFramedJSON(conn, req); err != nil {
 		return nil, nil, true, false
+	}
+	if daemonRPCTimeout > 0 {
+		_ = conn.SetReadDeadline(time.Now().Add(daemonRPCTimeout))
 	}
 	var resp DaemonResponse
 	if err := readFramedJSON(conn, &resp); err != nil {
@@ -166,12 +238,29 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		return nil
 	}
 
+	var (
+		connMu      sync.Mutex
+		pendingConn = map[net.Conn]struct{}{}
+		admitMu     sync.Mutex
+		stopping    bool
+		wg          sync.WaitGroup
+	)
 	var stopOnce sync.Once
 	stopCh := make(chan struct{})
 	stop := func() {
 		stopOnce.Do(func() {
+			admitMu.Lock()
+			stopping = true
+			admitMu.Unlock()
 			close(stopCh)
 			_ = ln.Close()
+			// Close any connections that are still reading their request frame so
+			// stalled/incomplete clients never prevent shutdown.
+			connMu.Lock()
+			for c := range pendingConn {
+				_ = c.Close()
+			}
+			connMu.Unlock()
 		})
 	}
 
@@ -216,7 +305,6 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		idleMu.Unlock()
 	}()
 
-	var wg sync.WaitGroup
 	defer func() {
 		stop()
 		wg.Wait()
@@ -236,25 +324,58 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 				continue
 			}
 		}
-		active.Add(1)
-		resetIdleFn()
-		wg.Add(1)
 		go func(c net.Conn) {
-			defer wg.Done()
 			defer c.Close()
-			defer func() {
-				active.Add(-1)
-				resetIdleFn()
-			}()
-			var req DaemonRequest
-			if err := readFramedJSON(c, &req); err != nil {
+			if err := verifyPeerUID(c); err != nil {
 				return
 			}
+			connMu.Lock()
+			select {
+			case <-stopCh:
+				connMu.Unlock()
+				return
+			default:
+				pendingConn[c] = struct{}{}
+			}
+			connMu.Unlock()
+
+			if daemonFrameDeadline > 0 {
+				_ = c.SetReadDeadline(time.Now().Add(daemonFrameDeadline))
+			}
+			var req DaemonRequest
+			err := readFramedJSON(c, &req)
+			connMu.Lock()
+			delete(pendingConn, c)
+			connMu.Unlock()
+			if err != nil {
+				return
+			}
+
 			// Empty request is a readiness ping.
 			if len(req.TargetItems) == 0 && req.SDK == "" {
+				if daemonFrameDeadline > 0 {
+					_ = c.SetWriteDeadline(time.Now().Add(daemonFrameDeadline))
+				}
 				_ = writeFramedJSON(c, DaemonResponse{})
 				return
 			}
+
+			// Admit the analysis request into active/wg only after reading a complete frame.
+			admitMu.Lock()
+			if stopping {
+				admitMu.Unlock()
+				return
+			}
+			active.Add(1)
+			wg.Add(1)
+			admitMu.Unlock()
+			resetIdleFn()
+			defer func() {
+				active.Add(-1)
+				resetIdleFn()
+				wg.Done()
+			}()
+
 			reqMu.Lock()
 			var (
 				items   []FinalItem
@@ -269,8 +390,8 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 				}()
 				items, aerr = handler(req)
 			}()
+			reqMu.Unlock()
 			if paniced {
-				reqMu.Unlock()
 				// Close connection without response so client transparently falls back.
 				return
 			}
@@ -280,12 +401,16 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			} else {
 				resp.Items = items
 			}
+			if daemonFrameDeadline > 0 {
+				_ = c.SetWriteDeadline(time.Now().Add(daemonFrameDeadline))
+			}
 			_ = writeFramedJSON(c, resp)
 			_ = c.Close()
 			if afterRequest != nil {
+				reqMu.Lock()
 				afterRequest()
+				reqMu.Unlock()
 			}
-			reqMu.Unlock()
 		}(conn)
 	}
 }

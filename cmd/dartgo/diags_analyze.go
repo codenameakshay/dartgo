@@ -187,6 +187,19 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		linkRoots := roots
 		if s.cache != nil && len(missLibs) < len(libs) {
 			linkRoots = slices.Clone(missLibs)
+			// Keep any non-library (orphan part) root from `roots` so
+			// loadedDocImports on missed libraries sees the exact same linked
+			// elements as a cold run (ComputeDocumentationCycles only walks
+			// IsLibrary targets).
+			inMiss := make(map[*libgraph.File]bool, len(missLibs))
+			for _, ml := range missLibs {
+				inMiss[ml] = true
+			}
+			for _, r := range roots {
+				if !inMiss[r] && !r.IsLibrary() {
+					linkRoots = append(linkRoots, r)
+				}
+			}
 			slices.SortFunc(linkRoots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 			g.ComputeCycles(linkRoots)
 			g.ComputeDocumentationCycles()

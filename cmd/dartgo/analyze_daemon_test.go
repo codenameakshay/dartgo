@@ -138,3 +138,41 @@ func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 		t.Fatalf("expected monorepo pkg2 to reuse hot SDK cycles (reused=%d, before=%d)", shared.Reused(), reusedBeforePkg2)
 	}
 }
+
+func TestAnalyzePreLinkNarrowingPreservesOrphanPartDocImportParity(t *testing.T) {
+	_, store := setupRealAnalyzeEnv(t)
+
+	root := t.TempDir()
+	for rel, content := range map[string]string{
+		"pubspec.yaml":          "name: docimp_pkg\nenvironment:\n  sdk: '>=3.14.0 <4.0.0'\n",
+		"analysis_options.yaml": "linter:\n  rules:\n    - comment_references\n",
+		"lib/orphan.dart":       "part of 'missing_owner.dart';\nclass OrphanType {}\n",
+		"lib/a.dart":            "/// @docImport 'orphan.dart';\n/// See [OrphanType].\nint a() => 1;\n",
+	} {
+		full := filepath.Join(root, rel)
+		if err := os.MkdirAll(filepath.Dir(full), 0755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(full, []byte(content), 0644); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	// Cold run populates per-library cache for both lib/orphan.dart and lib/a.dart.
+	_, _, _ = assertMatchesUncached(t, root, "--no-pub")
+
+	// Edit ONLY lib/a.dart so lib/orphan.dart hits the per-library cache while
+	// lib/a.dart misses and exercises narrowed linking with @docImport to the
+	// orphan part. Output must match DARTGO_NO_CACHE=1 byte-for-byte.
+	aPath := filepath.Join(root, "lib", "a.dart")
+	if err := os.WriteFile(aPath, []byte("/// @docImport 'orphan.dart';\n/// See [OrphanType] again.\nint a() => 2;\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	hitsBefore := store.Stats.LibHits.Load()
+	missesBefore := store.Stats.LibMisses.Load()
+	_, _, _ = assertMatchesUncached(t, root, "--no-pub")
+	if store.Stats.LibHits.Load()-hitsBefore != 1 || store.Stats.LibMisses.Load()-missesBefore != 1 {
+		t.Fatalf("expected 1 lib hit (orphan.dart) and 1 lib miss (a.dart), got %d / %d",
+			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
+	}
+}

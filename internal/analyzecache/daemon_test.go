@@ -263,3 +263,130 @@ func TestDaemonPrivateDirAndSocketOwnershipUnlink(t *testing.T) {
 		t.Fatalf("Daemon C disturbed Daemon B's socket! got=%+v want=%+v", got, ownerB.id)
 	}
 }
+
+func TestDaemonClientVerifiesDirDeadlinesAndProfilingBypass(t *testing.T) {
+	// 1. Profiling env vars must bypass daemon so two processes never race on profile files.
+	for _, env := range []string{"DARTGO_CPUPROFILE", "DARTGO_ALLOCPROFILE", "DARTGO_HEAPPROFILE"} {
+		t.Run("bypass_"+env, func(t *testing.T) {
+			t.Setenv("DARTGO_NO_DAEMON", "")
+			t.Setenv("DARTGO_NO_CACHE", "")
+			t.Setenv(env, "/tmp/out.prof")
+			if !DaemonDisabled() {
+				t.Fatalf("expected DaemonDisabled()=true when %s is set", env)
+			}
+		})
+	}
+
+	// 2. Client must refuse to dial a socket inside a directory with non-0700 perms.
+	shortBase, err := os.MkdirTemp("/tmp", "dgtest-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(shortBase) })
+	badDir := filepath.Join(shortBase, "wide")
+	if err := os.Mkdir(badDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chmod(badDir, 0755); err != nil {
+		t.Fatal(err)
+	}
+	badSock := filepath.Join(badDir, "evil.sock")
+	ln, err := net.Listen("unix", badSock)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer ln.Close()
+	dialedEvil := make(chan struct{}, 1)
+	go func() {
+		if c, err := ln.Accept(); err == nil {
+			dialedEvil <- struct{}{}
+			_ = c.Close()
+		}
+	}()
+	_, _, ok := CallDaemon(badSock, DaemonRequest{TargetItems: []string{"/a"}, SDK: "/sdk"}, true)
+	if ok {
+		t.Fatal("expected CallDaemon to reject socket in 0755 directory")
+	}
+	select {
+	case <-dialedEvil:
+		t.Fatal("client dialed socket in untrusted 0755 directory before verifying ownership/perms")
+	case <-time.After(30 * time.Millisecond):
+	}
+
+	// 3. Connected client RPC deadline + stalled incomplete client does not block daemon shutdown.
+	origFrame, origRPC := daemonFrameDeadline, daemonRPCTimeout
+	daemonFrameDeadline = 120 * time.Millisecond
+	daemonRPCTimeout = 150 * time.Millisecond
+	t.Cleanup(func() {
+		daemonFrameDeadline = origFrame
+		daemonRPCTimeout = origRPC
+	})
+
+	goodDir := filepath.Join(shortBase, "priv")
+	if err := ensurePrivateSocketDir(goodDir); err != nil {
+		t.Fatal(err)
+	}
+	goodSock := filepath.Join(goodDir, "ad.sock")
+	serveDone := make(chan error, 1)
+	go func() {
+		serveDone <- ServeDaemon(goodSock, 200*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+			if len(req.TargetItems) == 1 && req.TargetItems[0] == "/hang" {
+				time.Sleep(500 * time.Millisecond)
+			}
+			return nil, nil
+		}, nil)
+	}()
+
+	// Wait until socket is ready.
+	for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+		if _, _, ok := CallDaemon(goodSock, DaemonRequest{TargetItems: []string{"/ok"}, SDK: "/sdk"}, false); ok {
+			break
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+
+	// Client waiting on a hung handler must time out promptly and fall back.
+	t0 := time.Now()
+	if _, _, ok := CallDaemon(goodSock, DaemonRequest{TargetItems: []string{"/hang"}, SDK: "/sdk"}, false); ok {
+		t.Fatal("expected hung RPC to time out and return ok=false")
+	}
+	if elapsed := time.Since(t0); elapsed > 400*time.Millisecond {
+		t.Fatalf("hung RPC took %v, expected bounded timeout near 150ms", elapsed)
+	}
+
+	// Stalled client that connects without sending a frame must NOT prevent idle shutdown.
+	stalled, err := net.DialTimeout("unix", goodSock, time.Second)
+	if err != nil {
+		t.Fatalf("dial stalled conn: %v", err)
+	}
+	defer stalled.Close()
+
+	select {
+	case err := <-serveDone:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("stalled incomplete connection prevented ServeDaemon idle shutdown")
+	}
+
+	// 4. Relative PUB_CACHE / SDK / cacheDir canonicalize identically from different CWDs.
+	base := t.TempDir()
+	realSDK := filepath.Join(base, "real-sdk")
+	_ = os.MkdirAll(realSDK, 0755)
+	_ = os.WriteFile(filepath.Join(realSDK, "version"), []byte("3.14.0\n"), 0644)
+	linkDir := filepath.Join(base, "proj")
+	_ = os.MkdirAll(linkDir, 0755)
+	linkSDK := filepath.Join(linkDir, "sdk-link")
+	if err := os.Symlink(realSDK, linkSDK); err != nil {
+		t.Fatal(err)
+	}
+	cacheDir := filepath.Join(base, "cache")
+	_ = os.MkdirAll(cacheDir, 0755)
+	t.Setenv("PUB_CACHE", filepath.Join(base, "pub"))
+	p1 := DaemonSocketPath("v1", realSDK, cacheDir)
+	p2 := DaemonSocketPath("v1", linkSDK, cacheDir)
+	if p1 != p2 {
+		t.Fatalf("expected symlinked SDK to canonicalize to same socket path: %q vs %q", p1, p2)
+	}
+}

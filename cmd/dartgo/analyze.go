@@ -319,12 +319,14 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 		}
 	}
 	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
-		sockPath := analyzecache.DaemonSocketPath(version, sdk, store.Dir())
+		canonSDK := analyzecache.CanonicalPath(sdk)
+		canonCache := analyzecache.CanonicalPath(store.Dir())
+		sockPath := analyzecache.DaemonSocketPath(version, canonSDK, canonCache)
 		req := analyzecache.DaemonRequest{
 			TargetItems: targetItems,
-			SDK:         sdk,
+			SDK:         canonSDK,
 			UsePlugins:  usePlugins,
-			CacheDir:    store.Dir(),
+			CacheDir:    canonCache,
 		}
 		if cached, aerr, ok := analyzecache.CallDaemon(sockPath, req, true); ok {
 			if aerr != nil {
