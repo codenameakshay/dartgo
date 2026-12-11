@@ -1,6 +1,7 @@
 package analyzecache
 
 import (
+	"crypto/rand"
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/hex"
@@ -156,7 +157,7 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	if idle <= 0 {
 		idle = defaultDaemonIdle
 	}
-	ln, boundID, owned, err := listenDaemonSocket(sockPath)
+	ln, owner, owned, err := listenDaemonSocket(sockPath)
 	if err != nil {
 		return err
 	}
@@ -219,7 +220,7 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	defer func() {
 		stop()
 		wg.Wait()
-		unlinkOwnedSocket(sockPath, boundID)
+		unlinkOwnedSocket(sockPath, owner)
 	}()
 
 	for {
@@ -289,13 +290,24 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 	}
 }
 
-func listenDaemonSocket(sockPath string) (net.Listener, socketIdentity, bool, error) {
+type socketOwnership struct {
+	id    socketIdentity
+	token string
+}
+
+func newOwnerToken() string {
+	var b [16]byte
+	_, _ = rand.Read(b[:])
+	return hex.EncodeToString(b[:])
+}
+
+func listenDaemonSocket(sockPath string) (net.Listener, socketOwnership, bool, error) {
 	if err := ensurePrivateSocketDir(filepath.Dir(sockPath)); err != nil {
-		return nil, socketIdentity{}, false, err
+		return nil, socketOwnership{}, false, err
 	}
 	unlock, err := lockDaemonFile(sockPath + ".lock")
 	if err != nil {
-		return nil, socketIdentity{}, false, err
+		return nil, socketOwnership{}, false, err
 	}
 	defer unlock()
 
@@ -304,26 +316,29 @@ func listenDaemonSocket(sockPath string) (net.Listener, socketIdentity, bool, er
 		// Check if an existing daemon is alive on this socket.
 		if conn, derr := net.DialTimeout("unix", sockPath, 150*time.Millisecond); derr == nil {
 			_ = conn.Close()
-			return nil, socketIdentity{}, false, nil
+			return nil, socketOwnership{}, false, nil
 		}
 		// Stale socket from a crashed worker: remove and retry under the lock.
 		_ = os.Remove(sockPath)
 		ln, err = net.Listen("unix", sockPath)
 		if err != nil {
-			return nil, socketIdentity{}, false, err
+			return nil, socketOwnership{}, false, err
 		}
 	}
 	if ul, ok := ln.(*net.UnixListener); ok {
-		// Manage unlinking explicitly on exit after verifying (dev, ino) ownership
-		// so closing the listener while draining cannot delete a newer daemon's socket.
+		// Manage unlinking explicitly on exit after verifying ownership under
+		// flock so closing the listener while draining cannot delete a newer
+		// daemon's socket (even when ext4 immediately recycles the freed inode).
 		ul.SetUnlinkOnClose(false)
 	}
 	_ = os.Chmod(sockPath, 0600)
-	return ln, socketID(sockPath), true, nil
+	token := newOwnerToken()
+	_ = os.WriteFile(sockPath+".owner", []byte(token), 0600)
+	return ln, socketOwnership{id: socketID(sockPath), token: token}, true, nil
 }
 
-func unlinkOwnedSocket(sockPath string, boundID socketIdentity) {
-	if !boundID.valid {
+func unlinkOwnedSocket(sockPath string, owner socketOwnership) {
+	if !owner.id.valid || owner.token == "" {
 		return
 	}
 	unlock, err := lockDaemonFile(sockPath + ".lock")
@@ -331,8 +346,13 @@ func unlinkOwnedSocket(sockPath string, boundID socketIdentity) {
 		return
 	}
 	defer unlock()
-	if socketID(sockPath) == boundID {
+	curToken, err := os.ReadFile(sockPath + ".owner")
+	if err != nil || string(curToken) != owner.token {
+		return
+	}
+	if socketID(sockPath) == owner.id {
 		_ = os.Remove(sockPath)
+		_ = os.Remove(sockPath + ".owner")
 	}
 }
 

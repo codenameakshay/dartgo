@@ -207,31 +207,51 @@ func TestDaemonPrivateDirAndSocketOwnershipUnlink(t *testing.T) {
 	}
 
 	// Simulate shutdown race: Daemon A binds sock, closes listener without
-	// unlinking, Daemon B replaces sock with a new inode, then Daemon A runs
-	// unlinkOwnedSocket(sock, idA) -> MUST NOT unlink Daemon B's socket!
+	// unlinking, Daemon B replaces sock (possibly reusing the exact same inode
+	// on Linux ext4!), then Daemon A runs unlinkOwnedSocket(sock, ownerA) ->
+	// MUST NOT unlink Daemon B's live socket!
 	sock := filepath.Join(privDir, "worker.sock")
-	lnA, idA, ownedA, err := listenDaemonSocket(sock)
-	if err != nil || !ownedA || !idA.valid {
-		t.Fatalf("Daemon A listen failed: owned=%v id=%+v err=%v", ownedA, idA, err)
+	lnA, ownerA, ownedA, err := listenDaemonSocket(sock)
+	if err != nil || !ownedA || !ownerA.id.valid || ownerA.token == "" {
+		t.Fatalf("Daemon A listen failed: owned=%v owner=%+v err=%v", ownedA, ownerA, err)
 	}
 	_ = lnA.Close() // SetUnlinkOnClose(false) preserves sock until replacement
 
-	lnB, idB, ownedB, err := listenDaemonSocket(sock)
-	if err != nil || !ownedB || !idB.valid {
-		t.Fatalf("Daemon B listen failed: owned=%v id=%+v err=%v", ownedB, idB, err)
+	lnB, ownerB, ownedB, err := listenDaemonSocket(sock)
+	if err != nil || !ownedB || !ownerB.id.valid || ownerB.token == "" {
+		t.Fatalf("Daemon B listen failed: owned=%v owner=%+v err=%v", ownedB, ownerB, err)
 	}
 	defer func() {
 		_ = lnB.Close()
-		unlinkOwnedSocket(sock, idB)
+		unlinkOwnedSocket(sock, ownerB)
 	}()
-	if idA == idB {
-		t.Fatalf("expected distinct socket inodes for A and B, both %+v", idA)
+	if ownerA.token == ownerB.token {
+		t.Fatalf("expected distinct owner tokens for A and B, both %q", ownerA.token)
 	}
 
-	// Daemon A finishes draining and attempts cleanup: MUST leave Daemon B's socket intact!
-	unlinkOwnedSocket(sock, idA)
-	if got := socketID(sock); got != idB {
-		t.Fatalf("Daemon A unlinked Daemon B's live socket! got=%+v want=%+v", got, idB)
+	// Daemon A finishes draining and attempts cleanup: MUST leave Daemon B's socket intact,
+	// even if the filesystem recycled the same (dev, ino)!
+	unlinkOwnedSocket(sock, ownerA)
+	if got := socketID(sock); !got.valid || got != ownerB.id {
+		t.Fatalf("Daemon A unlinked Daemon B's live socket! got=%+v want=%+v", got, ownerB.id)
+	}
+	// Prove Daemon B's socket is still live and connectable.
+	accepted := make(chan struct{}, 1)
+	go func() {
+		if c, err := lnB.Accept(); err == nil {
+			_ = c.Close()
+			accepted <- struct{}{}
+		}
+	}()
+	if conn, err := net.DialTimeout("unix", sock, time.Second); err != nil {
+		t.Fatalf("Daemon B socket no longer connectable after Daemon A cleanup: %v", err)
+	} else {
+		_ = conn.Close()
+	}
+	select {
+	case <-accepted:
+	case <-time.After(time.Second):
+		t.Fatal("Daemon B did not accept connection on live socket")
 	}
 
 	// Concurrent startup while Daemon B is alive: Daemon C must see owned==false and leave B intact.
@@ -239,7 +259,7 @@ func TestDaemonPrivateDirAndSocketOwnershipUnlink(t *testing.T) {
 	if err != nil || ownedC || lnC != nil {
 		t.Fatalf("expected Daemon C to yield to live Daemon B: owned=%v err=%v", ownedC, err)
 	}
-	if got := socketID(sock); got != idB {
-		t.Fatalf("Daemon C disturbed Daemon B's socket! got=%+v want=%+v", got, idB)
+	if got := socketID(sock); !got.valid || got != ownerB.id {
+		t.Fatalf("Daemon C disturbed Daemon B's socket! got=%+v want=%+v", got, ownerB.id)
 	}
 }
