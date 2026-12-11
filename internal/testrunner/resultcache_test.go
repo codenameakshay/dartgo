@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func TestSourceIsNonHermetic(t *testing.T) {
@@ -261,5 +262,36 @@ func TestResultCacheEndToEndHitPartialAndInvalidation(t *testing.T) {
 	repNH2, _, _, _ := run(func(o *Options) { o.Paths = []string{"test/nh_test.dart"} })
 	if !repNH1.OK() || !repNH2.OK() || repNH1.Testers == 0 || repNH2.Testers == 0 {
 		t.Fatalf("non-hermetic test must never be cached: testers=(%d, %d)", repNH1.Testers, repNH2.Testers)
+	}
+}
+
+func TestPruneResultCacheEvictsOldestEntries(t *testing.T) {
+	dir := t.TempDir()
+	b0 := filepath.Join(dir, "aa")
+	if err := os.MkdirAll(b0, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	names := []string{"a1.bin", "a2.bin", "a3.bin", "a4.bin"}
+	baseTime := time.Unix(1_700_000_000, 0)
+	for i, name := range names {
+		p := filepath.Join(b0, name)
+		if err := os.WriteFile(p, bytes.Repeat([]byte{'x'}, 100), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		ts := baseTime.Add(time.Duration(i) * time.Minute)
+		if err := os.Chtimes(p, ts, ts); err != nil {
+			t.Fatal(err)
+		}
+	}
+	pruneResultCache(dir, 2, 1000)
+	for _, oldName := range []string{"a1.bin", "a2.bin"} {
+		if _, err := os.Stat(filepath.Join(b0, oldName)); !os.IsNotExist(err) {
+			t.Fatalf("expected oldest entry %s to be pruned", oldName)
+		}
+	}
+	for _, keepName := range []string{"a3.bin", "a4.bin"} {
+		if _, err := os.Stat(filepath.Join(b0, keepName)); err != nil {
+			t.Fatalf("expected newer entry %s to remain: %v", keepName, err)
+		}
 	}
 }

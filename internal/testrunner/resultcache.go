@@ -9,6 +9,8 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"sort"
+	"strings"
 	"sync"
 )
 
@@ -19,8 +21,13 @@ type cachedSuiteResult struct {
 	Events   [][]byte
 }
 
+const (
+	maxResultCacheFiles = 4096
+	maxResultCacheBytes = 128 << 20 // 128 MiB
+)
+
 func globalResultCacheDir(noCache bool) string {
-	if noCache || os.Getenv("DARTGO_NO_CACHE") == "1" {
+	if cacheDisabled(noCache) {
 		return ""
 	}
 	base, err := os.UserCacheDir()
@@ -89,10 +96,12 @@ type resultCacheSession struct {
 	idx      *fileIndex
 	keys     map[string]string
 	hits     map[string]*cachedSuiteResult
+	mu       sync.Mutex
+	stored   int
 }
 
 func shouldUseResultCache(opts Options) bool {
-	if opts.NoCache || os.Getenv("DARTGO_NO_CACHE") == "1" {
+	if cacheDisabled(opts.NoCache) {
 		return false
 	}
 	if opts.UpdateGoldens || opts.SeedRandom || opts.CompileOnly || opts.FailFast || opts.HasNativeAssets {
@@ -201,7 +210,11 @@ func (s *resultCacheSession) store(path string, duration float64, events [][]byt
 		return
 	}
 	data := encodeResultEntry(cachedSuiteResult{Duration: duration, Events: events})
-	_ = writeFileAtomic(resultEntryPath(s.cacheDir, key), data, 0o644)
+	if writeFileAtomic(resultEntryPath(s.cacheDir, key), data, 0o644) == nil {
+		s.mu.Lock()
+		s.stored++
+		s.mu.Unlock()
+	}
 }
 
 func (s *resultCacheSession) close() {
@@ -209,6 +222,72 @@ func (s *resultCacheSession) close() {
 		return
 	}
 	s.idx.save()
+	s.mu.Lock()
+	wrote := s.stored > 0
+	s.mu.Unlock()
+	if wrote {
+		pruneResultCache(s.cacheDir, maxResultCacheFiles, maxResultCacheBytes)
+	}
+}
+
+// pruneResultCache caps the global test-results cache by file count and total
+// bytes, evicting oldest entries first so CI caches cannot grow unboundedly.
+func pruneResultCache(cacheDir string, maxFiles int, maxBytes int64) {
+	buckets, err := os.ReadDir(cacheDir)
+	if err != nil {
+		return
+	}
+	type item struct {
+		path    string
+		size    int64
+		mtimeNs int64
+	}
+	var all []item
+	var totalBytes int64
+	for _, b := range buckets {
+		if !b.IsDir() {
+			continue
+		}
+		bdir := filepath.Join(cacheDir, b.Name())
+		entries, err := os.ReadDir(bdir)
+		if err != nil {
+			continue
+		}
+		for _, e := range entries {
+			if e.IsDir() || !strings.HasSuffix(e.Name(), ".bin") {
+				continue
+			}
+			info, err := e.Info()
+			if err != nil {
+				continue
+			}
+			all = append(all, item{
+				path:    filepath.Join(bdir, e.Name()),
+				size:    info.Size(),
+				mtimeNs: info.ModTime().UnixNano(),
+			})
+			totalBytes += info.Size()
+		}
+	}
+	if len(all) <= maxFiles && totalBytes <= maxBytes {
+		return
+	}
+	sort.Slice(all, func(i, j int) bool {
+		if all[i].mtimeNs != all[j].mtimeNs {
+			return all[i].mtimeNs < all[j].mtimeNs
+		}
+		return all[i].path < all[j].path
+	})
+	remaining := len(all)
+	for _, it := range all {
+		if remaining <= maxFiles && totalBytes <= maxBytes {
+			break
+		}
+		if os.Remove(it.path) == nil {
+			remaining--
+			totalBytes -= it.size
+		}
+	}
 }
 
 // suiteRecorder captures raw per-suite package:test JSON event lines from a

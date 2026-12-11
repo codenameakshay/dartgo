@@ -117,10 +117,17 @@ func (idx *fileIndex) save() {
 	if idx == nil || idx.path == "" {
 		return
 	}
-	idx.mu.RLock()
+	idx.mu.Lock()
 	if !idx.dirty {
-		idx.mu.RUnlock()
+		idx.mu.Unlock()
 		return
+	}
+	if len(idx.entries) > 20000 {
+		for p := range idx.entries {
+			if _, err := os.Stat(p); err != nil {
+				delete(idx.entries, p)
+			}
+		}
 	}
 	var payload bytes.Buffer
 	_ = binary.Write(&payload, binary.LittleEndian, uint32(len(idx.entries)))
@@ -136,7 +143,7 @@ func (idx *fileIndex) save() {
 			writeLenString(&payload, d)
 		}
 	}
-	idx.mu.RUnlock()
+	idx.mu.Unlock()
 
 	var out bytes.Buffer
 	out.Grow(8 + payload.Len())
@@ -375,18 +382,31 @@ func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, visite
 	}
 	_, _ = io.WriteString(h, "cfg:"+canon+"\x00")
 	_, _ = h.Write(ent.SHA256[:])
-	// Follow recursive include: directives so editing an included config invalidates.
+	// Follow recursive include: directives (top-level and inside on_os blocks)
+	// so editing any included config file invalidates the cache.
 	if b, err := os.ReadFile(canon); err == nil {
 		if node, err := project.ParseYAMLNode(string(b)); err == nil && node != nil && node.Kind == project.MapNode {
-			if inc := node.ValueAt("include"); inc != nil && !inc.IsNullScalar() {
-				if incPath, ok := inc.String(); ok && incPath != "" {
-					target := filepath.FromSlash(incPath)
-					if !filepath.IsAbs(target) {
-						target = filepath.Join(filepath.Dir(canon), target)
+			var followIncludes func(m *project.Node)
+			followIncludes = func(m *project.Node) {
+				if m == nil || m.Kind != project.MapNode {
+					return
+				}
+				if inc := m.ValueAt("include"); inc != nil && !inc.IsNullScalar() {
+					if incPath, ok := inc.String(); ok && incPath != "" {
+						target := filepath.FromSlash(incPath)
+						if !filepath.IsAbs(target) {
+							target = filepath.Join(filepath.Dir(canon), target)
+						}
+						hashDartTestConfigTree(h, idx, target, visited)
 					}
-					hashDartTestConfigTree(h, idx, target, visited)
+				}
+				if onOS := m.ValueAt("on_os"); onOS != nil && onOS.Kind == project.MapNode {
+					for _, sub := range onOS.Vals {
+						followIncludes(sub)
+					}
 				}
 			}
+			followIncludes(node)
 		}
 	}
 }
