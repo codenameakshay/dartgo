@@ -261,11 +261,35 @@ func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, 
 	}
 }
 
+// isCoveredBySnapshotRoot reports whether p is visited by packageDartSnapshot's
+// walk of root (under root and not inside a skipped hidden/build/Pods/node_modules dir).
+func isCoveredBySnapshotRoot(p, root string) bool {
+	if !isUnderDir(p, root) {
+		return false
+	}
+	rel, err := filepath.Rel(root, p)
+	if err != nil || rel == "." || strings.HasPrefix(rel, "..") {
+		return false
+	}
+	dirPart := filepath.Dir(rel)
+	if dirPart == "." {
+		return true
+	}
+	for _, seg := range strings.Split(filepath.ToSlash(dirPart), "/") {
+		if seg != "" && seg != "." && isSkippedSnapshotDir(seg) {
+			return false
+		}
+	}
+	return true
+}
+
 // failingFileExtraDeps walks the static import/export/part closure of testPath
-// and returns any resolved .dart files outside r.opts.Root and r.localDepRoots.
-// It returns ok=false when any non-dart: directive cannot be resolved or points
-// to a missing file so single-file error caching is skipped whenever the
-// unresolved dependency closure could be satisfied outside the snapshot.
+// and returns any resolved .dart files not covered by packageDartSnapshot's
+// walk of r.opts.Root and r.localDepRoots (including files under hidden or
+// build directories). It returns ok=false when any non-dart: directive cannot
+// be resolved or points to a missing file so single-file error caching is
+// skipped whenever the unresolved dependency closure could be satisfied
+// outside the snapshot.
 func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
 	pkgImports, err := mergedPackageImportMap(r.opts.Root, r.env.FlutterRoot)
 	if err != nil {
@@ -283,10 +307,10 @@ func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
 		if err != nil {
 			return false
 		}
-		covered := isUnderDir(p, r.opts.Root)
+		covered := isCoveredBySnapshotRoot(p, r.opts.Root)
 		if !covered {
 			for _, depRoot := range r.localDepRoots {
-				if isUnderDir(p, depRoot) {
+				if isCoveredBySnapshotRoot(p, depRoot) {
 					covered = true
 					break
 				}

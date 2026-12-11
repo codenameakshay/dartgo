@@ -25,6 +25,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`final y = myProcess.run(); final z = CustomSocket.connect();`,
 		`// Process.run('echo', []); Platform.environment['HOME'];`,
 		`final s = "HttpClient() Platform.environment";`,
+		`final s = r"${Platform.environment['MODE']}";`,
+		`final s = "${Platform.environment['FLUTTER_TEST']}";`,
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -36,6 +38,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`final x = Platform.environment['HOME'];`,
 		`final x = Platform . environment['HOME'];`,
 		`final x = Platform /* c */ . environment;`,
+		`final s = "${Platform.environment['MODE']}";`,
+		`final s = 'res=${Process.runSync("id", [])}';`,
 		`final x = Platform.environment.containsKey('CI');`,
 		`final x = Platform.environment;`,
 		`Process.run('echo', ['hi']);`,
@@ -649,7 +653,18 @@ func TestPruneResultCacheEvictsOldestEntries(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	staleTmp := filepath.Join(b0, "stale.bin.tmp-12345")
+	if err := os.WriteFile(staleTmp, []byte("partial"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	oldTmpTime := time.Now().Add(-10 * time.Minute)
+	if err := os.Chtimes(staleTmp, oldTmpTime, oldTmpTime); err != nil {
+		t.Fatal(err)
+	}
 	pruneResultCache(dir, 2, 1000)
+	if _, err := os.Stat(staleTmp); !os.IsNotExist(err) {
+		t.Fatalf("expected stale .tmp-* file to be pruned")
+	}
 	for _, oldName := range []string{"a1.bin", "a2.bin"} {
 		if _, err := os.Stat(filepath.Join(b0, oldName)); !os.IsNotExist(err) {
 			t.Fatalf("expected oldest entry %s to be pruned", oldName)
@@ -665,7 +680,7 @@ func TestPruneResultCacheEvictsOldestEntries(t *testing.T) {
 func TestExtractDirectiveURIsWithAnnotations(t *testing.T) {
 	src := `
 @TestOn('vm')
-library foo;
+library /* ; */ foo;
 
 @deprecated import 'a.dart';
 @TestOn('vm') import 'b.dart' if (dart.library.io) 'c.dart' as io;
@@ -783,5 +798,212 @@ func TestFailingFileExtraDepsSkipsUnresolvedImports(t *testing.T) {
 	}
 	if _, ok := r.failingFileExtraDeps(filepath.Join(fx.root, "test", "valid_import_test.dart")); !ok {
 		t.Fatal("expected resolved local import to allow single-file error caching")
+	}
+
+	// Hidden-directory local import is skipped by packageDartSnapshot's walk
+	// and MUST be returned in ExtraPaths so edits invalidate the error cache.
+	hiddenDir := filepath.Join(fx.root, ".hidden")
+	if err := os.MkdirAll(hiddenDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	hiddenFile := filepath.Join(hiddenDir, "answer.dart")
+	if err := os.WriteFile(hiddenFile, []byte("const ans = 42;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	hiddenTest := filepath.Join(fx.root, "test", "hidden_import_test.dart")
+	if err := os.WriteFile(hiddenTest, []byte("import '../.hidden/answer.dart';\nvoid main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	extra, ok := r.failingFileExtraDeps(hiddenTest)
+	if !ok {
+		t.Fatal("expected hidden-dir local import to resolve cleanly")
+	}
+	foundHidden := false
+	for _, p := range extra {
+		if p == hiddenFile {
+			foundHidden = true
+		}
+	}
+	if !foundHidden {
+		t.Fatalf("expected %s in ExtraPaths, got %v", hiddenFile, extra)
+	}
+}
+
+func TestSharedSymlinkGlobalAndLocalDartTestYAML(t *testing.T) {
+	tmp := t.TempDir()
+	sharedDir := filepath.Join(tmp, "shared")
+	globalDir := filepath.Join(tmp, "home")
+	pkgDir := filepath.Join(tmp, "pkg")
+	for _, d := range []string{sharedDir, globalDir, filepath.Join(pkgDir, ".config")} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	sharedYAML := filepath.Join(sharedDir, "base.yaml")
+	if err := os.WriteFile(sharedYAML, []byte("include: .config/options.yaml\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	globalYAML := filepath.Join(globalDir, ".dart_test.yaml")
+	localYAML := filepath.Join(pkgDir, "dart_test.yaml")
+	if err := os.Symlink(sharedYAML, globalYAML); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(sharedYAML, localYAML); err != nil {
+		t.Fatal(err)
+	}
+	pkgInclude := filepath.Join(pkgDir, ".config", "options.yaml")
+	if err := os.WriteFile(pkgInclude, []byte("tags:\n  a: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	hashBoth := func() []byte {
+		var buf bytes.Buffer
+		idx := loadFileIndex(filepath.Join(tmp, "idx.bin"))
+		wc := newWatchedCollector()
+		if !hashDartTestConfigTree(&buf, idx, globalYAML, map[string]bool{}, wc) {
+			t.Fatal("global hash failed")
+		}
+		if !hashDartTestConfigTree(&buf, idx, localYAML, map[string]bool{}, wc) {
+			t.Fatal("local hash failed")
+		}
+		return buf.Bytes()
+	}
+
+	h1 := hashBoth()
+	if err := os.WriteFile(pkgInclude, []byte("tags:\n  b: {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	h2 := hashBoth()
+	if bytes.Equal(h1, h2) {
+		t.Fatal("shared symlink between global and local dart_test.yaml must not suppress local include")
+	}
+}
+
+func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("DARTGO_RESULT_CACHE", "")
+
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "void main() {}\n",
+	})
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+
+	// Wire a real test_core package into flutter_tools/package_config.json (used
+	// by GenerateRoot() even though a_test.dart never imports test_core).
+	testCoreLib := filepath.Join(t.TempDir(), "test_core", "lib")
+	if err := os.MkdirAll(filepath.Join(testCoreLib, "src"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	execFile := filepath.Join(testCoreLib, "src", "executable.dart")
+	platFile := filepath.Join(testCoreLib, "src", "platform.dart")
+	if err := os.WriteFile(execFile, []byte("Future<void> main(List<String> args) async {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(platFile, []byte("void registerPlatformPlugin(Object a, Object b) {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	toolsPC := filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
+	toolsCfg := `{"configVersion":2,"packages":[{"name":"test_core","rootUri":"file://` + filepath.Dir(testCoreLib) + `","packageUri":"lib/"}]}`
+	if err := os.WriteFile(toolsPC, []byte(toolsCfg), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	// Simulate --file-reporter json:report.json inside the project root.
+	reportPath := filepath.Join(fx.root, "report.json")
+	runWithFileReporter := func(onEnsure func()) *Report {
+		t.Helper()
+		f, err := os.Create(reportPath)
+		if err != nil {
+			t.Fatal(err)
+		}
+		defer f.Close()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:              fx.root,
+			Jobs:              1,
+			ChunkSize:         10,
+			ResultCache:       true,
+			Out:               &out,
+			Err:               &errOut,
+			JSON:              []io.Writer{f},
+			IgnoreOutputPaths: []string{reportPath},
+			Reporter:          "expanded",
+			EnsureAssets: func(context.Context) error {
+				if onEnsure != nil {
+					onEnsure()
+				}
+				return nil
+			},
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+
+	if rep := runWithFileReporter(nil); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("cold run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	// Warm run MUST hit despite in-project report.json being written during cold run!
+	if rep := runWithFileReporter(nil); !rep.OK() || rep.Testers != 0 {
+		t.Fatalf("warm run with in-project --file-reporter must hit cache, got testers=%d", rep.Testers)
+	}
+
+	// Editing test_core/src/executable.dart (runner harness dep) MUST invalidate!
+	if err := os.WriteFile(execFile, []byte("Future<void> main(List<String> args) async { print(1); }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if rep := runWithFileReporter(nil); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("edit to test_core runner harness must invalidate cache, got testers=%d", rep.Testers)
+	}
+
+	// Mutating a resolved asset source during EnsureAssets must prevent storing!
+	assetSrc := filepath.Join(t.TempDir(), "ext_asset.txt")
+	if err := os.WriteFile(assetSrc, []byte("v1"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	old := time.Now().Add(-5 * time.Second)
+	if err := os.Chtimes(assetSrc, old, old); err != nil {
+		t.Fatal(err)
+	}
+	runWithAssetRace := func(mutateDuringEnsure bool) *Report {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:        fx.root,
+			Jobs:        1,
+			ChunkSize:   10,
+			ResultCache: true,
+			Out:         &out,
+			Err:         &errOut,
+			Reporter:    "expanded",
+			ResolveAssetInputs: func() ([]string, []string, bool) {
+				return []string{assetSrc}, []string{filepath.Dir(assetSrc)}, true
+			},
+			EnsureAssets: func(context.Context) error {
+				if mutateDuringEnsure {
+					time.Sleep(10 * time.Millisecond)
+					_ = os.WriteFile(assetSrc, []byte("v2"), 0o644)
+				}
+				return nil
+			},
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+	// Run with mid-EnsureAssets edit: must NOT publish under v2's key!
+	if rep := runWithAssetRace(true); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("race run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	// Next run sees v2 and MUST NOT get a stale hit from the raced run!
+	if rep := runWithAssetRace(false); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("post-race run must miss cache (raced run must not have stored), got testers=%d", rep.Testers)
 	}
 }

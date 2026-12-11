@@ -455,6 +455,10 @@ func packageDartSnapshot(root string, extraRoots, extraPaths []string) string {
 	return snap
 }
 
+func isSkippedSnapshotDir(name string) bool {
+	return strings.HasPrefix(name, ".") || name == "build" || name == "Pods" || name == "node_modules"
+}
+
 // packageDartSnapshotNewest also returns the newest mtime it saw, in ns.
 func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (string, int64) {
 	type entry struct {
@@ -470,7 +474,7 @@ func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (st
 			}
 			name := d.Name()
 			if d.IsDir() {
-				if p != dir && (strings.HasPrefix(name, ".") || name == "build" || name == "Pods" || name == "node_modules") {
+				if p != dir && isSkippedSnapshotDir(name) {
 					return filepath.SkipDir
 				}
 				return nil

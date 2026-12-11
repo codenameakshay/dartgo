@@ -754,6 +754,13 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	if err := os.WriteFile(impPath, []byte("#!/bin/sh\n"), 0o755); err != nil {
 		t.Fatal(err)
 	}
+	stretchShader := filepath.Join(flutterRoot, "packages", "flutter", "lib", "src", "widgets", "shaders", "stretch_effect.frag")
+	if err := os.MkdirAll(filepath.Dir(stretchShader), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(stretchShader, []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
 
 	env := testrunner.Env{FlutterRoot: flutterRoot}
 	files, dirs, err := resolveAssetInputPaths(env, root, "app", nil, nil)
@@ -770,6 +777,7 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 		filepath.Join(root, "assets", "shared", "2.0x", "data.txt"),
 		filepath.Join(root, "shaders", "main.frag"),
 		filepath.Join(root, "shaders", "inc", "helper.glsl"),
+		stretchShader,
 		impPath,
 	} {
 		if !fileSet[want] {
@@ -778,6 +786,17 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	}
 	if len(dirs) == 0 {
 		t.Fatalf("expected non-empty watched asset dirs")
+	}
+
+	// Non-executable impellerc must fail just like buildAssetsNative.
+	if err := os.Chmod(impPath, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
+		t.Fatalf("expected error on non-executable impellerc")
+	}
+	if err := os.Chmod(impPath, 0o755); err != nil {
+		t.Fatal(err)
 	}
 
 	// Transformer asset construct must return error so result replay is bypassed.

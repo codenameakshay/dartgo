@@ -71,6 +71,7 @@ type Options struct {
 	HasNativeAssets    bool
 	EnsureAssets       func(context.Context) error
 	ResolveAssetInputs func() (files []string, dirs []string, ok bool)
+	IgnoreOutputPaths  []string
 	Batch              int
 	ChunkSize          int
 	CompileOnly        bool

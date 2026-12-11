@@ -119,6 +119,12 @@ type resultCacheSession struct {
 	idx      *fileIndex
 	hits     map[string]*cachedSuiteResult
 
+	// Pre-EnsureAssets snapshot of resolved asset sources so any edit between
+	// EnsureAssets reading A and refreshStoreSnapshot reading B prevents storing.
+	preAssetStart time.Time
+	preAssetFiles []watchedFile
+	preAssetDirs  []watchedDir
+
 	storeMu       sync.RWMutex
 	storeStart    time.Time
 	storeRunFiles []watchedFile
@@ -169,7 +175,7 @@ func openResultCache(
 	}
 	sessionStart := time.Now()
 	idx := loadFileIndex(filepath.Join(genDir, fileIndexName))
-	runBase, runFiles, runDirs, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, idx)
+	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, idx)
 	if err != nil {
 		return nil
 	}
@@ -190,7 +196,7 @@ func openResultCache(
 	workers := min(len(files), max(1, min(8, runtime.NumCPU())))
 	computeOne := func(i int) {
 		tf := files[i]
-		key, watched, ok := closure.testFileKey(runBase, tf)
+		key, watched, ok := closure.testFileKey(snap.hash, tf)
 		if !ok {
 			return
 		}
@@ -229,9 +235,12 @@ func openResultCache(
 		cacheDir:      cacheDir,
 		idx:           idx,
 		hits:          make(map[string]*cachedSuiteResult, len(files)),
+		preAssetStart: sessionStart,
+		preAssetFiles: snap.assetFiles,
+		preAssetDirs:  snap.assetDirs,
 		storeStart:    sessionStart,
-		storeRunFiles: runFiles,
-		storeRunDirs:  runDirs,
+		storeRunFiles: snap.runFiles,
+		storeRunDirs:  snap.runDirs,
 		storeKeys:     make(map[string]string, len(files)),
 		storeFiles:    make(map[string][]watchedFile, len(files)),
 	}
@@ -248,8 +257,10 @@ func openResultCache(
 }
 
 // refreshStoreSnapshot takes a fresh pre-compile snapshot of dirty test inputs
-// after EnsureAssets completes. Any edit to inputs after this point (including
-// A->B->A edits) is detected before store() publishes a result.
+// after EnsureAssets completes. It first verifies that asset sources did not
+// change during EnsureAssets (preventing a build/snapshot mismatch) and also
+// watches the built build/unit_test_assets bundle so publication is bound to
+// the exact bundle executed by the testers.
 func (s *resultCacheSession) refreshStoreSnapshot(
 	env Env,
 	opts Options,
@@ -260,13 +271,48 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	if s == nil || len(dirty) == 0 {
 		return
 	}
+	if !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) {
+		s.storeMu.Lock()
+		s.storeDisabled = true
+		s.storeMu.Unlock()
+		return
+	}
 	start := time.Now()
-	runBase, runFiles, runDirs, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
+	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
 	if err != nil {
 		s.storeMu.Lock()
 		s.storeDisabled = true
 		s.storeMu.Unlock()
 		return
+	}
+	// Watch the materialized build/unit_test_assets bundle that the testers
+	// actually execute against so any mid-run bundle mutation aborts storing.
+	runFiles := snap.runFiles
+	runDirs := snap.runDirs
+	if !opts.NoAssets {
+		bundleFiles, bundleDirs, berr := collectAllFilesInDir(filepath.Join(opts.Root, "build", "unit_test_assets"))
+		if berr != nil {
+			s.storeMu.Lock()
+			s.storeDisabled = true
+			s.storeMu.Unlock()
+			return
+		}
+		bwc := newWatchedCollector()
+		for _, d := range bundleDirs {
+			bwc.addDir(d)
+		}
+		for _, f := range bundleFiles {
+			ent, ok := s.idx.statOrHash(f, false)
+			if !ok {
+				s.storeMu.Lock()
+				s.storeDisabled = true
+				s.storeMu.Unlock()
+				return
+			}
+			bwc.addFile(f, ent)
+		}
+		runFiles = append(append([]watchedFile(nil), runFiles...), bwc.files...)
+		runDirs = append(append([]watchedDir(nil), runDirs...), bwc.dirs...)
 	}
 	pkgImports, err := mergedPackageImportMap(opts.Root, env.FlutterRoot)
 	if err != nil {
@@ -281,7 +327,7 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	keys := make(map[string]string, len(dirty))
 	filesMap := make(map[string][]watchedFile, len(dirty))
 	for _, tf := range dirty {
-		key, watched, ok := closure.testFileKey(runBase, tf)
+		key, watched, ok := closure.testFileKey(snap.hash, tf)
 		if ok {
 			keys[tf.Path] = key
 			filesMap[tf.Path] = watched
@@ -321,9 +367,12 @@ func (s *resultCacheSession) store(path string, duration float64, startEvent []b
 	if disabled || key == "" {
 		return
 	}
-	// Refuse to publish if any input file or watched directory changed or was
-	// touched at or after storeStart (prevents TOCTOU and A->B->A poisoning).
-	if !verifyWatchedUnchanged(start, runFiles, runDirs) || !verifyWatchedUnchanged(start, testFiles, nil) {
+	// Refuse to publish if any asset input changed since before EnsureAssets or
+	// any run/test/bundle input changed at or after storeStart (prevents TOCTOU
+	// and A->B->A poisoning).
+	if !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) ||
+		!verifyWatchedUnchanged(start, runFiles, runDirs) ||
+		!verifyWatchedUnchanged(start, testFiles, nil) {
 		return
 	}
 	data := encodeResultEntry(cachedSuiteResult{
@@ -395,7 +444,7 @@ func pruneResultCache(cacheDir string, maxFiles int, maxBytes int64) {
 			if err != nil {
 				continue
 			}
-			if strings.Contains(e.Name(), ".tmp.") {
+			if strings.Contains(e.Name(), ".tmp-") || strings.Contains(e.Name(), ".tmp.") {
 				if time.Since(info.ModTime()) > 5*time.Minute {
 					_ = os.Remove(filepath.Join(bdir, e.Name()))
 				}

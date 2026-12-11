@@ -544,7 +544,11 @@ func extractDirectiveURIs(src string) []string {
 		switch kw {
 		case "library":
 			for i < n && src[i] != ';' {
-				if src[i] == '\'' || src[i] == '"' {
+				skipTrivia()
+				if i >= n || src[i] == ';' {
+					break
+				}
+				if src[i] == '\'' || src[i] == '"' || (src[i] == 'r' && i+1 < n && (src[i+1] == '\'' || src[i+1] == '"')) {
 					_, _ = readStringLiteral()
 					continue
 				}
@@ -594,10 +598,10 @@ var nonHermeticMemberClasses = map[string]bool{
 // sourceIsNonHermetic statically detects Dart APIs whose behavior depends on
 // external processes, network sockets, or arbitrary environment variables,
 // tolerating whitespace and comments between identifier and member dot
-// (e.g. `Platform . environment`).
+// (e.g. `Platform . environment`) and scanning executable `${...}` expressions
+// inside non-raw string literals.
 func sourceIsNonHermetic(src string) bool {
 	n := len(src)
-	i := 0
 	skipTrivia := func(pos int) int {
 		for pos < n {
 			c := src[pos]
@@ -640,64 +644,114 @@ func sourceIsNonHermetic(src string) bool {
 		return src[start:pos], pos
 	}
 
-	for i < n {
-		i = skipTrivia(i)
-		if i >= n {
-			break
+	var scanCode func(pos int, stopAtBrace bool) (nonHermetic bool, nextPos int)
+	scanString := func(pos int, raw bool) (bool, int) {
+		q := src[pos]
+		triple := pos+2 < n && src[pos+1] == q && src[pos+2] == q
+		if triple {
+			pos += 3
+		} else {
+			pos++
 		}
-		c := src[i]
-		// Skip string literals so comments/docs/strings don't confuse scanning,
-		// while still scanning actual code identifiers.
-		if c == '\'' || c == '"' {
-			q := c
-			triple := i+2 < n && src[i+1] == q && src[i+2] == q
-			if triple {
-				i += 3
-			} else {
-				i++
+		for pos < n {
+			if !raw && src[pos] == '\\' && pos+1 < n {
+				pos += 2
+				continue
 			}
-			for i < n {
-				if src[i] == '\\' && i+1 < n {
-					i += 2
+			if !raw && src[pos] == '$' && pos+1 < n && src[pos+1] == '{' {
+				nh, next := scanCode(pos+2, true)
+				if nh {
+					return true, next
+				}
+				pos = next
+				continue
+			}
+			if triple {
+				if pos+2 < n && src[pos] == q && src[pos+1] == q && src[pos+2] == q {
+					return false, pos + 3
+				}
+			} else if src[pos] == q {
+				return false, pos + 1
+			}
+			pos++
+		}
+		return false, pos
+	}
+
+	scanCode = func(pos int, stopAtBrace bool) (bool, int) {
+		braceDepth := 0
+		if stopAtBrace {
+			braceDepth = 1
+		}
+		for pos < n {
+			pos = skipTrivia(pos)
+			if pos >= n {
+				break
+			}
+			c := src[pos]
+			if stopAtBrace {
+				if c == '{' {
+					braceDepth++
+					pos++
 					continue
 				}
-				if triple {
-					if i+2 < n && src[i] == q && src[i+1] == q && src[i+2] == q {
-						i += 3
-						break
+				if c == '}' {
+					braceDepth--
+					pos++
+					if braceDepth == 0 {
+						return false, pos
 					}
-				} else if src[i] == q {
-					i++
-					break
-				}
-				i++
-			}
-			continue
-		}
-		if !isDartIdentByte(c) {
-			i++
-			continue
-		}
-		ident, next := readIdent(i)
-		if ident == "HttpClient" {
-			return true
-		}
-		after := skipTrivia(next)
-		if nonHermeticMemberClasses[ident] && after < n && src[after] == '.' {
-			return true
-		}
-		if ident == "Platform" && after < n && src[after] == '.' {
-			mStart := skipTrivia(after + 1)
-			member, mEnd := readIdent(mStart)
-			if member == "environment" {
-				if !isAllowedFlutterTestEnvLookup(src, mEnd, skipTrivia) {
-					return true
+					continue
 				}
 			}
+			// Raw string literal: r'...' / r"..." / r'''...''' / r"""...""".
+			if c == 'r' && pos+1 < n && (src[pos+1] == '\'' || src[pos+1] == '"') {
+				if pos == 0 || !isDartIdentByte(src[pos-1]) {
+					nh, next := scanString(pos+1, true)
+					if nh {
+						return true, next
+					}
+					pos = next
+					continue
+				}
+			}
+			// Non-raw string literal (scans ${...} interpolations).
+			if c == '\'' || c == '"' {
+				nh, next := scanString(pos, false)
+				if nh {
+					return true, next
+				}
+				pos = next
+				continue
+			}
+			if !isDartIdentByte(c) {
+				pos++
+				continue
+			}
+			ident, next := readIdent(pos)
+			if ident == "HttpClient" {
+				return true, next
+			}
+			after := skipTrivia(next)
+			if nonHermeticMemberClasses[ident] && after < n && src[after] == '.' {
+				return true, next
+			}
+			if ident == "Platform" && after < n && src[after] == '.' {
+				mStart := skipTrivia(after + 1)
+				member, mEnd := readIdent(mStart)
+				if member == "environment" {
+					if !isAllowedFlutterTestEnvLookup(src, mEnd, skipTrivia) {
+						return true, mEnd
+					}
+				}
+			}
+			pos = next
 		}
-		i = next
+		return false, pos
 	}
-	return false
+
+	nh, _ := scanCode(0, false)
+	return nh
 }
 
 func isAllowedFlutterTestEnvLookup(src string, pos int, skipTrivia func(int) int) bool {
@@ -787,9 +841,10 @@ func binaryFingerprint() string {
 // hashDartTestConfigTree hashes a dart_test.yaml file and all transitive
 // `include:` directives (top-level and inside `on_os` blocks). Relative
 // includes are resolved against the lexical path of the including file
-// (matching package:test_core and internal/testcli/checks.go), while canonical
-// symlink-resolved paths are used for cycle detection.
-func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, visited map[string]bool, wc *watchedCollector) bool {
+// (matching package:test_core and internal/testcli/checks.go), while an active
+// recursion stack of canonical paths prevents include cycles without
+// suppressing distinct symlink aliases.
+func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, active map[string]bool, wc *watchedCollector) bool {
 	lexAbs := filePath
 	if abs, err := filepath.Abs(filePath); err == nil {
 		lexAbs = abs
@@ -799,10 +854,11 @@ func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, visite
 	if realPath, err := filepath.EvalSymlinks(lexAbs); err == nil {
 		canon = filepath.Clean(realPath)
 	}
-	if visited[canon] {
+	if active[canon] {
 		return true
 	}
-	visited[canon] = true
+	active[canon] = true
+	defer delete(active, canon)
 	ent, ok := idx.statOrHash(lexAbs, false)
 	if !ok {
 		if _, err := os.Stat(lexAbs); os.IsNotExist(err) {
@@ -835,7 +891,7 @@ func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, visite
 					if !filepath.IsAbs(target) {
 						target = filepath.Join(filepath.Dir(lexAbs), target)
 					}
-					if !hashDartTestConfigTree(h, idx, target, visited, wc) {
+					if !hashDartTestConfigTree(h, idx, target, active, wc) {
 						okAll = false
 					}
 				}
@@ -861,8 +917,9 @@ func shouldSkipFixtureDir(name string) bool {
 }
 
 // collectNonDartFilesAndDirs walks roots and returns sorted paths of all
-// non-.dart regular files (goldens, test fixtures) and all walked directories.
-func collectNonDartFilesAndDirs(roots []string) ([]string, []string) {
+// non-.dart regular files (goldens, test fixtures) and all walked directories,
+// skipping any paths listed in ignoreFiles (such as --file-reporter outputs).
+func collectNonDartFilesAndDirs(roots []string, ignoreFiles map[string]bool) ([]string, []string) {
 	var paths []string
 	var dirs []string
 	seenFile := make(map[string]struct{})
@@ -890,11 +947,15 @@ func collectNonDartFilesAndDirs(roots []string) ([]string, []string) {
 			if strings.HasSuffix(name, ".dart") {
 				return nil
 			}
-			if _, dup := seenFile[p]; dup {
+			cleanP := filepath.Clean(p)
+			if ignoreFiles[cleanP] {
 				return nil
 			}
-			seenFile[p] = struct{}{}
-			paths = append(paths, p)
+			if _, dup := seenFile[cleanP]; dup {
+				return nil
+			}
+			seenFile[cleanP] = struct{}{}
+			paths = append(paths, cleanP)
 			return nil
 		})
 	}
@@ -1095,13 +1156,106 @@ func mergedPackageImportMap(packageRoot, flutterRoot string) (map[string]*url.UR
 	return packageImports, nil
 }
 
+func packageImportMapFromConfig(cfgPath string) (map[string]*url.URL, error) {
+	packageImports := map[string]*url.URL{}
+	pkgs, err := readPackages(cfgPath)
+	if err != nil {
+		return nil, err
+	}
+	for _, pkg := range pkgs {
+		name, _ := pkg["name"].(string)
+		if name == "" {
+			continue
+		}
+		rootText, _ := pkg["rootUri"].(string)
+		packageText, _ := pkg["packageUri"].(string)
+		rootURI, rootErr := url.Parse(rootText)
+		packageURI, packageErr := url.Parse(packageText)
+		if rootErr == nil && packageErr == nil {
+			packageImports[name] = rootURI.ResolveReference(packageURI)
+		}
+	}
+	return packageImports, nil
+}
+
+// hashHarnessClosure hashes the transitive .dart closure of package: imports
+// embedded in dartgo's generated root.dart / child.dart runner harnesses (e.g.
+// package:test_core, package:flutter_test, package:test_api, package:ffi) so
+// edits to runner packages invalidate cached results even when a test file does
+// not import them directly.
+func hashHarnessClosure(
+	h io.Writer,
+	tag string,
+	idx *fileIndex,
+	pkgImports map[string]*url.URL,
+	source string,
+	wc *watchedCollector,
+) bool {
+	if len(pkgImports) == 0 {
+		return true
+	}
+	closure := newDartClosureHasher(idx, pkgImports, "", nil)
+	seen := map[string]bool{}
+	var visited []string
+	missingAny := false
+	var walk func(p string)
+	walk = func(p string) {
+		if p == "" || seen[p] {
+			return
+		}
+		seen[p] = true
+		n := closure.node(p)
+		if !n.ok {
+			missingAny = true
+			return
+		}
+		visited = append(visited, p)
+		for _, dep := range n.deps {
+			walk(dep)
+			if missingAny {
+				return
+			}
+		}
+	}
+	for _, ref := range extractDirectiveURIs(source) {
+		if !strings.HasPrefix(ref, "package:") {
+			continue
+		}
+		dep := fontImportPath("", ref, pkgImports)
+		if dep == "" {
+			continue
+		}
+		walk(dep)
+		if missingAny {
+			return false
+		}
+	}
+	sort.Strings(visited)
+	_, _ = io.WriteString(h, "harness:"+tag+":"+strconv.Itoa(len(visited))+"\x00")
+	for _, p := range visited {
+		n := closure.node(p)
+		wc.addFile(p, n.ent)
+		_, _ = io.WriteString(h, p+"\x00")
+		_, _ = h.Write(n.ent.SHA256[:])
+	}
+	return true
+}
+
+type runBaseSnapshot struct {
+	hash       [32]byte
+	runFiles   []watchedFile
+	runDirs    []watchedDir
+	assetFiles []watchedFile
+	assetDirs  []watchedDir
+}
+
 func computeRunBaseHash(
 	env Env,
 	opts Options,
 	projectConfig string,
 	fixtureDepRoots []string,
 	idx *fileIndex,
-) ([32]byte, []watchedFile, []watchedDir, error) {
+) (runBaseSnapshot, error) {
 	h := sha256.New()
 	wc := newWatchedCollector()
 	writeStr := func(s string) {
@@ -1146,20 +1300,20 @@ func computeRunBaseHash(
 	// Hash the actual SDK binaries and runtime data that execute tests, and
 	// verify executables have execute permissions.
 	if err := hashRequiredArtifact("platform", filepath.Join(env.PlatformDir, "platform_strong.dill"), false); err != nil {
-		return [32]byte{}, nil, nil, err
+		return runBaseSnapshot{}, err
 	}
 	if err := hashRequiredArtifact("tester", env.Tester, true); err != nil {
-		return [32]byte{}, nil, nil, err
+		return runBaseSnapshot{}, err
 	}
 	if err := hashRequiredArtifact("dartaot", env.DartAOT, true); err != nil {
-		return [32]byte{}, nil, nil, err
+		return runBaseSnapshot{}, err
 	}
 	if err := hashRequiredArtifact("frontend", env.Frontend, false); err != nil {
-		return [32]byte{}, nil, nil, err
+		return runBaseSnapshot{}, err
 	}
 	if env.ICUData != "" {
 		if err := hashRequiredArtifact("icu", env.ICUData, false); err != nil {
-			return [32]byte{}, nil, nil, err
+			return runBaseSnapshot{}, err
 		}
 	}
 
@@ -1186,7 +1340,8 @@ func computeRunBaseHash(
 	writeSlice("excludeTags", opts.ExcludeTags)
 
 	// Hash global and local dart_test.yaml (including recursive includes
-	// resolved relative to the lexical config path).
+	// resolved relative to the lexical config path, with independent active
+	// recursion stacks so symlink aliases never hide local includes).
 	globalCfg, set := os.LookupEnv("DART_TEST_CONFIG")
 	if !set {
 		globalCfg = filepath.Join(os.Getenv("HOME"), ".dart_test.yaml")
@@ -1194,13 +1349,12 @@ func computeRunBaseHash(
 	if !filepath.IsAbs(globalCfg) {
 		globalCfg = filepath.Join(opts.Root, globalCfg)
 	}
-	visitedCfg := map[string]bool{}
-	if !hashDartTestConfigTree(h, idx, globalCfg, visitedCfg, wc) {
-		return [32]byte{}, nil, nil, fmt.Errorf("unstable global dart_test config %s", globalCfg)
+	if !hashDartTestConfigTree(h, idx, globalCfg, map[string]bool{}, wc) {
+		return runBaseSnapshot{}, fmt.Errorf("unstable global dart_test config %s", globalCfg)
 	}
 	localCfg := filepath.Join(opts.Root, "dart_test.yaml")
-	if !hashDartTestConfigTree(h, idx, localCfg, visitedCfg, wc) {
-		return [32]byte{}, nil, nil, fmt.Errorf("unstable local dart_test config %s", localCfg)
+	if !hashDartTestConfigTree(h, idx, localCfg, map[string]bool{}, wc) {
+		return runBaseSnapshot{}, fmt.Errorf("unstable local dart_test config %s", localCfg)
 	}
 
 	// Hash package resolution metadata: pubspec.yaml, pubspec.lock,
@@ -1216,8 +1370,10 @@ func computeRunBaseHash(
 			metaPaths = append(metaPaths, wsLock)
 		}
 	}
+	toolsConfig := ""
 	if env.FlutterRoot != "" {
-		metaPaths = append(metaPaths, filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json"))
+		toolsConfig = filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
+		metaPaths = append(metaPaths, toolsConfig)
 	}
 	for _, mp := range metaPaths {
 		if mp == "" {
@@ -1231,49 +1387,96 @@ func computeRunBaseHash(
 			wc.addFileAbsent(mp)
 			writeStr("meta:absent:" + mp)
 		} else {
-			return [32]byte{}, nil, nil, fmt.Errorf("unstable metadata file %s", mp)
+			return runBaseSnapshot{}, fmt.Errorf("unstable metadata file %s", mp)
+		}
+	}
+
+	// Hash the transitive Dart closures of dartgo's generated root and child
+	// runner harnesses (test_core, flutter_test, test_api, stream_channel, ffi).
+	if toolsConfig != "" {
+		if toolsImports, err := packageImportMapFromConfig(toolsConfig); err == nil {
+			if !hashHarnessClosure(h, "root", idx, toolsImports, GenerateRoot(), wc) {
+				return runBaseSnapshot{}, fmt.Errorf("unstable root harness closure")
+			}
+		}
+	}
+	if mergedImports, err := mergedPackageImportMap(opts.Root, env.FlutterRoot); err == nil {
+		if childSample, err := GenerateChild(nil, opts.UpdateGoldens); err == nil {
+			if !hashHarnessClosure(h, "child", idx, mergedImports, childSample, wc) {
+				return runBaseSnapshot{}, fmt.Errorf("unstable child harness closure")
+			}
 		}
 	}
 
 	// Hash resolved Flutter asset inputs (variants, symlinked dirs, .dart assets,
 	// fonts, shaders + transitive #includes, licenses). Bypass caching if the
 	// asset input set cannot be established.
+	assetWC := newWatchedCollector()
 	if !opts.NoAssets {
 		var assetFiles, assetDirs []string
+		fromResolver := false
 		if opts.ResolveAssetInputs != nil {
 			var ok bool
 			assetFiles, assetDirs, ok = opts.ResolveAssetInputs()
 			if !ok {
-				return [32]byte{}, nil, nil, fmt.Errorf("cannot establish Flutter asset inputs")
+				return runBaseSnapshot{}, fmt.Errorf("cannot establish Flutter asset inputs")
 			}
+			fromResolver = true
 		} else {
 			var err error
 			assetFiles, assetDirs, err = collectAllFilesInDir(filepath.Join(opts.Root, "build", "unit_test_assets"))
 			if err != nil {
-				return [32]byte{}, nil, nil, err
+				return runBaseSnapshot{}, err
 			}
 		}
 		for _, ad := range assetDirs {
 			wc.addDir(ad)
+			if fromResolver {
+				assetWC.addDir(ad)
+			}
 		}
 		assetHashed := parallelHashFiles(idx, assetFiles, false)
 		writeStr("assets:" + strconv.Itoa(len(assetFiles)))
 		for i, p := range assetFiles {
 			if !assetHashed[i].ok {
-				return [32]byte{}, nil, nil, fmt.Errorf("unstable asset input %s", p)
+				return runBaseSnapshot{}, fmt.Errorf("unstable asset input %s", p)
 			}
 			wc.addFile(p, assetHashed[i].ent)
+			if fromResolver {
+				assetWC.addFile(p, assetHashed[i].ent)
+			}
 			writeStr(p)
 			_, _ = h.Write(assetHashed[i].ent.SHA256[:])
 		}
 	}
 
 	// Hash all non-.dart files under package root and local path dependencies
-	// (goldens, test fixtures).
+	// (goldens, test fixtures), excluding runner output files (--file-reporter,
+	// --dartgo-results).
+	ignoreFiles := make(map[string]bool, len(opts.IgnoreOutputPaths)*2+2)
+	addIgnore := func(p string) {
+		if p == "" {
+			return
+		}
+		abs := p
+		if !filepath.IsAbs(abs) {
+			abs = filepath.Join(opts.Root, abs)
+		}
+		abs = filepath.Clean(abs)
+		ignoreFiles[abs] = true
+		if realP, err := filepath.EvalSymlinks(abs); err == nil {
+			ignoreFiles[filepath.Clean(realP)] = true
+		}
+	}
+	for _, p := range opts.IgnoreOutputPaths {
+		addIgnore(p)
+	}
+	addIgnore(opts.ResultsFile)
+
 	roots := make([]string, 0, 1+len(fixtureDepRoots))
 	roots = append(roots, opts.Root)
 	roots = append(roots, fixtureDepRoots...)
-	nonDart, nonDartDirs := collectNonDartFilesAndDirs(roots)
+	nonDart, nonDartDirs := collectNonDartFilesAndDirs(roots, ignoreFiles)
 	for _, nd := range nonDartDirs {
 		wc.addDir(nd)
 	}
@@ -1281,7 +1484,7 @@ func computeRunBaseHash(
 	writeStr("nondart:" + strconv.Itoa(len(nonDart)))
 	for i, p := range nonDart {
 		if !hashed[i].ok {
-			return [32]byte{}, nil, nil, fmt.Errorf("unstable fixture file %s", p)
+			return runBaseSnapshot{}, fmt.Errorf("unstable fixture file %s", p)
 		}
 		wc.addFile(p, hashed[i].ent)
 		writeStr(p)
@@ -1290,7 +1493,13 @@ func computeRunBaseHash(
 
 	var sum [32]byte
 	copy(sum[:], h.Sum(nil))
-	return sum, wc.files, wc.dirs, nil
+	return runBaseSnapshot{
+		hash:       sum,
+		runFiles:   wc.files,
+		runDirs:    wc.dirs,
+		assetFiles: assetWC.files,
+		assetDirs:  assetWC.dirs,
+	}, nil
 }
 
 type dartClosureHasher struct {
