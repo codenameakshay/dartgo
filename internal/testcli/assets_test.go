@@ -881,4 +881,45 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	if entries, err := os.ReadDir(shaderCacheDir); err == nil && len(entries) > 0 {
 		t.Fatalf("raced shader compile must not publish to global shader cache, found %d entries", len(entries))
 	}
+
+	// compileOrCopyShader must also skip global shader cache publication when
+	// a shader source or include crosses a symlink.
+	symCacheDir := filepath.Join(tmp, "shader-cache-sym")
+	symIncTarget := filepath.Join(tmp, "external_inc.glsl")
+	if err := os.WriteFile(symIncTarget, []byte("float x() { return 1.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(symIncTarget, filepath.Join(root, "shaders", "linked_inc.glsl")); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFiles(t, root, map[string]string{
+		"shaders/sym_main.frag": "#include \"shaders/linked_inc.glsl\"\nvoid main() {}\n",
+	})
+	plainImp := filepath.Join(filepath.Dir(impPath), "impellerc-plain")
+	plainScript := "#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'compiled' > \"$out\"\n"
+	if err := os.WriteFile(plainImp, []byte(plainScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, plainImp, symCacheDir, filepath.Join(root, "shaders", "sym_main.frag"), filepath.Join(tmp, "sym_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader symlinked include failed: %v", err)
+	}
+	if entries, err := os.ReadDir(symCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("symlinked shader input must not publish to global shader cache, found %d entries", len(entries))
+	}
+
+	// buildAssetsNativeWithDigest computes the bundle digest from stageDir before publish.
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - assets/shared/\n",
+	})
+	stagedDigest, err := buildAssetsNativeWithDigest(context.Background(), env, root, "app", nil, nil, "v1", true)
+	if err != nil {
+		t.Fatalf("buildAssetsNativeWithDigest failed: %v", err)
+	}
+	publishedDigest, err := hashBundleDir(filepath.Join(root, "build", assetsDirName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stagedDigest == "" || stagedDigest != publishedDigest {
+		t.Fatalf("staged digest %q != published digest %q", stagedDigest, publishedDigest)
+	}
 }

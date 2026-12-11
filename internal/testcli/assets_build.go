@@ -1236,9 +1236,21 @@ func buildAssetsNative(
 	allPkgs, closure []packageEntry,
 	versionKey string,
 ) error {
+	_, err := buildAssetsNativeWithDigest(ctx, env, root, appName, allPkgs, closure, versionKey, false)
+	return err
+}
+
+func buildAssetsNativeWithDigest(
+	ctx context.Context,
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+	computeDigest bool,
+) (string, error) {
 	plan, err := planNativeAssets(env, root, appName, allPkgs, closure)
 	if err != nil {
-		return err
+		return "", err
 	}
 	jobsByEntry := plan.jobsByEntry
 	manifestMap := plan.manifestMap
@@ -1249,11 +1261,11 @@ func buildAssetsNative(
 	// Build into a staging directory under build/ and swap into place cleanly.
 	buildDir := filepath.Join(root, "build")
 	if err := os.MkdirAll(buildDir, 0o755); err != nil {
-		return err
+		return "", err
 	}
 	stageDir, err := os.MkdirTemp(buildDir, ".dartgo_assets_stage-")
 	if err != nil {
-		return err
+		return "", err
 	}
 	cleanupStage := true
 	defer func() {
@@ -1273,7 +1285,7 @@ func buildAssetsNative(
 	assetManifestBin = encodeAssetManifestBin(manifestMap)
 	fontManifestJSON, err = json.Marshal(fonts)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	metaWG.Add(1)
@@ -1351,10 +1363,10 @@ func buildAssetsNative(
 	wg.Wait()
 	metaWG.Wait()
 	if firstErr != nil {
-		return firstErr
+		return "", firstErr
 	}
 	if noticesErr != nil {
-		return noticesErr
+		return "", noticesErr
 	}
 
 	// Write manifests last so AssetManifest.bin has the newest mtime.
@@ -1368,7 +1380,19 @@ func buildAssetsNative(
 		{assetsManifest, assetManifestBin},
 	} {
 		if err := os.WriteFile(filepath.Join(stageDir, mf.name), mf.data, 0o644); err != nil {
-			return err
+			return "", err
+		}
+	}
+
+	// Compute the bundle digest from the private staging directory BEFORE
+	// publishing so a concurrent edit to build/unit_test_assets can never be
+	// certified under the original source digest.
+	var stagedDigest string
+	if computeDigest {
+		var derr error
+		stagedDigest, derr = hashBundleDir(stageDir)
+		if derr != nil {
+			return "", derr
 		}
 	}
 
@@ -1377,17 +1401,20 @@ func buildAssetsNative(
 	stamp := filepath.Join(buildDir, assetsStamp)
 	_ = os.Remove(stamp)
 	if err := os.RemoveAll(finalDir); err != nil {
-		return err
+		return "", err
 	}
 	if err := os.Rename(stageDir, finalDir); err != nil {
-		return err
+		return "", err
 	}
 	cleanupStage = false
 
 	// Clear any stale flavor.txt from an earlier flavored stock run.
 	_ = os.Remove(filepath.Join(buildDir, "test_cache", "flavor.txt"))
 
-	return writeAssetsStamp(root, versionKey)
+	if err := writeAssetsStamp(root, versionKey); err != nil {
+		return "", err
+	}
+	return stagedDigest, nil
 }
 
 func impellercPath(flutterRoot string) string {
@@ -1516,24 +1543,83 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 	return hex.EncodeToString(h.Sum(nil)), stamps, true
 }
 
+func pathCrossesSymlink(p string) bool {
+	abs, err := filepath.Abs(p)
+	if err != nil {
+		return true
+	}
+	abs = filepath.Clean(abs)
+	eval, err := filepath.EvalSymlinks(abs)
+	if err != nil {
+		return true
+	}
+	return filepath.Clean(eval) != abs
+}
+
 func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath, dstPath string) error {
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
+	// Canonicalize root, impellerc, and srcPath before both keying and invoking
+	// impellerc so fixed OS prefixes (like macOS /var -> /private/var) are
+	// resolved once, while any symlink in the shader source, compiler, or
+	// resolved #include paths disables global cache publication (preventing
+	// symlink A->B->A races during compilation).
+	canPublishCache := true
+	evalOrKeep := func(p string) string {
+		abs, err := filepath.Abs(p)
+		if err != nil {
+			canPublishCache = false
+			return p
+		}
+		abs = filepath.Clean(abs)
+		eval, err := filepath.EvalSymlinks(abs)
+		if err != nil {
+			canPublishCache = false
+			return abs
+		}
+		return filepath.Clean(eval)
+	}
+	canonRoot := evalOrKeep(root)
+	canonImp := evalOrKeep(impellerc)
+	canonSrc := evalOrKeep(srcPath)
+	// If srcPath or impellerc itself crossed a symlink relative to canonRoot or
+	// its parent, check if the original path crosses a non-OS symlink by
+	// checking Lstat on srcPath/impellerc and every component under canonRoot.
+	if lst, err := os.Lstat(srcPath); err != nil || lst.Mode()&os.ModeSymlink != 0 {
+		canPublishCache = false
+	}
+	if lst, err := os.Lstat(impellerc); err != nil || lst.Mode()&os.ModeSymlink != 0 {
+		canPublishCache = false
+	}
+	// If srcPath was inside root, check whether its path relative to root
+	// crossed a symlinked directory.
+	if rel, err := filepath.Rel(root, srcPath); err == nil && !strings.HasPrefix(rel, "..") {
+		if pathCrossesSymlink(filepath.Join(canonRoot, rel)) {
+			canPublishCache = false
+		}
+	}
+
 	var cacheFile string
 	var keyBefore string
 	var inputStamps []testrunner.FileStamp
 	compileStart := time.Now()
 	if cacheDir != "" {
-		if key, stamps, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
+		if key, stamps, ok := computeShaderCacheKeyWithInputs(canonRoot, canonImp, canonSrc, targetFlags); ok {
 			keyBefore = key
 			inputStamps = stamps
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil
 			}
+			for _, st := range stamps {
+				if pathCrossesSymlink(st.Path) {
+					canPublishCache = false
+					break
+				}
+			}
 		}
 	}
 
-	shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	shaderLibPath := filepath.Join(filepath.Dir(canonImp), "shader_lib")
 	runImpellerc := func(targets []string) error {
 		abs := func(p string) string { // cmd.Dir changes, so pass absolute paths
 			if a, err := filepath.Abs(p); err == nil {
@@ -1546,13 +1632,13 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 			"--iplr",
 			"--sl="+abs(dstPath),
 			"--spirv="+abs(dstPath)+".spirv",
-			"--input="+abs(srcPath),
+			"--input="+abs(canonSrc),
 			"--input-type=frag",
-			"--include="+abs(filepath.Dir(srcPath)),
+			"--include="+abs(filepath.Dir(canonSrc)),
 			"--include="+abs(shaderLibPath),
 		)
-		cmd := prepCommand(ctx, impellerc, args...)
-		cmd.Dir = root // includes resolve against the working directory first
+		cmd := prepCommand(ctx, canonImp, args...)
+		cmd.Dir = canonRoot // includes resolve against the working directory first
 		var out bytes.Buffer
 		cmd.Stdout, cmd.Stderr = &out, &out
 		return runPrep(cmd)
@@ -1572,9 +1658,10 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 	}
 
 	// Revalidate shader inputs before publishing into the global shader cache
-	// so mid-compile edits (including A->B->A) never poison cacheFile.
-	if cacheFile != "" && testrunner.FileStampsUnchangedSince(compileStart, inputStamps) {
-		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
+	// so mid-compile edits (including A->B->A) and symlinked inputs never poison
+	// cacheFile.
+	if canPublishCache && cacheFile != "" && testrunner.FileStampsUnchangedSince(compileStart, inputStamps) {
+		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(canonRoot, canonImp, canonSrc, targetFlags); ok && keyAfter == keyBefore {
 			if err := os.MkdirAll(cacheDir, 0o755); err == nil {
 				tmp, err := os.CreateTemp(cacheDir, ".shader-*")
 				if err == nil {

@@ -197,16 +197,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				if cfg.Verbose { // stock flutter test prints no such line
 					fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
 				}
-				if err := buildAssets(actx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr); err != nil {
+				bDigest, err := buildAssetsWithDigest(actx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr, resultCacheOn && wantDigest != "")
+				if err != nil {
 					return err
 				}
-				if wantDigest != "" {
-					if bDigest, berr := hashBundleDir(bundleDir); berr == nil {
-						verifiedBundle = bDigest
-						_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"+bDigest+"\n"), 0o644)
-					} else {
-						_ = os.Remove(assetDigestPath)
-					}
+				if wantDigest != "" && bDigest != "" {
+					verifiedBundle = bDigest
+					_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"+bDigest+"\n"), 0o644)
 				} else {
 					_ = os.Remove(assetDigestPath)
 				}

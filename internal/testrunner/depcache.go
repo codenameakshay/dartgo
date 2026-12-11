@@ -466,6 +466,7 @@ func isSkippedSnapshotDir(name string) bool {
 func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (string, int64) {
 	type entry struct {
 		key     string
+		target  string
 		size    int64
 		mtimeNs int64
 	}
@@ -521,8 +522,13 @@ func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (st
 			entries = append(entries, entry{key: "extra:" + clean, size: -1, mtimeNs: -1})
 			continue
 		}
+		target := ""
+		if resolved, rerr := filepath.EvalSymlinks(clean); rerr == nil {
+			target = filepath.Clean(resolved)
+		}
 		entries = append(entries, entry{
 			key:     "extra:" + clean,
+			target:  target,
 			size:    st.Size(),
 			mtimeNs: st.ModTime().UnixNano(),
 		})
@@ -531,7 +537,11 @@ func packageDartSnapshotNewest(root string, extraRoots, extraPaths []string) (st
 	h := sha256.New()
 	var newest int64
 	for _, e := range entries {
-		_, _ = fmt.Fprintf(h, "%s\x00%d\x00%d\n", e.key, e.size, e.mtimeNs)
+		if e.target != "" {
+			_, _ = fmt.Fprintf(h, "%s\x00%s\x00%d\x00%d\n", e.key, e.target, e.size, e.mtimeNs)
+		} else {
+			_, _ = fmt.Fprintf(h, "%s\x00%d\x00%d\n", e.key, e.size, e.mtimeNs)
+		}
 		newest = max(newest, e.mtimeNs)
 	}
 	return hex.EncodeToString(h.Sum(nil)), newest

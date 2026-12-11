@@ -883,6 +883,36 @@ func TestFailingFileExtraDepsSkipsUnresolvedImports(t *testing.T) {
 	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 1, "k2234567890abcdef", "entry2", symItems, "", ""); hit {
 		t.Fatal("editing symlinked external target must invalidate chunk and per-file error caches")
 	}
+
+	// Retargeting lib/link to a DIFFERENT directory whose answer.dart has the
+	// EXACT SAME size and mtime must ALSO invalidate both chunk and per-file caches!
+	r.saveErrorPartitionCache(cacheDir, 2, "k3234567890abcdef", "entry3", nil, symFailures, time.Time{})
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 2, "k3234567890abcdef", "entry3", symItems, "", ""); !hit {
+		t.Fatal("expected hit before retargeting lib/link")
+	}
+	stOld, err := os.Stat(extTarget)
+	if err != nil {
+		t.Fatal(err)
+	}
+	extDir2 := t.TempDir()
+	extTarget2 := filepath.Join(extDir2, "answer.dart")
+	// Exact same length as extTarget ("const ans = 1;\nconst answer = 2;\n" = 33 bytes).
+	if err := os.WriteFile(extTarget2, []byte("const ans = 9;\nconst answer = 9;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(extTarget2, stOld.ModTime(), stOld.ModTime()); err != nil {
+		t.Fatal(err)
+	}
+	linkPath := filepath.Join(fx.root, "lib", "link")
+	if err := os.Remove(linkPath); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(extDir2, linkPath); err != nil {
+		t.Fatal(err)
+	}
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 2, "k3234567890abcdef", "entry3", symItems, "", ""); hit {
+		t.Fatal("retargeting lib/link to same-size same-mtime file must invalidate chunk and per-file error caches")
+	}
 }
 
 func TestSharedSymlinkGlobalAndLocalDartTestYAML(t *testing.T) {
