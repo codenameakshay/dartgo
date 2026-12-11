@@ -882,22 +882,28 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 		t.Fatalf("raced shader compile must not publish to global shader cache, found %d entries", len(entries))
 	}
 
-	// compileOrCopyShader must NOT publish when a symlinked SDK ancestor is
+	// compileOrCopyShader must NOT publish when an INTERMEDIATE symlink hop in
+	// a multi-hop SDK chain (sdk/current -> selectors/active -> versions/v1) is
 	// retargeted A -> B -> A during compilation.
 	sdkBase := t.TempDir()
-	sdkV1 := filepath.Join(sdkBase, "v1")
-	sdkV2 := filepath.Join(sdkBase, "v2")
-	for _, s := range []string{sdkV1, sdkV2} {
-		if err := os.MkdirAll(filepath.Join(s, "bin"), 0o755); err != nil {
+	sdkV1 := filepath.Join(sdkBase, "versions", "v1")
+	sdkV2 := filepath.Join(sdkBase, "versions", "v2")
+	selectorsDir := filepath.Join(sdkBase, "selectors")
+	for _, s := range []string{filepath.Join(sdkV1, "bin"), filepath.Join(sdkV2, "bin"), selectorsDir} {
+		if err := os.MkdirAll(s, 0o755); err != nil {
 			t.Fatal(err)
 		}
 	}
+	activeLink := filepath.Join(selectorsDir, "active")
+	if err := os.Symlink(sdkV1, activeLink); err != nil {
+		t.Fatal(err)
+	}
 	sdkLink := filepath.Join(sdkBase, "current")
-	if err := os.Symlink(sdkV1, sdkLink); err != nil {
+	if err := os.Symlink(activeLink, sdkLink); err != nil {
 		t.Fatal(err)
 	}
 	sdkImp := filepath.Join(sdkLink, "bin", "impellerc")
-	sdkRetargetScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nrm %q\nln -s %q %q\nrm %q\nln -s %q %q\nprintf 'compiled' > \"$out\"\n", sdkLink, sdkV2, sdkLink, sdkLink, sdkV1, sdkLink)
+	sdkRetargetScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nrm %q\nln -s %q %q\nrm %q\nln -s %q %q\nprintf 'compiled' > \"$out\"\n", activeLink, sdkV2, activeLink, activeLink, sdkV1, activeLink)
 	if err := os.WriteFile(filepath.Join(sdkV1, "bin", "impellerc"), []byte(sdkRetargetScript), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -907,37 +913,43 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 		"shaders/plain_main.frag": "void main() {}\n",
 	})
 	if err := compileOrCopyShader(context.Background(), root, sdkImp, sdkCacheDir, filepath.Join(root, "shaders", "plain_main.frag"), filepath.Join(sdkOutDir, "sdk_out.iplr")); err != nil {
-		t.Fatalf("compileOrCopyShader sdk symlink retarget failed: %v", err)
+		t.Fatalf("compileOrCopyShader multi-hop sdk symlink retarget failed: %v", err)
 	}
 	if entries, err := os.ReadDir(sdkCacheDir); err == nil && len(entries) > 0 {
-		t.Fatalf("symlinked SDK ancestor retarget during compile must not publish to global shader cache, found %d entries", len(entries))
+		t.Fatalf("intermediate SDK symlink hop retarget during compile must not publish to global shader cache, found %d entries", len(entries))
 	}
 
-	// compileOrCopyShader must NOT publish when a higher-priority shadowing
-	// include file transiently appears in root/inc/helper.glsl and vanishes
-	// during compilation while shaders/inc/helper.glsl was the resolved header.
-	shadowCacheDir := t.TempDir()
-	shadowOutDir := t.TempDir()
+	// compileOrCopyShader must NOT publish when a dangling higher-priority
+	// include symlink's missing target transiently appears and vanishes during
+	// compilation while shaders/inc/helper.glsl was the resolved header.
+	danglingTargetDir := t.TempDir()
+	danglingTarget := filepath.Join(danglingTargetDir, "helper.glsl")
+	danglingCacheDir := t.TempDir()
+	danglingOutDir := t.TempDir()
 	writeTestFiles(t, root, map[string]string{
-		"shaders/shadow_main.frag": "#include \"inc/helper.glsl\"\nvoid main() {}\n",
-		"shaders/inc/helper.glsl":  "float helper() { return 1.0; }\n",
+		"shaders/dangling_main.frag": "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl":    "float helper() { return 1.0; }\n",
 	})
 	shadowDir := filepath.Join(root, "inc")
 	if err := os.MkdirAll(shadowDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
-	shadowFile := filepath.Join(shadowDir, "helper.glsl")
-	shadowImp := filepath.Join(filepath.Dir(impPath), "impellerc-shadow")
-	shadowScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'float helper() { return 9.0; }\\n' > %q\nrm %q\nprintf 'compiled' > \"$out\"\n", shadowFile, shadowFile)
-	if err := os.WriteFile(shadowImp, []byte(shadowScript), 0o755); err != nil {
+	danglingLink := filepath.Join(shadowDir, "helper.glsl")
+	if err := os.Symlink(danglingTarget, danglingLink); err != nil {
 		t.Fatal(err)
 	}
-	if err := compileOrCopyShader(context.Background(), root, shadowImp, shadowCacheDir, filepath.Join(root, "shaders", "shadow_main.frag"), filepath.Join(shadowOutDir, "shadow_out.iplr")); err != nil {
-		t.Fatalf("compileOrCopyShader transient shadow failed: %v", err)
+	danglingImp := filepath.Join(filepath.Dir(impPath), "impellerc-dangling")
+	danglingScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'float helper() { return 9.0; }\\n' > %q\nrm %q\nprintf 'compiled' > \"$out\"\n", danglingTarget, danglingTarget)
+	if err := os.WriteFile(danglingImp, []byte(danglingScript), 0o755); err != nil {
+		t.Fatal(err)
 	}
-	if entries, err := os.ReadDir(shadowCacheDir); err == nil && len(entries) > 0 {
-		t.Fatalf("transient higher-priority include shadow during compile must not publish to global shader cache, found %d entries", len(entries))
+	if err := compileOrCopyShader(context.Background(), root, danglingImp, danglingCacheDir, filepath.Join(root, "shaders", "dangling_main.frag"), filepath.Join(danglingOutDir, "dangling_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dangling higher-priority symlink failed: %v", err)
 	}
+	if entries, err := os.ReadDir(danglingCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("transient materialization of dangling higher-priority symlink target must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(danglingLink)
 
 	// Temporarily swapping an ordinary include directory for a symlink and
 	// restoring it during compilation must ALSO prevent global shader cache writes.

@@ -1556,96 +1556,103 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 	return hex.EncodeToString(h.Sum(nil)), stamps, missedCandidates, true
 }
 
-// collectShaderPathStamps snapshots every ancestor path (up to filesystem root,
-// via Lstat on both the lexical path and its EvalSymlinks resolution) for all
-// shader inputs, search bases, and deepest existing ancestors of higher-priority
-// include candidates. Any symlink retarget (including SDK ancestors), include
-// directory swap, or transient higher-priority shadowing file modifies a
-// watched directory or symlink's mtime/ctime and blocks global cache publication.
+// collectShaderPathStamps mirrors POSIX path resolution (component-by-component,
+// following every individual symlink hop with any remaining path suffix) for all
+// shader inputs, search bases, and higher-priority include candidates. Every
+// directory, intermediate symlink, symlink parent, and deepest existing parent
+// of a missing target or candidate is stamped via os.Lstat so any symlink hop
+// retarget, directory swap, or transient shadowing file blocks global cache
+// publication.
 func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp, missedCandidates []string) ([]testrunner.PathStamp, bool) {
 	seen := map[string]bool{}
 	var out []testrunner.PathStamp
-	var addAncestors func(p string) bool
-	addAncestors = func(p string) bool {
+	record := func(p string) (testrunner.PathStamp, bool) {
+		clean := filepath.Clean(p)
+		st, ok := testrunner.StatPathStamp(clean)
+		if !ok {
+			return testrunner.PathStamp{}, false
+		}
+		if !seen[clean] {
+			seen[clean] = true
+			out = append(out, st)
+		}
+		return st, true
+	}
+
+	const maxSymlinkHops = 40
+	var watchPath func(p string, depth int) bool
+	watchPath = func(p string, depth int) bool {
 		if p == "" {
 			return true
+		}
+		if depth > maxSymlinkHops {
+			return false
 		}
 		abs, err := filepath.Abs(p)
 		if err != nil {
 			return false
 		}
-		cur := filepath.Clean(abs)
-		for {
-			if seen[cur] {
-				break
-			}
-			seen[cur] = true
-			st, ok := testrunner.StatPathStamp(cur)
-			if !ok {
+		abs = filepath.Clean(abs)
+		vol := filepath.VolumeName(abs)
+		rest := strings.TrimPrefix(abs, vol)
+		cur := vol
+		if strings.HasPrefix(rest, string(filepath.Separator)) {
+			cur += string(filepath.Separator)
+			rest = strings.TrimPrefix(rest, string(filepath.Separator))
+		}
+		if cur != "" {
+			if _, ok := record(cur); !ok {
 				return false
 			}
-			out = append(out, st)
-			if st.IsSymlink {
-				if resolved, rerr := filepath.EvalSymlinks(cur); rerr == nil && resolved != "" && filepath.Clean(resolved) != cur {
-					if !addAncestors(resolved) {
-						return false
-					}
+		}
+		if rest == "" {
+			return true
+		}
+		segs := strings.Split(rest, string(filepath.Separator))
+		for i, seg := range segs {
+			if seg == "" || seg == "." {
+				continue
+			}
+			nextPath := filepath.Join(cur, seg)
+			st, ok := record(nextPath)
+			if !ok {
+				// Component does not exist (e.g., missing higher-priority
+				// candidate or dangling symlink target). Its parent `cur` was
+				// already stamped above, so creating this entry updates `cur`.
+				if _, lerr := os.Lstat(nextPath); os.IsNotExist(lerr) {
+					return true
 				}
+				return false
 			}
-			parent := filepath.Dir(cur)
-			if parent == cur {
-				break
+			if st.IsSymlink {
+				target := st.LinkTarget
+				if !filepath.IsAbs(target) {
+					target = filepath.Join(cur, target)
+				}
+				if i+1 < len(segs) {
+					parts := append([]string{target}, segs[i+1:]...)
+					target = filepath.Join(parts...)
+				}
+				return watchPath(target, depth+1)
 			}
-			cur = parent
+			cur = nextPath
 		}
 		return true
 	}
 
 	for _, b := range bases {
-		if b == "" {
-			continue
-		}
-		if _, err := os.Lstat(b); err != nil {
-			// Base itself may not exist (e.g. missing shader_lib); watch its deepest existing ancestor.
-			cur := filepath.Clean(b)
-			for {
-				if _, lerr := os.Lstat(cur); lerr == nil {
-					if !addAncestors(cur) {
-						return nil, false
-					}
-					break
-				}
-				parent := filepath.Dir(cur)
-				if parent == cur {
-					break
-				}
-				cur = parent
-			}
-			continue
-		}
-		if !addAncestors(b) {
+		if !watchPath(b, 0) {
 			return nil, false
 		}
 	}
 	for _, st := range inputStamps {
-		if !addAncestors(st.Path) {
+		if !watchPath(st.Path, 0) {
 			return nil, false
 		}
 	}
 	for _, cand := range missedCandidates {
-		cur := filepath.Clean(cand)
-		for {
-			if _, lerr := os.Lstat(cur); lerr == nil {
-				if !addAncestors(cur) {
-					return nil, false
-				}
-				break
-			}
-			parent := filepath.Dir(cur)
-			if parent == cur {
-				break
-			}
-			cur = parent
+		if !watchPath(cand, 0) {
+			return nil, false
 		}
 	}
 	return out, true
