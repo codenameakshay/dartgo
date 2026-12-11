@@ -118,19 +118,36 @@ func FormatNamed(src, name string, o format.Options) (string, error) {
 	return out, err
 }
 
-// formatWithDart runs `dart format` on stdin. It passes options explicitly, except
-// for configured widths the Dart CLI only accepts from analysis_options.yaml.
+// formatWithDart runs `dart format` on stdin. It passes options explicitly; for
+// configured widths <= 0 that the Dart CLI only accepts from analysis_options.yaml,
+// it stages a private analysis_options.yaml so concurrent workspace edits cannot
+// change the effective formatter options.
 func formatWithDart(src, name string, o format.Options) (string, error) {
 	width := o.PageWidth
-	if width == 0 && !o.PageWidthSet {
+	if width <= 0 && !o.PageWidthSet {
 		width = 80
 	}
 	args := []string{
 		"format", "--output=show", "--show=none", "--summary=none",
 		fmt.Sprintf("--language-version=%d.%d", o.LanguageVersion.Major, o.LanguageVersion.Minor),
 	}
-	if width > 0 || name == "" {
+	var stagedName string
+	if width > 0 {
 		args = append(args, "--page-width="+strconv.Itoa(width))
+	} else {
+		tmpDir, err := os.MkdirTemp("", "dartgo-short-opt-*")
+		if err != nil {
+			return "", fmt.Errorf("stage dart format options: %w", err)
+		}
+		defer os.RemoveAll(tmpDir)
+		if resolved, err := filepath.EvalSymlinks(tmpDir); err == nil {
+			tmpDir = resolved
+		}
+		optsYAML := fmt.Sprintf("formatter:\n  page_width: %d\n", width)
+		if err := os.WriteFile(filepath.Join(tmpDir, "analysis_options.yaml"), []byte(optsYAML), 0o600); err != nil {
+			return "", fmt.Errorf("stage dart format options: %w", err)
+		}
+		stagedName = filepath.Join(tmpDir, "stdin.dart")
 	}
 	args = append(args, "--indent="+strconv.Itoa(o.Indent))
 	if o.TrailingCommas == format.TrailingCommasPreserve {
@@ -138,7 +155,9 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 	} else {
 		args = append(args, "--trailing-commas=automate")
 	}
-	if name != "" {
+	if stagedName != "" {
+		args = append(args, "--stdin-name="+stagedName)
+	} else if name != "" {
 		args = append(args, "--stdin-name="+name)
 	}
 	for _, f := range o.ExperimentFlags {
@@ -154,7 +173,22 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 	if err := cmd.Run(); err != nil {
 		var ee *exec.ExitError
 		if errors.As(err, &ee) && ee.ExitCode() == 65 {
-			return "", &DartSyntaxError{strings.TrimRight(stderr.String(), "\n")}
+			msg := strings.TrimRight(stderr.String(), "\n")
+			if stagedName != "" {
+				display := name
+				if display == "" {
+					display = "."
+				} else {
+					if uri, uerr := url.Parse(display); uerr == nil && uri.Scheme == "" {
+						display = uri.Path
+					}
+					if !strings.Contains(display, "://") {
+						display = filepath.Clean(display)
+					}
+				}
+				msg = strings.ReplaceAll(msg, stagedName, display)
+			}
+			return "", &DartSyntaxError{msg}
 		}
 		return "", fmt.Errorf("dart format failed: %v: %s", err, strings.TrimSpace(stderr.String()))
 	}

@@ -5,6 +5,7 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
+	"errors"
 	"hash"
 	"hash/crc32"
 	"io"
@@ -133,53 +134,52 @@ func openFormatCache() *formatCache {
 
 // inspectFormatCachePath safely reads a regular cache file without blocking on FIFOs
 // or devices, without unbounded memory allocation, and without claiming ownership of
-// non-cache files (such as DARTGO_FORMAT_CACHE=main.dart) or symlinks.
-func inspectFormatCachePath(path string, explicit bool) (data []byte, writable bool) {
+// non-cache files (such as DARTGO_FORMAT_CACHE=main.dart or an empty .dart file) or symlinks.
+func inspectFormatCachePath(path string, explicit bool) (data []byte, existed bool, writable bool) {
 	lst, err := os.Lstat(path)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return nil, true
+			return nil, false, true
 		}
-		return nil, false
+		return nil, true, false
 	}
 	if !lst.Mode().IsRegular() {
-		return nil, false
+		return nil, true, false
 	}
 	f, err := openFormatCacheReadOnly(path)
 	if err != nil {
 		if os.IsNotExist(err) {
-			return nil, true
+			return nil, false, true
 		}
-		return nil, false
+		return nil, true, false
 	}
 	defer f.Close()
 
 	st, err := f.Stat()
 	if err != nil || !st.Mode().IsRegular() || !os.SameFile(lst, st) {
-		return nil, false
+		return nil, true, false
 	}
 	if st.Size() > maxFormatCacheBytes {
 		var hdr [len(formatCacheMagic)]byte
 		n, _ := io.ReadFull(f, hdr[:])
-		return nil, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
+		return nil, true, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
 	}
 	buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
 	if err != nil {
-		return nil, false
+		return nil, true, false
 	}
 	if len(buf) > maxFormatCacheBytes {
-		return nil, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
-	}
-	if len(buf) == 0 {
-		return nil, true
+		return nil, true, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
 	}
 	if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
-		return buf, true
+		return buf, true, true
 	}
 	if explicit {
-		return nil, false
+		// An existing file at an explicit DARTGO_FORMAT_CACHE override (including an
+		// empty file) must already carry the dartgo cache magic to be overwritten.
+		return nil, true, false
 	}
-	return nil, true
+	return nil, true, true
 }
 
 func loadFormatCache(path string) *formatCache {
@@ -187,7 +187,7 @@ func loadFormatCache(path string) *formatCache {
 }
 
 func loadFormatCacheWithMode(path string, explicit bool) *formatCache {
-	data, writable := inspectFormatCachePath(path, explicit)
+	data, _, writable := inspectFormatCachePath(path, explicit)
 	if !writable {
 		return nil
 	}
@@ -295,7 +295,7 @@ func (c *formatCache) save() error {
 		return nil
 	}
 
-	if _, writable := inspectFormatCachePath(c.path, c.explicit); !writable {
+	if _, _, writable := inspectFormatCachePath(c.path, c.explicit); !writable {
 		return nil
 	}
 	dir := filepath.Dir(c.path)
@@ -310,7 +310,7 @@ func (c *formatCache) save() error {
 
 	// Re-inspect under the exclusive lock so concurrent processes never lose updates
 	// and a non-cache file created after open is never overwritten.
-	diskData, writable := inspectFormatCachePath(c.path, c.explicit)
+	diskData, existed, writable := inspectFormatCachePath(c.path, c.explicit)
 	if !writable {
 		return nil
 	}
@@ -383,11 +383,30 @@ func (c *formatCache) save() error {
 		os.Remove(tmpName)
 		return err
 	}
-	if err := os.Rename(tmpName, c.path); err != nil {
-		os.Remove(tmpName)
+	if err := publishFormatCacheFile(tmpName, c.path, c.explicit, existed); err != nil {
 		return err
 	}
-	pruneStaleFormatCacheTemps(dir)
+	if !c.explicit {
+		pruneStaleFormatCacheTemps(dir)
+	}
+	return nil
+}
+
+func publishFormatCacheFile(tmpName, dst string, explicit, existed bool) error {
+	if explicit && !existed {
+		// Create the brand-new explicit cache file without clobbering any file
+		// created concurrently by a process that does not hold the cache lock.
+		err := os.Link(tmpName, dst)
+		_ = os.Remove(tmpName)
+		if errors.Is(err, os.ErrExist) {
+			return nil
+		}
+		return err
+	}
+	if err := os.Rename(tmpName, dst); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
 	return nil
 }
 

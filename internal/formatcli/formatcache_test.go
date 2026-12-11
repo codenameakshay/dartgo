@@ -302,35 +302,103 @@ func TestFormatCacheConcurrentSaves(t *testing.T) {
 }
 
 func TestFormatCachePrunesStaleTempFiles(t *testing.T) {
-	dir := t.TempDir()
-	cacheFile := filepath.Join(dir, "format-v1.bin")
-	stale := filepath.Join(dir, ".format-v1-stale.tmp")
-	fresh := filepath.Join(dir, ".format-v1-fresh.tmp")
-	write(t, stale, "stale")
-	write(t, fresh, "fresh")
-	old := time.Now().Add(-10 * time.Minute)
-	if err := os.Chtimes(stale, old, old); err != nil {
-		t.Fatal(err)
-	}
+	t.Run("default_dir_prunes_stale", func(t *testing.T) {
+		dir := t.TempDir()
+		cacheFile := filepath.Join(dir, "format-v1.bin")
+		stale := filepath.Join(dir, ".format-v1-stale.tmp")
+		fresh := filepath.Join(dir, ".format-v1-fresh.tmp")
+		write(t, stale, "stale")
+		write(t, fresh, "fresh")
+		old := time.Now().Add(-10 * time.Minute)
+		if err := os.Chtimes(stale, old, old); err != nil {
+			t.Fatal(err)
+		}
 
-	c := loadFormatCache(cacheFile)
-	optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
-	c.put(formatCacheKeyString(optHash, "void ok() {}\n"), cacheStatusClean)
-	if err := c.save(); err != nil {
-		t.Fatalf("save: %v", err)
-	}
-	if _, err := os.Stat(stale); !os.IsNotExist(err) {
-		t.Fatalf("stale temp file was not pruned: %v", err)
-	}
-	if _, err := os.Stat(fresh); err != nil {
-		t.Fatalf("fresh temp file should be preserved: %v", err)
-	}
+		c := loadFormatCache(cacheFile)
+		optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
+		c.put(formatCacheKeyString(optHash, "void ok() {}\n"), cacheStatusClean)
+		if err := c.save(); err != nil {
+			t.Fatalf("save: %v", err)
+		}
+		if _, err := os.Stat(stale); !os.IsNotExist(err) {
+			t.Fatalf("stale temp file was not pruned: %v", err)
+		}
+		if _, err := os.Stat(fresh); err != nil {
+			t.Fatalf("fresh temp file should be preserved: %v", err)
+		}
+	})
+
+	t.Run("explicit_override_does_not_prune_parent_dir", func(t *testing.T) {
+		dir := t.TempDir()
+		cacheFile := filepath.Join(dir, "custom.bin")
+		unrelated := filepath.Join(dir, ".format-v1-unrelated.tmp")
+		write(t, unrelated, "keep me")
+		old := time.Now().Add(-10 * time.Minute)
+		if err := os.Chtimes(unrelated, old, old); err != nil {
+			t.Fatal(err)
+		}
+
+		c := loadFormatCacheWithMode(cacheFile, true)
+		if c == nil {
+			t.Fatal("expected non-nil cache for non-existent explicit path")
+		}
+		optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
+		c.put(formatCacheKeyString(optHash, "void ok() {}\n"), cacheStatusClean)
+		if err := c.save(); err != nil {
+			t.Fatalf("save: %v", err)
+		}
+		if got, err := os.ReadFile(unrelated); err != nil || string(got) != "keep me" {
+			t.Fatalf("explicit override deleted unrelated file in parent dir: err=%v got=%q", err, got)
+		}
+	})
 }
 
 func TestFormatCacheExplicitOverrideProtectsNonCacheFiles(t *testing.T) {
 	work := t.TempDir()
 	dartFile := filepath.Join(work, "target.dart")
 	write(t, dartFile, "void target() {}\n")
+
+	t.Run("empty_dart_file", func(t *testing.T) {
+		emptyDart := filepath.Join(work, "empty.dart")
+		write(t, emptyDart, "")
+		t.Setenv("DARTGO_FORMAT_CACHE", emptyDart)
+
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--output=none", dartFile}, os.Stdin, &stdout, &stderr)
+		if rc != 0 || stderr.Len() != 0 {
+			t.Fatalf("exit %d, stderr %q", rc, &stderr)
+		}
+		got, err := os.ReadFile(emptyDart)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if len(got) != 0 {
+			t.Fatalf("DARTGO_FORMAT_CACHE overwrote empty.dart: got %d bytes", len(got))
+		}
+		if _, err := os.Stat(emptyDart + ".lock"); !os.IsNotExist(err) {
+			t.Fatalf("unexpected lock file created next to empty.dart: %v", err)
+		}
+	})
+
+	t.Run("raced_create_no_clobber", func(t *testing.T) {
+		dir := t.TempDir()
+		tmp := filepath.Join(dir, ".format-v1-staged.tmp")
+		dst := filepath.Join(dir, "raced.dart")
+		write(t, tmp, "DGFMTC01staged")
+		// Simulate another non-locking process creating dst after inspection and before publish.
+		const orig = "void raced() {}\n"
+		write(t, dst, orig)
+
+		if err := publishFormatCacheFile(tmp, dst, true, false); err != nil {
+			t.Fatalf("publishFormatCacheFile returned error: %v", err)
+		}
+		if got, _ := os.ReadFile(dst); string(got) != orig {
+			t.Fatalf("publishFormatCacheFile clobbered raced file: got %q, want %q", got, orig)
+		}
+		if _, err := os.Stat(tmp); !os.IsNotExist(err) {
+			t.Fatalf("staged temp file was not cleaned up: %v", err)
+		}
+	})
 
 	t.Run("non_cache_file", func(t *testing.T) {
 		mainDart := filepath.Join(work, "main.dart")
@@ -557,6 +625,46 @@ exit $rc`, argsLog, short1, realDart, short1))
 	rc = Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(work, "lib")}, os.Stdin, &out2, &err2)
 	if rc != 1 || err2.Len() != 0 || !strings.Contains(out2.String(), "Changed "+filepath.Join(work, "lib", "empty.dart")+"\n") {
 		t.Fatalf("empty short-style file in mixed run: exit %d, stdout %q, stderr %q", rc, &out2, &err2)
+	}
+}
+
+func TestFormatWithDartFreezesZeroPageWidthAgainstLiveConfigEdits(t *testing.T) {
+	realDart := realPinnedDart(t)
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+
+	work := t.TempDir()
+	optsPath := filepath.Join(work, "analysis_options.yaml")
+	write(t, optsPath, "formatter:\n  page_width: 0\n")
+	tallPath := filepath.Join(work, "tall.dart")
+	shortPath := filepath.Join(work, "short.dart")
+	write(t, tallPath, "void tall() {}\n")
+	write(t, shortPath, "// @dart=3.6\nvoid f() { call(firstArgument, secondArgument, thirdArgument); }\n")
+
+	// When dart format runs for the singleton short-style file, mutate the live
+	// analysis_options.yaml to page_width: 20. Frozen options must keep page_width: 0
+	// (single-line call in short style) rather than wrapping at width 20.
+	wrapper := sdkAt(t, filepath.Join(work, "sdk"), DartSDKVersion, fmt.Sprintf(`printf 'formatter:\n  page_width: 20\n' > %q
+exec %q "$@"`, optsPath, realDart))
+	t.Setenv("DARTGO_DART", wrapper)
+
+	var out, errBuf bytes.Buffer
+	rc := Run([]string{"--output=show", "--summary=none", shortPath, tallPath}, os.Stdin, &out, &errBuf)
+	if rc != 0 || errBuf.Len() != 0 {
+		t.Fatalf("singleton short run failed: exit %d, stdout %q, stderr %q", rc, &out, &errBuf)
+	}
+	if !strings.Contains(out.String(), "call(firstArgument, secondArgument, thirdArgument);") {
+		t.Fatalf("formatWithDart read live edited analysis_options.yaml (page_width: 20) instead of frozen page_width: 0:\n%s", out.String())
+	}
+
+	// Verify syntax errors under staged zero page_width still report the original file path.
+	badShort := filepath.Join(work, "bad_short.dart")
+	write(t, optsPath, "formatter:\n  page_width: 0\n")
+	write(t, badShort, "// @dart=3.6\nvoid bad( {\n")
+	t.Setenv("DARTGO_DART", realDart)
+	var badOut, badErr bytes.Buffer
+	rc = Run([]string{"--output=none", badShort, tallPath}, os.Stdin, &badOut, &badErr)
+	if rc != 65 || !strings.Contains(badErr.String(), badShort) || strings.Contains(badErr.String(), "dartgo-short-opt-") {
+		t.Fatalf("syntax error path mismatch: exit %d, stderr %q", rc, &badErr)
 	}
 }
 
