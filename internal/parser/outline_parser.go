@@ -108,6 +108,9 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 			if preserveSuper && kw == scanner.KeywordSuper {
 				return nil
 			}
+			if prevAtom && kw != scanner.KeywordIs && kw != scanner.KeywordAs {
+				return nil
+			}
 			switch kw {
 			case scanner.KeywordClass, scanner.KeywordEnum, scanner.KeywordVar, scanner.KeywordFinal,
 				scanner.KeywordReturn, scanner.KeywordWhile, scanner.KeywordDo, scanner.KeywordTry,
@@ -115,7 +118,10 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 				scanner.KeywordAssert, scanner.KeywordWith, scanner.KeywordExtends, scanner.KeywordImplements,
 				scanner.KeywordImport, scanner.KeywordExport, scanner.KeywordPart, scanner.KeywordLibrary,
 				scanner.KeywordTypedef, scanner.KeywordStatic, scanner.KeywordAbstract,
-				scanner.KeywordExternal, scanner.KeywordFactory:
+				scanner.KeywordExternal, scanner.KeywordFactory,
+				scanner.KeywordVoid, scanner.KeywordLate, scanner.KeywordCovariant,
+				scanner.KeywordMixin, scanner.KeywordExtension, scanner.KeywordOperator,
+				scanner.KeywordGet, scanner.KeywordSet:
 				return nil
 			}
 			prevTok = t
@@ -133,7 +139,14 @@ func findExpressionBodySemicolon(arrow *scanner.Token, preserveSuper bool) *scan
 		case scanner.TokenTypeInt, scanner.TokenTypeIntWithSeparators,
 			scanner.TokenTypeDouble, scanner.TokenTypeDoubleWithSeparators,
 			scanner.TokenTypeHexadecimal, scanner.TokenTypeHexadecimalWithSeparators:
+			if prevAtom {
+				return nil
+			}
 			prevAtom = true
+		case scanner.TokenTypeString:
+			prevAtom = true
+		case scanner.TokenTypeBang, scanner.TokenTypePlusPlus, scanner.TokenTypeMinusMinus:
+			// Postfix `!`, `++`, `--` preserve prevAtom; prefix variants keep prevAtom false.
 		default:
 			prevAtom = false
 		}

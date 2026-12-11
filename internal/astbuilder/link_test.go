@@ -210,6 +210,37 @@ func TestParseLinkFallsBackOnScannerErrors(t *testing.T) {
 	}
 }
 
+func TestParseLinkMissingSemicolonInExpressionBodyDoesNotSwallowNextMember(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+		want int
+	}{
+		{"void_after_int", "class A {\n  int foo() => 1\n  void bar() => 2;\n}\n", 2},
+		{"int_after_string", "class A {\n  String foo() => 'hi'\n  int bar() => 2;\n}\n", 2},
+		{"late_field_after_int", "class A {\n  int foo() => 1\n  late int x = 2;\n}\n", 2},
+		{"void_after_bang", "class A {\n  int foo(int? x) => x!\n  void bar() => 2;\n}\n", 2},
+		{"void_after_empty_arrow", "class A {\n  int foo() =>\n  void bar() => 2;\n}\n", 0},
+		{"getter_after_int", "class A {\n  int foo() => 1\n  get bar => 2;\n}\n", 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			full, link := parseBoth(tc.src)
+			if err := compareTrees(full.Unit, link.Unit, tc.name, true); err != nil {
+				t.Fatalf("ParseLink diverged from ParseFile: %v", err)
+			}
+			fullMembers := full.Unit.Declarations().At(0).(*ast.ClassDeclaration).Body().(*ast.BlockClassBody).Members().Length()
+			linkMembers := link.Unit.Declarations().At(0).(*ast.ClassDeclaration).Body().(*ast.BlockClassBody).Members().Length()
+			if linkMembers != fullMembers {
+				t.Fatalf("link members = %d, full members = %d", linkMembers, fullMembers)
+			}
+			if tc.want > 0 && linkMembers != tc.want {
+				t.Fatalf("members = %d, want %d (swallowed next member)", linkMembers, tc.want)
+			}
+		})
+	}
+}
+
 func TestParseLinkSpeed(t *testing.T) {
 	if extraCorpus == "" {
 		t.Skip("set DARTGO_CORPUS to a large Dart project")
