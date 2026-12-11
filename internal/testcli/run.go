@@ -168,6 +168,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
 		assetDigestPath := filepath.Join(root, "build", ".dartgo_asset_inputs.sha256")
+		bundleDir := filepath.Join(root, "build", assetsDirName)
 		ensureAssets = func(actx context.Context) error {
 			fresh := assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure)
 			var wantDigest string
@@ -177,7 +178,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 						wantDigest = d
 						if fresh {
 							got, rerr := os.ReadFile(assetDigestPath)
-							if rerr != nil || strings.TrimSpace(string(got)) != wantDigest {
+							lines := strings.Split(strings.TrimSpace(string(got)), "\n")
+							if rerr != nil || len(lines) != 2 || lines[0] != wantDigest {
+								fresh = false
+							} else if bDigest, berr := hashBundleDir(bundleDir); berr != nil || lines[1] != bDigest {
 								fresh = false
 							}
 						}
@@ -192,7 +196,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 					return err
 				}
 				if wantDigest != "" {
-					_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"), 0o644)
+					if bDigest, berr := hashBundleDir(bundleDir); berr == nil {
+						_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"+bDigest+"\n"), 0o644)
+					} else {
+						_ = os.Remove(assetDigestPath)
+					}
 				} else {
 					_ = os.Remove(assetDigestPath)
 				}

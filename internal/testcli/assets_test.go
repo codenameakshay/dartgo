@@ -806,4 +806,62 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
 		t.Fatalf("expected error on asset transformer construct")
 	}
+
+	// Shader cache key and asset planner must both hash impellerc bytes and
+	// <flutter/...> headers from shader_lib.
+	shaderLibHeader := filepath.Join(filepath.Dir(impPath), "shader_lib", "flutter", "runtime_effect.glsl")
+	if err := os.MkdirAll(filepath.Dir(shaderLibHeader), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(shaderLibHeader, []byte("// v1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":      "name: app\nflutter:\n  shaders:\n    - shaders/main.frag\n",
+		"shaders/main.frag": "#include <flutter/runtime_effect.glsl>\nvoid main() {}\n",
+	})
+	files2, _, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths with <flutter/...> header failed: %v", err)
+	}
+	foundHeader := false
+	for _, f := range files2 {
+		if f == shaderLibHeader {
+			foundHeader = true
+		}
+	}
+	if !foundHeader {
+		t.Fatalf("expected %s in resolved asset inputs, got %v", shaderLibHeader, files2)
+	}
+	k1, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok {
+		t.Fatal("computeShaderCacheKeyWithCompiler failed")
+	}
+	if err := os.WriteFile(shaderLibHeader, []byte("// v2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k2, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok || k1 == k2 {
+		t.Fatalf("editing shader_lib header must change shader cache key: k1=%s k2=%s ok=%v", k1, k2, ok)
+	}
+	if err := os.WriteFile(impPath, []byte("#!/bin/sh\n# v2\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	k3, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok || k2 == k3 {
+		t.Fatalf("editing impellerc bytes must change shader cache key: k2=%s k3=%s ok=%v", k2, k3, ok)
+	}
+
+	// hashBundleDir detects tampering inside build/unit_test_assets.
+	bdir := filepath.Join(tmp, "bundle")
+	writeTestFiles(t, bdir, map[string]string{"AssetManifest.bin": "bin", "assets/a.txt": "v1"})
+	d1, err := hashBundleDir(bdir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFiles(t, bdir, map[string]string{"assets/a.txt": "v2"})
+	d2, err := hashBundleDir(bdir)
+	if err != nil || d1 == d2 {
+		t.Fatalf("tampering with bundled file must change hashBundleDir: d1=%s d2=%s err=%v", d1, d2, err)
+	}
 }

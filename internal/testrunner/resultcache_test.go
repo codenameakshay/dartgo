@@ -827,6 +827,25 @@ func TestFailingFileExtraDepsSkipsUnresolvedImports(t *testing.T) {
 	if !foundHidden {
 		t.Fatalf("expected %s in ExtraPaths, got %v", hiddenFile, extra)
 	}
+
+	// Chunk-level errorPartitionCache must ALSO include .hidden/answer.dart so
+	// editing it invalidates tryLoadErrorPartitionCache (not just per-file cache).
+	cacheDir := filepath.Join(fx.root, ".dart_tool", "dartgo_test", "cache")
+	if err := os.MkdirAll(cacheDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	chunkItems := []Item{{Path: hiddenTest}}
+	failures := []cachedCompileFailure{{Path: hiddenTest, Diagnostics: "test/hidden_import_test.dart:2:1: Error: Undefined name 'answer'"}}
+	r.saveErrorPartitionCache(cacheDir, 0, "k1234567890abcdef", "entry1", nil, failures, time.Time{})
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 0, "k1234567890abcdef", "entry1", chunkItems, "", ""); !hit {
+		t.Fatal("expected chunk errorPartitionCache hit before editing .hidden/answer.dart")
+	}
+	if err := os.WriteFile(hiddenFile, []byte("const ans = 43;\nconst answer = 43;\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, hit := r.tryLoadErrorPartitionCache(cacheDir, 0, "k1234567890abcdef", "entry1", chunkItems, "", ""); hit {
+		t.Fatal("editing .hidden/answer.dart must invalidate chunk errorPartitionCache")
+	}
 }
 
 func TestSharedSymlinkGlobalAndLocalDartTestYAML(t *testing.T) {
@@ -1005,5 +1024,55 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 	// Next run sees v2 and MUST NOT get a stale hit from the raced run!
 	if rep := runWithAssetRace(false); !rep.OK() || rep.Testers == 0 {
 		t.Fatalf("post-race run must miss cache (raced run must not have stored), got testers=%d", rep.Testers)
+	}
+
+	// Adding a brand-new asset variant between lookup and post-EnsureAssets
+	// snapshot (even when preAssetDirs didn't watch the variant dir) must also
+	// disable storing via preAssetHash != snap.assetHash.
+	variantDir := t.TempDir()
+	baseAsset := filepath.Join(variantDir, "logo.png")
+	newVariant := filepath.Join(variantDir, "logo2x.png")
+	if err := os.WriteFile(baseAsset, []byte("1x"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chtimes(baseAsset, old, old); err != nil {
+		t.Fatal(err)
+	}
+	includeVariant := false
+	runVariantRace := func(addDuringEnsure bool) *Report {
+		t.Helper()
+		var out, errOut bytes.Buffer
+		rep, err := Run(context.Background(), Options{
+			Root:        fx.root,
+			Jobs:        1,
+			ChunkSize:   10,
+			ResultCache: true,
+			Out:         &out,
+			Err:         &errOut,
+			Reporter:    "expanded",
+			ResolveAssetInputs: func() ([]string, []string, bool) {
+				if includeVariant {
+					return []string{baseAsset, newVariant}, nil, true
+				}
+				return []string{baseAsset}, nil, true
+			},
+			EnsureAssets: func(context.Context) error {
+				if addDuringEnsure {
+					_ = os.WriteFile(newVariant, []byte("2x"), 0o644)
+					includeVariant = true
+				}
+				return nil
+			},
+		})
+		if err != nil {
+			t.Fatalf("Run error: %v", err)
+		}
+		return rep
+	}
+	if rep := runVariantRace(true); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("variant race run failed: ok=%v testers=%d", rep.OK(), rep.Testers)
+	}
+	if rep := runVariantRace(false); !rep.OK() || rep.Testers == 0 {
+		t.Fatalf("new variant added during EnsureAssets must not publish under new variant key, got testers=%d", rep.Testers)
 	}
 }

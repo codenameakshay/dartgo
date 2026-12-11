@@ -958,10 +958,22 @@ func planNativeAssets(
 	// Materialize bundle file jobs from assetVariants.
 	jobsByEntry := map[string]bundleFileJob{}
 	manifestMap := map[string][]string{}
+	scannedVariantParents := map[string]bool{}
 	for _, key := range assetVariants.order {
 		e := assetVariants.byKey[key]
 		mainFile := e.main.lookupFile()
-		addDir(filepath.Dir(mainFile))
+		mainDir := filepath.Dir(mainFile)
+		addDir(mainDir)
+		if !scannedVariantParents[mainDir] {
+			scannedVariantParents[mainDir] = true
+			if entries, err := os.ReadDir(mainDir); err == nil {
+				for _, ent := range entries {
+					if ent.IsDir() && assetVariantDirRE.MatchString(ent.Name()) {
+						addDir(filepath.Join(mainDir, ent.Name()))
+					}
+				}
+			}
+		}
 		mainExists := false
 		if st, err := os.Stat(mainFile); err == nil && !st.IsDir() {
 			mainExists = true
@@ -1057,6 +1069,7 @@ func planNativeAssets(
 			return nil, fmt.Errorf("%w: impellerc missing at %s", errFallbackToProbe, impellerc)
 		}
 		addFile(impellerc)
+		shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
 		sort.Strings(shaderPaths)
 		for _, sp := range shaderPaths {
 			visited := map[string]bool{filepath.Clean(sp): true}
@@ -1067,12 +1080,8 @@ func planNativeAssets(
 					return err
 				}
 				for _, m := range shaderIncludeRE.FindAllSubmatch(src, -1) {
-					delim := string(m[1])
 					inc := string(m[2])
-					if delim == "<" && strings.HasPrefix(inc, "flutter/") {
-						continue
-					}
-					incPath, found := resolveShaderInclude(root, sp, includer, inc)
+					incPath, found := resolveShaderIncludeWithLib(root, sp, includer, shaderLibPath, inc)
 					if !found {
 						return fmt.Errorf("%w: unresolved shader include %q in %s", errFallbackToProbe, inc, includer)
 					}
@@ -1171,6 +1180,44 @@ func hashAssetInputList(files []string) (string, error) {
 			return "", err
 		}
 		_, _ = io.WriteString(h, p)
+		_, _ = io.WriteString(h, "\x00")
+		sum := sha256.Sum256(b)
+		_, _ = h.Write(sum[:])
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// hashBundleDir hashes all files inside build/unit_test_assets (sorted by
+// relative path) so EnsureAssets can authenticate a reused bundle against the
+// exact content produced during its build.
+func hashBundleDir(dir string) (string, error) {
+	cleanDir := filepath.Clean(dir)
+	var rels []string
+	err := filepath.WalkDir(cleanDir, func(p string, d os.DirEntry, werr error) error {
+		if werr != nil {
+			return werr
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, rerr := filepath.Rel(cleanDir, p)
+		if rerr != nil {
+			return rerr
+		}
+		rels = append(rels, filepath.ToSlash(rel))
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	sort.Strings(rels)
+	h := sha256.New()
+	for _, rel := range rels {
+		b, err := os.ReadFile(filepath.Join(cleanDir, filepath.FromSlash(rel)))
+		if err != nil {
+			return "", err
+		}
+		_, _ = io.WriteString(h, rel)
 		_, _ = io.WriteString(h, "\x00")
 		sum := sha256.Sum256(b)
 		_, _ = h.Write(sum[:])
@@ -1363,7 +1410,16 @@ func shaderGlobalCacheDir(engineRev string) string {
 // working directory (the project root), then the top-level shader's directory
 // (--include), and as a last resort the including file's directory.
 func resolveShaderInclude(root, top, includer, inc string) (string, bool) {
-	for _, base := range []string{root, filepath.Dir(top), filepath.Dir(includer)} {
+	return resolveShaderIncludeWithLib(root, top, includer, "", inc)
+}
+
+func resolveShaderIncludeWithLib(root, top, includer, shaderLibDir, inc string) (string, bool) {
+	bases := []string{root, filepath.Dir(top)}
+	if shaderLibDir != "" {
+		bases = append(bases, shaderLibDir)
+	}
+	bases = append(bases, filepath.Dir(includer))
+	for _, base := range bases {
 		p := filepath.Clean(filepath.Join(base, filepath.FromSlash(inc)))
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
 			return p, true
@@ -1373,11 +1429,27 @@ func resolveShaderInclude(root, top, includer, inc string) (string, bool) {
 }
 
 func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) {
+	return computeShaderCacheKeyWithCompiler(root, "", srcPath, flags)
+}
+
+func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []string) (string, bool) {
 	b, err := os.ReadFile(srcPath)
 	if err != nil {
 		return "", false
 	}
 	h := sha256.New()
+	var shaderLibDir string
+	if impellerc != "" {
+		impBytes, err := os.ReadFile(impellerc)
+		if err != nil {
+			return "", false
+		}
+		impSum := sha256.Sum256(impBytes)
+		h.Write([]byte("impellerc:"))
+		h.Write(impSum[:])
+		h.Write([]byte{0})
+		shaderLibDir = filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	}
 	for _, f := range flags {
 		h.Write([]byte(f))
 		h.Write([]byte{0})
@@ -1385,18 +1457,17 @@ func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) 
 	h.Write(b)
 	h.Write([]byte{0})
 
-	visited := map[string]bool{srcPath: true}
+	visited := map[string]bool{filepath.Clean(srcPath): true}
 	var hashIncludes func(includer string, src []byte) bool
 	hashIncludes = func(includer string, src []byte) bool {
 		matches := shaderIncludeRE.FindAllSubmatch(src, -1)
 		for _, m := range matches {
 			delim := string(m[1])
 			inc := string(m[2])
-			// Engine shader_lib includes (<flutter/...>) are pinned by engineRev.
-			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
+			if shaderLibDir == "" && delim == "<" && strings.HasPrefix(inc, "flutter/") {
 				continue
 			}
-			incPath, found := resolveShaderInclude(root, srcPath, includer, inc)
+			incPath, found := resolveShaderIncludeWithLib(root, srcPath, includer, shaderLibDir, inc)
 			if !found {
 				return false
 			}
@@ -1428,7 +1499,7 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
 	var cacheFile string
 	if cacheDir != "" {
-		if key, ok := computeShaderCacheKey(root, srcPath, targetFlags); ok {
+		if key, ok := computeShaderCacheKeyWithCompiler(root, impellerc, srcPath, targetFlags); ok {
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil

@@ -214,49 +214,60 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 // after it may be newer than the diagnostics, so nothing is saved then.
 func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, goodItems []Item, failures []cachedCompileFailure, since time.Time) {
 	var extra []string
-	for _, f := range failures {
-		extra = append(extra, extractDiagPaths(r.opts.Root, f.Diagnostics)...)
+	type perFileDeps struct {
+		failure  cachedCompileFailure
+		extra    []string
+		complete bool
+	}
+	perFile := make([]perFileDeps, len(failures))
+	allComplete := true
+	for i, f := range failures {
+		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
+		depExtra, complete := r.failingFileExtraDeps(f.Path)
+		if !complete {
+			allComplete = false
+		} else if len(depExtra) > 0 {
+			fExtra = append(fExtra, depExtra...)
+		}
+		perFile[i] = perFileDeps{failure: f, extra: fExtra, complete: complete}
+		extra = append(extra, fExtra...)
 	}
 	goodPaths := make([]string, len(goodItems))
 	for i, it := range goodItems {
 		goodPaths[i] = it.Path
 	}
-	snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
-	if !since.IsZero() && newest >= since.UnixNano() {
-		return
+	if allComplete {
+		snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
+		if since.IsZero() || newest < since.UnixNano() {
+			ec := errorPartitionCache{
+				Key:            keyHex,
+				EntrypointHash: origEntryHash,
+				PkgSnapshot:    snap,
+				ExtraPaths:     extra,
+				GoodPaths:      goodPaths,
+				Failures:       failures,
+			}
+			if b, err := json.Marshal(ec); err == nil {
+				_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
+			}
+		}
 	}
-	ec := errorPartitionCache{
-		Key:            keyHex,
-		EntrypointHash: origEntryHash,
-		PkgSnapshot:    snap,
-		ExtraPaths:     extra,
-		GoodPaths:      goodPaths,
-		Failures:       failures,
-	}
-	if b, err := json.Marshal(ec); err == nil {
-		_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
-	}
-	for _, f := range failures {
-		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
-		depExtra, complete := r.failingFileExtraDeps(f.Path)
-		if !complete {
+	for _, pf := range perFile {
+		if !pf.complete {
 			continue
 		}
-		if len(depExtra) > 0 {
-			fExtra = append(fExtra, depExtra...)
-		}
-		fSnap, fNewest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, fExtra)
+		fSnap, fNewest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, pf.extra)
 		if !since.IsZero() && fNewest >= since.UnixNano() {
 			continue
 		}
 		fc := singleFileErrorCache{
 			Key:         keyHex,
 			PkgSnapshot: fSnap,
-			ExtraPaths:  fExtra,
-			Failure:     f,
+			ExtraPaths:  pf.extra,
+			Failure:     pf.failure,
 		}
 		if fb, err := json.Marshal(fc); err == nil {
-			_ = writeFileAtomic(fileErrorCachePath(cacheDir, f.Path, keyHex), fb, 0o644)
+			_ = writeFileAtomic(fileErrorCachePath(cacheDir, pf.failure.Path, keyHex), fb, 0o644)
 		}
 	}
 }
@@ -291,10 +302,7 @@ func isCoveredBySnapshotRoot(p, root string) bool {
 // skipped whenever the unresolved dependency closure could be satisfied
 // outside the snapshot.
 func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
-	pkgImports, err := mergedPackageImportMap(r.opts.Root, r.env.FlutterRoot)
-	if err != nil {
-		return nil, false
-	}
+	pkgImports, _ := mergedPackageImportMap(r.opts.Root, r.env.FlutterRoot)
 	seen := map[string]bool{}
 	extraSet := map[string]bool{}
 	var walk func(p string) bool

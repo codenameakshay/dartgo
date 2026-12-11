@@ -1243,6 +1243,7 @@ func hashHarnessClosure(
 
 type runBaseSnapshot struct {
 	hash       [32]byte
+	assetHash  [32]byte
 	runFiles   []watchedFile
 	runDirs    []watchedDir
 	assetFiles []watchedFile
@@ -1412,6 +1413,7 @@ func computeRunBaseHash(
 	// fonts, shaders + transitive #includes, licenses). Bypass caching if the
 	// asset input set cannot be established.
 	assetWC := newWatchedCollector()
+	assetH := sha256.New()
 	if !opts.NoAssets {
 		var assetFiles, assetDirs []string
 		fromResolver := false
@@ -1437,6 +1439,7 @@ func computeRunBaseHash(
 		}
 		assetHashed := parallelHashFiles(idx, assetFiles, false)
 		writeStr("assets:" + strconv.Itoa(len(assetFiles)))
+		_, _ = io.WriteString(assetH, strconv.Itoa(len(assetFiles))+"\x00")
 		for i, p := range assetFiles {
 			if !assetHashed[i].ok {
 				return runBaseSnapshot{}, fmt.Errorf("unstable asset input %s", p)
@@ -1447,6 +1450,8 @@ func computeRunBaseHash(
 			}
 			writeStr(p)
 			_, _ = h.Write(assetHashed[i].ent.SHA256[:])
+			_, _ = io.WriteString(assetH, p+"\x00")
+			_, _ = assetH.Write(assetHashed[i].ent.SHA256[:])
 		}
 	}
 
@@ -1493,8 +1498,11 @@ func computeRunBaseHash(
 
 	var sum [32]byte
 	copy(sum[:], h.Sum(nil))
+	var assetSum [32]byte
+	copy(assetSum[:], assetH.Sum(nil))
 	return runBaseSnapshot{
 		hash:       sum,
+		assetHash:  assetSum,
 		runFiles:   wc.files,
 		runDirs:    wc.dirs,
 		assetFiles: assetWC.files,

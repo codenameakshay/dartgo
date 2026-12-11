@@ -119,9 +119,10 @@ type resultCacheSession struct {
 	idx      *fileIndex
 	hits     map[string]*cachedSuiteResult
 
-	// Pre-EnsureAssets snapshot of resolved asset sources so any edit between
-	// EnsureAssets reading A and refreshStoreSnapshot reading B prevents storing.
+	// Pre-EnsureAssets snapshot of resolved asset sources so any edit or new
+	// variant added between EnsureAssets and refreshStoreSnapshot prevents storing.
 	preAssetStart time.Time
+	preAssetHash  [32]byte
 	preAssetFiles []watchedFile
 	preAssetDirs  []watchedDir
 
@@ -236,6 +237,7 @@ func openResultCache(
 		idx:           idx,
 		hits:          make(map[string]*cachedSuiteResult, len(files)),
 		preAssetStart: sessionStart,
+		preAssetHash:  snap.assetHash,
 		preAssetFiles: snap.assetFiles,
 		preAssetDirs:  snap.assetDirs,
 		storeStart:    sessionStart,
@@ -280,6 +282,12 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	start := time.Now()
 	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
 	if err != nil {
+		s.storeMu.Lock()
+		s.storeDisabled = true
+		s.storeMu.Unlock()
+		return
+	}
+	if opts.ResolveAssetInputs != nil && snap.assetHash != s.preAssetHash {
 		s.storeMu.Lock()
 		s.storeDisabled = true
 		s.storeMu.Unlock()
