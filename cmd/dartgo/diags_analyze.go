@@ -58,12 +58,13 @@ func (d diagsOptions) EnabledLints() []string            { return d.o.LintRules 
 // A session links and analyzes one context at a time. Sharing linked cycles
 // avoids duplicating the SDK and requires exclusive use of the factory.
 type diagsSession struct {
-	links       *link.Shared
-	sources     libgraph.SourceCache
-	packages    verify.PubPackages
-	webImports  lint.WebImportPolicy
-	cache       *analyzecache.Store
-	loadedFiles []*libgraph.File
+	links           *link.Shared
+	shareResolvable bool
+	sources         libgraph.SourceCache
+	packages        verify.PubPackages
+	webImports      lint.WebImportPolicy
+	cache           *analyzecache.Store
+	loadedFiles     []*libgraph.File
 }
 
 func newDiagsSession() *diagsSession { return &diagsSession{links: link.NewShared()} }
@@ -112,13 +113,7 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		s.loadedFiles = append(s.loadedFiles, g.Files(func(f *libgraph.File) string { return f.Path })...)
 	}
 	loaded()
-	linked := diagsPhase(timing, "link", root)
-	res, err := linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
-	linked()
-	if err != nil {
-		return nil, err
-	}
-	defer diagsPhase(timing, "analysis", root)()
+
 	type result struct {
 		files []*diagsFile
 		err   error
@@ -129,11 +124,13 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		o := options[lib]
 		settings[i] = diagsOptions{o, s.webImports.ForLibrary(lib, o.LintRules)}
 	}
-	if s.cache == nil {
-		analyzeIndependentLibraries(libs, func(i int) {
-			results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
-		})
-	} else {
+
+	var (
+		libKeys  [][32]byte
+		missIdx  []int
+		missLibs []*libgraph.File
+	)
+	if s.cache != nil {
 		libOpts := make([]analyzecache.LibOptions, len(libs))
 		for i, st := range settings {
 			libOpts[i] = analyzecache.LibOptions{
@@ -146,7 +143,7 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 				EnabledLints:     st.EnabledLints(),
 			}
 		}
-		libKeys := s.cache.ComputeLibKeys(g, libs, libOpts)
+		libKeys = s.cache.ComputeLibKeys(g, libs, libOpts)
 		hits := make([]bool, len(libs))
 		workers := min(runtime.GOMAXPROCS(0), len(libs))
 		if workers <= 1 {
@@ -177,15 +174,41 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			}
 			wg.Wait()
 		}
-		var missIdx []int
-		var missLibs []*libgraph.File
 		for i, lib := range libs {
 			if !hits[i] {
 				missIdx = append(missIdx, i)
 				missLibs = append(missLibs, lib)
 			}
 		}
-		if len(missLibs) > 0 {
+	}
+
+	// Only link and analyze libraries that missed the per-library cache.
+	if s.cache == nil || len(missLibs) > 0 {
+		linkRoots := roots
+		if s.cache != nil && len(missLibs) < len(libs) {
+			linkRoots = slices.Clone(missLibs)
+			slices.SortFunc(linkRoots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
+			g.ComputeCycles(linkRoots)
+			g.ComputeDocumentationCycles()
+		}
+		linked := diagsPhase(timing, "link", root)
+		var res *link.Result
+		var err error
+		if s.shareResolvable && shareLinks {
+			res, err = s.links.LinkForResolution(g, link.ParseFunc(elementsParse(true)), linkRoots)
+		} else {
+			res, err = linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
+		}
+		linked()
+		if err != nil {
+			return nil, err
+		}
+		defer diagsPhase(timing, "analysis", root)()
+		if s.cache == nil {
+			analyzeIndependentLibraries(libs, func(i int) {
+				results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
+			})
+		} else {
 			analyzeIndependentLibraries(missLibs, func(mi int) {
 				i := missIdx[mi]
 				files, err := s.analyzeLibrary(g, res, libs[i], settings[i])
