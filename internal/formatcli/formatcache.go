@@ -136,50 +136,59 @@ func openFormatCache() *formatCache {
 // or devices, without unbounded memory allocation, and without claiming ownership of
 // non-cache files (such as DARTGO_FORMAT_CACHE=main.dart or an empty .dart file) or symlinks.
 func inspectFormatCachePath(path string, explicit bool) (data []byte, existed bool, writable bool) {
-	lst, err := os.Lstat(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, false, true
+	for range 8 {
+		lst, err := os.Lstat(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				return nil, false, true
+			}
+			return nil, true, false
 		}
-		return nil, true, false
-	}
-	if !lst.Mode().IsRegular() {
-		return nil, true, false
-	}
-	f, err := openFormatCacheReadOnly(path)
-	if err != nil {
-		if os.IsNotExist(err) {
-			return nil, false, true
+		if !lst.Mode().IsRegular() {
+			return nil, true, false
 		}
-		return nil, true, false
-	}
-	defer f.Close()
+		f, err := openFormatCacheReadOnly(path)
+		if err != nil {
+			if os.IsNotExist(err) {
+				continue
+			}
+			return nil, true, false
+		}
 
-	st, err := f.Stat()
-	if err != nil || !st.Mode().IsRegular() || !os.SameFile(lst, st) {
-		return nil, true, false
+		st, err := f.Stat()
+		if err != nil || !st.Mode().IsRegular() {
+			f.Close()
+			return nil, true, false
+		}
+		if !os.SameFile(lst, st) {
+			f.Close()
+			continue
+		}
+		if st.Size() > maxFormatCacheBytes {
+			var hdr [len(formatCacheMagic)]byte
+			n, _ := io.ReadFull(f, hdr[:])
+			f.Close()
+			return nil, true, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
+		}
+		buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
+		f.Close()
+		if err != nil {
+			return nil, true, false
+		}
+		if len(buf) > maxFormatCacheBytes {
+			return nil, true, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
+		}
+		if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
+			return buf, true, true
+		}
+		if explicit {
+			// An existing file at an explicit DARTGO_FORMAT_CACHE override (including an
+			// empty file) must already carry the dartgo cache magic to be overwritten.
+			return nil, true, false
+		}
+		return nil, true, true
 	}
-	if st.Size() > maxFormatCacheBytes {
-		var hdr [len(formatCacheMagic)]byte
-		n, _ := io.ReadFull(f, hdr[:])
-		return nil, true, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
-	}
-	buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
-	if err != nil {
-		return nil, true, false
-	}
-	if len(buf) > maxFormatCacheBytes {
-		return nil, true, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
-	}
-	if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
-		return buf, true, true
-	}
-	if explicit {
-		// An existing file at an explicit DARTGO_FORMAT_CACHE override (including an
-		// empty file) must already carry the dartgo cache magic to be overwritten.
-		return nil, true, false
-	}
-	return nil, true, true
+	return nil, true, false
 }
 
 func loadFormatCache(path string) *formatCache {
@@ -295,8 +304,10 @@ func (c *formatCache) save() error {
 		return nil
 	}
 
-	if _, _, writable := inspectFormatCachePath(c.path, c.explicit); !writable {
-		return nil
+	if c.explicit {
+		if _, _, writable := inspectFormatCachePath(c.path, true); !writable {
+			return nil
+		}
 	}
 	dir := filepath.Dir(c.path)
 	if err := os.MkdirAll(dir, 0o755); err != nil {
