@@ -400,8 +400,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			}
 		}
 		if !r.stopped.Load() && len(prep.uncachedIdxs) > 0 {
-			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
-			defer rc.close()
+			workDill, cleanupWorkDill := uniqueWorkDill(r.dir, ".resident")
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
+			defer func() {
+				rc.close()
+				cleanupWorkDill()
+			}()
 			for _, idx := range prep.uncachedIdxs {
 				if r.stopped.Load() || ctx.Err() != nil {
 					break
@@ -565,8 +569,12 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		compileDone := make(chan struct{})
 		go func() {
 			defer close(compileDone)
-			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, filepath.Join(r.dir, "resident.dill"), r.opts.Defines, true)
-			defer rc.close()
+			workDill, cleanupWorkDill := uniqueWorkDill(r.dir, ".resident")
+			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
+			defer func() {
+				rc.close()
+				cleanupWorkDill()
+			}()
 			anyFatal := false
 			for _, idx := range prep.uncachedIdxs {
 				if ctx.Err() != nil {

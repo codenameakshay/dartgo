@@ -317,13 +317,11 @@ func (r *runner) isolateChunkCompileErrors(
 			wg.Add(1)
 			go func(workerID int) {
 				defer wg.Done()
-				workDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-w%d.dill", chunkIdx, workerID))
+				workDill, cleanupWorkDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-w%d", chunkIdx, workerID))
 				wrc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
 				defer func() {
 					wrc.close()
-					_ = os.Remove(workDill)
-					_ = os.Remove(workDill + ".incremental.dill")
-					_ = os.Remove(workDill + ".seed.dill")
+					cleanupWorkDill()
 				}()
 				for f := range ch {
 					if ctx.Err() != nil {
@@ -436,25 +434,21 @@ func (r *runner) isolateChunkCompileErrors(
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-l-%d.dill", chunkIdx, len(left)))
+			wDill, cleanupWDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-l-%d", chunkIdx, len(left)))
 			lrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				lrc.close()
-				_ = os.Remove(wDill)
-				_ = os.Remove(wDill + ".incremental.dill")
-				_ = os.Remove(wDill + ".seed.dill")
+				cleanupWDill()
 			}()
 			_, leftDiag, leftOK, leftFatal = trySubsetWith(lrc, left, "")
 		}()
 		go func() {
 			defer wg.Done()
-			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-r-%d.dill", chunkIdx, len(right)))
+			wDill, cleanupWDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-r-%d", chunkIdx, len(right)))
 			rrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				rrc.close()
-				_ = os.Remove(wDill)
-				_ = os.Remove(wDill + ".incremental.dill")
-				_ = os.Remove(wDill + ".seed.dill")
+				cleanupWDill()
 			}()
 			_, rightDiag, rightOK, rightFatal = trySubsetWith(rrc, right, "")
 		}()

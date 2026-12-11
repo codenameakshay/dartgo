@@ -466,3 +466,83 @@ func TestEstimateColdWeightPrioritizesGoldenAndDirLoops(t *testing.T) {
 		t.Fatalf("warm Weights() must use exact timings: %+v", warmItems)
 	}
 }
+
+func TestUniqueWorkDillIsPrivateAndCleansUpSidecars(t *testing.T) {
+	dir := t.TempDir()
+	p1, c1 := uniqueWorkDill(dir, ".resident")
+	p2, c2 := uniqueWorkDill(dir, ".resident")
+	defer c1()
+	defer c2()
+	if p1 == p2 {
+		t.Fatalf("expected distinct work dill paths, both were %s", p1)
+	}
+	for _, extra := range []string{p1 + ".incremental.dill", p1 + ".seed.dill"} {
+		if err := os.WriteFile(extra, []byte("sidecar"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	c1()
+	for _, gone := range []string{p1, p1 + ".incremental.dill", p1 + ".seed.dill"} {
+		if _, err := os.Stat(gone); !os.IsNotExist(err) {
+			t.Fatalf("expected %s to be removed by cleanup, err=%v", gone, err)
+		}
+	}
+	if _, err := os.Stat(p2); err != nil {
+		t.Fatalf("cleanup of p1 must not touch p2 (%s): %v", p2, err)
+	}
+}
+
+func TestCopyFileAtomicCtxAndMoveDillCtxRespectCancellation(t *testing.T) {
+	dir := t.TempDir()
+	src := filepath.Join(dir, "src.dill")
+	payload := bytes.Repeat([]byte("abcd"), 128<<10) // 512 KiB (> 1 chunk)
+	if err := os.WriteFile(src, payload, 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	canceled, cancel := context.WithCancel(context.Background())
+	cancel()
+
+	dstCopy := filepath.Join(dir, "copy.dill")
+	if err := copyFileAtomicCtx(canceled, src, dstCopy); err == nil {
+		t.Fatalf("expected copyFileAtomicCtx to fail on canceled context")
+	}
+	if _, err := os.Stat(dstCopy); !os.IsNotExist(err) {
+		t.Fatalf("expected no dstCopy on canceled copy, err=%v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".dill-tmp-") {
+			t.Fatalf("leaked temp file after canceled copy: %s", e.Name())
+		}
+	}
+
+	dstMove := filepath.Join(dir, "move.dill")
+	if err := moveDillCtx(canceled, src, dstMove); err == nil {
+		t.Fatalf("expected moveDillCtx to fail on canceled context")
+	}
+	if _, err := os.Stat(src); err != nil {
+		t.Fatalf("canceled moveDillCtx should leave src intact: %v", err)
+	}
+
+	if err := copyFileAtomicCtx(context.Background(), src, dstCopy); err != nil {
+		t.Fatalf("copyFileAtomicCtx active context failed: %v", err)
+	}
+	got, err := os.ReadFile(dstCopy)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if !bytes.Equal(got, payload) {
+		t.Fatalf("copied payload mismatch: got %d bytes, want %d", len(got), len(payload))
+	}
+
+	if err := moveDillCtx(context.Background(), src, dstMove); err != nil {
+		t.Fatalf("moveDillCtx active context failed: %v", err)
+	}
+	if _, err := os.Stat(dstMove); err != nil {
+		t.Fatalf("expected dstMove after moveDillCtx: %v", err)
+	}
+}

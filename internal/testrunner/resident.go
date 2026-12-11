@@ -10,14 +10,39 @@ import (
 	"net/url"
 	"os"
 	"os/exec"
+	"path/filepath"
 	"sort"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"syscall"
 	"time"
 	"unicode"
 )
+
+var residentWorkSeq atomic.Uint64
+
+// uniqueWorkDill allocates a private per-invocation dill path inside dir so
+// concurrent dartgo test runs in the same checkout never share a
+// frontend_server --output-dill path. The returned cleanup removes the work
+// dill and any frontend_server sidecar files after the compiler closes.
+func uniqueWorkDill(dir, prefix string) (string, func()) {
+	_ = os.MkdirAll(dir, 0o755)
+	var path string
+	if f, err := os.CreateTemp(dir, prefix+"-*.dill"); err == nil {
+		path = f.Name()
+		_ = f.Close()
+	} else {
+		path = filepath.Join(dir, fmt.Sprintf("%s-%d-%d.dill", prefix, os.Getpid(), residentWorkSeq.Add(1)))
+	}
+	cleanup := func() {
+		_ = os.Remove(path)
+		_ = os.Remove(path + ".incremental.dill")
+		_ = os.Remove(path + ".seed.dill")
+	}
+	return path, cleanup
+}
 
 type lockedBuffer struct {
 	mu  sync.Mutex
@@ -267,13 +292,14 @@ func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill,
 		return nil, true, &CompileError{Script: scriptPath, Diagnostics: fmt.Sprintf("frontend produced no usable dill at %s\n%s", actualDill, diag)}
 	}
 	if outDill != "" {
-		if err := moveDill(actualDill, outDill); err != nil {
+		if err := moveDillCtx(ctx, actualDill, outDill); err != nil {
+			_ = os.Remove(actualDill)
 			c.kill()
 			return nil, false, err
 		}
 	} else if c.lastGoodDill == "" {
 		seed := c.workDill + ".seed.dill"
-		if err := moveDill(actualDill, seed); err == nil {
+		if err := moveDillCtx(ctx, actualDill, seed); err == nil {
 			c.lastGoodDill = seed
 		} else {
 			_ = os.Remove(actualDill)
@@ -292,7 +318,10 @@ func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill,
 	return deps, false, nil
 }
 
-func moveDill(src, dst string) error {
+func moveDillCtx(ctx context.Context, src, dst string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
 	if sameFilePath(src, dst) {
 		return nil
 	}
@@ -302,7 +331,7 @@ func moveDill(src, dst string) error {
 	if err := os.Rename(src, dst); err == nil {
 		return nil
 	}
-	if err := copyFileAtomic(src, dst); err != nil {
+	if err := copyFileAtomicCtx(ctx, src, dst); err != nil {
 		return err
 	}
 	_ = os.Remove(src)
