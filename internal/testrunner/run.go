@@ -884,31 +884,15 @@ func (r *runner) compileChunk(ctx context.Context, rc *residentCompiler, prep *p
 	dill := r.dills[idx]
 	cached := prep.cachedDills[idx]
 	initFrom := ""
-	var usedFWSeed frameworkSeedHit
-	fromFWSeed := false
 	noCache := cacheDisabled(r.opts.NoCache)
 	if !rc.started && !noCache {
 		if st, err := os.Stat(cached); err == nil && st.Mode().IsRegular() && st.Size() > 0 {
 			initFrom = cached
 		} else if hit, ok := prep.fwPlan.lookup(); ok {
 			initFrom = hit.dillPath
-			usedFWSeed = hit
-			fromFWSeed = true
 		}
 	}
 	deps, err := rc.compile(ctx, prep.childSrcs[idx], dill, initFrom)
-	if err == nil && fromFWSeed && rc.usedInitFrom {
-		if appVerURI := prep.fwPlan.appVersionRefreshURI(usedFWSeed); appVerURI != "" {
-			if rdeps, rerr := rc.recompileInvalidating(ctx, prep.childSrcs[idx], dill, []string{appVerURI}); rerr == nil {
-				deps = rdeps
-			} else if ctx.Err() == nil {
-				rc.kill()
-				deps, err = rc.compile(ctx, prep.childSrcs[idx], dill, "")
-			} else {
-				err = rerr
-			}
-		}
-	}
 	if err == nil {
 		if !noCache {
 			if saveCachedDillAtomic(dill, cached) == nil {

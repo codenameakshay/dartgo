@@ -10,21 +10,6 @@ import (
 	"testing"
 )
 
-func TestSplitBuildVersionDefines(t *testing.T) {
-	other, name, num := splitBuildVersionDefines([]string{
-		"FOO=1",
-		"FLUTTER_BUILD_NAME=2.3.4",
-		"BAR=baz",
-		"FLUTTER_BUILD_NUMBER=42",
-	})
-	if name != "2.3.4" || num != "42" {
-		t.Fatalf("got build (%q, %q), want (2.3.4, 42)", name, num)
-	}
-	if strings.Join(other, ",") != "FOO=1,BAR=baz" {
-		t.Fatalf("got other=%v, want [FOO=1 BAR=baz]", other)
-	}
-}
-
 func writeFakeFrameworkWorkspace(t *testing.T, dir, vmServiceVer, vectorMathVer string) (env Env, projConfig, toolsConfig, mergedConfig string) {
 	t.Helper()
 	flutterRoot := filepath.Join(dir, "flutter")
@@ -99,12 +84,16 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 	envA, cfgA, _, mergedA := writeFakeFrameworkWorkspace(t, filepath.Join(baseDir, "a"), "15.4.0", "2.4.4")
 	planA := prepareFrameworkSeeds(envA, cfgA, "", mergedA, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
 	planB := prepareFrameworkSeeds(envA, cfgA, "", mergedA, []string{"FLUTTER_BUILD_NAME=2.0.0", "FLUTTER_BUILD_NUMBER=9"}, true, false)
-	if planA == nil || planB == nil || planA.full == nil || planA.core == nil {
+	planA2 := prepareFrameworkSeeds(envA, cfgA, "", mergedA, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
+	if planA == nil || planB == nil || planA2 == nil || planA.full == nil || planA.core == nil {
 		t.Fatalf("expected non-nil full and core seed plans")
 	}
-	if planA.full.keyHex != planB.full.keyHex || planA.core.keyHex != planB.core.keyHex {
-		t.Fatalf("FLUTTER_BUILD_NAME/NUMBER should not change seed keys: full (%s vs %s) core (%s vs %s)",
+	if planA.full.keyHex == planB.full.keyHex || planA.core.keyHex == planB.core.keyHex {
+		t.Fatalf("FLUTTER_BUILD_NAME/NUMBER must isolate seed keys so const build version values never leak: full (%s vs %s) core (%s vs %s)",
 			planA.full.keyHex, planB.full.keyHex, planA.core.keyHex, planB.core.keyHex)
+	}
+	if planA.full.keyHex != planA2.full.keyHex || planA.core.keyHex != planA2.core.keyHex {
+		t.Fatalf("identical defines must produce identical seed keys")
 	}
 
 	// Custom user --dart-define must produce a different key.
@@ -132,7 +121,7 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 	rawC, _ := os.ReadFile(cfgC)
 	rewritten := strings.ReplaceAll(string(rawC), filepath.Join(baseDir, "c", "flutter"), envA.FlutterRoot)
 	_ = os.WriteFile(cfgC, []byte(rewritten), 0o644)
-	planC := prepareFrameworkSeeds(envC, cfgC, "", mergedC, nil, true, false)
+	planC := prepareFrameworkSeeds(envC, cfgC, "", mergedC, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
 	if planC.full.keyHex == planA.full.keyHex {
 		t.Fatalf("different vm_service must produce different full seed key")
 	}
@@ -150,10 +139,9 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 		t.Fatal(err)
 	}
 	metaCore, _ := json.Marshal(frameworkSeedMeta{
-		Schema:    frameworkSeedSchemaVersion,
-		Key:       planA.core.keyHex,
-		BuildName: "1.0.0",
-		DillFile:  dillFile,
+		Schema:   frameworkSeedSchemaVersion,
+		Key:      planA.core.keyHex,
+		DillFile: dillFile,
 	})
 	if err := os.WriteFile(planA.core.metaPath, metaCore, 0o644); err != nil {
 		t.Fatal(err)
@@ -162,19 +150,16 @@ func TestFrameworkSeedKeyIsolationAndFallback(t *testing.T) {
 	if !ok || hit.spec.tier != "core" || filepath.Base(hit.dillPath) != dillFile {
 		t.Fatalf("expected fallback to core tier (%s), got ok=%v tier=%q dill=%q", dillFile, ok, hit.spec.tier, hit.dillPath)
 	}
-	if uri := planC.appVersionRefreshURI(hit); !strings.HasSuffix(uri, "/app_version.dart") {
-		t.Fatalf("expected app_version.dart refresh URI, got %q", uri)
-	}
-	if uri := planA.appVersionRefreshURI(hit); uri != "" {
-		t.Fatalf("expected no refresh when build version matches, got %q", uri)
+	// Differing FLUTTER_BUILD_NAME (planB) must NOT hit planA's seed.
+	if _, ok := planB.lookup(); ok {
+		t.Fatalf("expected differing FLUTTER_BUILD_NAME to miss seed cache")
 	}
 
 	// Reject path traversal in DillFile.
 	badMeta, _ := json.Marshal(frameworkSeedMeta{
-		Schema:    frameworkSeedSchemaVersion,
-		Key:       planA.core.keyHex,
-		BuildName: "1.0.0",
-		DillFile:  "../escape.dill",
+		Schema:   frameworkSeedSchemaVersion,
+		Key:      planA.core.keyHex,
+		DillFile: "../escape.dill",
 	})
 	if err := os.WriteFile(planA.core.metaPath, badMeta, 0o644); err != nil {
 		t.Fatal(err)
@@ -361,28 +346,27 @@ done
 		t.Fatalf("expected core seed after emitMissing")
 	}
 
-	// Run 2: different FLUTTER_BUILD_NAME -> hits full seed AND invalidates app_version.dart.
+	// Run 2a: different FLUTTER_BUILD_NAME must NOT reuse Run 1's seed.
+	planDiff := prepareFrameworkSeeds(env, cfg, "", merged, []string{"FLUTTER_BUILD_NAME=2.0.0"}, true, false)
+	if _, ok := planDiff.lookup(); ok {
+		t.Fatalf("expected differing FLUTTER_BUILD_NAME to miss Run 1 seed")
+	}
+
+	// Run 2b: matching FLUTTER_BUILD_NAME hits full seed cleanly.
 	work2 := filepath.Join(baseDir, "work2")
 	_ = os.MkdirAll(work2, 0o755)
 	child2 := filepath.Join(work2, "child0.dart")
 	_ = os.WriteFile(child2, []byte("void main() {}\n"), 0o644)
-	plan2 := prepareFrameworkSeeds(env, cfg, "", merged, []string{"FLUTTER_BUILD_NAME=2.0.0"}, true, false)
+	plan2 := prepareFrameworkSeeds(env, cfg, "", merged, []string{"FLUTTER_BUILD_NAME=1.0.0"}, true, false)
 	hit2, ok := plan2.lookup()
 	if !ok || hit2.spec.tier != "full" {
-		t.Fatalf("expected full seed hit on run 2")
+		t.Fatalf("expected full seed hit on run 2 with matching buildName")
 	}
-	rc2 := newResidentCompiler(env, work2, merged, filepath.Join(work2, "resident.dill"), []string{"FLUTTER_BUILD_NAME=2.0.0"}, true)
+	rc2 := newResidentCompiler(env, work2, merged, filepath.Join(work2, "resident.dill"), []string{"FLUTTER_BUILD_NAME=1.0.0"}, true)
 	defer rc2.close()
 	out2 := filepath.Join(work2, "child0.dill")
 	if _, err := rc2.compile(context.Background(), child2, out2, hit2.dillPath); err != nil {
 		t.Fatalf("run 2 seeded compile failed: %v", err)
-	}
-	appVerURI := plan2.appVersionRefreshURI(hit2)
-	if appVerURI == "" {
-		t.Fatalf("expected appVersionRefreshURI for differing buildName")
-	}
-	if _, err := rc2.recompileInvalidating(context.Background(), child2, out2, []string{appVerURI}); err != nil {
-		t.Fatalf("run 2 app_version recompile failed: %v", err)
 	}
 
 	logBytes, err := os.ReadFile(logFile)
@@ -393,8 +377,12 @@ done
 	if !strings.Contains(logText, "START init="+hit2.dillPath) {
 		t.Fatalf("expected run 2 to initialize from framework seed; log:\n%s", logText)
 	}
-	if !strings.Contains(logText, "app_version.dart") {
-		t.Fatalf("expected run 2 to invalidate app_version.dart; log:\n%s", logText)
+
+	// Verify hashFileHexCtx aborts immediately on a canceled context.
+	canceledCtx, cancel := context.WithCancel(context.Background())
+	cancel()
+	if _, err := hashFileHexCtx(canceledCtx, hit2.dillPath); err == nil {
+		t.Fatalf("expected hashFileHexCtx to fail on canceled context")
 	}
 }
 

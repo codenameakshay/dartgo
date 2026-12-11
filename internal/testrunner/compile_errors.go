@@ -212,15 +212,11 @@ func (r *runner) isolateChunkCompileErrors(
 	probeSeq := 0
 	var probeFiles []string
 	sharedSeed := rc.lastGoodDill
-	var fwHit frameworkSeedHit
 	sharedFromFW := false
-	needsAppVerRefresh := false
 	if sharedSeed == "" && !cacheDisabled(r.opts.NoCache) {
 		if hit, ok := fwPlan.lookup(); ok {
 			sharedSeed = hit.dillPath
-			fwHit = hit
 			sharedFromFW = true
-			needsAppVerRefresh = fwPlan.appVersionRefreshURI(hit) != ""
 		}
 	}
 	publishingSeed := false
@@ -289,22 +285,6 @@ func (r *runner) isolateChunkCompileErrors(
 			initFrom, _ = getSeed()
 		}
 		deps, err = comp.compile(ctx, scriptPath, targetDill, initFrom)
-		if err == nil && targetDill != "" && needsAppVerRefresh && comp.usedInitFrom {
-			if appVerURI := fwPlan.appVersionRefreshURI(fwHit); appVerURI != "" {
-				if rdeps, rerr := comp.recompileInvalidating(ctx, scriptPath, targetDill, []string{appVerURI}); rerr == nil {
-					deps = rdeps
-					needsAppVerRefresh = false
-				} else if ctx.Err() == nil {
-					comp.kill()
-					deps, err = comp.compile(ctx, scriptPath, targetDill, "")
-					if err == nil {
-						needsAppVerRefresh = false
-					}
-				} else {
-					err = rerr
-				}
-			}
-		}
 		if err == nil {
 			if targetDill != "" {
 				publishSeed(targetDill)

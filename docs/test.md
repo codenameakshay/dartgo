@@ -44,6 +44,7 @@ Dartgo options start with `--dartgo-`.
 | `--test-assets`, `--no-test-assets` | |
 | `--track-widget-creation`, `--dds`, `--no-dds` | Accepted natively (`--no-track-widget-creation` hands off). |
 | `--dartgo-verbose` | Prints dartgo setup and timing details. Flutter's `-v` and `--verbose` hand off. |
+| `--dartgo-no-cache` | Bypass persistent compiler caches (global `root.dill`, global framework seed dills, chunk dill caches, and error-partition caches). Equivalent to `DARTGO_NO_CACHE=1` or `DARTGO_NO_CACHE=true`. Leaves test asset, shader, and timing caches in use. |
 | `--dartgo-idle-timeout` | Override the tester idle watchdog, for example `4m`. Use `0s` to turn it off. |
 
 `dartgo test-normalize EVENTS.jsonl` prints the sorted `file`, `name`, `result`, `skipped` lines of a package:test JSON
@@ -106,15 +107,15 @@ retrying it.
   Files that register fonts (`FontLoader` or `loadFontFromList`, directly or
   through a same-package import) run in individual `flutter_tester` subprocesses
   coordinated by a solo WebSocket host because the font registry is process-wide.
-- dartgo compiles chunks of up to 30 files with a resident `frontend_server` and
+- dartgo compiles chunks of up to 60 files with a resident `frontend_server` and
   pipelines chunk execution as soon as each chunk finishes compiling. A
   tester loads only its chunk's program and runs at most 20 files by default.
-  `root.dill` is cached globally across projects, and chunk dills use a
-  dependency-manifest cache (`*.deps.json`) so unchanged suites skip compilation
-  completely. When a chunk fails to compile, dartgo isolates the broken files
-  natively, runs the compiling files, emits stock-matching `Failed to load`
-  diagnostics for the broken files, and caches the error partition until any
-  local or path-dependency source changes.
+  `root.dill` and precompiled Flutter framework seeds are cached globally across
+  projects, and chunk dills use a dependency-manifest cache (`*.deps.json`) so
+  unchanged suites skip compilation completely. When a chunk fails to compile,
+  dartgo isolates the broken files natively, runs the compiling files, emits
+  stock-matching `Failed to load` diagnostics for the broken files, and caches
+  the error partition until any local or path-dependency source changes.
 - When the last file stock compiles does not compile, stock sometimes ends the
   run before it reports that file's `Error: The Dart compiler exited
   unexpectedly.` dartgo always reports it.

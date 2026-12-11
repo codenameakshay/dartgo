@@ -13,17 +13,15 @@ import (
 	"strings"
 )
 
-const frameworkSeedSchemaVersion = "v1"
+const frameworkSeedSchemaVersion = "v2"
 
-// frameworkSeedMeta records the exact build version defines baked into a
-// cached framework seed dill and the content-addressed dill filename, so
-// concurrent writers never cause a torn read between metadata and dill bytes.
+// frameworkSeedMeta records the schema, key, and content-addressed dill filename
+// for a cached framework seed, so concurrent writers never cause a torn read
+// between metadata and dill bytes.
 type frameworkSeedMeta struct {
-	Schema      string `json:"schema"`
-	Key         string `json:"key"`
-	BuildName   string `json:"buildName"`
-	BuildNumber string `json:"buildNumber"`
-	DillFile    string `json:"dillFile"`
+	Schema   string `json:"schema"`
+	Key      string `json:"key"`
+	DillFile string `json:"dillFile"`
 }
 
 type frameworkSeedSpec struct {
@@ -41,11 +39,9 @@ type frameworkSeedHit struct {
 }
 
 type frameworkSeedPlan struct {
-	env         Env
-	buildName   string
-	buildNumber string
-	full        *frameworkSeedSpec
-	core        *frameworkSeedSpec
+	env  Env
+	full *frameworkSeedSpec
+	core *frameworkSeedSpec
 }
 
 var (
@@ -112,25 +108,6 @@ func globalFrameworkCacheDir(noCache bool) string {
 		return ""
 	}
 	return filepath.Join(base, "dartgo", "framework")
-}
-
-// splitBuildVersionDefines separates FLUTTER_BUILD_NAME and FLUTTER_BUILD_NUMBER
-// from all other --dart-define entries so projects with different pubspec
-// versions share the same precompiled Flutter framework seed.
-func splitBuildVersionDefines(defines []string) (other []string, buildName, buildNumber string) {
-	other = make([]string, 0, len(defines))
-	for _, d := range defines {
-		if v, ok := strings.CutPrefix(d, "FLUTTER_BUILD_NAME="); ok {
-			buildName = v
-			continue
-		}
-		if v, ok := strings.CutPrefix(d, "FLUTTER_BUILD_NUMBER="); ok {
-			buildNumber = v
-			continue
-		}
-		other = append(other, d)
-	}
-	return other, buildName, buildNumber
 }
 
 func loadMergedGraphDeps(graphPaths ...string) map[string][]string {
@@ -290,11 +267,8 @@ func prepareFrameworkSeeds(
 		return nil
 	}
 
-	otherDefines, buildName, buildNumber := splitBuildVersionDefines(defines)
 	plan := &frameworkSeedPlan{
-		env:         env,
-		buildName:   buildName,
-		buildNumber: buildNumber,
+		env: env,
 	}
 
 	makeSpec := func(tier string, roots []string, src string) *frameworkSeedSpec {
@@ -307,7 +281,9 @@ func prepareFrameworkSeeds(
 			}
 		}
 		names := graphClosure(graph, roots)
-		keyHex, ok := frameworkSeedKeyHex(env, tier, pkgByName, names, otherDefines, trackWidgetCreation)
+		// Hash ALL defines (including FLUTTER_BUILD_NAME / FLUTTER_BUILD_NUMBER)
+		// so const evaluations of build version defines are never mismatched.
+		keyHex, ok := frameworkSeedKeyHex(env, tier, pkgByName, names, defines, trackWidgetCreation)
 		if !ok {
 			return nil
 		}
@@ -372,28 +348,43 @@ func (p *frameworkSeedPlan) lookup() (frameworkSeedHit, bool) {
 	return frameworkSeedHit{}, false
 }
 
-// appVersionURI returns the file:// URI of flutter's app_version.dart if a
-// compile seeded from hit needs it recompiled for differing FLUTTER_BUILD_NAME
-// or FLUTTER_BUILD_NUMBER defines.
-func (p *frameworkSeedPlan) appVersionRefreshURI(hit frameworkSeedHit) string {
-	if p == nil {
-		return ""
+// hashFileHexCtx computes the hex SHA-256 of path while checking ctx between
+// chunks so cancellation aborts promptly without waiting for a full file hash.
+func hashFileHexCtx(ctx context.Context, path string) (string, error) {
+	f, err := os.Open(path)
+	if err != nil {
+		return "", err
 	}
-	if p.buildName == hit.meta.BuildName && p.buildNumber == hit.meta.BuildNumber {
-		return ""
+	defer f.Close()
+	h := sha256.New()
+	buf := make([]byte, 256<<10)
+	for {
+		if err := ctx.Err(); err != nil {
+			return "", err
+		}
+		n, rerr := f.Read(buf)
+		if n > 0 {
+			_, _ = h.Write(buf[:n])
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			return "", rerr
+		}
 	}
-	appVerPath := filepath.Join(p.env.FlutterRoot, "packages", "flutter", "lib", "src", "services", "app_version.dart")
-	if st, err := os.Stat(appVerPath); err != nil || !st.Mode().IsRegular() {
-		return ""
+	if err := ctx.Err(); err != nil {
+		return "", err
 	}
-	return (&url.URL{Scheme: "file", Path: appVerPath}).String()
+	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
 // emitMissing uses an already-hot residentCompiler (which already holds
 // package:flutter and package:flutter_test compiled in memory) to serialize
 // any missing clean, project-independent Tier 1 / Tier 2 framework seed dills.
-// Running right after chunk compilation finishes, this takes ~50-150ms per
-// missing tier and overlaps with test execution at zero wall-clock cost.
+// Each emission stages into private per-invocation files inside workDir and
+// spec.cacheDir so concurrent runs never overwrite each other's staged dill and
+// publication is an atomic same-filesystem rename with cancellation checks.
 func (p *frameworkSeedPlan) emitMissing(ctx context.Context, rc *residentCompiler, workDir string) {
 	if p == nil || rc == nil || !rc.started || ctx.Err() != nil {
 		return
@@ -409,40 +400,70 @@ func (p *frameworkSeedPlan) emitMissing(ctx context.Context, rc *residentCompile
 		if _, exists := p.readHit(spec); exists {
 			continue
 		}
-		srcPath := filepath.Join(workDir, "fw-seed-"+spec.tier+".dart")
-		tmpDill := filepath.Join(workDir, "fw-seed-"+spec.tier+".dill")
-		if err := os.WriteFile(srcPath, []byte(spec.source), 0o644); err != nil {
+		if err := os.MkdirAll(spec.cacheDir, 0o755); err != nil {
 			continue
 		}
+		srcFile, err := os.CreateTemp(workDir, ".fw-seed-*-"+spec.tier+".dart")
+		if err != nil {
+			continue
+		}
+		srcPath := srcFile.Name()
+		_, werr := srcFile.WriteString(spec.source)
+		cerr := srcFile.Close()
+		if werr != nil || cerr != nil {
+			_ = os.Remove(srcPath)
+			continue
+		}
+		stageFile, err := os.CreateTemp(spec.cacheDir, ".fw-stage-*-"+spec.tier+".dill")
+		if err != nil {
+			_ = os.Remove(srcPath)
+			continue
+		}
+		stagePath := stageFile.Name()
+		_ = stageFile.Close()
+
 		srcURI := (&url.URL{Scheme: "file", Path: srcPath}).String()
-		_, err := rc.recompileInvalidating(ctx, srcPath, tmpDill, []string{srcURI})
+		_, err = rc.recompileInvalidating(ctx, srcPath, stagePath, []string{srcURI})
 		_ = os.Remove(srcPath)
 		if err != nil {
-			_ = os.Remove(tmpDill)
+			_ = os.Remove(stagePath)
 			// If the hot compiler died, stop trying further seed tiers.
 			if !rc.started {
 				return
 			}
 			continue
 		}
-		// Write dill under a content-addressed filename before atomically
-		// updating metaPath so concurrent writers with different build
-		// versions can never leave metadata pointing at mismatched dill bytes.
-		dillHash := fileHashHex(tmpDill)
-		if len(dillHash) >= 12 {
-			dillFile := "fw-" + spec.tier + "-" + spec.keyHex[:16] + "-" + dillHash[:12] + ".dill"
-			dillPath := filepath.Join(spec.cacheDir, dillFile)
-			metaBytes, err := json.Marshal(frameworkSeedMeta{
-				Schema:      frameworkSeedSchemaVersion,
-				Key:         spec.keyHex,
-				BuildName:   p.buildName,
-				BuildNumber: p.buildNumber,
-				DillFile:    dillFile,
-			})
-			if err == nil && saveCachedDillAtomic(tmpDill, dillPath) == nil {
-				_ = writeFileAtomic(spec.metaPath, metaBytes, 0o644)
+		dillHash, err := hashFileHexCtx(ctx, stagePath)
+		if err != nil || len(dillHash) < 12 || ctx.Err() != nil {
+			_ = os.Remove(stagePath)
+			if ctx.Err() != nil {
+				return
 			}
+			continue
 		}
-		_ = os.Remove(tmpDill)
+		dillFile := "fw-" + spec.tier + "-" + spec.keyHex[:16] + "-" + dillHash[:12] + ".dill"
+		dillPath := filepath.Join(spec.cacheDir, dillFile)
+		metaBytes, err := json.Marshal(frameworkSeedMeta{
+			Schema:   frameworkSeedSchemaVersion,
+			Key:      spec.keyHex,
+			DillFile: dillFile,
+		})
+		if err != nil || ctx.Err() != nil {
+			_ = os.Remove(stagePath)
+			if ctx.Err() != nil {
+				return
+			}
+			continue
+		}
+		// stagePath is in spec.cacheDir, so os.Rename is an atomic same-FS publish
+		// of the exact private bytes we just hashed (no cross-FS copy, no races).
+		if err := os.Rename(stagePath, dillPath); err != nil {
+			_ = os.Remove(stagePath)
+			continue
+		}
+		if ctx.Err() != nil {
+			return
+		}
+		_ = writeFileAtomic(spec.metaPath, metaBytes, 0o644)
 	}
 }
