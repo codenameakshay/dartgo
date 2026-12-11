@@ -108,6 +108,18 @@ parallel and delegates only the short-style files to batched `dart format` invoc
 - `--summary=profile`, an invalid analysis options file and the other hand-off cases cost
   the start of `dart format` (about 0.4 s).
 
+## Cache
+
+`dartgo format` maintains a persistent content-addressed cache of native tall-style
+formatting outcomes (`clean` / `dirty`), keyed by the file's source bytes, resolved
+formatting options, pinned SDK/dart_style versions, and `dartgo` binary fingerprint.
+Delegated short-style runs and syntax/I/O errors are never cached.
+
+| Environment variable | Effect |
+| --- | --- |
+| `DARTGO_NO_CACHE=1` (or `true`) | Disables reading and writing the format cache. |
+| `DARTGO_FORMAT_CACHE=<path>` | Overrides the cache file path (default: `$XDG_CACHE_HOME/dartgo/format-v1.bin` or `~/.cache/dartgo/format-v1.bin`). Existing non-cache files, symlinks, and non-regular files (such as FIFOs) are left untouched. |
+
 ## Checks
 
 | Command | What it checks |

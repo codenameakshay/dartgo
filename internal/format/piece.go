@@ -142,7 +142,7 @@ type PieceBase struct {
 	offspring   []Piece
 	lineEpoch   uint64
 	pinnedState State
-	totalChars  int32
+	totalChars  int
 	flags       uint8
 }
 
@@ -181,10 +181,10 @@ func (b *PieceBase) CalculateContainsHardNewline() bool {
 
 func (b *PieceBase) TotalCharacters() int {
 	if b.flags&pieceFlagTotalCharsDone == 0 {
-		b.totalChars = int32(b.self.CalculateTotalCharacters())
+		b.totalChars = b.self.CalculateTotalCharacters()
 		b.flags |= pieceFlagTotalCharsDone
 	}
-	return int(b.totalChars)
+	return b.totalChars
 }
 
 func (b *PieceBase) CalculateTotalCharacters() int {

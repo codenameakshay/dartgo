@@ -5,7 +5,6 @@ import (
 	"cmp"
 	"crypto/sha256"
 	"encoding/binary"
-	"encoding/json"
 	"hash"
 	"hash/crc32"
 	"io"
@@ -17,6 +16,7 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
 )
@@ -27,6 +27,8 @@ const (
 	formatCacheHeaderSize          = 24
 	formatCacheEntrySize           = 33 // 32-byte SHA-256 key + 1-byte status
 	maxFormatCacheEntries          = 100_000
+	maxFormatCacheBytes            = formatCacheHeaderSize + maxFormatCacheEntries*formatCacheEntrySize
+	staleFormatCacheTempAge        = 5 * time.Minute
 	cacheStatusUnknown       uint8 = 0
 	cacheStatusClean         uint8 = 1 // formatted output == input, err == nil
 	cacheStatusDirty         uint8 = 2 // formatted output != input, err == nil
@@ -82,11 +84,13 @@ type cacheEntry struct {
 	status uint8
 }
 
-// formatCache is a persistent, content-addressed binary cache of formatting outcomes.
-// Reads against the loaded sorted buffer are lock-free; new entries collected during a
-// run are merged and written atomically at the end of the run only when needed.
+// formatCache is a persistent, content-addressed binary cache of native tall-style
+// formatting outcomes. Reads against the loaded sorted buffer are lock-free; new
+// entries collected during a run are merged under a file lock and written atomically
+// at the end of the run only when needed.
 type formatCache struct {
 	path     string
+	explicit bool
 	raw      []byte // backs entries
 	entries  []byte // count * formatCacheEntrySize bytes, sorted by 32-byte key
 	count    int
@@ -100,37 +104,95 @@ func cacheDisabled() bool {
 	return v == "1" || strings.EqualFold(v, "true")
 }
 
-func formatCachePath() string {
+func formatCachePath() (string, bool) {
 	if p := os.Getenv("DARTGO_FORMAT_CACHE"); p != "" {
-		return p
+		return p, true
 	}
 	if xdg := os.Getenv("XDG_CACHE_HOME"); xdg != "" {
-		return filepath.Join(xdg, "dartgo", "format-v1.bin")
+		return filepath.Join(xdg, "dartgo", "format-v1.bin"), false
 	}
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
-		return filepath.Join(home, ".cache", "dartgo", "format-v1.bin")
+		return filepath.Join(home, ".cache", "dartgo", "format-v1.bin"), false
 	}
 	if base, err := os.UserCacheDir(); err == nil && base != "" {
-		return filepath.Join(base, "dartgo", "format-v1.bin")
+		return filepath.Join(base, "dartgo", "format-v1.bin"), false
 	}
-	return ""
+	return "", false
 }
 
 func openFormatCache() *formatCache {
 	if cacheDisabled() {
 		return nil
 	}
-	path := formatCachePath()
+	path, explicit := formatCachePath()
 	if path == "" {
 		return nil
 	}
-	return loadFormatCache(path)
+	return loadFormatCacheWithMode(path, explicit)
+}
+
+// inspectFormatCachePath safely reads a regular cache file without blocking on FIFOs
+// or devices, without unbounded memory allocation, and without claiming ownership of
+// non-cache files (such as DARTGO_FORMAT_CACHE=main.dart) or symlinks.
+func inspectFormatCachePath(path string, explicit bool) (data []byte, writable bool) {
+	lst, err := os.Lstat(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, true
+		}
+		return nil, false
+	}
+	if !lst.Mode().IsRegular() {
+		return nil, false
+	}
+	f, err := openFormatCacheReadOnly(path)
+	if err != nil {
+		if os.IsNotExist(err) {
+			return nil, true
+		}
+		return nil, false
+	}
+	defer f.Close()
+
+	st, err := f.Stat()
+	if err != nil || !st.Mode().IsRegular() || !os.SameFile(lst, st) {
+		return nil, false
+	}
+	if st.Size() > maxFormatCacheBytes {
+		var hdr [len(formatCacheMagic)]byte
+		n, _ := io.ReadFull(f, hdr[:])
+		return nil, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
+	}
+	buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
+	if err != nil {
+		return nil, false
+	}
+	if len(buf) > maxFormatCacheBytes {
+		return nil, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
+	}
+	if len(buf) == 0 {
+		return nil, true
+	}
+	if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
+		return buf, true
+	}
+	if explicit {
+		return nil, false
+	}
+	return nil, true
 }
 
 func loadFormatCache(path string) *formatCache {
-	c := &formatCache{path: path}
-	data, err := os.ReadFile(path)
-	if err != nil {
+	return loadFormatCacheWithMode(path, false)
+}
+
+func loadFormatCacheWithMode(path string, explicit bool) *formatCache {
+	data, writable := inspectFormatCachePath(path, explicit)
+	if !writable {
+		return nil
+	}
+	c := &formatCache{path: path, explicit: explicit}
+	if len(data) == 0 {
 		return c
 	}
 	entries, count, ok := parseFormatCacheBytes(data)
@@ -224,20 +286,49 @@ func (c *formatCache) save() error {
 		return nil
 	}
 	c.mu.Lock()
-	added := c.added
+	added := make(map[[32]byte]uint8, len(c.added))
+	for k, v := range c.added {
+		added[k] = v
+	}
 	c.mu.Unlock()
 	if len(added) == 0 {
 		return nil
 	}
 
-	// Merge with the latest on-disk cache so concurrent processes do not clobber each other.
-	disk := loadFormatCache(c.path)
-	merged := make([]cacheEntry, 0, disk.count+len(added))
-	for i := 0; i < disk.count; i++ {
+	if _, writable := inspectFormatCachePath(c.path, c.explicit); !writable {
+		return nil
+	}
+	dir := filepath.Dir(c.path)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
+	unlock, err := lockFormatCache(c.path + ".lock")
+	if err != nil {
+		return err
+	}
+	defer unlock()
+
+	// Re-inspect under the exclusive lock so concurrent processes never lose updates
+	// and a non-cache file created after open is never overwritten.
+	diskData, writable := inspectFormatCachePath(c.path, c.explicit)
+	if !writable {
+		return nil
+	}
+	var diskEntries []byte
+	var diskCount int
+	if len(diskData) > 0 {
+		if entries, count, ok := parseFormatCacheBytes(diskData); ok {
+			diskEntries = entries
+			diskCount = count
+		}
+	}
+
+	merged := make([]cacheEntry, 0, diskCount+len(added))
+	for i := 0; i < diskCount; i++ {
 		off := i * formatCacheEntrySize
 		var e cacheEntry
-		copy(e.key[:], disk.entries[off:off+32])
-		e.status = disk.entries[off+32]
+		copy(e.key[:], diskEntries[off:off+32])
+		e.status = diskEntries[off+32]
 		if _, overwritten := added[e.key]; overwritten {
 			continue
 		}
@@ -278,10 +369,6 @@ func (c *formatCache) save() error {
 	sum = crc32.Update(sum, crc32cTable, buf[formatCacheHeaderSize:])
 	binary.LittleEndian.PutUint32(buf[20:24], sum)
 
-	dir := filepath.Dir(c.path)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
 	tmp, err := os.CreateTemp(dir, ".format-v1-*.tmp")
 	if err != nil {
 		return err
@@ -300,7 +387,29 @@ func (c *formatCache) save() error {
 		os.Remove(tmpName)
 		return err
 	}
+	pruneStaleFormatCacheTemps(dir)
 	return nil
+}
+
+func pruneStaleFormatCacheTemps(dir string) {
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		return
+	}
+	cutoff := time.Now().Add(-staleFormatCacheTempAge)
+	for _, e := range entries {
+		name := e.Name()
+		if !strings.HasPrefix(name, ".format-v1-") || !strings.HasSuffix(name, ".tmp") {
+			continue
+		}
+		info, err := e.Info()
+		if err != nil || !info.Mode().IsRegular() {
+			continue
+		}
+		if info.ModTime().Before(cutoff) {
+			_ = os.Remove(filepath.Join(dir, name))
+		}
+	}
 }
 
 func appendHashString(h hash.Hash, s string) {
@@ -324,13 +433,9 @@ func formatOptionsHash(fo format.Options) [32]byte {
 	appendHashString(h, DartStyleVersion)
 	appendHashString(h, binaryFingerprint())
 
-	lv := fo.LanguageVersion
-	if lv == (format.Version{}) {
-		lv = format.LatestLanguageVersion
-	}
-	binary.LittleEndian.PutUint64(numBuf[:], uint64(lv.Major))
+	binary.LittleEndian.PutUint64(numBuf[:], uint64(fo.LanguageVersion.Major))
 	h.Write(numBuf[:])
-	binary.LittleEndian.PutUint64(numBuf[:], uint64(lv.Minor))
+	binary.LittleEndian.PutUint64(numBuf[:], uint64(fo.LanguageVersion.Minor))
 	h.Write(numBuf[:])
 
 	pw := fo.PageWidth
@@ -476,287 +581,6 @@ func compareUTF16Slow(a, b string) int {
 		}
 		if ua != ub {
 			return cmp.Compare(ua, ub)
-		}
-	}
-}
-
-type handoffStdoutCapture struct {
-	tailOnly bool
-	maxBytes int
-	overflow bool
-	buf      []byte
-}
-
-func newFullCapture(maxBytes int) *handoffStdoutCapture {
-	return &handoffStdoutCapture{maxBytes: maxBytes}
-}
-
-func newTailCapture(maxBytes int) *handoffStdoutCapture {
-	return &handoffStdoutCapture{tailOnly: true, maxBytes: maxBytes}
-}
-
-func (c *handoffStdoutCapture) Write(p []byte) (int, error) {
-	if c.tailOnly {
-		if len(p) >= c.maxBytes {
-			c.buf = append(c.buf[:0], p[len(p)-c.maxBytes:]...)
-		} else {
-			total := len(c.buf) + len(p)
-			if total > c.maxBytes {
-				drop := total - c.maxBytes
-				copy(c.buf, c.buf[drop:])
-				c.buf = c.buf[:len(c.buf)-drop]
-			}
-			c.buf = append(c.buf, p...)
-		}
-		return len(p), nil
-	}
-	if c.overflow {
-		return len(p), nil
-	}
-	if len(c.buf)+len(p) > c.maxBytes {
-		c.overflow = true
-		c.buf = nil
-		return len(p), nil
-	}
-	c.buf = append(c.buf, p...)
-	return len(p), nil
-}
-
-// parseFormatSummaryLine parses dart format's --summary=line footer:
-// "Formatted N files (K changed) in X.XX seconds." or "Formatted 1 file (K changed) in X.XX seconds."
-func parseFormatSummaryLine(line string) (files, changed int, ok bool) {
-	rest, found := strings.CutPrefix(line, "Formatted ")
-	if !found {
-		return 0, 0, false
-	}
-	rest, found = strings.CutSuffix(rest, " seconds.")
-	if !found {
-		return 0, 0, false
-	}
-	sp := strings.IndexByte(rest, ' ')
-	if sp <= 0 {
-		return 0, 0, false
-	}
-	n, err := strconv.Atoi(rest[:sp])
-	if err != nil || n < 1 {
-		return 0, 0, false
-	}
-	rest = rest[sp+1:]
-	if n == 1 {
-		rest, found = strings.CutPrefix(rest, "file (")
-	} else {
-		rest, found = strings.CutPrefix(rest, "files (")
-	}
-	if !found {
-		return 0, 0, false
-	}
-	sp = strings.IndexByte(rest, ' ')
-	if sp <= 0 {
-		return 0, 0, false
-	}
-	k, err := strconv.Atoi(rest[:sp])
-	if err != nil || k < 0 || k > n {
-		return 0, 0, false
-	}
-	rest = rest[sp+1:]
-	rest, found = strings.CutPrefix(rest, "changed) in ")
-	if !found || rest == "" {
-		return 0, 0, false
-	}
-	// Verify elapsed seconds looks like digits.digits
-	dot := strings.IndexByte(rest, '.')
-	if dot <= 0 || dot == len(rest)-1 {
-		return 0, 0, false
-	}
-	for i := 0; i < len(rest); i++ {
-		if i == dot {
-			continue
-		}
-		if rest[i] < '0' || rest[i] > '9' {
-			return 0, 0, false
-		}
-	}
-	return n, k, true
-}
-
-func candidateUnchangedOnDisk(c handoffCandidate) bool {
-	if !c.hasCacheKey || !c.hasStat {
-		return false
-	}
-	st, err := os.Stat(c.path)
-	if err != nil || !st.Mode().IsRegular() {
-		return false
-	}
-	return st.Size() == c.size && st.ModTime().Equal(c.modTime)
-}
-
-func (r *runner) recordHandoffCache(exitCode int, cap *handoffStdoutCapture) {
-	if r.fcache == nil || len(r.handoffCandidates) == 0 || cap == nil || cap.overflow {
-		return
-	}
-	// Only populate cache when dart format reported no parse/IO/usage errors.
-	if exitCode != 0 && !(exitCode == 1 && r.o.setExit) {
-		return
-	}
-	raw := string(cap.buf)
-	if raw == "" {
-		return
-	}
-
-	if r.o.output == "json" {
-		dec := json.NewDecoder(bytes.NewReader(cap.buf))
-		entries := make([]dartJSONEntry, 0, len(r.handoffCandidates))
-		for {
-			var e dartJSONEntry
-			if err := dec.Decode(&e); err != nil {
-				if err == io.EOF {
-					break
-				}
-				return
-			}
-			entries = append(entries, e)
-		}
-		if len(entries) != len(r.handoffCandidates) {
-			return
-		}
-		for i, c := range r.handoffCandidates {
-			if !candidateUnchangedOnDisk(c) || entries[i].Path != c.display {
-				continue
-			}
-			if entries[i].Source == c.src {
-				r.fcache.put(c.cacheKey, cacheStatusClean)
-			} else {
-				r.fcache.put(c.cacheKey, cacheStatusDirty)
-			}
-		}
-		return
-	}
-
-	trimmed := strings.TrimRight(raw, "\r\n")
-	if trimmed == "" {
-		return
-	}
-	if r.o.summary {
-		lastNL := strings.LastIndexByte(trimmed, '\n')
-		summaryLine := trimmed[lastNL+1:]
-		total, changed, ok := parseFormatSummaryLine(summaryLine)
-		if !ok || total != len(r.handoffCandidates) {
-			return
-		}
-		if changed == 0 {
-			for _, c := range r.handoffCandidates {
-				if candidateUnchangedOnDisk(c) {
-					r.fcache.put(c.cacheKey, cacheStatusClean)
-				}
-			}
-			return
-		}
-		if cap.tailOnly || (r.o.output != "none" && r.o.output != "write") {
-			return
-		}
-		body := ""
-		if lastNL > 0 {
-			body = trimmed[:lastNL]
-		}
-		r.recordHandoffLines(body, changed)
-		return
-	}
-
-	if !cap.tailOnly && r.o.show == "all" && (r.o.output == "none" || r.o.output == "write") {
-		r.recordHandoffLines(trimmed, -1)
-	}
-}
-
-func (r *runner) recordHandoffLines(body string, expectedChanged int) {
-	if body == "" {
-		return
-	}
-	// When writing in place, duplicate or aliased file arguments (e.g. ./a.dart and a.dart,
-	// symlinks, or case aliases) can be formatted on the first occurrence and reported
-	// unchanged on the second; skip recording any underlying file referenced more than once.
-	var aliased map[fileKey]bool
-	var candKeys []fileKey
-	if r.o.output == "write" {
-		counts := make(map[fileKey]int, len(r.handoffCandidates))
-		candKeys = make([]fileKey, len(r.handoffCandidates))
-		for i, c := range r.handoffCandidates {
-			wk := writeKey(c.path)
-			candKeys[i] = wk
-			counts[wk]++
-		}
-		for wk, n := range counts {
-			if n > 1 {
-				if aliased == nil {
-					aliased = make(map[fileKey]bool)
-				}
-				aliased[wk] = true
-			}
-		}
-	}
-	isAliased := func(i int) bool {
-		return aliased != nil && aliased[candKeys[i]]
-	}
-
-	lines := strings.Split(body, "\n")
-	switch r.o.show {
-	case "all":
-		if len(lines) != len(r.handoffCandidates) {
-			return
-		}
-		for i, line := range lines {
-			c := r.handoffCandidates[i]
-			if !c.hasCacheKey || isAliased(i) {
-				continue
-			}
-			if disp, ok := strings.CutPrefix(line, "Unchanged "); ok && disp == c.display {
-				if candidateUnchangedOnDisk(c) {
-					r.fcache.put(c.cacheKey, cacheStatusClean)
-				}
-			} else if disp, ok := strings.CutPrefix(line, "Changed "); ok && disp == c.display {
-				if candidateUnchangedOnDisk(c) {
-					r.fcache.put(c.cacheKey, cacheStatusDirty)
-				}
-			} else if disp, ok := strings.CutPrefix(line, "Formatted "); ok && disp == c.display {
-				r.fcache.put(c.cacheKey, cacheStatusDirty)
-			}
-		}
-	case "changed":
-		if expectedChanged <= 0 || len(lines) != expectedChanged {
-			return
-		}
-		// Require distinct display names to avoid ambiguity with duplicate CLI arguments.
-		seenDisp := make(map[string]struct{}, len(r.handoffCandidates))
-		for _, c := range r.handoffCandidates {
-			if _, dup := seenDisp[c.display]; dup {
-				return
-			}
-			seenDisp[c.display] = struct{}{}
-		}
-		changedSet := make(map[string]struct{}, len(lines))
-		for _, line := range lines {
-			if disp, ok := strings.CutPrefix(line, "Changed "); ok {
-				changedSet[disp] = struct{}{}
-			} else if disp, ok := strings.CutPrefix(line, "Formatted "); ok {
-				changedSet[disp] = struct{}{}
-			} else {
-				return
-			}
-		}
-		if len(changedSet) != expectedChanged {
-			return
-		}
-		for i, c := range r.handoffCandidates {
-			if !c.hasCacheKey || isAliased(i) {
-				continue
-			}
-			if _, wasChanged := changedSet[c.display]; wasChanged {
-				if r.o.output == "none" && !candidateUnchangedOnDisk(c) {
-					continue
-				}
-				r.fcache.put(c.cacheKey, cacheStatusDirty)
-			} else if candidateUnchangedOnDisk(c) {
-				r.fcache.put(c.cacheKey, cacheStatusClean)
-			}
 		}
 	}
 }

@@ -227,28 +227,13 @@ type readResult struct {
 	snapshot    *fileSnapshot
 	cacheKey    [32]byte
 	hasCacheKey bool
-	size        int64
-	modTime     time.Time
-	hasStat     bool
 	err         error
-}
-
-type handoffCandidate struct {
-	path        string
-	display     string
-	src         string // only kept when output == "json"
-	cacheKey    [32]byte
-	hasCacheKey bool
-	size        int64
-	modTime     time.Time
-	hasStat     bool
 }
 
 type probeResult struct {
 	res        *jobResult
 	read       *readResult
 	shortStyle bool
-	cacheHit   bool
 	shortVer   format.Version
 }
 
@@ -268,19 +253,18 @@ type step struct {
 }
 
 type runner struct {
-	out               *bufio.Writer
-	stdout            io.Writer
-	errw              io.Writer
-	args              []string
-	dart              string
-	o                 options
-	exit              int
-	cache             *configCache
-	fcache            *formatCache
-	optHashes         map[formatOptionsKey][32]byte
-	handoffCandidates []handoffCandidate
-	files             int
-	chgd              int
+	out       *bufio.Writer
+	stdout    io.Writer
+	errw      io.Writer
+	args      []string
+	dart      string
+	o         options
+	exit      int
+	cache     *configCache
+	fcache    *formatCache
+	optHashes map[formatOptionsKey][32]byte
+	files     int
+	chgd      int
 	// handoff is why the run goes to the real dart format ("" for no hand-off).
 	handoff string
 }
@@ -306,26 +290,7 @@ func (r *runner) errf(f string, a ...any) {
 // handoffRun hands the whole run to dart format. stdin is what dart reads.
 func (r *runner) handoffRun(reason string, stdin io.Reader) int {
 	r.out.Flush()
-	if r.fcache == nil || len(r.handoffCandidates) == 0 {
-		return handoff(r.dart, reason, r.args, stdin, r.stdout, r.errw)
-	}
-	var capture *handoffStdoutCapture
-	if r.o.output == "show" {
-		if r.o.summary {
-			capture = newTailCapture(512)
-		}
-	} else {
-		capture = newFullCapture(4 << 20)
-	}
-	stdout := r.stdout
-	if capture != nil {
-		stdout = io.MultiWriter(r.stdout, capture)
-	}
-	code := handoff(r.dart, reason, r.args, stdin, stdout, r.errw)
-	if capture != nil {
-		r.recordHandoffCache(code, capture)
-	}
-	return code
+	return handoff(r.dart, reason, r.args, stdin, r.stdout, r.errw)
 }
 
 // Run is `dartgo format`: it behaves like `dart format` (dart_style, see
@@ -690,10 +655,6 @@ func (r *runner) formatPaths(paths []string) {
 				}
 			}
 			if allShort {
-				allProbes := make([]probeResult, len(jobs))
-				allProbes[0] = p0
-				copy(allProbes[1:], probes)
-				r.setHandoffCandidates(jobs, allProbes)
 				r.handoff = shortStyleReason(jobs[0].display, p0.shortVer)
 				return
 			}
@@ -705,25 +666,17 @@ func (r *runner) formatPaths(paths []string) {
 
 	case shortByConfig == len(jobs):
 		// All jobs are short-style by package_config / --language-version. Keep the
-		// single-process whole-run handoff unless all files hit the format cache,
-		// a file overrides to >= 3.7, or only a small number of files missed cache.
+		// single-process whole-run handoff unless a file overrides to >= 3.7.
 		probes := probeJobsParallel(jobs, r.o.output, r.fcache)
-		shortMisses := 0
-		hasTall := false
-		firstShortIdx := -1
-		for i, pr := range probes {
-			if pr.shortStyle {
-				shortMisses++
-				if firstShortIdx < 0 {
-					firstShortIdx = i
-				}
-			} else if !pr.cacheHit {
-				hasTall = true
+		allShort := true
+		for _, pr := range probes {
+			if !pr.shortStyle {
+				allShort = false
+				break
 			}
 		}
-		if shortMisses == len(jobs) || (!hasTall && shortMisses > 32 && shortMisses*2 >= len(jobs)) {
-			r.setHandoffCandidates(jobs, probes)
-			r.handoff = shortStyleReason(jobs[firstShortIdx].display, probes[firstShortIdx].shortVer)
+		if allShort {
+			r.handoff = shortStyleReason(jobs[0].display, probes[0].shortVer)
 			return
 		}
 		for i, pr := range probes {
@@ -733,17 +686,13 @@ func (r *runner) formatPaths(paths []string) {
 	default:
 		// Mixed tall + short by package_config (e.g. a 3.7+ repo with a <3.7 example/).
 		// Format tall files natively in parallel and batch only the short files into
-		// dart format unless every file turns out to be uncached short-style.
+		// dart format unless every file turns out to be short-style.
 		var tallJobs, shortConfigJobs []*job
-		tallIdx := make([]int, 0, len(jobs))
-		shortIdx := make([]int, 0, len(jobs))
-		for i, j := range jobs {
+		for _, j := range jobs {
 			if format.ShortStyle(j.fo.LanguageVersion) {
 				shortConfigJobs = append(shortConfigJobs, j)
-				shortIdx = append(shortIdx, i)
 			} else {
 				tallJobs = append(tallJobs, j)
-				tallIdx = append(tallIdx, i)
 			}
 		}
 		foundTall := false
@@ -774,15 +723,11 @@ func (r *runner) formatPaths(paths []string) {
 			}
 		}
 		if !foundTall {
-			allProbes := make([]probeResult, len(jobs))
-			for i, idx := range tallIdx {
-				allProbes[idx] = tallProbes[i]
+			firstVer := tallProbes[0].shortVer
+			if jobs[0] == shortConfigJobs[0] {
+				firstVer = shortProbes[0].shortVer
 			}
-			for i, idx := range shortIdx {
-				allProbes[idx] = shortProbes[i]
-			}
-			r.setHandoffCandidates(jobs, allProbes)
-			r.handoff = shortStyleReason(jobs[0].display, allProbes[0].shortVer)
+			r.handoff = shortStyleReason(jobs[0].display, firstVer)
 			return
 		}
 		for i, pr := range tallProbes {
@@ -835,29 +780,6 @@ func makeJobResult(src, out string, err error, snap *fileSnapshot, output string
 	return res
 }
 
-func (r *runner) setHandoffCandidates(jobs []*job, probes []probeResult) {
-	if r.fcache == nil {
-		return
-	}
-	candidates := make([]handoffCandidate, len(jobs))
-	keepSrc := r.o.output == "json"
-	for i, j := range jobs {
-		c := handoffCandidate{path: j.path, display: j.display}
-		if pr := probes[i]; pr.read != nil && pr.read.err == nil {
-			c.cacheKey = pr.read.cacheKey
-			c.hasCacheKey = pr.read.hasCacheKey
-			c.size = pr.read.size
-			c.modTime = pr.read.modTime
-			c.hasStat = pr.read.hasStat
-			if keepSrc {
-				c.src = pr.read.src
-			}
-		}
-		candidates[i] = c
-	}
-	r.handoffCandidates = candidates
-}
-
 func recordFormatResult(fcache *formatCache, key [32]byte, hasKey bool, res jobResult) {
 	if fcache == nil || !hasKey || res.err != nil {
 		return
@@ -872,7 +794,7 @@ func recordFormatResult(fcache *formatCache, key [32]byte, hasKey bool, res jobR
 func probeJob(j *job, output string, fcache *formatCache) probeResult {
 	hitRes, rr, hit := j.readAndCheckCache(fcache, output)
 	if hit {
-		return probeResult{res: &hitRes, cacheHit: true}
+		return probeResult{res: &hitRes}
 	}
 	if rr.err != nil {
 		if format.ShortStyle(j.fo.LanguageVersion) {
@@ -884,6 +806,19 @@ func probeJob(j *job, output string, fcache *formatCache) probeResult {
 		v := effectiveVersion(rr.src, j.fo.LanguageVersion)
 		if format.ShortStyle(v) {
 			return probeResult{read: rr, shortStyle: true, shortVer: v}
+		}
+		if fcache != nil && rr.hasCacheKey {
+			status := fcache.get(rr.cacheKey)
+			if status == cacheStatusClean {
+				res := jobResult{changed: false}
+				if output != "none" && output != "write" {
+					res.out = rr.src
+				}
+				return probeResult{res: &res}
+			}
+			if status == cacheStatusDirty && output == "none" && j.prev == nil {
+				return probeResult{res: &jobResult{changed: true}}
+			}
 		}
 		out, ferr := FormatNative(rr.src, j.fo)
 		nameSyntaxError(ferr, j.path)
@@ -986,22 +921,20 @@ func (r *runner) formatJobsWithShortBatch(steps []step, jobs []*job, shortBatch 
 		}
 	}
 
-	var batchResults map[string]string
+	var batchResults map[*job]string
 	var batchDone chan struct{}
 	if len(shortBatch) >= 2 {
-		seen := make(map[string]bool, len(shortBatch))
-		paths := make([]string, 0, len(shortBatch))
+		items := make([]shortBatchItem, 0, len(shortBatch))
 		for _, j := range shortBatch {
-			if !seen[j.path] {
-				seen[j.path] = true
-				paths = append(paths, j.path)
+			if j.prefetched != nil && j.prefetched.err == nil {
+				items = append(items, shortBatchItem{job: j, src: j.prefetched.src, fo: j.fo})
 			}
 		}
-		if len(paths) >= 2 {
+		if len(items) >= 2 {
 			batchDone = make(chan struct{})
 			go func() {
 				defer close(batchDone)
-				batchResults = formatBatchWithDart(r.dart, r.o, paths)
+				batchResults = formatBatchWithDart(r.dart, items)
 			}()
 		}
 	}
@@ -1136,20 +1069,23 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		return jobResult{}, &readResult{err: err}, false
 	}
 
-	// Check the content-addressed cache before utf8.Valid: invalid UTF-8 is never
-	// cached, so any cache hit is guaranteed to have already passed UTF-8 validation.
+	// Check the content-addressed cache before utf8.Valid for tall-style configs:
+	// invalid UTF-8 and short-style files are never cached, so any hit is guaranteed
+	// to have already passed UTF-8 validation and native tall formatting.
 	trimmed := bytes.TrimPrefix(data, utf8BOM)
 	key := formatCacheKeyBytes(j.optHash, trimmed)
-	status := fcache.get(key)
-	if status == cacheStatusClean {
-		res := jobResult{changed: false}
-		if output != "none" && output != "write" {
-			res.out = string(trimmed)
+	if !format.ShortStyle(j.fo.LanguageVersion) {
+		status := fcache.get(key)
+		if status == cacheStatusClean {
+			res := jobResult{changed: false}
+			if output != "none" && output != "write" {
+				res.out = string(trimmed)
+			}
+			return res, nil, true
 		}
-		return res, nil, true
-	}
-	if status == cacheStatusDirty && output == "none" && j.prev == nil {
-		return jobResult{changed: true}, nil, true
+		if status == cacheStatusDirty && output == "none" && j.prev == nil {
+			return jobResult{changed: true}, nil, true
+		}
 	}
 
 	if !utf8.Valid(data) {
@@ -1175,15 +1111,10 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		cacheKey:    key,
 		hasCacheKey: true,
 	}
-	if info != nil {
-		rr.size = info.Size()
-		rr.modTime = info.ModTime()
-		rr.hasStat = true
-	}
 	return jobResult{}, rr, false
 }
 
-func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-chan struct{}, batchResults *map[string]string) jobResult {
+func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-chan struct{}, batchResults *map[*job]string) jobResult {
 	if j.precomputed != nil {
 		res := *j.precomputed
 		j.precomputed = nil
@@ -1213,22 +1144,19 @@ func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-ch
 	if j.inShortBatch {
 		if batchDone != nil {
 			<-batchDone
-			out, ok := (*batchResults)[j.path]
-			if !ok && j.display != j.path {
-				out, ok = (*batchResults)[j.display]
-			}
-			if ok && utf8.ValidString(out) && format.EqualIgnoringWhitespace(src, out) {
-				res := makeJobResult(src, out, nil, snap, output)
-				recordFormatResult(fcache, cacheKey, hasCacheKey, res)
-				return res
+			if out, ok := (*batchResults)[j]; ok && (out != "" || src == "") && utf8.ValidString(out) && format.EqualIgnoringWhitespace(src, out) {
+				return makeJobResult(src, out, nil, snap, output)
 			}
 		}
 		out, ferr := formatWithDart(src, j.path, j.fo)
-		res := makeJobResult(src, out, ferr, snap, output)
-		recordFormatResult(fcache, cacheKey, hasCacheKey, res)
-		return res
+		return makeJobResult(src, out, ferr, snap, output)
 	}
-	out, ferr := FormatNamed(src, j.path, j.fo)
+	out, ferr := FormatNative(src, j.fo)
+	if errors.Is(ferr, format.ErrShortStyle) || (ferr != nil && format.ShortStyle(effectiveVersion(src, j.fo.LanguageVersion))) {
+		out, ferr = formatWithDart(src, j.path, j.fo)
+		return makeJobResult(src, out, ferr, snap, output)
+	}
+	nameSyntaxError(ferr, j.path)
 	res := makeJobResult(src, out, ferr, snap, output)
 	recordFormatResult(fcache, cacheKey, hasCacheKey, res)
 	return res

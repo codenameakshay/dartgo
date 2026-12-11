@@ -79,6 +79,15 @@ func TestFormatCacheKeyInvalidation(t *testing.T) {
 	if k := formatCacheKeyBytes(formatOptionsHash(o), src); k == k0 {
 		t.Fatal("experiment flags change did not invalidate key")
 	}
+
+	// Explicit 0.0 language version must NOT collide with latest.
+	o = base
+	o.LanguageVersion = format.LatestLanguageVersion
+	kLatest := formatCacheKeyBytes(formatOptionsHash(o), src)
+	o.LanguageVersion = format.Version{Major: 0, Minor: 0}
+	if k := formatCacheKeyBytes(formatOptionsHash(o), src); k == kLatest {
+		t.Fatal("explicit language version 0.0 collided with latest")
+	}
 }
 
 func TestFormatCacheTallCleanAndDirtyModes(t *testing.T) {
@@ -252,13 +261,13 @@ func TestFormatCacheConcurrentSaves(t *testing.T) {
 	const workers = 12
 	const perWorker = 40
 
+	optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
 	var wg sync.WaitGroup
 	for w := range workers {
 		wg.Add(1)
 		go func(id int) {
 			defer wg.Done()
 			c := loadFormatCache(cacheFile)
-			optHash := formatOptionsHash(format.Options{})
 			for i := range perWorker {
 				src := fmt.Sprintf("void f_%d_%d() {}\n", id, i)
 				c.put(formatCacheKeyString(optHash, src), cacheStatusClean)
@@ -271,95 +280,283 @@ func TestFormatCacheConcurrentSaves(t *testing.T) {
 	wg.Wait()
 
 	final := loadFormatCache(cacheFile)
-	if final.count == 0 {
-		t.Fatal("final cache is empty after concurrent saves")
+	wantCount := workers * perWorker
+	if final.count != wantCount {
+		t.Fatalf("final cache count = %d, want %d (concurrent saves lost updates)", final.count, wantCount)
+	}
+	for w := range workers {
+		for i := range perWorker {
+			src := fmt.Sprintf("void f_%d_%d() {}\n", w, i)
+			if st := final.get(formatCacheKeyString(optHash, src)); st != cacheStatusClean {
+				t.Fatalf("missing key for worker %d item %d: got status %d", w, i, st)
+			}
+		}
 	}
 	data, err := os.ReadFile(cacheFile)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if _, count, ok := parseFormatCacheBytes(data); !ok || count != final.count {
+	if _, count, ok := parseFormatCacheBytes(data); !ok || count != wantCount {
 		t.Fatalf("corrupted cache after concurrent saves: ok=%v count=%d", ok, count)
 	}
 }
 
-func TestFormatCacheShortStyleSkipsDartOnWarmRun(t *testing.T) {
+func TestFormatCachePrunesStaleTempFiles(t *testing.T) {
+	dir := t.TempDir()
+	cacheFile := filepath.Join(dir, "format-v1.bin")
+	stale := filepath.Join(dir, ".format-v1-stale.tmp")
+	fresh := filepath.Join(dir, ".format-v1-fresh.tmp")
+	write(t, stale, "stale")
+	write(t, fresh, "fresh")
+	old := time.Now().Add(-10 * time.Minute)
+	if err := os.Chtimes(stale, old, old); err != nil {
+		t.Fatal(err)
+	}
+
+	c := loadFormatCache(cacheFile)
+	optHash := formatOptionsHash(format.Options{LanguageVersion: format.LatestLanguageVersion})
+	c.put(formatCacheKeyString(optHash, "void ok() {}\n"), cacheStatusClean)
+	if err := c.save(); err != nil {
+		t.Fatalf("save: %v", err)
+	}
+	if _, err := os.Stat(stale); !os.IsNotExist(err) {
+		t.Fatalf("stale temp file was not pruned: %v", err)
+	}
+	if _, err := os.Stat(fresh); err != nil {
+		t.Fatalf("fresh temp file should be preserved: %v", err)
+	}
+}
+
+func TestFormatCacheExplicitOverrideProtectsNonCacheFiles(t *testing.T) {
+	work := t.TempDir()
+	dartFile := filepath.Join(work, "target.dart")
+	write(t, dartFile, "void target() {}\n")
+
+	t.Run("non_cache_file", func(t *testing.T) {
+		mainDart := filepath.Join(work, "main.dart")
+		const orig = "void main() {\n  print('keep me');\n}\n"
+		write(t, mainDart, orig)
+		t.Setenv("DARTGO_FORMAT_CACHE", mainDart)
+
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--output=none", dartFile}, os.Stdin, &stdout, &stderr)
+		if rc != 0 || stderr.Len() != 0 {
+			t.Fatalf("exit %d, stderr %q", rc, &stderr)
+		}
+		got, err := os.ReadFile(mainDart)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if string(got) != orig {
+			t.Fatalf("DARTGO_FORMAT_CACHE overwrote main.dart: got %q, want %q", got, orig)
+		}
+		if _, err := os.Stat(mainDart + ".lock"); !os.IsNotExist(err) {
+			t.Fatalf("unexpected lock file created next to non-cache file: %v", err)
+		}
+	})
+
+	t.Run("symlink_non_cache", func(t *testing.T) {
+		realFile := filepath.Join(work, "real.dart")
+		const orig = "void real() {}\n"
+		write(t, realFile, orig)
+		link := filepath.Join(work, "cache.link")
+		if err := os.Symlink(realFile, link); err != nil {
+			t.Skipf("symlink unsupported: %v", err)
+		}
+		t.Setenv("DARTGO_FORMAT_CACHE", link)
+
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--output=none", dartFile}, os.Stdin, &stdout, &stderr)
+		if rc != 0 || stderr.Len() != 0 {
+			t.Fatalf("exit %d, stderr %q", rc, &stderr)
+		}
+		if info, err := os.Lstat(link); err != nil || info.Mode()&os.ModeSymlink == 0 {
+			t.Fatalf("symlink was modified: %v", err)
+		}
+		if got, _ := os.ReadFile(realFile); string(got) != orig {
+			t.Fatalf("symlink target was modified: %q", got)
+		}
+	})
+
+	t.Run("oversized_non_cache", func(t *testing.T) {
+		big := filepath.Join(work, "huge.bin")
+		f, err := os.Create(big)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if _, err := f.WriteString("NOT_A_CACHE_FILE"); err != nil {
+			f.Close()
+			t.Fatal(err)
+		}
+		if err := f.Truncate(maxFormatCacheBytes + 4096); err != nil {
+			f.Close()
+			t.Fatal(err)
+		}
+		f.Close()
+		t.Setenv("DARTGO_FORMAT_CACHE", big)
+
+		var stdout, stderr bytes.Buffer
+		rc := Run([]string{"--output=none", dartFile}, os.Stdin, &stdout, &stderr)
+		if rc != 0 || stderr.Len() != 0 {
+			t.Fatalf("exit %d, stderr %q", rc, &stderr)
+		}
+		st, err := os.Stat(big)
+		if err != nil {
+			t.Fatal(err)
+		}
+		if st.Size() != maxFormatCacheBytes+4096 {
+			t.Fatalf("oversized non-cache file was overwritten: size=%d", st.Size())
+		}
+	})
+}
+
+func TestFormatCacheExplicitLanguageVersionZeroDoesNotCollideWithLatest(t *testing.T) {
+	realDart := realPinnedDart(t)
+	t.Setenv("DARTGO_DART", realDart)
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+
+	work := t.TempDir()
+	path := filepath.Join(work, "rec.dart")
+	write(t, path, "var r = (1, 2);\n")
+
+	// Warm the cache under --language-version=latest (records are valid in 3.0+).
+	var out1, err1 bytes.Buffer
+	if rc := Run([]string{"--output=none", "--language-version=latest", path}, os.Stdin, &out1, &err1); rc != 0 || err1.Len() != 0 {
+		t.Fatalf("latest run failed: exit %d, stdout %q, stderr %q", rc, &out1, &err1)
+	}
+
+	// Explicit --language-version=0.0 must NOT hit the latest entry; records fail to parse at 0.0.
+	var out2, err2 bytes.Buffer
+	rc := Run([]string{"--output=none", "--language-version=0.0", path}, os.Stdin, &out2, &err2)
+	if rc != 65 {
+		t.Fatalf("--language-version=0.0 exit = %d, want 65 (stdout=%q, stderr=%q)", rc, &out2, &err2)
+	}
+	if !strings.Contains(err2.String(), "records") {
+		t.Fatalf("expected records syntax error on stderr, got: %q", err2.String())
+	}
+}
+
+func TestFormatCacheShortStyleNotCachedAndPreservesErrorsAndDartSwap(t *testing.T) {
 	realDart := realPinnedDart(t)
 	cacheDir := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cacheDir)
 
 	dir := t.TempDir()
-	log := filepath.Join(dir, "dart-calls.log")
-	wrapper := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
-exec %q "$@"`, log, realDart))
-	t.Setenv("DARTGO_DART", wrapper)
+	log1 := filepath.Join(dir, "dart-calls-1.log")
+	wrapper1 := sdkAt(t, filepath.Join(dir, "sdk1"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
+exec %q "$@"`, log1, realDart))
+	t.Setenv("DARTGO_DART", wrapper1)
 
 	pkg := filepath.Join(dir, "pkg")
 	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
-		`{"configVersion":2,"packages":[{"name":"legacy","rootUri":"../","packageUri":"lib/","languageVersion":"3.1"}]}`)
+		`{"configVersion":2,"packages":[{"name":"legacy","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
 	f1 := filepath.Join(pkg, "lib", "a.dart")
-	f2 := filepath.Join(pkg, "lib", "b.dart")
-	f3 := filepath.Join(pkg, "lib", "c.dart")
 	write(t, f1, "void a() {\n  print(1);\n}\n")
-	write(t, f2, "void b() {\n  print(2);\n}\n")
-	write(t, f3, "void c() {\n  print(3);\n}\n")
 
-	// Run 1 (cold): hands off once to real dart format and populates cache.
+	// Run 1: all-short package hands off to dart format and must NOT populate format cache.
 	var out1, err1 bytes.Buffer
-	rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out1, &err1)
-	if rc != 0 || !strings.Contains(err1.String(), "handing off to dart format:") {
-		t.Fatalf("cold short run: exit %d, stdout %q, stderr %q", rc, &out1, &err1)
+	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out1, &err1); rc != 0 || !strings.Contains(err1.String(), "handing off to dart format:") {
+		t.Fatalf("run 1: exit %d, stdout %q, stderr %q", rc, &out1, &err1)
 	}
-	b1, _ := os.ReadFile(log)
-	if calls := strings.Count(string(b1), "format "); calls != 1 {
-		t.Fatalf("cold run dart calls = %d, want 1:\n%s", calls, b1)
+	if c := loadFormatCache(filepath.Join(cacheDir, "dartgo", "format-v1.bin")); c.count != 0 {
+		t.Fatalf("whole-run short-style handoff populated cache: count=%d", c.count)
 	}
 
-	// Run 2 (warm): 100% cache hit -> ZERO dart invocations and empty stderr!
-	for _, args := range [][]string{
-		{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")},
-		{"--show=all", "--output=none", filepath.Join(pkg, "lib")},
-		{"--output=show", "--summary=none", filepath.Join(pkg, "lib")},
-		{"--output=json", filepath.Join(pkg, "lib")},
-	} {
-		var out2, err2 bytes.Buffer
-		rc = Run(args, os.Stdin, &out2, &err2)
-		if rc != 0 || err2.Len() != 0 {
-			t.Fatalf("warm short run %v: exit %d, stdout %q, stderr %q", args, rc, &out2, &err2)
-		}
+	// Swap DARTGO_DART to a second wrapper: short-style run must invoke the new dart binary.
+	log2 := filepath.Join(dir, "dart-calls-2.log")
+	wrapper2 := sdkAt(t, filepath.Join(dir, "sdk2"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
+exec %q "$@"`, log2, realDart))
+	t.Setenv("DARTGO_DART", wrapper2)
+
+	var out2, err2 bytes.Buffer
+	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out2, &err2); rc != 0 {
+		t.Fatalf("run 2: exit %d, stdout %q, stderr %q", rc, &out2, &err2)
 	}
-	b2, _ := os.ReadFile(log)
-	if calls := strings.Count(string(b2), "format "); calls != 1 {
-		t.Fatalf("warm runs spawned dart! total calls = %d, want still 1:\n%s", calls, b2)
+	b2, _ := os.ReadFile(log2)
+	if strings.Count(string(b2), "format ") != 1 {
+		t.Fatalf("swapped DARTGO_DART was not invoked: %q", b2)
 	}
 
-	// Run 3 (edit 1 file to be unformatted): only that 1 file runs through dart!
-	write(t, f2, "void  b( ){print( 2 );}\n")
-	var out3, err3 bytes.Buffer
-	rc = Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out3, &err3)
-	if rc != 1 || err3.Len() != 0 {
-		t.Fatalf("edited short run: exit %d, stdout %q, stderr %q", rc, &out3, &err3)
+	// Add an invalid-UTF-8 sibling: must still perform whole-run handoff with identical error output
+	// as a cold run (no diverged error formatting from cached short-style siblings).
+	badUTF8 := filepath.Join(pkg, "lib", "bad.dart")
+	write(t, badUTF8, "// \xff\nvoid bad() {}\n")
+
+	var warmOut, warmErr bytes.Buffer
+	warmRC := Run([]string{"--output=none", filepath.Join(pkg, "lib")}, os.Stdin, &warmOut, &warmErr)
+
+	t.Setenv("DARTGO_NO_CACHE", "1")
+	var coldOut, coldErr bytes.Buffer
+	coldRC := Run([]string{"--output=none", filepath.Join(pkg, "lib")}, os.Stdin, &coldOut, &coldErr)
+
+	if warmRC != coldRC || !strings.Contains(warmErr.String(), "handing off to dart format:") || warmErr.String() != coldErr.String() {
+		t.Fatalf("all-short invalid-UTF-8 parity mismatch:\nwarm rc=%d err=%q\ncold rc=%d err=%q", warmRC, warmErr.String(), coldRC, coldErr.String())
 	}
-	if !strings.Contains(out3.String(), "Changed "+f2+"\n") || !strings.Contains(out3.String(), "Formatted 3 files (1 changed) in ") {
-		t.Fatalf("edited short run stdout: %q", out3.String())
+}
+
+func TestFormatShortBatchUsesStagedCopiesAndDoesNotCacheDelegatedResults(t *testing.T) {
+	realDart := realPinnedDart(t)
+	cacheDir := t.TempDir()
+	t.Setenv("XDG_CACHE_HOME", cacheDir)
+
+	work := t.TempDir()
+	tallPath := filepath.Join(work, "tall.dart")
+	short1 := filepath.Join(work, "short1.dart")
+	short2 := filepath.Join(work, "short2.dart")
+	write(t, tallPath, "void tall() {}\n")
+	const origShort1 = "// @dart=3.6\nconst s = 'a b';\n"
+	const origShort2 = "// @dart=3.6\nvoid  two( ){}\n"
+	write(t, short1, origShort1)
+	write(t, short2, origShort2)
+
+	argsLog := filepath.Join(work, "batch-args.log")
+	// While dart runs, mutate short1 on disk ('a b' -> 'ab') and restore it before exiting.
+	// If formatBatchWithDart passed the live workspace path instead of a private staged copy,
+	// dart would format 'ab' (which passes EqualIgnoringWhitespace!) and corrupt short1.
+	wrapper := sdkAt(t, filepath.Join(work, "sdk"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
+printf '// @dart=3.6\nconst s = '\''ab'\'';\n' > %q
+%q "$@"
+rc=$?
+printf '// @dart=3.6\nconst s = '\''a b'\'';\n' > %q
+exit $rc`, argsLog, short1, realDart, short1))
+	t.Setenv("DARTGO_DART", wrapper)
+
+	var out1, err1 bytes.Buffer
+	// Pass short1 first so short-style probing collects both short files into formatBatchWithDart.
+	rc := Run([]string{"--show=all", short1, short2, tallPath}, os.Stdin, &out1, &err1)
+	if rc != 0 || err1.Len() != 0 {
+		t.Fatalf("mixed batch run failed: exit %d, stdout %q, stderr %q", rc, &out1, &err1)
 	}
-	b3, _ := os.ReadFile(log)
-	if calls := strings.Count(string(b3), "format "); calls != 2 {
-		t.Fatalf("edited run total dart calls = %d, want 2:\n%s", calls, b3)
+	// Verify short1 was NOT corrupted to 'ab' and short2 was formatted properly.
+	if got, _ := os.ReadFile(short1); string(got) != origShort1 {
+		t.Fatalf("short1 was corrupted during concurrent edit: got %q, want %q", got, origShort1)
 	}
-	if strings.Contains(string(b3[len(b2):]), f1) || strings.Contains(string(b3[len(b2):]), f3) {
-		t.Fatalf("clean cached files were sent to dart:\n%s", b3[len(b2):])
+	if got, _ := os.ReadFile(short2); string(got) != "// @dart=3.6\nvoid two() {}\n" {
+		t.Fatalf("short2 not formatted: got %q", got)
+	}
+	// Verify formatBatchWithDart ran (--output=json) with staged temp files, NOT live workspace paths.
+	logged, _ := os.ReadFile(argsLog)
+	if !strings.Contains(string(logged), "--output=json") {
+		t.Fatalf("expected batched --output=json invocation, got:\n%s", logged)
+	}
+	if strings.Contains(string(logged), short1) || strings.Contains(string(logged), short2) {
+		t.Fatalf("formatBatchWithDart passed live workspace paths to dart:\n%s", logged)
+	}
+	// Verify ONLY the 1 native tall file was cached (short-style delegated files never cached).
+	if c := loadFormatCache(filepath.Join(cacheDir, "dartgo", "format-v1.bin")); c.count != 1 {
+		t.Fatalf("expected only 1 native tall entry in cache, got %d", c.count)
 	}
 
-	// Run 4 (warm again with edited file still unformatted, --output=none): dirty hit -> 0 dart spawns!
-	var out4, err4 bytes.Buffer
-	rc = Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out4, &err4)
-	if rc != 1 || err4.Len() != 0 || !strings.Contains(out4.String(), "Changed "+f2+"\n") {
-		t.Fatalf("warm dirty short run: exit %d, stdout %q, stderr %q", rc, &out4, &err4)
-	}
-	b4, _ := os.ReadFile(log)
-	if calls := strings.Count(string(b4), "format "); calls != 2 {
-		t.Fatalf("warm dirty run spawned dart! calls = %d, want 2:\n%s", calls, b4)
+	// Mixed run with an empty short-style file should still format "" -> "\n" cleanly.
+	write(t, filepath.Join(work, ".dart_tool", "package_config.json"),
+		`{"configVersion":2,"packages":[{"name":"mixed","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
+	write(t, filepath.Join(work, "lib", "tall_override.dart"), "// @dart=3.9\nvoid ok() {}\n")
+	write(t, filepath.Join(work, "lib", "empty.dart"), "")
+	t.Setenv("DARTGO_DART", realDart)
+	var out2, err2 bytes.Buffer
+	rc = Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(work, "lib")}, os.Stdin, &out2, &err2)
+	if rc != 1 || err2.Len() != 0 || !strings.Contains(out2.String(), "Changed "+filepath.Join(work, "lib", "empty.dart")+"\n") {
+		t.Fatalf("empty short-style file in mixed run: exit %d, stdout %q, stderr %q", rc, &out2, &err2)
 	}
 }
 
@@ -481,54 +678,6 @@ func TestFormatCacheBinaryFingerprintInvalidation(t *testing.T) {
 	}
 }
 
-func TestFormatCacheShortStyleEmptyFilePartialMiss(t *testing.T) {
-	realDart := realPinnedDart(t)
-	cacheDir := t.TempDir()
-	t.Setenv("XDG_CACHE_HOME", cacheDir)
-
-	dir := t.TempDir()
-	log := filepath.Join(dir, "dart-calls.log")
-	wrapper := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, fmt.Sprintf(`echo "$*" >> %q
-exec %q "$@"`, log, realDart))
-	t.Setenv("DARTGO_DART", wrapper)
-
-	pkg := filepath.Join(dir, "pkg")
-	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
-		`{"configVersion":2,"packages":[{"name":"legacy","rootUri":"../","packageUri":"lib/","languageVersion":"3.1"}]}`)
-	write(t, filepath.Join(pkg, "lib", "a.dart"), "void a() {}\n")
-	write(t, filepath.Join(pkg, "lib", "b.dart"), "void b() {}\n")
-
-	// Warm a.dart and b.dart via whole-run handoff.
-	var out1, err1 bytes.Buffer
-	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out1, &err1); rc != 0 {
-		t.Fatalf("warm seed failed: exit %d, stderr %q", rc, &err1)
-	}
-
-	// Add a 0-byte short-style file: triggers single-file partial miss through formatWithDart.
-	// In short style (3.1), dart format formats "" -> "\n" (changed, exit 1 with --set-exit-if-changed).
-	emptyPath := filepath.Join(pkg, "lib", "empty.dart")
-	write(t, emptyPath, "")
-
-	var out2, err2 bytes.Buffer
-	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out2, &err2); rc != 1 || err2.Len() != 0 {
-		t.Fatalf("empty short-style partial miss failed: exit %d (want 1), stdout %q, stderr %q", rc, &out2, &err2)
-	}
-	if !strings.Contains(out2.String(), "Changed "+emptyPath+"\n") || !strings.Contains(out2.String(), "Formatted 3 files (1 changed) in ") {
-		t.Fatalf("unexpected stdout: %q", out2.String())
-	}
-
-	// Next run should be 100% cache hit (0 new dart spawns) and keep exact exit 1 + stdout.
-	bBefore, _ := os.ReadFile(log)
-	var out3, err3 bytes.Buffer
-	if rc := Run([]string{"--output=none", "--set-exit-if-changed", filepath.Join(pkg, "lib")}, os.Stdin, &out3, &err3); rc != 1 || err3.Len() != 0 {
-		t.Fatalf("warm after empty file failed: exit %d (want 1), stdout %q, stderr %q", rc, &out3, &err3)
-	}
-	bAfter, _ := os.ReadFile(log)
-	if len(bAfter) != len(bBefore) {
-		t.Fatalf("empty short-style file was not cached; dart spawned again:\n%s", bAfter[len(bBefore):])
-	}
-}
-
 func TestFormatCacheWriteHandoffAliasedArgsNoPoisoning(t *testing.T) {
 	realDart := realPinnedDart(t)
 	t.Setenv("DARTGO_DART", realDart)
@@ -557,30 +706,5 @@ func TestFormatCacheWriteHandoffAliasedArgsNoPoisoning(t *testing.T) {
 				t.Fatalf("cache poisoned on aliased write handoff! exit %d (want 1), stdout %q, stderr %q", rc, &out2, &err2)
 			}
 		})
-	}
-}
-
-func TestParseFormatSummaryLine(t *testing.T) {
-	for _, tc := range []struct {
-		line    string
-		files   int
-		changed int
-		ok      bool
-	}{
-		{"Formatted 1 file (0 changed) in 0.05 seconds.", 1, 0, true},
-		{"Formatted 1 file (1 changed) in 1.23 seconds.", 1, 1, true},
-		{"Formatted 269 files (0 changed) in 2.41 seconds.", 269, 0, true},
-		{"Formatted 10 files (3 changed) in 0.00 seconds.", 10, 3, true},
-		{"Formatted 1 files (0 changed) in 0.05 seconds.", 0, 0, false},
-		{"Formatted 2 file (0 changed) in 0.05 seconds.", 0, 0, false},
-		{"Formatted 2 files (3 changed) in 0.05 seconds.", 0, 0, false},
-		{"Formatted no files in 0.00 seconds.", 0, 0, false},
-		{"delegated", 0, 0, false},
-		{"", 0, 0, false},
-	} {
-		f, c, ok := parseFormatSummaryLine(tc.line)
-		if ok != tc.ok || f != tc.files || c != tc.changed {
-			t.Errorf("parseFormatSummaryLine(%q) = (%d, %d, %v), want (%d, %d, %v)", tc.line, f, c, ok, tc.files, tc.changed, tc.ok)
-		}
 	}
 }

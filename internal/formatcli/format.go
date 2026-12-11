@@ -7,6 +7,7 @@ import (
 	"errors"
 	"fmt"
 	"net/url"
+	"os"
 	"os/exec"
 	"path/filepath"
 	"runtime"
@@ -174,83 +175,164 @@ const (
 	shortBatchMaxBytes = 64 << 10
 )
 
+type shortBatchItem struct {
+	job *job
+	src string
+	fo  format.Options
+}
+
 // formatBatchWithDart formats multiple short-style files in batched `dart format --output=json`
 // invocations so mixed tall/short runs pay one Dart VM startup instead of one per file.
-// Any file omitted from JSON output (for example due to a syntax error) is absent from the
-// returned map so the caller can fall back to per-file formatWithDart for exact error parity.
-func formatBatchWithDart(dart string, o options, paths []string) map[string]string {
-	if len(paths) == 0 {
+// Sources are staged in private temporary directories so concurrent edits to workspace files
+// or analysis_options.yaml cannot affect what Dart formats. Any file omitted from JSON output
+// (for example due to a syntax error) is absent from the returned map so the caller can fall
+// back to per-file formatWithDart for exact error parity.
+func formatBatchWithDart(dart string, items []shortBatchItem) map[*job]string {
+	if len(items) < 2 {
 		return nil
 	}
 	if dart == "" {
 		dart = locateDart()
 	}
-	baseArgs := []string{"format", "--output=json"}
-	if o.langVersion != nil {
-		baseArgs = append(baseArgs, fmt.Sprintf("--language-version=%d.%d", o.langVersion.Major, o.langVersion.Minor))
-	}
-	if o.pageWidth > 0 {
-		baseArgs = append(baseArgs, "--page-width="+strconv.Itoa(o.pageWidth))
-	}
-	if o.indent > 0 {
-		baseArgs = append(baseArgs, "--indent="+strconv.Itoa(o.indent))
-	}
-	if o.commas != nil {
-		if *o.commas == format.TrailingCommasPreserve {
-			baseArgs = append(baseArgs, "--trailing-commas=preserve")
+
+	groupIndex := make(map[formatOptionsKey]int, 4)
+	var groups [][]shortBatchItem
+	for _, item := range items {
+		k := makeFormatOptionsKey(item.fo)
+		if idx, ok := groupIndex[k]; ok {
+			groups[idx] = append(groups[idx], item)
 		} else {
-			baseArgs = append(baseArgs, "--trailing-commas=automate")
+			groupIndex[k] = len(groups)
+			groups = append(groups, []shortBatchItem{item})
 		}
 	}
-	for _, f := range o.experiments {
+
+	var out map[*job]string
+	for _, group := range groups {
+		if len(group) < 2 {
+			continue
+		}
+		got := formatBatchGroup(dart, group[0].fo, group)
+		if len(got) == 0 {
+			continue
+		}
+		if out == nil {
+			out = got
+			continue
+		}
+		for j, src := range got {
+			out[j] = src
+		}
+	}
+	return out
+}
+
+func formatBatchGroup(dart string, fo format.Options, group []shortBatchItem) map[*job]string {
+	tmpDir, err := os.MkdirTemp("", "dartgo-short-batch-*")
+	if err != nil {
+		return nil
+	}
+	defer os.RemoveAll(tmpDir)
+	if resolved, err := filepath.EvalSymlinks(tmpDir); err == nil {
+		tmpDir = resolved
+	}
+
+	optsYAML := "# staged by dartgo\n"
+	if fo.PageWidth <= 0 && fo.PageWidthSet {
+		optsYAML = fmt.Sprintf("formatter:\n  page_width: %d\n", fo.PageWidth)
+	}
+	if err := os.WriteFile(filepath.Join(tmpDir, "analysis_options.yaml"), []byte(optsYAML), 0o600); err != nil {
+		return nil
+	}
+
+	tmpPaths := make([]string, 0, len(group))
+	pathToJob := make(map[string]*job, len(group))
+	for i, item := range group {
+		p := filepath.Join(tmpDir, fmt.Sprintf("f%d.dart", i))
+		if err := os.WriteFile(p, []byte(item.src), 0o600); err != nil {
+			continue
+		}
+		tmpPaths = append(tmpPaths, p)
+		pathToJob[filepath.Clean(p)] = item.job
+	}
+	if len(tmpPaths) < 2 {
+		return nil
+	}
+
+	width := fo.PageWidth
+	if width == 0 && !fo.PageWidthSet {
+		width = 80
+	}
+	baseArgs := []string{
+		"format", "--output=json",
+		fmt.Sprintf("--language-version=%d.%d", fo.LanguageVersion.Major, fo.LanguageVersion.Minor),
+	}
+	if width > 0 {
+		baseArgs = append(baseArgs, "--page-width="+strconv.Itoa(width))
+	}
+	baseArgs = append(baseArgs, "--indent="+strconv.Itoa(fo.Indent))
+	if fo.TrailingCommas == format.TrailingCommasPreserve {
+		baseArgs = append(baseArgs, "--trailing-commas=preserve")
+	} else {
+		baseArgs = append(baseArgs, "--trailing-commas=automate")
+	}
+	for _, f := range fo.ExperimentFlags {
 		baseArgs = append(baseArgs, "--enable-experiment="+f)
 	}
 	baseArgs = append(baseArgs, "--")
 
 	var chunks [][]string
-	for start := 0; start < len(paths); {
+	for start := 0; start < len(tmpPaths); {
 		end := start
 		size := 0
-		for end < len(paths) && end-start < shortBatchMaxFiles {
-			n := len(paths[end]) + 1
+		for end < len(tmpPaths) && end-start < shortBatchMaxFiles {
+			n := len(tmpPaths[end]) + 1
 			if end > start && size+n > shortBatchMaxBytes {
 				break
 			}
 			size += n
 			end++
 		}
-		chunks = append(chunks, paths[start:end])
+		chunks = append(chunks, tmpPaths[start:end])
 		start = end
 	}
 
+	var byPath map[string]string
 	if len(chunks) == 1 {
-		return formatBatchChunk(dart, baseArgs, chunks[0])
+		byPath = formatBatchChunk(dart, baseArgs, chunks[0])
+	} else {
+		byPath = make(map[string]string, len(tmpPaths))
+		var mu sync.Mutex
+		var wg sync.WaitGroup
+		sem := make(chan struct{}, min(runtime.GOMAXPROCS(0), len(chunks)))
+		for _, chunk := range chunks {
+			wg.Add(1)
+			sem <- struct{}{}
+			go func(chunk []string) {
+				defer func() {
+					<-sem
+					wg.Done()
+				}()
+				got := formatBatchChunk(dart, baseArgs, chunk)
+				if len(got) == 0 {
+					return
+				}
+				mu.Lock()
+				for k, v := range got {
+					byPath[k] = v
+				}
+				mu.Unlock()
+			}(chunk)
+		}
+		wg.Wait()
 	}
 
-	out := make(map[string]string, len(paths))
-	var mu sync.Mutex
-	var wg sync.WaitGroup
-	sem := make(chan struct{}, min(runtime.GOMAXPROCS(0), len(chunks)))
-	for _, chunk := range chunks {
-		wg.Add(1)
-		sem <- struct{}{}
-		go func(chunk []string) {
-			defer func() {
-				<-sem
-				wg.Done()
-			}()
-			got := formatBatchChunk(dart, baseArgs, chunk)
-			if len(got) == 0 {
-				return
-			}
-			mu.Lock()
-			for k, v := range got {
-				out[k] = v
-			}
-			mu.Unlock()
-		}(chunk)
+	out := make(map[*job]string, len(byPath))
+	for p, src := range byPath {
+		if j, ok := pathToJob[filepath.Clean(p)]; ok {
+			out[j] = src
+		}
 	}
-	wg.Wait()
 	return out
 }
 
