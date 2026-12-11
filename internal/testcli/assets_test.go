@@ -728,6 +728,9 @@ func TestShaderIncludesResolveLikeImpellerc(t *testing.T) {
 
 func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T) {
 	tmp := t.TempDir()
+	if canonical, err := filepath.EvalSymlinks(tmp); err == nil {
+		tmp = canonical
+	}
 	root := filepath.Join(tmp, "app")
 	extDir := filepath.Join(tmp, "external_shared")
 	flutterRoot := filepath.Join(tmp, "flutter")
@@ -985,6 +988,58 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 		t.Fatalf("transient header after symlink/.. must not publish to global shader cache, found %d entries", len(entries))
 	}
 	_ = os.Remove(danglingLink)
+
+	// Successful include lookup with ".." after a symlink hop when BOTH the
+	// lexical sibling (routes/headers/helper.glsl) and the POSIX-resolved
+	// target (sdk/v1/headers/helper.glsl) exist: lookup, planner, and shader
+	// cache MUST hash the POSIX-resolved target (sdk/v1/headers/helper.glsl).
+	lexicalHeaders := filepath.Join(routesDir, "headers")
+	if err := os.MkdirAll(lexicalHeaders, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(lexicalHeaders, "helper.glsl"), []byte("float helper() { return 0.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(realShadowFile, []byte("float helper() { return 1.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(routesDir, filepath.Join(root, "routes")); err != nil {
+		t.Fatal(err)
+	}
+	bothShader := filepath.Join(root, "shaders", "both_dotdot.frag")
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":             "name: app\nflutter:\n  shaders:\n    - shaders/both_dotdot.frag\n",
+		"shaders/both_dotdot.frag": "#include \"routes/active/../headers/helper.glsl\"\nvoid main() {}\n",
+	})
+	bothFiles, _, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths with symlink/.. failed: %v", err)
+	}
+	evalRealShadow, err := filepath.EvalSymlinks(realShadowFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundRealShadow := false
+	for _, f := range bothFiles {
+		if f == filepath.Clean(evalRealShadow) {
+			foundRealShadow = true
+		}
+	}
+	if !foundRealShadow {
+		t.Fatalf("expected POSIX-resolved header %s in asset inputs, got %v", evalRealShadow, bothFiles)
+	}
+	bk1, ok := computeShaderCacheKeyWithCompiler(root, impPath, bothShader, []string{"--iplr"})
+	if !ok {
+		t.Fatal("computeShaderCacheKeyWithCompiler failed for symlink/.. include")
+	}
+	if err := os.WriteFile(realShadowFile, []byte("float helper() { return 2.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bk2, ok := computeShaderCacheKeyWithCompiler(root, impPath, bothShader, []string{"--iplr"})
+	if !ok || bk1 == bk2 {
+		t.Fatalf("editing POSIX-resolved header after symlink/.. must change shader cache key: bk1=%s bk2=%s ok=%v", bk1, bk2, ok)
+	}
+	_ = os.Remove(filepath.Join(root, "routes"))
 
 	// Temporarily swapping an ordinary include directory for a symlink and
 	// restoring it during compilation must ALSO prevent global shader cache writes.

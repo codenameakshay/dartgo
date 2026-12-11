@@ -1086,12 +1086,16 @@ func planNativeAssets(
 					if !found {
 						return fmt.Errorf("%w: unresolved shader include %q in %s", errFallbackToProbe, inc, includer)
 					}
-					if visited[incPath] {
+					realInc := incPath
+					if eval, eerr := filepath.EvalSymlinks(incPath); eerr == nil && eval != "" {
+						realInc = eval
+					}
+					if visited[realInc] {
 						continue
 					}
-					visited[incPath] = true
-					addFile(incPath)
-					if err := collectIncludes(incPath); err != nil {
+					visited[realInc] = true
+					addFile(realInc)
+					if err := collectIncludes(realInc); err != nil {
 						return err
 					}
 				}
@@ -1461,7 +1465,7 @@ func resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc s
 	for _, base := range bases {
 		raw := strings.TrimRight(base, sep) + sep + filepath.FromSlash(inc)
 		if st, err := os.Stat(raw); err == nil && !st.IsDir() {
-			return filepath.Clean(raw), missed, true
+			return raw, missed, true
 		}
 		missed = append(missed, raw)
 	}
@@ -1528,10 +1532,14 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 			if !found {
 				return false
 			}
-			if visited[incPath] {
+			realInc := incPath
+			if eval, eerr := filepath.EvalSymlinks(incPath); eerr == nil && eval != "" {
+				realInc = eval
+			}
+			if visited[realInc] {
 				continue
 			}
-			visited[incPath] = true
+			visited[realInc] = true
 			incStamp, ok := testrunner.StatFileStamp(incPath)
 			if !ok {
 				return false
@@ -1545,7 +1553,7 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 			h.Write([]byte{0})
 			h.Write(ib)
 			h.Write([]byte{0})
-			if !hashIncludes(incPath, ib) {
+			if !hashIncludes(realInc, ib) {
 				return false
 			}
 		}
