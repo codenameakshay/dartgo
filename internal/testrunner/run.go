@@ -24,6 +24,7 @@ import (
 const (
 	timingsName = "timings.json"
 	cacheName   = "cache"
+	workDirName = "work"
 )
 
 // ErrNoTestFiles is returned when default test discovery finds no files.
@@ -142,6 +143,7 @@ type runner struct {
 	opts          Options
 	env           Env
 	dir           string
+	workDir       string
 	assets        string
 	pc            string
 	localDepRoots []string
@@ -204,6 +206,16 @@ func (r *runner) rootDillPath() string {
 		return r.rootDill
 	}
 	return filepath.Join(r.dir, "root.dill")
+}
+
+// activeWorkDir returns a per-invocation directory kept outside the swept
+// top-level generated directory so concurrent runs in the same checkout cannot
+// delete each other's active resident compiler outputs or seed sources.
+func (r *runner) activeWorkDir() string {
+	if r.workDir != "" {
+		return r.workDir
+	}
+	return filepath.Join(r.dir, workDirName)
 }
 
 type jobPriorityQueue struct {
@@ -363,6 +375,13 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		return nil, err
 	}
+	workBase := filepath.Join(r.dir, workDirName)
+	if err := os.MkdirAll(workBase, 0o755); err == nil {
+		if wd, err := os.MkdirTemp(workBase, "run-*"); err == nil {
+			r.workDir = wd
+			defer os.RemoveAll(wd)
+		}
+	}
 
 	compileStart := time.Now()
 	parent := ctx
@@ -400,7 +419,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			}
 		}
 		if !r.stopped.Load() && len(prep.uncachedIdxs) > 0 {
-			workDill, cleanupWorkDill := uniqueWorkDill(r.dir, ".resident")
+			workDir := r.activeWorkDir()
+			workDill, cleanupWorkDill := uniqueWorkDill(workDir, ".resident")
 			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
 			defer func() {
 				rc.close()
@@ -423,7 +443,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 				}
 			}
 			if compileFatal == nil && !r.stopped.Load() && ctx.Err() == nil {
-				prep.fwPlan.emitMissing(ctx, rc, r.dir)
+				prep.fwPlan.emitMissing(ctx, rc, workDir)
 			}
 		}
 		if r.stopped.Load() {
@@ -569,7 +589,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		compileDone := make(chan struct{})
 		go func() {
 			defer close(compileDone)
-			workDill, cleanupWorkDill := uniqueWorkDill(r.dir, ".resident")
+			workDir := r.activeWorkDir()
+			workDill, cleanupWorkDill := uniqueWorkDill(workDir, ".resident")
 			rc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
 			defer func() {
 				rc.close()
@@ -590,7 +611,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			compileDur = time.Since(compileStart)
 			close(compiledCh)
 			if !anyFatal && emitCtx.Err() == nil && !r.stopped.Load() {
-				prep.fwPlan.emitMissing(emitCtx, rc, r.dir)
+				prep.fwPlan.emitMissing(emitCtx, rc, workDir)
 			}
 		}()
 
@@ -780,9 +801,18 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 		return nil, err
 	}
 	for _, e := range old {
-		if e.Name() != timingsName && e.Name() != cacheName {
+		if e.Name() != timingsName && e.Name() != cacheName && e.Name() != workDirName {
 			if err := os.RemoveAll(filepath.Join(r.dir, e.Name())); err != nil {
 				return nil, err
+			}
+		}
+	}
+	// Prune stale crashed-run work directories older than 2 hours without
+	// touching active concurrent runs.
+	if workEntries, err := os.ReadDir(filepath.Join(r.dir, workDirName)); err == nil {
+		for _, we := range workEntries {
+			if info, err := we.Info(); err == nil && time.Since(info.ModTime()) > 2*time.Hour {
+				_ = os.RemoveAll(filepath.Join(r.dir, workDirName, we.Name()))
 			}
 		}
 	}

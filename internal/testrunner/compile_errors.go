@@ -317,7 +317,7 @@ func (r *runner) isolateChunkCompileErrors(
 			wg.Add(1)
 			go func(workerID int) {
 				defer wg.Done()
-				workDill, cleanupWorkDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-w%d", chunkIdx, workerID))
+				workDill, cleanupWorkDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-w%d", chunkIdx, workerID))
 				wrc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
 				defer func() {
 					wrc.close()
@@ -434,7 +434,7 @@ func (r *runner) isolateChunkCompileErrors(
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			wDill, cleanupWDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-l-%d", chunkIdx, len(left)))
+			wDill, cleanupWDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-l-%d", chunkIdx, len(left)))
 			lrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				lrc.close()
@@ -444,7 +444,7 @@ func (r *runner) isolateChunkCompileErrors(
 		}()
 		go func() {
 			defer wg.Done()
-			wDill, cleanupWDill := uniqueWorkDill(r.dir, fmt.Sprintf(".iso-%d-r-%d", chunkIdx, len(right)))
+			wDill, cleanupWDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-r-%d", chunkIdx, len(right)))
 			rrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				rrc.close()

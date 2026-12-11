@@ -4,10 +4,13 @@ import (
 	"bytes"
 	"context"
 	"encoding/json"
+	"errors"
+	"io"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+	"time"
 )
 
 func writeFakeFrameworkWorkspace(t *testing.T, dir, vmServiceVer, vectorMathVer string) (env Env, projConfig, toolsConfig, mergedConfig string) {
@@ -544,5 +547,107 @@ func TestCopyFileAtomicCtxAndMoveDillCtxRespectCancellation(t *testing.T) {
 	}
 	if _, err := os.Stat(dstMove); err != nil {
 		t.Fatalf("expected dstMove after moveDillCtx: %v", err)
+	}
+}
+
+type cancelAfterFirstChunkReader struct {
+	cancel context.CancelFunc
+	reads  int
+}
+
+func (r *cancelAfterFirstChunkReader) Read(p []byte) (int, error) {
+	r.reads++
+	for i := range p {
+		p[i] = 'x'
+	}
+	if r.reads == 1 {
+		r.cancel()
+		return len(p), nil
+	}
+	if r.reads >= 4 {
+		return 0, io.EOF
+	}
+	return len(p), nil
+}
+
+func TestCopyReaderAtomicCtxCancelsAfterFirstChunk(t *testing.T) {
+	dir := t.TempDir()
+	ctx, cancel := context.WithCancel(context.Background())
+	defer cancel()
+
+	rd := &cancelAfterFirstChunkReader{cancel: cancel}
+	dst := filepath.Join(dir, "mid-cancel.dill")
+	err := copyReaderAtomicCtx(ctx, rd, dst)
+	if !errors.Is(err, context.Canceled) {
+		t.Fatalf("expected context.Canceled, got %v", err)
+	}
+	if rd.reads != 1 {
+		t.Fatalf("expected copy loop to stop after 1 chunk upon cancel, got %d reads", rd.reads)
+	}
+	if _, err := os.Stat(dst); !os.IsNotExist(err) {
+		t.Fatalf("expected no dst file after mid-copy cancel, err=%v", err)
+	}
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, e := range entries {
+		if strings.HasPrefix(e.Name(), ".dill-tmp-") {
+			t.Fatalf("leaked temp file after mid-copy cancel: %s", e.Name())
+		}
+	}
+}
+
+func TestPrepareSourcesPreservesActiveWorkDir(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "void main() {}\n",
+	})
+
+	genDir := GeneratedDir(fx.root)
+	activeRunDir := filepath.Join(genDir, workDirName, "run-active")
+	staleRunDir := filepath.Join(genDir, workDirName, "run-stale")
+	for _, d := range []string{activeRunDir, staleRunDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	activeArtifact := filepath.Join(activeRunDir, ".resident-123.dill")
+	if err := os.WriteFile(activeArtifact, []byte("in-flight"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	staleArtifact := filepath.Join(staleRunDir, ".resident-old.dill")
+	if err := os.WriteFile(staleArtifact, []byte("old"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	oldTime := time.Now().Add(-3 * time.Hour)
+	if err := os.Chtimes(staleRunDir, oldTime, oldTime); err != nil {
+		t.Fatal(err)
+	}
+	topStale := filepath.Join(genDir, "stray.dill")
+	if err := os.WriteFile(topStale, []byte("stray"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	var out, errOut bytes.Buffer
+	if _, err := Run(context.Background(), Options{
+		Root:     fx.root,
+		Jobs:     1,
+		Out:      &out,
+		Err:      &errOut,
+		Reporter: "expanded",
+	}); err != nil {
+		t.Fatalf("Run failed: %v", err)
+	}
+
+	if _, err := os.Stat(activeArtifact); err != nil {
+		t.Fatalf("concurrent run startup sweep deleted active work artifact: %v", err)
+	}
+	if _, err := os.Stat(topStale); !os.IsNotExist(err) {
+		t.Fatalf("expected top-level stray file to be swept, err=%v", err)
+	}
+	if _, err := os.Stat(staleRunDir); !os.IsNotExist(err) {
+		t.Fatalf("expected stale (>2h) work dir to be pruned, err=%v", err)
 	}
 }

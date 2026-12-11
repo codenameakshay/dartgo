@@ -288,15 +288,22 @@ func copyFileAtomicCtx(ctx context.Context, src, dst string) error {
 	if err := ctx.Err(); err != nil {
 		return err
 	}
-	dir := filepath.Dir(dst)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
-		return err
-	}
 	in, err := os.Open(src)
 	if err != nil {
 		return err
 	}
 	defer in.Close()
+	return copyReaderAtomicCtx(ctx, in, dst)
+}
+
+func copyReaderAtomicCtx(ctx context.Context, in io.Reader, dst string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(dir, ".dill-tmp-*")
 	if err != nil {
 		return err
