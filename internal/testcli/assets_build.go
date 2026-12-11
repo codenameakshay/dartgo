@@ -1442,18 +1442,29 @@ func resolveShaderInclude(root, top, includer, inc string) (string, bool) {
 }
 
 func resolveShaderIncludeWithLib(root, top, includer, shaderLibDir, inc string) (string, bool) {
+	p, _, found := resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc)
+	return p, found
+}
+
+// resolveShaderIncludeWithCandidates resolves inc in impellerc's search order
+// and also returns every higher-priority candidate path that was checked before
+// the winning file so callers can watch those candidate directories for
+// transient shadowing files during compilation.
+func resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc string) (string, []string, bool) {
 	bases := []string{root, filepath.Dir(top)}
 	if shaderLibDir != "" {
 		bases = append(bases, shaderLibDir)
 	}
 	bases = append(bases, filepath.Dir(includer))
+	var missed []string
 	for _, base := range bases {
 		p := filepath.Clean(filepath.Join(base, filepath.FromSlash(inc)))
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p, true
+			return p, missed, true
 		}
+		missed = append(missed, p)
 	}
-	return "", false
+	return "", missed, false
 }
 
 func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) {
@@ -1461,30 +1472,31 @@ func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) 
 }
 
 func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []string) (string, bool) {
-	key, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, flags)
+	key, _, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, flags)
 	return key, ok
 }
 
-func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []string) (string, []testrunner.FileStamp, bool) {
+func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []string) (string, []testrunner.FileStamp, []string, bool) {
 	srcStamp, ok := testrunner.StatFileStamp(srcPath)
 	if !ok {
-		return "", nil, false
+		return "", nil, nil, false
 	}
 	b, err := os.ReadFile(srcPath)
 	if err != nil {
-		return "", nil, false
+		return "", nil, nil, false
 	}
 	stamps := []testrunner.FileStamp{srcStamp}
+	var missedCandidates []string
 	h := sha256.New()
 	var shaderLibDir string
 	if impellerc != "" {
 		impStamp, ok := testrunner.StatFileStamp(impellerc)
 		if !ok {
-			return "", nil, false
+			return "", nil, nil, false
 		}
 		impBytes, err := os.ReadFile(impellerc)
 		if err != nil {
-			return "", nil, false
+			return "", nil, nil, false
 		}
 		stamps = append(stamps, impStamp)
 		impSum := sha256.Sum256(impBytes)
@@ -1510,7 +1522,8 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 			if shaderLibDir == "" && delim == "<" && strings.HasPrefix(inc, "flutter/") {
 				continue
 			}
-			incPath, found := resolveShaderIncludeWithLib(root, srcPath, includer, shaderLibDir, inc)
+			incPath, missed, found := resolveShaderIncludeWithCandidates(root, srcPath, includer, shaderLibDir, inc)
+			missedCandidates = append(missedCandidates, missed...)
 			if !found {
 				return false
 			}
@@ -1538,98 +1551,101 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 		return true
 	}
 	if !hashIncludes(srcPath, b) {
-		return "", nil, false
+		return "", nil, nil, false
 	}
-	return hex.EncodeToString(h.Sum(nil)), stamps, true
+	return hex.EncodeToString(h.Sum(nil)), stamps, missedCandidates, true
 }
 
-// pathHasSymlinkRelativeTo checks every path segment of target under base
-// (plus target itself via Lstat) and reports true if any segment is a symlink.
-func pathHasSymlinkRelativeTo(target, base string) bool {
-	if lst, err := os.Lstat(target); err != nil || lst.Mode()&os.ModeSymlink != 0 {
-		return true
-	}
-	cleanBase := filepath.Clean(base)
-	cleanTarget := filepath.Clean(target)
-	rel, err := filepath.Rel(cleanBase, cleanTarget)
-	if err != nil || strings.HasPrefix(rel, "..") {
-		return false
-	}
-	cur := cleanBase
-	for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
-		if seg == "" || seg == "." {
-			continue
-		}
-		cur = filepath.Join(cur, seg)
-		if lst, err := os.Lstat(cur); err != nil || lst.Mode()&os.ModeSymlink != 0 {
-			return true
-		}
-	}
-	return false
-}
-
-// collectShaderDirStamps snapshots all non-symlink directories involved in
-// resolving shader inputs (search bases plus every directory component from
-// each search base down to each input file) so temporarily swapping an include
-// directory for a symlink and restoring it during compilation is detected via
-// parent directory mtime/ctime changes.
-func collectShaderDirStamps(bases []string, inputStamps []testrunner.FileStamp) ([]testrunner.FileStamp, bool) {
+// collectShaderPathStamps snapshots every ancestor path (up to filesystem root,
+// via Lstat on both the lexical path and its EvalSymlinks resolution) for all
+// shader inputs, search bases, and deepest existing ancestors of higher-priority
+// include candidates. Any symlink retarget (including SDK ancestors), include
+// directory swap, or transient higher-priority shadowing file modifies a
+// watched directory or symlink's mtime/ctime and blocks global cache publication.
+func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp, missedCandidates []string) ([]testrunner.PathStamp, bool) {
 	seen := map[string]bool{}
-	var out []testrunner.FileStamp
-	addDir := func(d string) bool {
-		if d == "" {
+	var out []testrunner.PathStamp
+	var addAncestors func(p string) bool
+	addAncestors = func(p string) bool {
+		if p == "" {
 			return true
 		}
-		clean := filepath.Clean(d)
-		if seen[clean] {
-			return true
-		}
-		seen[clean] = true
-		st, ok := testrunner.StatDirStamp(clean)
-		if !ok {
+		abs, err := filepath.Abs(p)
+		if err != nil {
 			return false
 		}
-		out = append(out, st)
+		cur := filepath.Clean(abs)
+		for {
+			if seen[cur] {
+				break
+			}
+			seen[cur] = true
+			st, ok := testrunner.StatPathStamp(cur)
+			if !ok {
+				return false
+			}
+			out = append(out, st)
+			if st.IsSymlink {
+				if resolved, rerr := filepath.EvalSymlinks(cur); rerr == nil && resolved != "" && filepath.Clean(resolved) != cur {
+					if !addAncestors(resolved) {
+						return false
+					}
+				}
+			}
+			parent := filepath.Dir(cur)
+			if parent == cur {
+				break
+			}
+			cur = parent
+		}
 		return true
 	}
+
 	for _, b := range bases {
 		if b == "" {
 			continue
 		}
-		if _, err := os.Stat(b); err != nil {
+		if _, err := os.Lstat(b); err != nil {
+			// Base itself may not exist (e.g. missing shader_lib); watch its deepest existing ancestor.
+			cur := filepath.Clean(b)
+			for {
+				if _, lerr := os.Lstat(cur); lerr == nil {
+					if !addAncestors(cur) {
+						return nil, false
+					}
+					break
+				}
+				parent := filepath.Dir(cur)
+				if parent == cur {
+					break
+				}
+				cur = parent
+			}
 			continue
 		}
-		if !addDir(b) {
+		if !addAncestors(b) {
 			return nil, false
 		}
 	}
 	for _, st := range inputStamps {
-		dir := filepath.Dir(st.Path)
-		if !addDir(dir) {
+		if !addAncestors(st.Path) {
 			return nil, false
 		}
-		for _, b := range bases {
-			if b == "" {
-				continue
-			}
-			cleanB := filepath.Clean(b)
-			rel, err := filepath.Rel(cleanB, dir)
-			if err != nil || strings.HasPrefix(rel, "..") {
-				continue
-			}
-			cur := cleanB
-			if !addDir(cur) {
-				return nil, false
-			}
-			for _, seg := range strings.Split(filepath.ToSlash(rel), "/") {
-				if seg == "" || seg == "." {
-					continue
-				}
-				cur = filepath.Join(cur, seg)
-				if !addDir(cur) {
+	}
+	for _, cand := range missedCandidates {
+		cur := filepath.Clean(cand)
+		for {
+			if _, lerr := os.Lstat(cur); lerr == nil {
+				if !addAncestors(cur) {
 					return nil, false
 				}
+				break
 			}
+			parent := filepath.Dir(cur)
+			if parent == cur {
+				break
+			}
+			cur = parent
 		}
 	}
 	return out, true
@@ -1643,34 +1659,21 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 	var cacheFile string
 	var keyBefore string
 	var inputStamps []testrunner.FileStamp
-	var dirStamps []testrunner.FileStamp
+	var pathStamps []testrunner.PathStamp
 	canPublishCache := true
 	compileStart := time.Now()
 	if cacheDir != "" {
-		if key, stamps, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
+		if key, stamps, missed, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
 			keyBefore = key
 			inputStamps = stamps
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil
 			}
-			for _, st := range stamps {
-				for _, b := range searchBases {
-					if pathHasSymlinkRelativeTo(st.Path, b) {
-						canPublishCache = false
-						break
-					}
-				}
-				if !canPublishCache {
-					break
-				}
-			}
-			if canPublishCache {
-				var okDirs bool
-				dirStamps, okDirs = collectShaderDirStamps(searchBases, stamps)
-				if !okDirs {
-					canPublishCache = false
-				}
+			var okPaths bool
+			pathStamps, okPaths = collectShaderPathStamps(searchBases, stamps, missed)
+			if !okPaths {
+				canPublishCache = false
 			}
 		}
 	}
@@ -1714,13 +1717,13 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 		return fmt.Errorf("%w: impellerc failed on %s: %v", errFallbackToProbe, srcPath, err)
 	}
 
-	// Revalidate shader files AND include resolution directories before
-	// publishing into the global shader cache so mid-compile file edits or
-	// temporary include-directory symlink swaps never poison cacheFile.
+	// Revalidate shader files, every ancestor/symlink up to filesystem root,
+	// and higher-priority include candidate directories before publishing into
+	// the global shader cache.
 	if canPublishCache && cacheFile != "" &&
 		testrunner.FileStampsUnchangedSince(compileStart, inputStamps) &&
-		testrunner.DirStampsUnchangedSince(compileStart, dirStamps) {
-		if keyAfter, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
+		testrunner.PathStampsUnchangedSince(compileStart, pathStamps) {
+		if keyAfter, _, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
 			if err := os.MkdirAll(cacheDir, 0o755); err == nil {
 				tmp, err := os.CreateTemp(cacheDir, ".shader-*")
 				if err == nil {

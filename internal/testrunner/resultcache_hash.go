@@ -179,36 +179,63 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 	return verifyWatchedUnchanged(start, files, nil)
 }
 
-// StatDirStamp snapshots a non-symlink directory's (mtime, ctime) identity.
-func StatDirStamp(path string) (FileStamp, bool) {
-	lst, err := os.Lstat(path)
-	if err != nil || lst.Mode()&os.ModeSymlink != 0 || !lst.IsDir() {
-		return FileStamp{}, false
+// PathStamp captures a path's Lstat identity (directory or symlink, including
+// symlink target) for TOCTOU validation of ancestor and search directories.
+type PathStamp struct {
+	Path       string
+	IsSymlink  bool
+	IsDir      bool
+	LinkTarget string
+	MtimeNs    int64
+	CtimeNs    int64
+}
+
+// StatPathStamp snapshots path using os.Lstat (recording directory or symlink
+// metadata and readlink target without following the final symlink).
+func StatPathStamp(path string) (PathStamp, bool) {
+	clean := filepath.Clean(path)
+	lst, err := os.Lstat(clean)
+	if err != nil {
+		return PathStamp{}, false
 	}
-	return FileStamp{
-		Path:    filepath.Clean(path),
-		MtimeNs: lst.ModTime().UnixNano(),
-		CtimeNs: ctimeNs(lst),
+	isSym := lst.Mode()&os.ModeSymlink != 0
+	var target string
+	if isSym {
+		t, rerr := os.Readlink(clean)
+		if rerr != nil {
+			return PathStamp{}, false
+		}
+		target = t
+	}
+	return PathStamp{
+		Path:       clean,
+		IsSymlink:  isSym,
+		IsDir:      lst.IsDir(),
+		LinkTarget: target,
+		MtimeNs:    lst.ModTime().UnixNano(),
+		CtimeNs:    ctimeNs(lst),
 	}, true
 }
 
-// DirStampsUnchangedSince reports whether every stamped directory is still a
-// real (non-symlink) directory with unchanged (mtime, ctime) strictly older
-// than start.
-func DirStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
+// PathStampsUnchangedSince reports whether every stamped path still has the
+// exact same Lstat type, symlink target, mtime, and ctime, and was not
+// modified at or after start.
+func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 	for _, s := range stamps {
-		lst, err := os.Lstat(s.Path)
-		if err != nil || lst.Mode()&os.ModeSymlink != 0 || !lst.IsDir() {
+		cur, ok := StatPathStamp(s.Path)
+		if !ok {
 			return false
 		}
-		ct := ctimeNs(lst)
-		if lst.ModTime().UnixNano() != s.MtimeNs || ct != s.CtimeNs {
+		if cur.IsSymlink != s.IsSymlink || cur.IsDir != s.IsDir || cur.LinkTarget != s.LinkTarget {
 			return false
 		}
-		if modifiedAtOrAfter(lst.ModTime(), start) {
+		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs {
 			return false
 		}
-		if ct > 0 && modifiedAtOrAfter(time.Unix(0, ct), start) {
+		if modifiedAtOrAfter(time.Unix(0, cur.MtimeNs), start) {
+			return false
+		}
+		if cur.CtimeNs > 0 && modifiedAtOrAfter(time.Unix(0, cur.CtimeNs), start) {
 			return false
 		}
 	}
