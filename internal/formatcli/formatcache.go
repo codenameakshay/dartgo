@@ -92,6 +92,7 @@ type cacheEntry struct {
 type formatCache struct {
 	path     string
 	explicit bool
+	stat     *formatStatIndex
 	raw      []byte // backs entries
 	entries  []byte // count * formatCacheEntrySize bytes, sorted by 32-byte key
 	count    int
@@ -129,13 +130,22 @@ func openFormatCache() *formatCache {
 	if path == "" {
 		return nil
 	}
-	return loadFormatCacheWithMode(path, explicit)
+	c := loadFormatCacheWithMode(path, explicit)
+	if c != nil {
+		c.stat = openStatIndex(path, explicit)
+	}
+	return c
 }
 
 // inspectFormatCachePath safely reads a regular cache file without blocking on FIFOs
 // or devices, without unbounded memory allocation, and without claiming ownership of
 // non-cache files (such as DARTGO_FORMAT_CACHE=main.dart or an empty .dart file) or symlinks.
 func inspectFormatCachePath(path string, explicit bool) (data []byte, existed bool, writable bool) {
+	return inspectBinaryCacheFile(path, formatCacheMagic, maxFormatCacheBytes, explicit)
+}
+
+func inspectBinaryCacheFile(path, magic string, maxBytes int64, explicit bool) (data []byte, existed bool, writable bool) {
+	magicLen := len(magic)
 	for range 8 {
 		lst, err := os.Lstat(path)
 		if err != nil {
@@ -164,26 +174,26 @@ func inspectFormatCachePath(path string, explicit bool) (data []byte, existed bo
 			f.Close()
 			continue
 		}
-		if st.Size() > maxFormatCacheBytes {
-			var hdr [len(formatCacheMagic)]byte
-			n, _ := io.ReadFull(f, hdr[:])
+		if st.Size() > maxBytes {
+			hdr := make([]byte, magicLen)
+			n, _ := io.ReadFull(f, hdr)
 			f.Close()
-			return nil, true, n == len(formatCacheMagic) && string(hdr[:]) == formatCacheMagic
+			return nil, true, n == magicLen && string(hdr) == magic
 		}
-		buf, err := io.ReadAll(io.LimitReader(f, maxFormatCacheBytes+1))
+		buf, err := io.ReadAll(io.LimitReader(f, maxBytes+1))
 		f.Close()
 		if err != nil {
 			return nil, true, false
 		}
-		if len(buf) > maxFormatCacheBytes {
-			return nil, true, string(buf[:len(formatCacheMagic)]) == formatCacheMagic
+		if int64(len(buf)) > maxBytes {
+			return nil, true, len(buf) >= magicLen && string(buf[:magicLen]) == magic
 		}
-		if len(buf) >= len(formatCacheMagic) && string(buf[:len(formatCacheMagic)]) == formatCacheMagic {
+		if len(buf) >= magicLen && string(buf[:magicLen]) == magic {
 			return buf, true, true
 		}
 		if explicit {
 			// An existing file at an explicit DARTGO_FORMAT_CACHE override (including an
-			// empty file) must already carry the dartgo cache magic to be overwritten.
+			// empty file) must already carry the expected cache magic to be overwritten.
 			return nil, true, false
 		}
 		return nil, true, true
@@ -291,8 +301,15 @@ func (c *formatCache) put(key [32]byte, status uint8) {
 }
 
 func (c *formatCache) save() error {
-	if c == nil || c.path == "" || !c.hasAdded.Load() {
+	if c == nil {
 		return nil
+	}
+	var statErr error
+	if c.stat != nil {
+		statErr = c.stat.save()
+	}
+	if c.path == "" || !c.hasAdded.Load() {
+		return statErr
 	}
 	c.mu.Lock()
 	added := make(map[[32]byte]uint8, len(c.added))
@@ -301,12 +318,12 @@ func (c *formatCache) save() error {
 	}
 	c.mu.Unlock()
 	if len(added) == 0 {
-		return nil
+		return statErr
 	}
 
 	if c.explicit {
 		if _, _, writable := inspectFormatCachePath(c.path, true); !writable {
-			return nil
+			return statErr
 		}
 	}
 	dir := filepath.Dir(c.path)
@@ -398,9 +415,9 @@ func (c *formatCache) save() error {
 		return err
 	}
 	if !c.explicit {
-		pruneStaleFormatCacheTemps(dir)
+		pruneStaleCacheTemps(dir, ".format-v1-")
 	}
-	return nil
+	return statErr
 }
 
 func publishFormatCacheFile(tmpName, dst string, buf []byte, explicit, existed bool) error {
@@ -444,7 +461,7 @@ func publishFormatCacheFileWithLink(tmpName, dst string, buf []byte, explicit, e
 	return nil
 }
 
-func pruneStaleFormatCacheTemps(dir string) {
+func pruneStaleCacheTemps(dir, prefix string) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return
@@ -452,7 +469,7 @@ func pruneStaleFormatCacheTemps(dir string) {
 	cutoff := time.Now().Add(-staleFormatCacheTempAge)
 	for _, e := range entries {
 		name := e.Name()
-		if !strings.HasPrefix(name, ".format-v1-") || !strings.HasSuffix(name, ".tmp") {
+		if !strings.HasPrefix(name, prefix) || !strings.HasSuffix(name, ".tmp") {
 			continue
 		}
 		info, err := e.Info()

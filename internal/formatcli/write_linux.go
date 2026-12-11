@@ -15,3 +15,10 @@ func hasSpecialMetadata(f *os.File, _ os.FileInfo) (bool, error) {
 	}
 	return n > 0, nil
 }
+
+func fileCtimeNs(info os.FileInfo) (int64, bool) {
+	if st, ok := info.Sys().(*syscall.Stat_t); ok && st != nil {
+		return st.Ctim.Nano(), true
+	}
+	return 0, false
+}

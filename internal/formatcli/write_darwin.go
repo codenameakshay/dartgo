@@ -48,3 +48,10 @@ func hasSpecialMetadata(f *os.File, info os.FileInfo) (bool, error) {
 	}
 	return result.securitySize > 0, nil
 }
+
+func fileCtimeNs(info os.FileInfo) (int64, bool) {
+	if st, ok := info.Sys().(*syscall.Stat_t); ok && st != nil {
+		return st.Ctimespec.Nano(), true
+	}
+	return 0, false
+}
