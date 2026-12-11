@@ -951,6 +951,41 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	}
 	_ = os.Remove(danglingLink)
 
+	// Dangling higher-priority symlink whose target uses ".." AFTER a symlink
+	// hop (routes/active/../headers/helper.glsl where active -> sdk/v1/subdir):
+	// POSIX resolves it to sdk/v1/headers/helper.glsl, NOT routes/headers.
+	dotdotBase := t.TempDir()
+	realSubdir := filepath.Join(dotdotBase, "sdk", "v1", "subdir")
+	realHeaders := filepath.Join(dotdotBase, "sdk", "v1", "headers")
+	routesDir := filepath.Join(dotdotBase, "routes")
+	for _, d := range []string{realSubdir, realHeaders, routesDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(realSubdir, filepath.Join(routesDir, "active")); err != nil {
+		t.Fatal(err)
+	}
+	rawDotDotTarget := filepath.Join(routesDir, "active") + string(filepath.Separator) + ".." + string(filepath.Separator) + "headers" + string(filepath.Separator) + "helper.glsl"
+	if err := os.Symlink(rawDotDotTarget, danglingLink); err != nil {
+		t.Fatal(err)
+	}
+	realShadowFile := filepath.Join(realHeaders, "helper.glsl")
+	dotdotCacheDir := t.TempDir()
+	dotdotOutDir := t.TempDir()
+	dotdotImp := filepath.Join(filepath.Dir(impPath), "impellerc-dotdot")
+	dotdotScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'float helper() { return 7.0; }\\n' > %q\nrm %q\nprintf 'compiled' > \"$out\"\n", realShadowFile, realShadowFile)
+	if err := os.WriteFile(dotdotImp, []byte(dotdotScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, dotdotImp, dotdotCacheDir, filepath.Join(root, "shaders", "dangling_main.frag"), filepath.Join(dotdotOutDir, "dotdot_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dotdot symlink target failed: %v", err)
+	}
+	if entries, err := os.ReadDir(dotdotCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("transient header after symlink/.. must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(danglingLink)
+
 	// Temporarily swapping an ordinary include directory for a symlink and
 	// restoring it during compilation must ALSO prevent global shader cache writes.
 	dirSwapCache := t.TempDir()

@@ -1457,12 +1457,13 @@ func resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc s
 	}
 	bases = append(bases, filepath.Dir(includer))
 	var missed []string
+	sep := string(filepath.Separator)
 	for _, base := range bases {
-		p := filepath.Clean(filepath.Join(base, filepath.FromSlash(inc)))
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p, missed, true
+		raw := strings.TrimRight(base, sep) + sep + filepath.FromSlash(inc)
+		if st, err := os.Stat(raw); err == nil && !st.IsDir() {
+			return filepath.Clean(raw), missed, true
 		}
-		missed = append(missed, p)
+		missed = append(missed, raw)
 	}
 	return "", missed, false
 }
@@ -1580,25 +1581,31 @@ func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp,
 	}
 
 	const maxSymlinkHops = 40
-	var watchPath func(p string, depth int) bool
-	watchPath = func(p string, depth int) bool {
-		if p == "" {
+	sep := string(filepath.Separator)
+	wd, _ := os.Getwd()
+	var watchPath func(raw string, depth int) bool
+	watchPath = func(raw string, depth int) bool {
+		if raw == "" {
 			return true
 		}
 		if depth > maxSymlinkHops {
 			return false
 		}
-		abs, err := filepath.Abs(p)
-		if err != nil {
-			return false
+		// Never call filepath.Clean / filepath.Abs before walking segments so
+		// ".." is evaluated only AFTER preceding symlink hops are expanded
+		// (matching POSIX kernel path lookup).
+		if !filepath.IsAbs(raw) {
+			if wd == "" {
+				return false
+			}
+			raw = strings.TrimRight(wd, sep) + sep + raw
 		}
-		abs = filepath.Clean(abs)
-		vol := filepath.VolumeName(abs)
-		rest := strings.TrimPrefix(abs, vol)
+		vol := filepath.VolumeName(raw)
+		rest := strings.TrimPrefix(raw, vol)
 		cur := vol
-		if strings.HasPrefix(rest, string(filepath.Separator)) {
-			cur += string(filepath.Separator)
-			rest = strings.TrimPrefix(rest, string(filepath.Separator))
+		if strings.HasPrefix(rest, sep) {
+			cur += sep
+			rest = strings.TrimPrefix(rest, sep)
 		}
 		if cur != "" {
 			if _, ok := record(cur); !ok {
@@ -1608,9 +1615,15 @@ func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp,
 		if rest == "" {
 			return true
 		}
-		segs := strings.Split(rest, string(filepath.Separator))
+		segs := strings.Split(rest, sep)
 		for i, seg := range segs {
 			if seg == "" || seg == "." {
+				continue
+			}
+			if seg == ".." {
+				// cur is already symlink-free here, so stepping to its parent
+				// matches POSIX resolution of ".." after symlink expansion.
+				cur = filepath.Dir(cur)
 				continue
 			}
 			nextPath := filepath.Join(cur, seg)
@@ -1627,11 +1640,11 @@ func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp,
 			if st.IsSymlink {
 				target := st.LinkTarget
 				if !filepath.IsAbs(target) {
-					target = filepath.Join(cur, target)
+					target = strings.TrimRight(cur, sep) + sep + target
 				}
 				if i+1 < len(segs) {
-					parts := append([]string{target}, segs[i+1:]...)
-					target = filepath.Join(parts...)
+					tail := strings.Join(segs[i+1:], sep)
+					target = strings.TrimRight(target, sep) + sep + tail
 				}
 				return watchPath(target, depth+1)
 			}
