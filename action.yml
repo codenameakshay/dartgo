@@ -12,9 +12,9 @@ inputs:
     default: ${{ github.token }}
   cache:
     description: >-
-      Cache dartgo's global cache (format, analyze, test harness/framework/shader
-      caches) and per-package .dart_tool/dartgo_test between CI runs. Set up
-      Flutter before this action so the Dart SDK version is part of the key.
+      Cache dartgo's global cache directory and per-package .dart_tool/dartgo_test
+      between CI runs. Set up Flutter before this action so the Dart/Flutter SDK
+      version is part of the key.
     default: 'false'
   cache-build-runner:
     description: >-
@@ -58,12 +58,12 @@ runs:
         echo "$dir" >> "$GITHUB_PATH"
         echo "version=$version" >> "$GITHUB_OUTPUT"
         "$dir/dartgo" --version
-    # dartgo's global caches (format, analyze, compiled test harness/framework seeds,
-    # shaders) live under $XDG_CACHE_HOME/dartgo (or ~/.cache/dartgo on Linux, and
-    # ~/Library/Caches/dartgo + ~/.cache/dartgo on macOS), and per-package test chunk
-    # caches live under **/.dart_tool/dartgo_test. All dartgo caches self-validate by
-    # content hashes and SDK/version metadata, so fallback restores via restore-keys
-    # safely reuse unchanged entries and incrementally update on source edits.
+    # dartgo's global cache directory lives under $XDG_CACHE_HOME/dartgo (or
+    # ~/.cache/dartgo on Linux, and ~/Library/Caches/dartgo + ~/.cache/dartgo on
+    # macOS), and per-package test caches live under **/.dart_tool/dartgo_test.
+    # dartgo validates cache keys, file metadata/hashes, and SDK/version stamps on
+    # read, so fallback restores via restore-keys safely reuse matching entries and
+    # incrementally update on source edits.
     - id: dartgo-cache-key
       if: inputs.cache == 'true'
       shell: bash
@@ -74,17 +74,19 @@ runs:
         dg_ver=$(printf '%s\n' "$DARTGO_VERSION_LINE" | shasum -a 256 | cut -c1-16)
         sdk_raw=""
         if command -v dart >/dev/null 2>&1; then
-          # Warm up Flutter's dart wrapper before hashing its version output.
+          # Warm up Flutter's dart wrapper before hashing stdout only (avoid noisy
+          # stderr progress or lock messages making the cache key unstable).
           dart --version >/dev/null 2>&1 || true
           sdk_raw=$(dart --version 2>/dev/null || true)
-          if [ -z "$sdk_raw" ]; then
-            sdk_raw=$(dart --version 2>&1 || true)
-          fi
         elif [ -n "${FLUTTER_ROOT:-}" ] && [ -x "$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" ]; then
-          sdk_raw=$("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --version 2>&1 || true)
+          sdk_raw=$("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --version 2>/dev/null || true)
         fi
-        if [ -n "$sdk_raw" ]; then
-          sdk=$(printf '%s\n' "$sdk_raw" | shasum -a 256 | cut -c1-16)
+        flutter_meta=""
+        if [ -n "${FLUTTER_ROOT:-}" ] && [ -f "$FLUTTER_ROOT/bin/cache/flutter.version.json" ]; then
+          flutter_meta=$(cat "$FLUTTER_ROOT/bin/cache/flutter.version.json" 2>/dev/null || true)
+        fi
+        if [ -n "$sdk_raw" ] || [ -n "$flutter_meta" ]; then
+          sdk=$(printf '%s\n%s\n' "$sdk_raw" "$flutter_meta" | shasum -a 256 | cut -c1-16)
         else
           sdk="nosdk"
         fi
