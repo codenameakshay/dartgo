@@ -81,6 +81,14 @@ func DefaultDir() string {
 	return ""
 }
 
+// Dir returns the cache directory backing this store, or "" when nil.
+func (s *Store) Dir() string {
+	if s == nil {
+		return ""
+	}
+	return s.dir
+}
+
 // Open returns a Store using the default cache directory, or nil when disabled.
 func Open(version, sdkDir string) *Store {
 	dir := DefaultDir()

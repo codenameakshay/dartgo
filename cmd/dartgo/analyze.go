@@ -19,6 +19,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testcli"
@@ -308,12 +309,7 @@ func unsupportedFlutterManifest(cwd string) string {
 }
 
 func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
-	// Discovery can also reject an unsupported workspace by panicking.
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("dartgo failed: %v", r)
-		}
-	}()
+	sdk = analyzecache.CanonicalPath(sdk)
 	var store *analyzecache.Store
 	if usingDefaultAnalyzeContext() {
 		store = openAnalyzeCache(sdk)
@@ -323,6 +319,32 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 			return fromCachedFinalItems(cached), nil
 		}
 	}
+	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
+		canonCache := analyzecache.CanonicalPath(store.Dir())
+		sockPath := analyzecache.DaemonSocketPath(version, sdk, canonCache)
+		req := analyzecache.DaemonRequest{
+			TargetItems: targetItems,
+			SDK:         sdk,
+			UsePlugins:  usePlugins,
+			CacheDir:    canonCache,
+		}
+		if cached, aerr, ok := analyzecache.CallDaemon(sockPath, req, true); ok {
+			if aerr != nil {
+				return nil, aerr
+			}
+			return fromCachedFinalItems(cached), nil
+		}
+	}
+	return collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
+}
+
+func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, sharedLinks *link.Shared) (items []finalItem, err error) {
+	// Discovery can also reject an unsupported workspace by panicking.
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("dartgo failed: %v", r)
+		}
+	}()
 	discoveryStart := time.Now()
 	var allRoots []diagsRoot
 	for _, item := range targetItems {
@@ -374,7 +396,7 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 		snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
 	}
 	var loadedFiles []*libgraph.File
-	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store)
+	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store, sharedLinks)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
 		return nil, err
@@ -502,14 +524,18 @@ func appendUniqueStrings(dst, src []string) []string {
 // context root before analysis so `part of <name>;` discovery stays intact, and
 // emitted diagnostics are deduplicated per file.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
-	items, _, err := analyzeRootsWithCache(roots, nil)
+	items, _, err := analyzeRootsWithCache(roots, nil, nil)
 	return items, err
 }
 
-func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store) ([]finalItem, []*libgraph.File, error) {
+func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store, sharedLinks *link.Shared) ([]finalItem, []*libgraph.File, error) {
 	merged := mergeDiagsRoots(roots)
 	var items []finalItem
 	session := newDiagsSession()
+	if sharedLinks != nil {
+		session.links = sharedLinks
+		session.shareResolvable = true
+	}
 	session.cache = cache
 	seenYAML := map[string]bool{}
 	seenFixData := map[string]bool{}

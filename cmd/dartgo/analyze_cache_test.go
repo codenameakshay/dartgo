@@ -16,6 +16,8 @@ import (
 
 var ranInRE = regexp.MustCompile(`\(ran in [0-9.]+s\)`)
 
+func init() { daemonAutoSpawn = false }
+
 func normAnalyzeOutput(s string) string {
 	return ranInRE.ReplaceAllString(s, "(ran in Xs)")
 }

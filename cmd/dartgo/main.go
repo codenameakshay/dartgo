@@ -56,6 +56,10 @@ func run() int {
 		setAnalysisMemoryLimit()
 		return analyzeMain(args[1:])
 	}
+	if len(args) > 0 && args[0] == "_analyze-daemon" {
+		setAnalysisMemoryLimit()
+		return analyzeDaemonMain(args[1:])
+	}
 	if len(args) > 0 && args[0] == "format" {
 		return formatMain(args[1:])
 	}
