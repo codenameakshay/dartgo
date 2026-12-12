@@ -60,7 +60,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.4.1`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.5.0`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -84,7 +84,7 @@ steps:
   - uses: subosito/flutter-action@v2
     with:
       flutter-version: 3.50.1
-  - uses: codenameakshay/dartgo@v0.4.1
+  - uses: codenameakshay/dartgo@v0.5.0
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -103,7 +103,7 @@ self-hosted runners first.
 **Caching dartgo.** Set `cache: true` to persist dartgo's caches between CI runs:
 
 ```yaml
-  - uses: codenameakshay/dartgo@main
+  - uses: codenameakshay/dartgo@v0.5.0
     with:
       cache: true
   - run: flutter pub get
@@ -112,17 +112,14 @@ self-hosted runners first.
   - run: dartgo test
 ```
 
-- **Version:** the `cache` input is not yet in a tagged release (use `@main` until the
-  next release). With an older release tag, GitHub warns about an unexpected input and
-  nothing is cached.
+- **Version:** the `cache` input is new in v0.5.0. With an older release, GitHub warns
+  about an unexpected input and nothing is cached.
 - **What is cached:** dartgo's global cache directory (`~/.cache/dartgo` on Linux,
   `~/Library/Caches/dartgo` and `~/.cache/dartgo` on macOS, honoring `XDG_CACHE_HOME`
-  set when the action runs) and per-package `**/.dart_tool/dartgo_test`. On current
-  releases that covers compiled test harnesses (`test-cache/`), Impeller shaders
-  (`shaders/`), and per-package test chunks; newer dartgo versions that store
-  additional caches (such as format, analyze, seed, or opt-in test-result caches) in
-  that directory are persisted automatically. Custom single-file cache overrides outside
-  those paths are not cached.
+  set when the action runs) and per-package `**/.dart_tool/dartgo_test`. That covers
+  the format and analyze caches, the compiled test harness and Flutter framework seeds,
+  Impeller shaders, per-package test chunks, and the opt-in test-result cache. A
+  `DARTGO_FORMAT_CACHE` file outside those paths is not cached.
 - **Order:** set up Flutter before this step so the Dart/Flutter SDK version is
   included in the cache key. If `dart` is not on `PATH` yet, the action still works, and
   dartgo's own cache keys still guard against SDK mismatches.
@@ -133,9 +130,9 @@ self-hosted runners first.
   when the job succeeds.
 - **Correctness and opt-out:** dartgo validates its own cache keys, file
   metadata/hashes, and SDK/version stamps on read (leaving `cache: false`, the default,
-  disables GitHub Actions caching). Note that if you enable an opt-in test-result cache
-  in a dartgo version that stores results under the global cache directory, cached test
-  results will be restored across CI runs matching the key.
+  disables GitHub Actions caching). If you turn on the opt-in test-result cache
+  (`--dartgo-result-cache`), cached test results are restored across CI runs that
+  match the key.
 - **Saving and isolation:** the cache is saved only when the job succeeds. GitHub
   Actions scopes caches by ref, so pull requests (including from forks) can restore
   caches from the base or default branch while any cache they save stays isolated to the
@@ -154,7 +151,7 @@ cache and compile as before:
 | [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.4.1
+  - uses: codenameakshay/dartgo@v0.5.0
     with:
       cache-build-runner: true
   - run: flutter pub get
@@ -185,7 +182,7 @@ cache and compile as before:
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.1 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.5.0 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -238,7 +235,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.4.1  # release archives in dist/
+make dist VERSION=v0.5.0  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.

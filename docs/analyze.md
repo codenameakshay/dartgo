@@ -83,6 +83,36 @@ does not print their diagnostics either.
   parents. Set `GOGC` or `GOMEMLIMIT` to override either one. With `GOGC=off` and no
   `GOMEMLIMIT`, the soft limit still applies.
 
+## Cache
+
+Since v0.5.0, `dartgo analyze` keeps a cache in `analyze-v1` under `$XDG_CACHE_HOME/dartgo`
+(by default `~/.cache/dartgo` on Linux and `~/Library/Caches/dartgo` on macOS). It
+has two levels:
+
+- **The whole run.** When no input changed, dartgo prints the stored diagnostics without
+  analyzing anything. The key covers the dartgo build, the SDK, the paths to analyze and
+  `--plugins`, the
+  content of every analyzed file, the analysis options and their includes, the
+  pubspec, the lock file, the package config and the files of path dependencies.
+- **Each library.** When some files changed, dartgo analyzes only the libraries whose
+  inputs changed and reuses the rest.
+
+The cache keeps at most 128 runs, 4,096 libraries and 128 MiB, and removes the oldest
+entries first. The cases that hand off, `--summary=profile` and invalid options files
+run the same checks before the cache is read.
+
+**Resident worker.** After a run that misses the cache, dartgo starts a background
+`dartgo analyze` worker that keeps the linked SDK, the Flutter framework and unchanged
+packages in memory. The next run after an edit, or a run in another package of the same
+monorepo, asks the worker instead of starting from nothing. The worker serves only
+processes of the same user, and it exits after 60 seconds without a request.
+
+| Environment variable | Effect |
+| --- | --- |
+| `DARTGO_NO_CACHE=1` (or `true`) | Does not read or write the cache, and starts no worker. |
+| `DARTGO_NO_DAEMON=1` (or `true`) | Starts no worker; the cache is still used. |
+| `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `60s`). |
+
 ## Checks
 
 ```sh
