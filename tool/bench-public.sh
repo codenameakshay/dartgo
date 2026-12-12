@@ -6,7 +6,12 @@
 # The numbers in docs/benchmarks.md come from this script.
 # Appends one JSON line per measurement to $RESULTS (default results.jsonl) and keeps raw
 # outputs under out/<label>/.
+# dartgo format and analyze keep caches (v0.5.0+). The paired runs time them with
+# DARTGO_NO_CACHE=1, as a CI job without a restored cache sees them; then one "fill" run
+# writes the cache and the "cached-N" runs time unchanged repeats. DARTGO_NO_DAEMON=1
+# keeps the resident analyze worker from outliving a run and skewing later ones.
 set -uo pipefail
+export DARTGO_NO_DAEMON=1
 label=$1 dir=$(cd "$2" && pwd)
 results=${RESULTS:-$PWD/results.jsonl}
 out=$PWD/out/$label
@@ -34,9 +39,20 @@ flutter pub get >"$out/pub-get.stdout" 2>"$out/pub-get.stderr" || { echo "$label
 for i in $(seq 0 "$runs"); do
   read -r s m c < <(measure "format-dart-$i" dart format --output=none --set-exit-if-changed .)
   [ "$i" -gt 0 ] && record dart format "$i" "$s" "$m" "$c"
-  read -r s m c < <(measure "format-dartgo-$i" dartgo format --output=none --set-exit-if-changed .)
+  read -r s m c < <(DARTGO_NO_CACHE=1 measure "format-dartgo-$i" dartgo format --output=none --set-exit-if-changed .)
   [ "$i" -gt 0 ] && record dartgo format "$i" "$s" "$m" "$c"
 done
+# cached <command> <args...>: one fill run that writes dartgo's cache, then $runs repeats.
+cached() {
+  local cmd=$1; shift
+  read -r s m c < <(measure "$cmd-dartgo-fill" dartgo "$cmd" "$@")
+  record dartgo "$cmd" fill "$s" "$m" "$c"
+  for i in $(seq 1 "$runs"); do
+    read -r s m c < <(measure "$cmd-dartgo-cached-$i" dartgo "$cmd" "$@")
+    record dartgo "$cmd" "cached-$i" "$s" "$m" "$c"
+  done
+}
+cached format --output=none --set-exit-if-changed .
 # --- analyze: cold flutter (empty analyzer cache), warm flutter, dartgo.
 rm -rf ~/.dartServer
 read -r s m c < <(measure analyze-flutter-cold flutter analyze --no-pub)
@@ -47,9 +63,10 @@ for i in $(seq 1 "${ANALYZE_WARMUPS:-3}"); do flutter analyze --no-pub >/dev/nul
 for i in $(seq 1 "$runs"); do
   read -r s m c < <(measure "analyze-flutter-$i" flutter analyze --no-pub)
   record flutter analyze "$i" "$s" "$m" "$c"
-  read -r s m c < <(measure "analyze-dartgo-$i" dartgo analyze --no-pub)
+  read -r s m c < <(DARTGO_NO_CACHE=1 measure "analyze-dartgo-$i" dartgo analyze --no-pub)
   record dartgo analyze "$i" "$s" "$m" "$c"
 done
+cached analyze --no-pub
 # --- test: only when the package has tests. Same -j for both.
 if [ -d test ] && find test -name '*_test.dart' -print -quit | grep -q .; then
   j=${TEST_J:-$(( $(nproc) / 2 ))}
@@ -73,9 +90,11 @@ for f in sorted(out.glob('*-dartgo-*.stderr')):
                 log.write(f'{label} {f.name}: {line}\n')
 for command, stock in [('format','dart'),('analyze','flutter'),('test','flutter')]:
     for f in sorted(out.glob(f'{command}-dartgo-*.stdout')):
-        run=f.stem.rsplit('-',1)[1]
+        run=f.stem.split('-',2)[2]          # 3, fill or cached-3
+        srun=run.removeprefix('cached-')     # cached runs compare with stock run 3
+        if srun=='fill': srun='1'
         for stream in ('stdout','stderr'):
-            a=out/f'{command}-{stock}-{run}.{stream}'
+            a=out/f'{command}-{stock}-{srun}.{stream}'
             b=f.with_suffix('.'+stream)
             delta=''.join(difflib.unified_diff(
                 a.read_text(errors='replace').splitlines(True),
@@ -89,7 +108,8 @@ for command, stock in [('format','dart'),('analyze','flutter'),('test','flutter'
 rows=[json.loads(l) for l in pathlib.Path(sys.argv[3]).read_text().splitlines()]
 for r in rows:
     if r['project']!=label or r['tool']!='dartgo': continue
-    other=next(x for x in rows if x['project']==label and x['command']==r['command'] and x['run']==r['run'] and x['tool']!='dartgo')
+    srun=str(r['run']).removeprefix('cached-').replace('fill','1')
+    other=next(x for x in rows if x['project']==label and x['command']==r['command'] and str(x['run'])==srun and x['tool']!='dartgo')
     if r['exit']!=other['exit']:
         with (out.parent.parent/'diffs.txt').open('a') as log:
             log.write(f"{label} {r['command']} run {r['run']}: exit differs: stock={other['exit']} dartgo={r['exit']}\n")
