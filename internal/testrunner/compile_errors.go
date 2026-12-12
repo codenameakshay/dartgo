@@ -197,6 +197,7 @@ func (r *runner) isolateChunkCompileErrors(
 	ctx context.Context,
 	rc *residentCompiler,
 	cacheDir string,
+	fwPlan *frameworkSeedPlan,
 	chunkIdx int,
 	keyHex, origEntryHash string,
 	chunkItems []Item,
@@ -211,6 +212,13 @@ func (r *runner) isolateChunkCompileErrors(
 	probeSeq := 0
 	var probeFiles []string
 	sharedSeed := rc.lastGoodDill
+	sharedFromFW := false
+	if sharedSeed == "" && !cacheDisabled(r.opts.NoCache) {
+		if hit, ok := fwPlan.lookup(); ok {
+			sharedSeed = hit.dillPath
+			sharedFromFW = true
+		}
+	}
 	publishingSeed := false
 	sharedSeedPath := filepath.Join(r.dir, fmt.Sprintf("iso-%d-seed.dill", chunkIdx))
 	defer func() {
@@ -223,17 +231,17 @@ func (r *runner) isolateChunkCompileErrors(
 		_ = os.Remove(sharedSeedPath)
 	}()
 
-	getSeed := func() string {
+	getSeed := func() (string, bool) {
 		mu.Lock()
 		defer mu.Unlock()
-		return sharedSeed
+		return sharedSeed, sharedFromFW
 	}
 	publishSeed := func(src string) {
 		if src == "" {
 			return
 		}
 		mu.Lock()
-		if sharedSeed != "" || publishingSeed {
+		if (sharedSeed != "" && !sharedFromFW) || publishingSeed {
 			mu.Unlock()
 			return
 		}
@@ -242,8 +250,9 @@ func (r *runner) isolateChunkCompileErrors(
 		err := saveCachedDillAtomic(src, sharedSeedPath)
 		mu.Lock()
 		publishingSeed = false
-		if err == nil && sharedSeed == "" {
+		if err == nil && (sharedSeed == "" || sharedFromFW) {
 			sharedSeed = sharedSeedPath
+			sharedFromFW = false
 		}
 		mu.Unlock()
 	}
@@ -273,7 +282,7 @@ func (r *runner) isolateChunkCompileErrors(
 		}
 		initFrom := ""
 		if !comp.started {
-			initFrom = getSeed()
+			initFrom, _ = getSeed()
 		}
 		deps, err = comp.compile(ctx, scriptPath, targetDill, initFrom)
 		if err == nil {
@@ -308,13 +317,11 @@ func (r *runner) isolateChunkCompileErrors(
 			wg.Add(1)
 			go func(workerID int) {
 				defer wg.Done()
-				workDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-w%d.dill", chunkIdx, workerID))
+				workDill, cleanupWorkDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-w%d", chunkIdx, workerID))
 				wrc := newResidentCompiler(r.env, r.opts.Root, r.pc, workDill, r.opts.Defines, true)
 				defer func() {
 					wrc.close()
-					_ = os.Remove(workDill)
-					_ = os.Remove(workDill + ".incremental.dill")
-					_ = os.Remove(workDill + ".seed.dill")
+					cleanupWorkDill()
 				}()
 				for f := range ch {
 					if ctx.Err() != nil {
@@ -427,25 +434,21 @@ func (r *runner) isolateChunkCompileErrors(
 		wg.Add(2)
 		go func() {
 			defer wg.Done()
-			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-l-%d.dill", chunkIdx, len(left)))
+			wDill, cleanupWDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-l-%d", chunkIdx, len(left)))
 			lrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				lrc.close()
-				_ = os.Remove(wDill)
-				_ = os.Remove(wDill + ".incremental.dill")
-				_ = os.Remove(wDill + ".seed.dill")
+				cleanupWDill()
 			}()
 			_, leftDiag, leftOK, leftFatal = trySubsetWith(lrc, left, "")
 		}()
 		go func() {
 			defer wg.Done()
-			wDill := filepath.Join(r.dir, fmt.Sprintf("iso-%d-r-%d.dill", chunkIdx, len(right)))
+			wDill, cleanupWDill := uniqueWorkDill(r.activeWorkDir(), fmt.Sprintf(".iso-%d-r-%d", chunkIdx, len(right)))
 			rrc := newResidentCompiler(r.env, r.opts.Root, r.pc, wDill, r.opts.Defines, true)
 			defer func() {
 				rrc.close()
-				_ = os.Remove(wDill)
-				_ = os.Remove(wDill + ".incremental.dill")
-				_ = os.Remove(wDill + ".seed.dill")
+				cleanupWDill()
 			}()
 			_, rightDiag, rightOK, rightFatal = trySubsetWith(rrc, right, "")
 		}()
@@ -506,7 +509,7 @@ func (r *runner) isolateChunkCompileErrors(
 	}
 
 	if len(goodMembers) > 0 {
-		if seed := getSeed(); seed != "" && rc.lastGoodDill == "" {
+		if seed, fromFW := getSeed(); seed != "" && !fromFW && rc.lastGoodDill == "" {
 			rc.lastGoodDill = seed
 		}
 		deps, diag, ok, fatal := trySubsetWith(rc, goodMembers, dillPath)
@@ -518,12 +521,14 @@ func (r *runner) isolateChunkCompileErrors(
 		}
 		goodSrcPath := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", chunkIdx))
 		goodEntryHash := fileHashHex(goodSrcPath)
-		if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
-			saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir, rc.startedAt)
+		if !cacheDisabled(r.opts.NoCache) {
+			if saveCachedDillAtomic(dillPath, goodCachedDill) == nil {
+				saveDepManifest(goodCachedDill, keyHex, goodEntryHash, deps, r.dir, rc.startedAt)
+			}
 		}
 	}
 
-	if len(failures) > 0 {
+	if len(failures) > 0 && !cacheDisabled(r.opts.NoCache) {
 		r.saveErrorPartitionCache(cacheDir, chunkIdx, keyHex, origEntryHash, goodItems, failures, since)
 	}
 

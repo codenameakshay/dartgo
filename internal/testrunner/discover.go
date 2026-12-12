@@ -14,11 +14,12 @@ import (
 
 // TestFile is one discovered test file.
 type TestFile struct {
-	Path    string
-	Size    int64
-	Config  string
-	Fonts   bool
-	Missing bool
+	Path            string
+	Size            int64
+	EstimatedWeight float64
+	Config          string
+	Fonts           bool
+	Missing         bool
 	// Conflicts marks a file that reaches a package root.dill holds at an
 	// incompatible version, so it must run outside root's isolate group.
 	Conflicts bool
@@ -59,11 +60,17 @@ func discoverWithOrder(root string, args []string) ([]TestFile, []string, string
 		if err != nil {
 			return nil, nil, "", err
 		}
+		fonts := usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache)
+		est := float64(st.Size())
+		if fs := fontCache[p]; fs != nil && fs.estimatedWeight > 0 {
+			est = fs.estimatedWeight
+		}
 		files = append(files, TestFile{
-			Path:   p,
-			Size:   st.Size(),
-			Config: FindConfig(p),
-			Fonts:  usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache),
+			Path:            p,
+			Size:            st.Size(),
+			EstimatedWeight: est,
+			Config:          FindConfig(p),
+			Fonts:           fonts,
 		})
 	}
 	return files, order, first, nil
@@ -292,8 +299,30 @@ func packageImportMap(packageRoot string) (map[string]*url.URL, error) {
 
 // fontScan is one file's own font registration and the same-package files it references.
 type fontScan struct {
-	fonts bool
-	deps  []string
+	fonts           bool
+	deps            []string
+	estimatedWeight float64
+}
+
+// estimateColdWeight scores a test file's relative cost when no prior timing is
+// available. Tiny files that loop over directories (listSync/list) or compare
+// golden images (matchesGoldenFile) dominate cold makespan if ranked purely by
+// byte size, so boosting them lets LPT start them at t=0.
+func estimateColdWeight(src string, size int64) float64 {
+	w := float64(size)
+	if w < 100 {
+		w = 100
+	}
+	if strings.Contains(src, "listSync(") || strings.Contains(src, ".list(") {
+		w += 500_000
+	}
+	if n := strings.Count(src, "matchesGoldenFile("); n > 0 {
+		w += 200_000 + float64(n)*20_000
+	}
+	if n := strings.Count(src, "testWidgets("); n > 0 {
+		w += float64(n) * 4_000
+	}
+	return w
 }
 
 func fontImportPath(from, ref string, packages map[string]*url.URL) string {
@@ -333,6 +362,7 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL, cache m
 		}
 		src := string(b)
 		fs.fonts = SourceRegistersFonts(src)
+		fs.estimatedWeight = estimateColdWeight(src, int64(len(b)))
 		for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
 			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
 				dep := fontImportPath(p, match[1], packageImports)

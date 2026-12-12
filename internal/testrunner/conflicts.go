@@ -1,6 +1,7 @@
 package testrunner
 
 import (
+	"encoding/json"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -65,20 +66,43 @@ func reachingPackages(projectConfig string, conflicts map[string]bool) map[strin
 		return out
 	}
 	graph := filepath.Join(filepath.Dir(projectConfig), "package_graph.json")
-	project, err := readPackages(projectConfig)
+	b, err := os.ReadFile(graph)
 	if err != nil {
-		return conflicts
-	}
-	for _, p := range project {
-		name := p["name"].(string)
-		deps, err := closure(graph, []string{name})
-		if err != nil {
-			deps = map[string]bool{name: true}
+		for k := range conflicts {
+			out[k] = true
 		}
-		for dep := range deps {
-			if conflicts[dep] {
-				out[name] = true
-				break
+		return out
+	}
+	var g struct {
+		Packages []struct {
+			Name         string   `json:"name"`
+			Dependencies []string `json:"dependencies"`
+		} `json:"packages"`
+	}
+	if json.Unmarshal(b, &g) != nil {
+		for k := range conflicts {
+			out[k] = true
+		}
+		return out
+	}
+	rev := make(map[string][]string, len(g.Packages))
+	for _, p := range g.Packages {
+		for _, dep := range p.Dependencies {
+			rev[dep] = append(rev[dep], p.Name)
+		}
+	}
+	stack := make([]string, 0, len(conflicts))
+	for name := range conflicts {
+		out[name] = true
+		stack = append(stack, name)
+	}
+	for len(stack) > 0 {
+		cur := stack[len(stack)-1]
+		stack = stack[:len(stack)-1]
+		for _, parent := range rev[cur] {
+			if !out[parent] {
+				out[parent] = true
+				stack = append(stack, parent)
 			}
 		}
 	}

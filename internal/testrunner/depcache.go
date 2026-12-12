@@ -1,6 +1,7 @@
 package testrunner
 
 import (
+	"context"
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
@@ -277,8 +278,14 @@ func saveCachedDillAtomic(src, cachedPath string) error {
 }
 
 func copyFileAtomic(src, dst string) error {
-	dir := filepath.Dir(dst)
-	if err := os.MkdirAll(dir, 0o755); err != nil {
+	return copyFileAtomicCtx(context.Background(), src, dst)
+}
+
+// copyFileAtomicCtx copies src to dst atomically via a temp file in dst's
+// directory, checking ctx between 256 KiB chunks so cross-filesystem copies
+// abort promptly when canceled and clean up their temporary file.
+func copyFileAtomicCtx(ctx context.Context, src, dst string) error {
+	if err := ctx.Err(); err != nil {
 		return err
 	}
 	in, err := os.Open(src)
@@ -286,17 +293,56 @@ func copyFileAtomic(src, dst string) error {
 		return err
 	}
 	defer in.Close()
+	return copyReaderAtomicCtx(ctx, in, dst)
+}
+
+func copyReaderAtomicCtx(ctx context.Context, in io.Reader, dst string) error {
+	if err := ctx.Err(); err != nil {
+		return err
+	}
+	dir := filepath.Dir(dst)
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		return err
+	}
 	tmp, err := os.CreateTemp(dir, ".dill-tmp-*")
 	if err != nil {
 		return err
 	}
 	tmpName := tmp.Name()
-	if _, err := io.Copy(tmp, in); err != nil {
+	buf := make([]byte, 256<<10)
+	for {
+		if err := ctx.Err(); err != nil {
+			_ = tmp.Close()
+			_ = os.Remove(tmpName)
+			return err
+		}
+		n, rerr := in.Read(buf)
+		if n > 0 {
+			if _, werr := tmp.Write(buf[:n]); werr != nil {
+				_ = tmp.Close()
+				_ = os.Remove(tmpName)
+				return werr
+			}
+		}
+		if rerr == io.EOF {
+			break
+		}
+		if rerr != nil {
+			_ = tmp.Close()
+			_ = os.Remove(tmpName)
+			return rerr
+		}
+	}
+	if err := ctx.Err(); err != nil {
 		_ = tmp.Close()
 		_ = os.Remove(tmpName)
 		return err
 	}
 	if err := tmp.Close(); err != nil {
+		_ = os.Remove(tmpName)
+		return err
+	}
+	if err := ctx.Err(); err != nil {
 		_ = os.Remove(tmpName)
 		return err
 	}

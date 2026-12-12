@@ -277,6 +277,10 @@ func (e Env) compileOne(ctx context.Context, dir, cacheDir, packages, script, di
 // os.UserCacheDir()/dartgo/test-cache/ so every project shares a 0ms cache hit.
 // It returns the path to the ready root.dill.
 func (e Env) compileRoot(ctx context.Context, dir, fallbackCacheDir, toolsConfig, rootSrc string) (string, error) {
+	return e.compileRootWithCache(ctx, dir, fallbackCacheDir, toolsConfig, rootSrc, false)
+}
+
+func (e Env) compileRootWithCache(ctx context.Context, dir, fallbackCacheDir, toolsConfig, rootSrc string, noCache bool) (string, error) {
 	ctx, cancel := context.WithTimeout(ctx, 10*time.Minute)
 	defer cancel()
 	rootBytes, err := os.ReadFile(rootSrc)
@@ -293,7 +297,7 @@ func (e Env) compileRoot(ctx context.Context, dir, fallbackCacheDir, toolsConfig
 	cacheNameHash := bytesHashHex([]byte(keyHex + "\x00" + entryHash))
 	globalDir := globalRootCacheDir(fallbackCacheDir)
 	cached := filepath.Join(globalDir, fmt.Sprintf("root-%s.dill", cacheNameHash[:16]))
-	if verifyDepCache(cached, keyHex, entryHash) {
+	if !noCache && verifyDepCache(cached, keyHex, entryHash) {
 		return cached, nil
 	}
 	tmpDill := filepath.Join(dir, "root.dill")
@@ -305,9 +309,11 @@ func (e Env) compileRoot(ctx context.Context, dir, fallbackCacheDir, toolsConfig
 	if err != nil {
 		return "", err
 	}
-	if err := saveCachedDillAtomic(tmpDill, cached); err == nil {
-		saveDepManifest(cached, keyHex, entryHash, deps, dir, since)
-		return cached, nil
+	if !noCache {
+		if err := saveCachedDillAtomic(tmpDill, cached); err == nil {
+			saveDepManifest(cached, keyHex, entryHash, deps, dir, since)
+			return cached, nil
+		}
 	}
 	return tmpDill, nil
 }

@@ -352,6 +352,10 @@ func assetChanged(path string, t time.Time) bool {
 // config, asset, font or shader of the package or of any local transitive
 // dependency it uses, or a different Flutter build, forces a rebuild.
 func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
+	return assetsFreshWith(root, versionKey, pubCache, flutterRoot, "", nil, nil)
+}
+
+func assetsFreshWith(root, versionKey, pubCache, flutterRoot, config string, packages, closure []packageEntry) bool {
 	assets := filepath.Join(root, "build", assetsDirName)
 	manifest, err := os.Stat(filepath.Join(assets, assetsManifest))
 	if err != nil {
@@ -365,12 +369,18 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 		return false // An intervening stock run can replace the bundle with a flavored one.
 	}
 	t := manifest.ModTime()
-	config, err := testrunner.FindPackageConfig(root)
-	if err != nil || config == "" {
-		return false
+	if config == "" {
+		config, err = testrunner.FindPackageConfig(root)
+		if err != nil || config == "" {
+			return false
+		}
 	}
-	packages := packageRoots(config)
-	closure, _ := transitivePackages(root, "", config, packages)
+	if packages == nil {
+		packages = packageRoots(config)
+	}
+	if closure == nil {
+		closure, _ = transitivePackages(root, "", config, packages)
+	}
 	if nativeAssetHook(closure) != "" {
 		// Flutter's hook runner checks its own inputs and outputs. Do not
 		// second-guess its cache, which also covers files outside the project.
