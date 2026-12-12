@@ -50,7 +50,7 @@ export function HeroSection({ data }: { data: GeneratedSiteData }) {
                     {latestDataset.measuredPairCount}/
                     {latestDataset.measuredPairCount}
                   </span>{' '}
-                  measured pairs identical
+                  measured pairs, same exit code
                 </span>
               </li>
               <li className="dg-hero__fact">

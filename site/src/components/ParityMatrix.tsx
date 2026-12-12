@@ -92,7 +92,7 @@ export function ParityMatrix({
           <span className="badge badge--faster">
             <ShieldCheckIcon size={13} strokeWidth={2} />
             <span>
-              {dataset.measuredPairCount}/{dataset.measuredPairCount} identical
+              {dataset.measuredPairCount}/{dataset.measuredPairCount} same exit code
             </span>
           </span>
         </div>

@@ -14,7 +14,7 @@ import { ParityMatrix } from './ParityMatrix';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
 // Filled from docs/benchmarks/v0.5.0-linux.jsonl (max dartgo analyze peak, cache off).
-const V050_ANALYZE_RSS = 'TODO';
+const V050_ANALYZE_RSS = '1.1–3.6 GiB';
 
 type ObservatoryView = 'analyze' | 'format' | 'test' | 'parity';
 type DatasetId = 'v050' | 'v040' | 'v030' | 'v020rc1' | 'v010';
@@ -103,7 +103,10 @@ export function BenchmarksSection({
     }
     if (view === 'test') {
       if (testMode === 'run1') {
-        return datasetId === 'v050' || datasetId === 'v040' || datasetId === 'v030'
+        if (datasetId === 'v050') {
+          return 'First run in a fresh checkout with ~/.cache/dartgo cleared; dartgo compiles up to 60 test files per chunk with a resident frontend_server and caches the compiled Flutter framework for later projects.';
+        }
+        return datasetId === 'v040' || datasetId === 'v030'
           ? 'First run in a fresh checkout with ~/.cache/dartgo cleared; dartgo batches up to 30 tests via a resident frontend_server and native Go asset builder.'
           : 'First run in a fresh checkout includes initial kernel compilation; dartgo batches up to 30 tests per frontend_server invocation.';
       }
