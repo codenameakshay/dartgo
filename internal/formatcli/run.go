@@ -19,12 +19,21 @@ import (
 	"syscall"
 	"time"
 	"unicode"
-	"unicode/utf16"
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+)
+
+var (
+	utf8BOM     = []byte{0xef, 0xbb, 0xbf}
+	readBufPool = sync.Pool{
+		New: func() any {
+			b := make([]byte, 0, 32<<10)
+			return &b
+		},
+	}
 )
 
 var (
@@ -203,6 +212,7 @@ type group struct{ failed bool }
 type job struct {
 	path, display string
 	fo            format.Options
+	optHash       [32]byte
 	grp           *group
 	prev          *job // earlier job for the same file: wait until it has been written
 	precomputed   *jobResult
@@ -213,9 +223,11 @@ type job struct {
 }
 
 type readResult struct {
-	src      string
-	snapshot *fileSnapshot
-	err      error
+	src         string
+	snapshot    *fileSnapshot
+	cacheKey    [32]byte
+	hasCacheKey bool
+	err         error
 }
 
 type probeResult struct {
@@ -241,18 +253,33 @@ type step struct {
 }
 
 type runner struct {
-	out    *bufio.Writer
-	stdout io.Writer
-	errw   io.Writer
-	args   []string
-	dart   string
-	o      options
-	exit   int
-	cache  *configCache
-	files  int
-	chgd   int
+	out       *bufio.Writer
+	stdout    io.Writer
+	errw      io.Writer
+	args      []string
+	dart      string
+	o         options
+	exit      int
+	cache     *configCache
+	fcache    *formatCache
+	optHashes map[formatOptionsKey][32]byte
+	files     int
+	chgd      int
 	// handoff is why the run goes to the real dart format ("" for no hand-off).
 	handoff string
+}
+
+func (r *runner) optionsHash(fo format.Options) [32]byte {
+	if r.optHashes == nil {
+		r.optHashes = make(map[formatOptionsKey][32]byte, 4)
+	}
+	k := makeFormatOptionsKey(fo)
+	if h, ok := r.optHashes[k]; ok {
+		return h
+	}
+	h := formatOptionsHash(fo)
+	r.optHashes[k] = h
+	return h
 }
 
 func (r *runner) errf(f string, a ...any) {
@@ -414,6 +441,10 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if summary == "profile" {
 		return r.handoffRun("--summary=profile reports timings", stdin)
 	}
+	r.fcache = openFormatCache()
+	if r.fcache != nil {
+		defer r.fcache.save()
+	}
 	r.formatPaths(p.rest)
 	if r.handoff != "" {
 		return r.handoffRun(r.handoff, stdin)
@@ -553,10 +584,20 @@ func (r *runner) formatPaths(paths []string) {
 	for _, path := range paths {
 		g := &group{}
 		add := func(file, display string) {
-			j := &job{path: file, display: display, fo: r.resolve(file, display), grp: g, result: make(chan jobResult, 1), emitted: make(chan struct{})}
+			fo := r.resolve(file, display)
+			j := &job{path: file, display: display, fo: fo, grp: g, result: make(chan jobResult, 1)}
+			if r.fcache != nil {
+				j.optHash = r.optionsHash(fo)
+			}
 			if r.o.output == "write" {
 				key := writeKey(file)
-				j.prev, last[key] = last[key], j
+				if prev := last[key]; prev != nil {
+					if prev.emitted == nil {
+						prev.emitted = make(chan struct{})
+					}
+					j.prev = prev
+				}
+				last[key] = j
 			}
 			jobs = append(jobs, j)
 			steps = append(steps, step{j: j})
@@ -594,18 +635,18 @@ func (r *runner) formatPaths(paths []string) {
 	case shortByConfig == 0:
 		// Fast path for Dart >= 3.7 repos: probe only the first job so tall-only runs
 		// avoid a double-read pre-scan. If it is tall, stream the rest immediately.
-		p0 := probeJob(jobs[0], r.o.output)
+		p0 := probeJob(jobs[0], r.o.output, r.fcache)
 		if !p0.shortStyle {
 			jobs[0].precomputed = p0.res
 			if r.dart == "" {
 				// Without dart a later short-style file cannot be formatted, so find
 				// it now, before any tall file is written.
-				for i, pr := range probeJobsParallel(jobs[1:], r.o.output) {
+				for i, pr := range probeJobsParallel(jobs[1:], r.o.output, r.fcache) {
 					shortBatch = applyProbe(shortBatch, jobs[i+1], pr)
 				}
 			}
 		} else {
-			probes := probeJobsParallel(jobs[1:], r.o.output)
+			probes := probeJobsParallel(jobs[1:], r.o.output, r.fcache)
 			allShort := true
 			for _, pr := range probes {
 				if !pr.shortStyle {
@@ -626,7 +667,7 @@ func (r *runner) formatPaths(paths []string) {
 	case shortByConfig == len(jobs):
 		// All jobs are short-style by package_config / --language-version. Keep the
 		// single-process whole-run handoff unless a file overrides to >= 3.7.
-		probes := probeJobsParallel(jobs, r.o.output)
+		probes := probeJobsParallel(jobs, r.o.output, r.fcache)
 		allShort := true
 		for _, pr := range probes {
 			if !pr.shortStyle {
@@ -656,12 +697,12 @@ func (r *runner) formatPaths(paths []string) {
 		}
 		foundTall := false
 		var tallProbes []probeResult
-		p0 := probeJob(tallJobs[0], outputFor(tallJobs[0], r.o.output))
+		p0 := probeJob(tallJobs[0], outputFor(tallJobs[0], r.o.output), r.fcache)
 		if !p0.shortStyle {
 			foundTall = true
 			tallProbes = []probeResult{p0}
 		} else {
-			rest := probeJobsParallel(tallJobs[1:], r.o.output)
+			rest := probeJobsParallel(tallJobs[1:], r.o.output, r.fcache)
 			tallProbes = make([]probeResult, len(tallJobs))
 			tallProbes[0] = p0
 			copy(tallProbes[1:], rest)
@@ -672,7 +713,7 @@ func (r *runner) formatPaths(paths []string) {
 				}
 			}
 		}
-		shortProbes := probeJobsParallel(shortConfigJobs, r.o.output)
+		shortProbes := probeJobsParallel(shortConfigJobs, r.o.output, r.fcache)
 		if !foundTall {
 			for _, pr := range shortProbes {
 				if !pr.shortStyle {
@@ -739,40 +780,69 @@ func makeJobResult(src, out string, err error, snap *fileSnapshot, output string
 	return res
 }
 
-func probeJob(j *job, output string) probeResult {
-	src, snap, err := j.read(output)
-	if err != nil {
+func recordFormatResult(fcache *formatCache, key [32]byte, hasKey bool, res jobResult) {
+	if fcache == nil || !hasKey || res.err != nil {
+		return
+	}
+	if res.changed {
+		fcache.put(key, cacheStatusDirty)
+	} else {
+		fcache.put(key, cacheStatusClean)
+	}
+}
+
+func probeJob(j *job, output string, fcache *formatCache) probeResult {
+	hitRes, rr, hit := j.readAndCheckCache(fcache, output)
+	if hit {
+		return probeResult{res: &hitRes}
+	}
+	if rr.err != nil {
 		if format.ShortStyle(j.fo.LanguageVersion) {
-			return probeResult{res: &jobResult{err: err}, shortStyle: true, shortVer: j.fo.LanguageVersion}
+			return probeResult{res: &jobResult{err: rr.err}, shortStyle: true, shortVer: j.fo.LanguageVersion}
 		}
-		return probeResult{res: &jobResult{err: err}}
+		return probeResult{res: &jobResult{err: rr.err}}
 	}
 	if format.ShortStyle(j.fo.LanguageVersion) {
-		v := effectiveVersion(src, j.fo.LanguageVersion)
+		v := effectiveVersion(rr.src, j.fo.LanguageVersion)
 		if format.ShortStyle(v) {
-			return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+			return probeResult{read: rr, shortStyle: true, shortVer: v}
 		}
-		out, ferr := FormatNative(src, j.fo)
+		if fcache != nil && rr.hasCacheKey {
+			status := fcache.get(rr.cacheKey)
+			if status == cacheStatusClean {
+				res := jobResult{changed: false}
+				if output != "none" && output != "write" {
+					res.out = rr.src
+				}
+				return probeResult{res: &res}
+			}
+			if status == cacheStatusDirty && output == "none" && j.prev == nil {
+				return probeResult{res: &jobResult{changed: true}}
+			}
+		}
+		out, ferr := FormatNative(rr.src, j.fo)
 		nameSyntaxError(ferr, j.path)
-		res := makeJobResult(src, out, ferr, snap, output)
+		res := makeJobResult(rr.src, out, ferr, rr.snapshot, output)
+		recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, res)
 		return probeResult{res: &res}
 	}
-	out, ferr := FormatNative(src, j.fo)
+	out, ferr := FormatNative(rr.src, j.fo)
 	if errors.Is(ferr, format.ErrShortStyle) {
-		v := effectiveVersion(src, j.fo.LanguageVersion)
-		return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+		v := effectiveVersion(rr.src, j.fo.LanguageVersion)
+		return probeResult{read: rr, shortStyle: true, shortVer: v}
 	}
 	if ferr != nil {
-		if v := effectiveVersion(src, j.fo.LanguageVersion); format.ShortStyle(v) {
-			return probeResult{read: &readResult{src: src, snapshot: snap}, shortStyle: true, shortVer: v}
+		if v := effectiveVersion(rr.src, j.fo.LanguageVersion); format.ShortStyle(v) {
+			return probeResult{read: rr, shortStyle: true, shortVer: v}
 		}
 		nameSyntaxError(ferr, j.path)
 	}
-	res := makeJobResult(src, out, ferr, snap, output)
+	res := makeJobResult(rr.src, out, ferr, rr.snapshot, output)
+	recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, res)
 	return probeResult{res: &res}
 }
 
-func probeJobsParallel(jobs []*job, output string) []probeResult {
+func probeJobsParallel(jobs []*job, output string, fcache *formatCache) []probeResult {
 	res := make([]probeResult, len(jobs))
 	if len(jobs) == 0 {
 		return res
@@ -780,7 +850,7 @@ func probeJobsParallel(jobs []*job, output string) []probeResult {
 	workers := min(runtime.GOMAXPROCS(0), len(jobs))
 	if workers <= 1 || len(jobs) == 1 {
 		for i, j := range jobs {
-			res[i] = probeJob(j, outputFor(j, output))
+			res[i] = probeJob(j, outputFor(j, output), fcache)
 		}
 		return res
 	}
@@ -791,7 +861,7 @@ func probeJobsParallel(jobs []*job, output string) []probeResult {
 		go func() {
 			defer wg.Done()
 			for i := range next {
-				res[i] = probeJob(jobs[i], outputFor(jobs[i], output))
+				res[i] = probeJob(jobs[i], outputFor(jobs[i], output), fcache)
 			}
 		}()
 	}
@@ -824,28 +894,53 @@ func (r *runner) formatJobs(steps []step, jobs []*job) {
 }
 
 func (r *runner) formatJobsWithShortBatch(steps []step, jobs []*job, shortBatch []*job) {
-	var batchResults map[string]string
-	var batchDone chan struct{}
-	if len(shortBatch) >= 2 {
-		seen := make(map[string]bool, len(shortBatch))
-		paths := make([]string, 0, len(shortBatch))
-		for _, j := range shortBatch {
-			if !seen[j.path] {
-				seen[j.path] = true
-				paths = append(paths, j.path)
+	if len(shortBatch) == 0 && len(jobs) > 0 {
+		allPrecomputed := true
+		for _, j := range jobs {
+			if j.precomputed == nil {
+				allPrecomputed = false
+				break
 			}
 		}
-		if len(paths) >= 2 {
+		if allPrecomputed {
+			for _, s := range steps {
+				switch {
+				case s.j != nil:
+					res := *s.j.precomputed
+					s.j.precomputed = nil
+					r.emit(s.j, res)
+				case s.grp != nil:
+					if s.grp.failed {
+						r.exit = 65
+					}
+				default:
+					r.errf("%s", s.msg)
+				}
+			}
+			return
+		}
+	}
+
+	var batchResults map[*job]string
+	var batchDone chan struct{}
+	if len(shortBatch) >= 2 {
+		items := make([]shortBatchItem, 0, len(shortBatch))
+		for _, j := range shortBatch {
+			if j.prefetched != nil && j.prefetched.err == nil {
+				items = append(items, shortBatchItem{job: j, src: j.prefetched.src, fo: j.fo})
+			}
+		}
+		if len(items) >= 2 {
 			batchDone = make(chan struct{})
 			go func() {
 				defer close(batchDone)
-				batchResults = formatBatchWithDart(r.dart, r.o, paths)
+				batchResults = formatBatchWithDart(r.dart, items)
 			}()
 		}
 	}
 
 	next := make(chan *job)
-	workers := runtime.GOMAXPROCS(0)
+	workers := min(runtime.GOMAXPROCS(0), max(1, len(jobs)))
 	// Let workers run ahead of slow files without retaining every result.
 	pending := make(chan struct{}, workers*8)
 	var wg sync.WaitGroup
@@ -854,7 +949,7 @@ func (r *runner) formatJobsWithShortBatch(steps []step, jobs []*job, shortBatch 
 		go func() {
 			defer wg.Done()
 			for j := range next {
-				j.result <- j.formatWithBatch(r.o.output, batchDone, &batchResults)
+				j.result <- j.formatWithBatch(r.o.output, r.fcache, batchDone, &batchResults)
 			}
 		}()
 	}
@@ -915,7 +1010,111 @@ func (j *job) read(output string) (string, *fileSnapshot, error) {
 	return strings.TrimPrefix(raw, "\ufeff"), snap, nil
 }
 
-func (j *job) formatWithBatch(output string, batchDone <-chan struct{}, batchResults *map[string]string) jobResult {
+func readIntoPoolBuf(f *os.File, size int64) (*[]byte, []byte, error) {
+	bp := readBufPool.Get().(*[]byte)
+	buf := (*bp)[:0]
+	if size > 0 {
+		need := int(size) + 1
+		if int64(need) == size+1 && cap(buf) < need {
+			buf = make([]byte, 0, need)
+		}
+	}
+	for {
+		if len(buf) == cap(buf) {
+			buf = append(buf, 0)[:len(buf)]
+		}
+		m, err := f.Read(buf[len(buf):cap(buf)])
+		buf = buf[:len(buf)+m]
+		if err != nil {
+			if err == io.EOF {
+				err = nil
+			}
+			*bp = buf
+			return bp, buf, err
+		}
+	}
+}
+
+func putReadBuf(bp *[]byte) {
+	if bp != nil && cap(*bp) <= 256<<10 {
+		*bp = (*bp)[:0]
+		readBufPool.Put(bp)
+	}
+}
+
+func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, *readResult, bool) {
+	if fcache == nil {
+		src, snap, err := j.read(output)
+		return jobResult{}, &readResult{src: src, snapshot: snap, err: err}, false
+	}
+
+	var bp *[]byte
+	var data []byte
+	var info os.FileInfo
+	var err error
+	var f *os.File
+	f, err = os.Open(j.path)
+	if err == nil {
+		info, err = f.Stat()
+		if err == nil && output == "write" && !info.Mode().IsRegular() {
+			err = errUnsafeReplacement
+		}
+		if err == nil {
+			bp, data, err = readIntoPoolBuf(f, info.Size())
+		}
+		f.Close()
+	}
+	defer putReadBuf(bp)
+	if err != nil {
+		return jobResult{}, &readResult{err: err}, false
+	}
+
+	// Check the content-addressed cache before utf8.Valid for tall-style configs:
+	// invalid UTF-8 and short-style files are never cached, so any hit is guaranteed
+	// to have already passed UTF-8 validation and native tall formatting.
+	trimmed := bytes.TrimPrefix(data, utf8BOM)
+	key := formatCacheKeyBytes(j.optHash, trimmed)
+	if !format.ShortStyle(j.fo.LanguageVersion) {
+		status := fcache.get(key)
+		if status == cacheStatusClean {
+			res := jobResult{changed: false}
+			if output != "none" && output != "write" {
+				res.out = string(trimmed)
+			}
+			return res, nil, true
+		}
+		if status == cacheStatusDirty && output == "none" && j.prev == nil {
+			return jobResult{changed: true}, nil, true
+		}
+	}
+
+	if !utf8.Valid(data) {
+		return jobResult{}, &readResult{err: fmt.Errorf("FileSystemException: Failed to decode data using encoding 'utf-8', path = '%s'", j.path)}, false
+	}
+
+	src := string(trimmed)
+	var snap *fileSnapshot
+	if output == "write" {
+		target, rerr := resolvedPath(j.path)
+		if rerr != nil {
+			return jobResult{}, &readResult{err: rerr}, false
+		}
+		raw := src
+		if len(trimmed) != len(data) {
+			raw = string(data)
+		}
+		snap = &fileSnapshot{target: target, info: info, raw: raw}
+	}
+	rr := &readResult{
+		src:         src,
+		snapshot:    snap,
+		cacheKey:    key,
+		hasCacheKey: true,
+	}
+	return jobResult{}, rr, false
+}
+
+func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-chan struct{}, batchResults *map[*job]string) jobResult {
 	if j.precomputed != nil {
 		res := *j.precomputed
 		j.precomputed = nil
@@ -926,12 +1125,18 @@ func (j *job) formatWithBatch(output string, batchDone <-chan struct{}, batchRes
 	}
 	var src string
 	var snap *fileSnapshot
+	var cacheKey [32]byte
+	var hasCacheKey bool
 	var err error
 	if j.prefetched != nil {
-		src, snap, err = j.prefetched.src, j.prefetched.snapshot, j.prefetched.err
+		src, snap, cacheKey, hasCacheKey, err = j.prefetched.src, j.prefetched.snapshot, j.prefetched.cacheKey, j.prefetched.hasCacheKey, j.prefetched.err
 		j.prefetched = nil
 	} else {
-		src, snap, err = j.read(output)
+		hitRes, rr, hit := j.readAndCheckCache(fcache, output)
+		if hit {
+			return hitRes
+		}
+		src, snap, cacheKey, hasCacheKey, err = rr.src, rr.snapshot, rr.cacheKey, rr.hasCacheKey, rr.err
 	}
 	if err != nil {
 		return jobResult{err: err}
@@ -939,19 +1144,28 @@ func (j *job) formatWithBatch(output string, batchDone <-chan struct{}, batchRes
 	if j.inShortBatch {
 		if batchDone != nil {
 			<-batchDone
-			if out, ok := (*batchResults)[j.path]; ok && utf8.ValidString(out) && format.EqualIgnoringWhitespace(src, out) {
+			if out, ok := (*batchResults)[j]; ok && (out != "" || src == "") && utf8.ValidString(out) && format.EqualIgnoringWhitespace(src, out) {
 				return makeJobResult(src, out, nil, snap, output)
 			}
 		}
 		out, ferr := formatWithDart(src, j.path, j.fo)
 		return makeJobResult(src, out, ferr, snap, output)
 	}
-	out, ferr := FormatNamed(src, j.path, j.fo)
-	return makeJobResult(src, out, ferr, snap, output)
+	out, ferr := FormatNative(src, j.fo)
+	if errors.Is(ferr, format.ErrShortStyle) || (ferr != nil && format.ShortStyle(effectiveVersion(src, j.fo.LanguageVersion))) {
+		out, ferr = formatWithDart(src, j.path, j.fo)
+		return makeJobResult(src, out, ferr, snap, output)
+	}
+	nameSyntaxError(ferr, j.path)
+	res := makeJobResult(src, out, ferr, snap, output)
+	recordFormatResult(fcache, cacheKey, hasCacheKey, res)
+	return res
 }
 
 func (r *runner) emit(j *job, result jobResult) {
-	defer close(j.emitted)
+	if j.emitted != nil {
+		defer close(j.emitted)
+	}
 	if result.err == nil {
 		r.afterFile(j, result.snapshot, j.display, result.out, nil, result.changed)
 		return
@@ -1024,57 +1238,160 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, 
 	}
 }
 
+func readDirUnsorted(dir string) ([]os.DirEntry, error) {
+	f, err := os.Open(dir)
+	if err != nil {
+		return nil, err
+	}
+	es, err := f.ReadDir(-1)
+	f.Close()
+	return es, err
+}
+
 // listDartFiles is _processDirectory's file list: every .dart file below dir, links
 // skipped unless follow (then links to files and directories count as what they point
 // to), anything below a path component that starts with "." dropped, sorted by path in
 // UTF-16 code units. Directory.listSync order does not matter because Dart sorts too.
 func listDartFiles(dir string, follow bool) []string {
-	var files []string
-	seen := map[string]bool{}
-	var walk func(cur string)
-	walk = func(cur string) {
-		if follow {
+	if follow {
+		var files []string
+		seen := map[string]bool{}
+		var walk func(cur string)
+		walk = func(cur string) {
 			real, err := filepath.EvalSymlinks(cur)
 			if err != nil || seen[real] {
 				return
 			}
 			seen[real] = true
 			defer delete(seen, real)
-		}
-		entries, err := os.ReadDir(cur)
-		if err != nil {
-			return
-		}
-		for _, e := range entries {
-			name := e.Name()
-			if strings.HasPrefix(name, ".") {
-				continue
+			entries, err := os.ReadDir(cur)
+			if err != nil {
+				return
 			}
-			path := cur + "/" + name
-			if strings.HasSuffix(cur, "/") {
-				path = cur + name
-			}
-			typ := e.Type()
-			if typ&fs.ModeSymlink != 0 {
-				st, err := os.Stat(path)
-				if !follow || err != nil {
+			for _, e := range entries {
+				name := e.Name()
+				if strings.HasPrefix(name, ".") {
 					continue
 				}
-				typ = st.Mode().Type()
+				path := joinDirPath(cur, name)
+				typ := e.Type()
+				if typ&fs.ModeSymlink != 0 {
+					st, err := os.Stat(path)
+					if err != nil {
+						continue
+					}
+					typ = st.Mode().Type()
+				}
+				switch {
+				case typ.IsDir():
+					walk(path)
+				case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+					files = append(files, path)
+				}
 			}
-			switch {
-			case typ.IsDir():
-				walk(path)
-			case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
-				files = append(files, path)
+		}
+		walk(dir)
+		slices.SortFunc(files, compareUTF16)
+		return files
+	}
+
+	entries, err := readDirUnsorted(dir)
+	if err != nil {
+		return nil
+	}
+	var files []string
+	var subDirs []string
+	for _, e := range entries {
+		name := e.Name()
+		if strings.HasPrefix(name, ".") {
+			continue
+		}
+		typ := e.Type()
+		if typ&fs.ModeSymlink != 0 {
+			continue
+		}
+		path := joinDirPath(dir, name)
+		switch {
+		case typ.IsDir():
+			subDirs = append(subDirs, path)
+		case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+			files = append(files, path)
+		}
+	}
+	if len(subDirs) == 0 {
+		slices.SortFunc(files, compareUTF16)
+		return files
+	}
+	walkNoFollow := func(root string, dst *[]string) {
+		stack := []string{root}
+		for len(stack) > 0 {
+			cur := stack[len(stack)-1]
+			stack = stack[:len(stack)-1]
+			es, err := readDirUnsorted(cur)
+			if err != nil {
+				continue
+			}
+			for _, e := range es {
+				name := e.Name()
+				if strings.HasPrefix(name, ".") {
+					continue
+				}
+				typ := e.Type()
+				if typ&fs.ModeSymlink != 0 {
+					continue
+				}
+				path := joinDirPath(cur, name)
+				switch {
+				case typ.IsDir():
+					stack = append(stack, path)
+				case typ.IsRegular() && strings.HasSuffix(name, ".dart"):
+					*dst = append(*dst, path)
+				}
 			}
 		}
 	}
-	walk(dir)
-	keys := make(map[string][]uint16, len(files))
-	for _, f := range files {
-		keys[f] = utf16.Encode([]rune(f))
+
+	workers := min(runtime.GOMAXPROCS(0), len(subDirs))
+	if workers <= 1 {
+		for _, sd := range subDirs {
+			walkNoFollow(sd, &files)
+		}
+	} else {
+		perSub := make([][]string, len(subDirs))
+		next := make(chan int, len(subDirs))
+		for i := range subDirs {
+			next <- i
+		}
+		close(next)
+		var wg sync.WaitGroup
+		for range workers {
+			wg.Add(1)
+			go func() {
+				defer wg.Done()
+				for i := range next {
+					walkNoFollow(subDirs[i], &perSub[i])
+				}
+			}()
+		}
+		wg.Wait()
+		total := len(files)
+		for _, s := range perSub {
+			total += len(s)
+		}
+		all := make([]string, 0, total)
+		all = append(all, files...)
+		for _, s := range perSub {
+			all = append(all, s...)
+		}
+		files = all
 	}
-	slices.SortFunc(files, func(a, b string) int { return slices.Compare(keys[a], keys[b]) })
+	slices.SortFunc(files, compareUTF16)
 	return files
+}
+
+func joinDirPath(cur, name string) string {
+	if strings.HasSuffix(cur, "/") {
+		return cur + name
+	}
+	return cur + "/" + name
 }

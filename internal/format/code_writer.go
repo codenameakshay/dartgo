@@ -124,9 +124,9 @@ func (c *SolutionCache) acquireWriter(pageWidth, leadingIndent, subsequentIndent
 
 func (w *CodeWriter) Finish() (*GroupCode, []Piece) {
 	w.finishLine()
-	code := &GroupCode{indent: w.scratch.indent}
+	code := w.cache.allocGroupCode(w.scratch.indent)
 	if n := len(w.scratch.children); n > 0 {
-		code.children = make([]codeItem, n)
+		code.children = w.cache.allocCodeItems(n)
 		copy(code.children, w.scratch.children)
 	}
 	return code, w.expandPieces
@@ -346,7 +346,11 @@ func (w *CodeWriter) finishLine() {
 		return
 	}
 	if len(w.currentLinePieces) > 0 && (w.column > w.pageWidth || !w.solution.IsValid()) {
-		w.expandPieces = append(w.expandPieces, w.currentLinePieces...)
+		if len(w.expandPieces) == 0 {
+			w.expandPieces = w.cache.allocExpandPieces(w.currentLinePieces)
+		} else {
+			w.expandPieces = append(w.expandPieces, w.currentLinePieces...)
+		}
 		w.foundExpandLine = true
 	} else {
 		w.currentLinePieces = w.currentLinePieces[:0]

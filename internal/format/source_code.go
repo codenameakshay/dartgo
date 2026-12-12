@@ -142,6 +142,9 @@ func (it *utf16Iter) nextSignificant() (uint16, bool) {
 
 // EqualIgnoringWhitespace compares by UTF-16 code unit like string_compare.dart.
 func EqualIgnoringWhitespace(a, b string) bool {
+	if a == b {
+		return true
+	}
 	x, y := utf16Iter{s: a}, utf16Iter{s: b}
 	for {
 		cx, okx := x.nextSignificant()

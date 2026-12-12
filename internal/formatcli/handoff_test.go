@@ -32,7 +32,13 @@ func TestMain(m *testing.M) {
 		panic(err)
 	}
 	os.Setenv("DARTGO_DART", dart)
+	cacheDir, err := os.MkdirTemp("", "dartgo-fmt-cache")
+	if err != nil {
+		panic(err)
+	}
+	os.Setenv("XDG_CACHE_HOME", cacheDir)
 	code := m.Run()
+	os.RemoveAll(cacheDir)
 	os.RemoveAll(dir)
 	os.Exit(code)
 }

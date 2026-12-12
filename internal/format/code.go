@@ -58,6 +58,8 @@ func (g *GroupCode) EndSelection(offset int) {
 	g.children = append(g.children, codeItem{kind: codeMarker, num: offset})
 }
 
+const spaces64 = "                                                                "
+
 // Build writes the code out as text, with the selection mapped into it when source
 // has one.
 func (g *GroupCode) Build(source *SourceCode, lineEnding string) *SourceCode {
@@ -65,6 +67,7 @@ func (g *GroupCode) Build(source *SourceCode, lineEnding string) *SourceCode {
 		lineEnding = "\n"
 	}
 	b := &stringBuilder{source: source, lineEnding: lineEnding, disableStart: -1, selStart: -1, selEnd: -1}
+	b.buf.Grow(len(source.Text) + 64)
 	b.traverse(g)
 	return b.finish()
 }
@@ -102,8 +105,10 @@ func (b *stringBuilder) traverse(g *GroupCode) {
 			}
 		case codeText:
 			if b.disableStart == -1 {
-				for i := 0; i < b.indent; i++ {
-					b.buf.WriteByte(' ')
+				for n := b.indent; n > 0; {
+					chunk := min(n, len(spaces64))
+					b.buf.WriteString(spaces64[:chunk])
+					n -= chunk
 				}
 				b.len16 += b.indent
 				b.indent = 0

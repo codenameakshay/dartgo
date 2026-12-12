@@ -128,18 +128,22 @@ type Piece interface {
 	DebugName() string
 }
 
+const (
+	pieceFlagPinned uint8 = 1 << iota
+	pieceFlagHardNewlineDone
+	pieceFlagHardNewline
+	pieceFlagTotalCharsDone
+	pieceFlagOffspringDone
+)
+
 // PieceBase has the Piece members that have a default implementation.
 type PieceBase struct {
 	self        Piece
-	pinnedState *State
-
-	hardNewlineDone bool
-	hardNewline     bool
-	totalCharsDone  bool
-	totalChars      int
-	lineEpoch       uint64
-	offspringDone   bool
-	offspring       []Piece
+	offspring   []Piece
+	lineEpoch   uint64
+	pinnedState State
+	totalChars  int
+	flags       uint8
 }
 
 func (b *PieceBase) Init(self Piece) { b.self = self }
@@ -148,14 +152,21 @@ func (b *PieceBase) base() *PieceBase { return b }
 
 func (b *PieceBase) AdditionalStates() []State { return nil }
 
-func (b *PieceBase) PinnedState() *State { return b.pinnedState }
+func (b *PieceBase) PinnedState() *State {
+	if b.flags&pieceFlagPinned != 0 {
+		return &b.pinnedState
+	}
+	return nil
+}
 
 func (b *PieceBase) ContainsHardNewline() bool {
-	if !b.hardNewlineDone {
-		b.hardNewline = b.self.CalculateContainsHardNewline()
-		b.hardNewlineDone = true
+	if b.flags&pieceFlagHardNewlineDone == 0 {
+		if b.self.CalculateContainsHardNewline() {
+			b.flags |= pieceFlagHardNewline
+		}
+		b.flags |= pieceFlagHardNewlineDone
 	}
-	return b.hardNewline
+	return b.flags&pieceFlagHardNewline != 0
 }
 
 func (b *PieceBase) CalculateContainsHardNewline() bool {
@@ -169,9 +180,9 @@ func (b *PieceBase) CalculateContainsHardNewline() bool {
 }
 
 func (b *PieceBase) TotalCharacters() int {
-	if !b.totalCharsDone {
+	if b.flags&pieceFlagTotalCharsDone == 0 {
 		b.totalChars = b.self.CalculateTotalCharacters()
-		b.totalCharsDone = true
+		b.flags |= pieceFlagTotalCharsDone
 	}
 	return b.totalChars
 }
@@ -195,18 +206,18 @@ func (b *PieceBase) FixedStateForPageWidth(pageWidth int) *State { return nil }
 func (b *PieceBase) StateCost(state State) int { return int(state.Cost) }
 
 func (b *PieceBase) Pin(state State) {
-	if b.pinnedState != nil {
+	if b.flags&pieceFlagPinned != 0 {
 		return
 	}
-	s := state
-	b.pinnedState = &s
+	b.pinnedState = state
+	b.flags |= pieceFlagPinned
 	b.self.ApplyConstraints(state, pinConstrain{})
 }
 
 func (b *PieceBase) PreventSplit() { b.Pin(StateUnsplit) }
 
 func (b *PieceBase) StatefulOffspring() []Piece {
-	if !b.offspringDone {
+	if b.flags&pieceFlagOffspringDone == 0 {
 		var result []Piece
 		var traverse func(Piece)
 		traverse = func(p Piece) {
@@ -217,7 +228,7 @@ func (b *PieceBase) StatefulOffspring() []Piece {
 		}
 		traverse(b.self)
 		b.offspring = result
-		b.offspringDone = true
+		b.flags |= pieceFlagOffspringDone
 	}
 	return b.offspring
 }
