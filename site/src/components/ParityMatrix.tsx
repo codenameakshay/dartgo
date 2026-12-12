@@ -86,7 +86,7 @@ export function ParityMatrix({
             <p className="bm-parity-sub">
               Format, analyze, and test exit codes, analyzer diagnostic line counts,
               and normalized test event records shown as{' '}
-              <code className="mono">dartgo / stock</code>.
+              <code className="mono">stock / dartgo</code>.
             </p>
           </div>
           <span className="badge badge--faster">

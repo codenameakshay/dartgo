@@ -64,11 +64,38 @@ export function BenchmarksSection({
 
   const dataset = benchmarks[datasetId];
   // Only v0.5.0+ datasets measure dartgo's caches; older ones fall back to the default mode.
-  const hasCached = dataset.analyze.some((r) => r.dartgoCached);
-  const analyzeMode: AnalyzeMode = analyzeModeRaw === 'cached' && !hasCached ? 'cold' : analyzeModeRaw;
-  const formatFilter: FormatFilter = formatFilterRaw === 'cached' && !hasCached ? 'all' : formatFilterRaw;
-  const analyzeModeOptions = hasCached ? [...ANALYZE_MODE_OPTIONS, ANALYZE_CACHED_OPTION] : ANALYZE_MODE_OPTIONS;
-  const formatFilterOptions = hasCached ? [...FORMAT_FILTER_OPTIONS, FORMAT_CACHED_OPTION] : FORMAT_FILTER_OPTIONS;
+  const hasCachedAnalyze = dataset.analyze.some((r) => Boolean(r.dartgoCached));
+  const hasCachedFormat = dataset.format.some((r) => Boolean(r.dartgoCached));
+  const analyzeMode: AnalyzeMode =
+    analyzeModeRaw === 'cached' && !hasCachedAnalyze ? 'cold' : analyzeModeRaw;
+  const formatFilter: FormatFilter =
+    formatFilterRaw === 'cached' && !hasCachedFormat ? 'all' : formatFilterRaw;
+
+  const analyzeModeOptions = useMemo<readonly SegmentedOption<AnalyzeMode>[]>(
+    () =>
+      hasCachedAnalyze
+        ? [...ANALYZE_MODE_OPTIONS, ANALYZE_CACHED_OPTION]
+        : ANALYZE_MODE_OPTIONS,
+    [hasCachedAnalyze],
+  );
+  const formatFilterOptions = useMemo<readonly SegmentedOption<FormatFilter>[]>(
+    () =>
+      hasCachedFormat
+        ? [...FORMAT_FILTER_OPTIONS, FORMAT_CACHED_OPTION]
+        : FORMAT_FILTER_OPTIONS,
+    [hasCachedFormat],
+  );
+
+  function handleDatasetChange(nextId: DatasetId) {
+    setDatasetId(nextId);
+    const nextDataset = benchmarks[nextId];
+    if (!nextDataset.analyze.some((r) => Boolean(r.dartgoCached))) {
+      setAnalyzeMode((prev) => (prev === 'cached' ? 'cold' : prev));
+    }
+    if (!nextDataset.format.some((r) => Boolean(r.dartgoCached))) {
+      setFormatFilter((prev) => (prev === 'cached' ? 'all' : prev));
+    }
+  }
 
   const viewOptions = useMemo<readonly SegmentedOption<ObservatoryView>[]>(
     () => [
@@ -114,7 +141,7 @@ export function BenchmarksSection({
     }
     if (view === 'format') {
       if (formatFilter === 'cached') {
-        return 'Unchanged repeat runs: dartgo skips files its format cache already knows are formatted. dart format has no cache.';
+        return 'Unchanged repeat runs: dartgo skips files its format cache already knows are formatted (pre-3.7 short-style packages still hand off to dart format and are not cached). dart format has no cache.';
       }
       if (formatFilter === 'native') {
         return 'Packages on Dart >= 3.7 tall style run natively in parallel across all CPU cores.';
@@ -154,7 +181,7 @@ export function BenchmarksSection({
             {dataset.measuredPairCount > 0 && (
               <span className="badge badge--faster">
                 <ShieldCheckIcon size={12} strokeWidth={2} />
-                <span>{dataset.measuredPairCount} paired runs</span>
+                <span>{dataset.measuredPairCount} measured pairs</span>
               </span>
             )}
           </div>
@@ -171,7 +198,7 @@ export function BenchmarksSection({
             <SegmentedControl
               options={DATASET_OPTIONS}
               value={datasetId}
-              onChange={setDatasetId}
+              onChange={handleDatasetChange}
               ariaLabel="Benchmark dataset version"
               size="sm"
             />
@@ -273,7 +300,9 @@ export function BenchmarksSection({
           <ParityMatrix
             dataset={dataset}
             onSwitchToCurrent={
-              datasetId !== 'v050' ? () => setDatasetId('v050') : undefined
+              datasetId !== 'v050'
+                ? () => handleDatasetChange('v050')
+                : undefined
             }
           />
         ) : (

@@ -436,7 +436,7 @@ function buildV040Dataset(v030) {
   return {
     id: 'v040',
     tag: 'v0.4.0',
-    label: 'v0.4.0 (Flutter 3.50.1 · Current)',
+    label: 'v0.4.0 (Flutter 3.50.1 · Previous)',
     sdkTarget: v030.sdkTarget,
     sourceFile,
     recordCount: records.length,
@@ -487,13 +487,21 @@ function buildV050Dataset(v030) {
   const projectOrder = v030.projects.map((p) => p.name);
   const format = buildFormatRows(records, projectOrder, new Set(V050.formatHandoffs)).map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'format'));
-    return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / dartgoCached.median) };
+    return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / Math.max(0.01, dartgoCached.median)) };
   });
   const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '').map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'analyze'));
-    return { ...row, dartgoCached, vsWarmCachedSpeedup: round2(row.warmStock.median / dartgoCached.median) };
+    return { ...row, dartgoCached, vsWarmCachedSpeedup: round2(row.warmStock.median / Math.max(0.01, dartgoCached.median)) };
   });
   const test = buildTestRows(records, projectOrder, new Set(), V050.testNotes);
+  const projects = v030.projects.map((p) =>
+    V050.projectNotes[p.name] ? { ...p, suiteNote: V050.projectNotes[p.name] } : p,
+  );
+  const handoffs = v030.handoffs.map((h) => ({
+    ...h,
+    occurrences: V050.formatHandoffFiles.length,
+    files: [...V050.formatHandoffFiles],
+  }));
   return {
     id: 'v050',
     tag: 'v0.5.0',
@@ -515,24 +523,42 @@ function buildV050Dataset(v030) {
         'git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider',
       caveats: V050.caveats,
     },
-    projects: v030.projects,
+    projects,
     format,
     analyze,
     test,
     parity: V050.parity,
-    handoffs: v030.handoffs,
+    handoffs,
   };
 }
 
 // Run-specific facts for v0.5.0, filled in from the sweep report.
 const V050 = {
   formatHandoffs: ['provider', 'flutter_hooks', 'flutter_bloc', 'gallery'],
+  formatHandoffFiles: [
+    'format-dartgo-0.stderr',
+    'format-dartgo-1.stderr',
+    'format-dartgo-2.stderr',
+    'format-dartgo-3.stderr',
+    'format-dartgo-4.stderr',
+    'format-dartgo-5.stderr',
+    'format-dartgo-fill.stderr',
+    'format-dartgo-cached-1.stderr',
+    'format-dartgo-cached-2.stderr',
+    'format-dartgo-cached-3.stderr',
+    'format-dartgo-cached-4.stderr',
+    'format-dartgo-cached-5.stderr',
+  ],
+  projectNotes: {
+    go_router: 'Analyzed natively (v0.2.0 handed off due to fix_data.yaml).',
+    gallery: '687 analyzer diagnostics (exit 1); 5 of 7 test files fail to compile on Flutter 3.50.1 in both tools.',
+  },
   // 114 paired runs plus 108 dartgo fill/cached runs, each compared with its stock run.
   measuredPairCount: 222,
   summaryBullets: [
     'Analyze: with its cache off, 2.60× to 4.29× faster than cold flutter analyze on all 9 projects; with its cache, an unchanged project answers in ≤10 ms with ~20 MiB, identical diagnostics.',
     'Test: first run in a fresh checkout 1.07× to 1.98× on 6 of 8 projects (samples 0.99×, gallery 0.86×); repeat runs 1.06× to 4.10×.',
-    'Format: 3.4× to 4.7× faster with its cache off on current-style code; ≤10 ms on an unchanged project with its cache. Pre-3.7 short-style packages hand off to dart format.',
+    'Format: 3.4× to 4.7× faster with its cache off on current-style code (samples: 0.10 s vs 0.01 s); ≤10 ms on an unchanged project with its cache. Pre-3.7 short-style packages hand off to dart format.',
     'Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record).',
   ],
   machine: {

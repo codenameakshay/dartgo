@@ -113,7 +113,7 @@ The four hand-off rows (provider, flutter_hooks, flutter_bloc, gallery) time `da
 | samples | 14.610 | 2.510 [2.04–6.38] | 3.600 [3.41–4.58] | 4.06× | 0.70× | 4.480 | 0.000 [0.00–0.00] | 1955.5 / 16.8 |
 
 Cold Flutter is one run per project. The fill run analyzes and writes the cache; it
-cost up to 1.2 s more than the median run with the cache off (gallery 11.95 s against
+cost up to 1.22 s more than the median run with the cache off (gallery 11.95 s against
 10.73 s), and on lottie it was faster. Cached runs print the same output from the cache.
 
 ## Test (run 1 and runs 2–3 separately)

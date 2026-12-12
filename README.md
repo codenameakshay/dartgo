@@ -50,9 +50,10 @@ unchanged project, on a developer machine or in CI with the action's `cache: tru
   cache answers an unchanged project in 10 ms or less, with about 20 MiB of memory;
   without it, dartgo needs 1.1 to 3.6 GiB. After an edit, dartgo analyzes only the
   libraries whose inputs changed ([docs/analyze.md](docs/analyze.md#cache)).
-- **Format:** 3.4x to 4.7x faster on code in the current style with no cache, and 10 ms
-  or less on an unchanged project with the cache. Code in the pre-3.7 short style is
-  handed to `dart format`, which adds under 0.02 s on the small packages.
+- **Format:** 3.4x to 4.7x faster on code in the current style with no cache (samples:
+  0.10 s against 0.01 s), and 10 ms or less on an unchanged project with the cache. Code
+  in the pre-3.7 short style is handed to `dart format`, which adds under 0.02 s on the
+  small packages.
 - Cold `flutter analyze` and each first test run are one run per project.
 - \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
   Both tools report the same compile errors and exit 1. In this run, stock also attached
@@ -213,9 +214,10 @@ dartgo analyze
 - `dartgo analyze` analyzes the libraries of your package in parallel, in a single native
   process, with no analysis server to start.
 - `dartgo format` formats files on all cores.
-- `dartgo format` and `dartgo analyze` keep content-addressed caches in
-  dartgo's cache directory, so a file or library whose inputs did not change is not formatted
-  or analyzed again. Set `DARTGO_NO_CACHE=1` to turn the caches off.
+- `dartgo format` and `dartgo analyze` keep content-addressed caches on disk, so a file
+  or library whose inputs did not change is not formatted or analyzed again. Set
+  `DARTGO_NO_CACHE=1` to turn off dartgo's format, analyze (and its worker), test
+  compiler and test-result caches.
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, new-style analyzer

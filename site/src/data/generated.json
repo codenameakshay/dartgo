@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-12T07:03:02.766Z",
+  "generatedAt": "2026-12-12T07:28:46.109Z",
   "repoUrl": "https://github.com/codenameakshay/dartgo",
   "latestTag": "v0.4.0",
   "supportedSdk": {
@@ -32,7 +32,7 @@
       "summaryBullets": [
         "Analyze: with its cache off, 2.60× to 4.29× faster than cold flutter analyze on all 9 projects; with its cache, an unchanged project answers in ≤10 ms with ~20 MiB, identical diagnostics.",
         "Test: first run in a fresh checkout 1.07× to 1.98× on 6 of 8 projects (samples 0.99×, gallery 0.86×); repeat runs 1.06× to 4.10×.",
-        "Format: 3.4× to 4.7× faster with its cache off on current-style code; ≤10 ms on an unchanged project with its cache. Pre-3.7 short-style packages hand off to dart format.",
+        "Format: 3.4× to 4.7× faster with its cache off on current-style code (samples: 0.10 s vs 0.01 s); ≤10 ms on an unchanged project with its cache. Pre-3.7 short-style packages hand off to dart format.",
         "Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record)."
       ],
       "machine": {
@@ -93,7 +93,7 @@
           "repoUrl": "https://github.com/flutter/packages/tree/main/packages/go_router",
           "sha": "8783af41acdbd89dd3acb44f76988c6e45363de6",
           "packagePath": "packages/go_router",
-          "suiteNote": "Analyzed natively in v0.3.0 (v0.2.0 handed off due to fix_data.yaml)."
+          "suiteNote": "Analyzed natively (v0.2.0 handed off due to fix_data.yaml)."
         },
         {
           "name": "wonderous",
@@ -109,7 +109,7 @@
           "repoUrl": "https://github.com/flutter/gallery",
           "sha": "d12640d4b08ee6e706fd8c64a83fba0620c9aa8d",
           "packagePath": ".",
-          "suiteNote": "687 analyzer diagnostics (exit 1); 5 of 7 test files fail to compile on Flutter 3.50.1 (2 successes, 5 errors; 5,892 compiler stderr lines matched identically on both tools)."
+          "suiteNote": "687 analyzer diagnostics (exit 1); 5 of 7 test files fail to compile on Flutter 3.50.1 in both tools."
         },
         {
           "name": "lottie",
@@ -1474,7 +1474,7 @@
               }
             ]
           },
-          "vsWarmCachedSpeedup": null
+          "vsWarmCachedSpeedup": 224
         },
         {
           "project": "flutter_hooks",
@@ -1625,7 +1625,7 @@
               }
             ]
           },
-          "vsWarmCachedSpeedup": null
+          "vsWarmCachedSpeedup": 201
         },
         {
           "project": "flutter_bloc",
@@ -1776,7 +1776,7 @@
               }
             ]
           },
-          "vsWarmCachedSpeedup": null
+          "vsWarmCachedSpeedup": 165
         },
         {
           "project": "go_router",
@@ -2682,7 +2682,7 @@
               }
             ]
           },
-          "vsWarmCachedSpeedup": null
+          "vsWarmCachedSpeedup": 251
         }
       ],
       "test": [
@@ -4033,56 +4033,80 @@
         {
           "project": "provider",
           "command": "format",
-          "occurrences": 6,
+          "occurrences": 12,
           "files": [
             "format-dartgo-0.stderr",
             "format-dartgo-1.stderr",
             "format-dartgo-2.stderr",
             "format-dartgo-3.stderr",
             "format-dartgo-4.stderr",
-            "format-dartgo-5.stderr"
+            "format-dartgo-5.stderr",
+            "format-dartgo-fill.stderr",
+            "format-dartgo-cached-1.stderr",
+            "format-dartgo-cached-2.stderr",
+            "format-dartgo-cached-3.stderr",
+            "format-dartgo-cached-4.stderr",
+            "format-dartgo-cached-5.stderr"
           ],
           "stderrLine": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 2.12, below 3.7), which is not ported"
         },
         {
           "project": "flutter_hooks",
           "command": "format",
-          "occurrences": 6,
+          "occurrences": 12,
           "files": [
             "format-dartgo-0.stderr",
             "format-dartgo-1.stderr",
             "format-dartgo-2.stderr",
             "format-dartgo-3.stderr",
             "format-dartgo-4.stderr",
-            "format-dartgo-5.stderr"
+            "format-dartgo-5.stderr",
+            "format-dartgo-fill.stderr",
+            "format-dartgo-cached-1.stderr",
+            "format-dartgo-cached-2.stderr",
+            "format-dartgo-cached-3.stderr",
+            "format-dartgo-cached-4.stderr",
+            "format-dartgo-cached-5.stderr"
           ],
           "stderrLine": "dartgo: handing off to dart format: example/lib/custom_hook_function.dart uses the short style (language version 3.6, below 3.7), which is not ported"
         },
         {
           "project": "flutter_bloc",
           "command": "format",
-          "occurrences": 6,
+          "occurrences": 12,
           "files": [
             "format-dartgo-0.stderr",
             "format-dartgo-1.stderr",
             "format-dartgo-2.stderr",
             "format-dartgo-3.stderr",
             "format-dartgo-4.stderr",
-            "format-dartgo-5.stderr"
+            "format-dartgo-5.stderr",
+            "format-dartgo-fill.stderr",
+            "format-dartgo-cached-1.stderr",
+            "format-dartgo-cached-2.stderr",
+            "format-dartgo-cached-3.stderr",
+            "format-dartgo-cached-4.stderr",
+            "format-dartgo-cached-5.stderr"
           ],
           "stderrLine": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 3.0, below 3.7), which is not ported"
         },
         {
           "project": "gallery",
           "command": "format",
-          "occurrences": 6,
+          "occurrences": 12,
           "files": [
             "format-dartgo-0.stderr",
             "format-dartgo-1.stderr",
             "format-dartgo-2.stderr",
             "format-dartgo-3.stderr",
             "format-dartgo-4.stderr",
-            "format-dartgo-5.stderr"
+            "format-dartgo-5.stderr",
+            "format-dartgo-fill.stderr",
+            "format-dartgo-cached-1.stderr",
+            "format-dartgo-cached-2.stderr",
+            "format-dartgo-cached-3.stderr",
+            "format-dartgo-cached-4.stderr",
+            "format-dartgo-cached-5.stderr"
           ],
           "stderrLine": "dartgo: handing off to dart format: lib/codeviewer/code_displayer.dart uses the short style (language version 3.1, below 3.7), which is not ported"
         }
@@ -4091,7 +4115,7 @@
     "v040": {
       "id": "v040",
       "tag": "v0.4.0",
-      "label": "v0.4.0 (Flutter 3.50.1 · Current)",
+      "label": "v0.4.0 (Flutter 3.50.1 · Previous)",
       "sdkTarget": {
         "flutter": "3.50.1",
         "dart": "3.14.0",
@@ -17034,7 +17058,7 @@
       "replaces": "flutter test",
       "tagline": "Parallel unit & widget test runner using multi-file chunked compilation and pooled flutter_tester workers.",
       "docPath": "docs/test.md",
-      "whyFaster": "Compiles test files together in chunks of up to 30 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
+      "whyFaster": "Compiles test files together in chunks of up to 60 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
       "sdkRequirement": "Flutter 3.50.1 (Dart 3.14.0) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
       "examples": [
         "dartgo test",
@@ -17114,6 +17138,14 @@
         {
           "flag": "--dartgo-idle-timeout",
           "notes": "Overrides tester idle watchdog (e.g. 4m; 0s disables)."
+        },
+        {
+          "flag": "--dartgo-no-cache",
+          "notes": "Bypasses dartgo's persistent compiler and result caches (same as DARTGO_NO_CACHE=1); asset, shader, and timing caches stay in use."
+        },
+        {
+          "flag": "--dartgo-result-cache",
+          "notes": "Opt-in content-addressed replay for cleanly passing hermetic test files (same as DARTGO_RESULT_CACHE=1)."
         }
       ],
       "handoffExample": "dartgo test: handing the run to flutter test: unsupported option --coverage",
@@ -17128,10 +17160,11 @@
       ],
       "knownDifferences": [
         "Files in one tester process share native process state (like cwd), though each file gets an isolated Dart isolate and engine; font-loading tests (FontLoader / loadFontFromList) run solo via a localhost WebSocket host.",
-        "Compiles chunks of up to 30 files with a resident frontend_server and pipelines chunk execution; caches root.dill globally and per-chunk .deps.json manifests.",
+        "Compiles chunks of up to 60 files with a resident frontend_server and pipelines chunk execution; caches root.dill and precompiled Flutter framework seeds globally and per-chunk .deps.json manifests.",
         "Detects tester exit or 2-minute idle timeout and retries unfinished files one per process; crashed testers keep overall exit nonzero.",
         "Compact/expanded progress lines can interleave differently; --fail-fast or crashes can leave partial text results absent from whole-file JSON output.",
-        "Does not generate a Dart plugin registrant on the fast path; avoid running concurrent dartgo test processes in the same checkout."
+        "Does not generate a Dart plugin registrant on the fast path; avoid running concurrent dartgo test processes in the same checkout.",
+        "When the first test file compiles but a later file fails to compile under -j 2+, stock can attach a timing-dependent 'The Dart compiler exited unexpectedly' error to the first file's loading test; dartgo does not add it (exit code is 1 in both tools)."
       ],
       "verificationChecks": [
         {
@@ -17147,13 +17180,13 @@
         {
           "label": "Go race & vet suite",
           "command": "go vet ./... && go test -race ./...",
-          "detail": "All 28 Go test packages pass with race detection enabled."
+          "detail": "All Go test packages pass with race detection enabled."
         }
       ],
       "highlights": [
         {
           "label": "Chunk size / tester cap",
-          "value": "30 files / chunk, 20 / tester"
+          "value": "60 files / chunk, 20 / tester"
         },
         {
           "label": "Event normalizer",
@@ -17175,7 +17208,7 @@
       "replaces": "flutter analyze",
       "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
       "docPath": "docs/analyze.md",
-      "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead.",
+      "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a short-lived resident worker for repeat runs (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
       "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1); hands off to flutter analyze on any other SDK.",
       "examples": [
         "dartgo analyze",
@@ -17219,7 +17252,7 @@
       "knownDifferences": [
         "Elapsed duration text in (ran in Xs) reflects native timing.",
         "Ctrl-C interrupt exit code can differ from Flutter.",
-        "Keeps the whole program in memory while analyzing (1.5–3.8 GiB on v0.4.0 benchmarked repos); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
+        "Keeps the whole program in memory while analyzing (1.1–3.6 GiB with cache off, ~20 MiB cached on v0.5.0 benchmarked repos); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
       ],
       "verificationChecks": [
         {
@@ -17268,7 +17301,7 @@
       "replaces": "dart format",
       "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact tall-style byte parity.",
       "docPath": "docs/format.md",
-      "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (2.5× to 5.0× faster on tall-style projects).",
+      "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (3.4× to 4.7× faster with cache off on tall-style projects; ≤10 ms cached with the content-addressed format cache, disable with DARTGO_NO_CACHE=1).",
       "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
       "examples": [
         "dartgo format .",

@@ -125,8 +125,8 @@ retrying it.
   test. This happens when, with `-j 2` or more, a later file's compile fails
   before the first file's suite has started. It depends on timing, so the same
   project can show it on one machine and not on another. The first file's tests
-  still run and pass, and the exit code is 1 in both tools because a file failed
-  to load. dartgo does not add this error.
+  still run, and the exit code is 1 in both tools because a file failed to load.
+  dartgo does not add this error.
 - dartgo detects a tester exit or 2 minutes without events, then reruns the
   unfinished files one per process. It keeps observed failures across attempts,
   and a crashed tester makes the overall run nonzero even if a retry passes.
