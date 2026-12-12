@@ -5,8 +5,12 @@ import (
 	"fmt"
 	"io"
 	"path/filepath"
+	"runtime"
 	"slices"
+	"sync"
+	"sync/atomic"
 
+	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -54,10 +58,12 @@ func (d diagsOptions) EnabledLints() []string            { return d.o.LintRules 
 // A session links and analyzes one context at a time. Sharing linked cycles
 // avoids duplicating the SDK and requires exclusive use of the factory.
 type diagsSession struct {
-	links      *link.Shared
-	sources    libgraph.SourceCache
-	packages   verify.PubPackages
-	webImports lint.WebImportPolicy
+	links       *link.Shared
+	sources     libgraph.SourceCache
+	packages    verify.PubPackages
+	webImports  lint.WebImportPolicy
+	cache       *analyzecache.Store
+	loadedFiles []*libgraph.File
 }
 
 func newDiagsSession() *diagsSession { return &diagsSession{links: link.NewShared()} }
@@ -102,6 +108,9 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	slices.SortFunc(roots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 	g.ComputeCycles(roots)
 	g.ComputeDocumentationCycles()
+	if s.cache != nil {
+		s.loadedFiles = append(s.loadedFiles, g.Files(func(f *libgraph.File) string { return f.Path })...)
+	}
 	loaded()
 	linked := diagsPhase(timing, "link", root)
 	res, err := linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
@@ -120,9 +129,81 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 		o := options[lib]
 		settings[i] = diagsOptions{o, s.webImports.ForLibrary(lib, o.LintRules)}
 	}
-	analyzeIndependentLibraries(libs, func(i int) {
-		results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
-	})
+	if s.cache == nil {
+		analyzeIndependentLibraries(libs, func(i int) {
+			results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
+		})
+	} else {
+		libOpts := make([]analyzecache.LibOptions, len(libs))
+		for i, st := range settings {
+			libOpts[i] = analyzecache.LibOptions{
+				StrictCasts:      st.StrictCasts(),
+				StrictInference:  st.StrictInference(),
+				StrictRawTypes:   st.StrictRawTypes(),
+				Warning:          st.Warning(),
+				AvoidWeb:         st.AvoidWebImports(),
+				UnignorableNames: st.UnignorableNames(),
+				EnabledLints:     st.EnabledLints(),
+			}
+		}
+		libKeys := s.cache.ComputeLibKeys(g, libs, libOpts)
+		hits := make([]bool, len(libs))
+		workers := min(runtime.GOMAXPROCS(0), len(libs))
+		if workers <= 1 {
+			for i := range libs {
+				if cached, ok := s.cache.LookupLib(libKeys[i]); ok {
+					hits[i] = true
+					results[i].files = unpackCachedLibFiles(g, cached)
+				}
+			}
+		} else {
+			var next atomic.Int64
+			var wg sync.WaitGroup
+			wg.Add(workers)
+			for range workers {
+				go func() {
+					defer wg.Done()
+					for {
+						i := int(next.Add(1) - 1)
+						if i >= len(libs) {
+							return
+						}
+						if cached, ok := s.cache.LookupLib(libKeys[i]); ok {
+							hits[i] = true
+							results[i].files = unpackCachedLibFiles(g, cached)
+						}
+					}
+				}()
+			}
+			wg.Wait()
+		}
+		var missIdx []int
+		var missLibs []*libgraph.File
+		for i, lib := range libs {
+			if !hits[i] {
+				missIdx = append(missIdx, i)
+				missLibs = append(missLibs, lib)
+			}
+		}
+		if len(missLibs) > 0 {
+			analyzeIndependentLibraries(missLibs, func(mi int) {
+				i := missIdx[mi]
+				files, err := s.analyzeLibrary(g, res, libs[i], settings[i])
+				results[i].files, results[i].err = files, err
+				if err == nil {
+					cached := make([]analyzecache.CachedLibFile, len(files))
+					for j, f := range files {
+						cached[j] = analyzecache.CachedLibFile{
+							Path:        f.path,
+							LineStarts:  f.lineStarts,
+							Diagnostics: analyzecache.PackDiagnostics(f.diagnostics),
+						}
+					}
+					s.cache.SaveLib(libKeys[i], cached)
+				}
+			})
+		}
+	}
 	out := map[string]*diagsFile{}
 	var failures []error
 	for i, r := range results {
@@ -185,4 +266,17 @@ func diagsResolve(res *link.Result, files []*libgraph.File, lib *libanalyzer.Lib
 	o := lib.Options
 	return resolve.ResolveLibraryDiagnostics(lib.Element, units, uris, nil, lib.Element.Internal().InheritanceManager(),
 		resolve.NewAnalysisOptions(o.StrictCasts(), o.StrictInference(), o.StrictRawTypes()), listeners)
+}
+
+func unpackCachedLibFiles(g *libgraph.Graph, cached []analyzecache.CachedLibFile) []*diagsFile {
+	out := make([]*diagsFile, len(cached))
+	for i, cf := range cached {
+		out[i] = &diagsFile{
+			path:        cf.Path,
+			diagnostics: analyzecache.UnpackDiagnostics(cf.Diagnostics),
+			lineStarts:  cf.LineStarts,
+			options:     g.Ctx.OptionsFor(cf.Path),
+		}
+	}
+	return out
 }

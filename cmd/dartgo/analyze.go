@@ -7,6 +7,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"reflect"
 	"slices"
 	"strconv"
 	"strings"
@@ -14,8 +15,10 @@ import (
 	"time"
 	"unicode/utf16"
 
+	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testcli"
@@ -311,6 +314,16 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 			err = fmt.Errorf("dartgo failed: %v", r)
 		}
 	}()
+	var store *analyzecache.Store
+	if usingDefaultAnalyzeContext() {
+		store = openAnalyzeCache(sdk)
+	}
+	if store != nil {
+		if cached, ok := store.LookupContext(targetItems, usePlugins); ok {
+			return fromCachedFinalItems(cached), nil
+		}
+	}
+	discoveryStart := time.Now()
 	var allRoots []diagsRoot
 	for _, item := range targetItems {
 		root, isFile, err := elementsRoot(item)
@@ -343,11 +356,71 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 	if reason := analyzeSupportWithPlugins(allRoots, usePlugins); reason != "" {
 		return nil, errors.New(reason)
 	}
-	items, err = analyzeRoots(allRoots)
+	if afterLocateDiagsHook != nil {
+		afterLocateDiagsHook()
+	}
+	var snap *analyzecache.ContextSnapshot
+	if store != nil {
+		rootInputs := make([]analyzecache.ContextRootInput, len(allRoots))
+		for i, dr := range allRoots {
+			rootInputs[i] = analyzecache.ContextRootInput{
+				CR:       dr.cr,
+				SF:       dr.ctx.SF,
+				Analyzed: dr.analyzed,
+				YAML:     dr.yaml,
+				FixData:  dr.fixData,
+			}
+		}
+		snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
+	}
+	var loadedFiles []*libgraph.File
+	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
+		return nil, err
 	}
-	return items, err
+	if store != nil && snap != nil {
+		store.SaveContextWithSnapshot(targetItems, usePlugins, snap, loadedFiles, toCachedFinalItems(items))
+	}
+	return items, nil
+}
+
+// afterLocateDiagsHook runs in collectAnalyze between discovery and snapshotting. Tests only.
+var afterLocateDiagsHook func()
+
+// openAnalyzeCache opens the persistent analyze cache. Tests may replace it.
+var openAnalyzeCache = func(sdk string) *analyzecache.Store {
+	return analyzecache.Open(version, sdk)
+}
+
+func toCachedFinalItems(items []finalItem) []analyzecache.FinalItem {
+	out := make([]analyzecache.FinalItem, len(items))
+	for i, it := range items {
+		out[i] = analyzecache.FinalItem{
+			File:     it.file,
+			Line:     it.line,
+			Column:   it.column,
+			Severity: it.severity,
+			Message:  it.message,
+			Code:     it.code,
+		}
+	}
+	return out
+}
+
+func fromCachedFinalItems(items []analyzecache.FinalItem) []finalItem {
+	out := make([]finalItem, len(items))
+	for i, it := range items {
+		out[i] = finalItem{
+			file:     it.File,
+			line:     it.Line,
+			column:   it.Column,
+			severity: it.Severity,
+			message:  it.Message,
+			code:     it.Code,
+		}
+	}
+	return out
 }
 
 func analyzeSupport(roots []diagsRoot) string {
@@ -367,9 +440,15 @@ func analyzeSupportWithPlugins(roots []diagsRoot, usePlugins bool) string {
 	return ""
 }
 
-// analyzeContext analyzes one context root. Tests replace it to simulate failures.
-var analyzeContext = func(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
+func defaultAnalyzeContext(s *diagsSession, dr diagsRoot) (map[string]*diagsFile, error) {
 	return s.analyze(dr, os.Stderr)
+}
+
+// analyzeContext analyzes one context root. Tests replace it to simulate failures.
+var analyzeContext = defaultAnalyzeContext
+
+func usingDefaultAnalyzeContext() bool {
+	return reflect.ValueOf(analyzeContext).Pointer() == reflect.ValueOf(defaultAnalyzeContext).Pointer()
 }
 
 // mergeDiagsRoots merges overlapping diagsRoots that share the same context
@@ -423,9 +502,15 @@ func appendUniqueStrings(dst, src []string) []string {
 // context root before analysis so `part of <name>;` discovery stays intact, and
 // emitted diagnostics are deduplicated per file.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
+	items, _, err := analyzeRootsWithCache(roots, nil)
+	return items, err
+}
+
+func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store) ([]finalItem, []*libgraph.File, error) {
 	merged := mergeDiagsRoots(roots)
 	var items []finalItem
 	session := newDiagsSession()
+	session.cache = cache
 	seenYAML := map[string]bool{}
 	seenFixData := map[string]bool{}
 	seenDart := map[string]bool{}
@@ -439,7 +524,7 @@ func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 		}
 		results, err := analyzeContext(session, dr)
 		if err != nil {
-			return nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
+			return nil, nil, fmt.Errorf("%s: %w", dr.cr.Root, err)
 		}
 		for _, path := range dr.analyzed {
 			if seenDart[path] {
@@ -448,12 +533,12 @@ func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 			seenDart[path] = true
 			r := results[path]
 			if r == nil {
-				return nil, fmt.Errorf("no analysis result for %s", path)
+				return nil, nil, fmt.Errorf("no analysis result for %s", path)
 			}
 			items = append(items, finalItems(r, path)...)
 		}
 	}
-	return items, nil
+	return items, session.loadedFiles, nil
 }
 
 func filterUnseen(paths []string, seen map[string]bool) []string {
