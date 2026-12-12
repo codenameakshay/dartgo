@@ -475,6 +475,67 @@ function buildV040Dataset(v030) {
   };
 }
 
+// v0.5.0 reran the same projects with dartgo's new caches. dartgo's numeric runs are timed
+// with DARTGO_NO_CACHE=1; "fill" writes the cache and "cached-N" are unchanged repeats.
+function buildV050Dataset(v030) {
+  const sourceFile = 'docs/benchmarks/v0.5.0-linux.jsonl';
+  const all = readJsonl(sourceFile);
+  const isCacheRun = (r) => r.tool === 'dartgo' && /^(fill|cached-)/.test(String(r.run));
+  const records = all.filter((r) => !isCacheRun(r));
+  const cachedRuns = (project, command) =>
+    all.filter((r) => r.project === project && r.command === command && String(r.run).startsWith('cached-'));
+  const projectOrder = v030.projects.map((p) => p.name);
+  const format = buildFormatRows(records, projectOrder, new Set(V050.formatHandoffs)).map((row) => {
+    const dartgoCached = buildMetricStats(cachedRuns(row.project, 'format'));
+    return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / dartgoCached.median) };
+  });
+  const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '').map((row) => {
+    const dartgoCached = buildMetricStats(cachedRuns(row.project, 'analyze'));
+    return { ...row, dartgoCached, vsWarmCachedSpeedup: round2(row.warmStock.median / dartgoCached.median) };
+  });
+  const test = buildTestRows(records, projectOrder, new Set(), V050.testNotes);
+  return {
+    id: 'v050',
+    tag: 'v0.5.0',
+    label: 'v0.5.0 (Flutter 3.50.1 · Current)',
+    sdkTarget: v030.sdkTarget,
+    sourceFile,
+    recordCount: all.length,
+    measuredPairCount: V050.measuredPairCount,
+    summaryBullets: V050.summaryBullets,
+    machine: V050.machine,
+    methodology: {
+      ...v030.methodology,
+      summary: V050.methodologySummary,
+      formatProtocol:
+        'One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.',
+      analyzeProtocol:
+        'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats.',
+      reproduceSnippet:
+        'git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider',
+      caveats: V050.caveats,
+    },
+    projects: v030.projects,
+    format,
+    analyze,
+    test,
+    parity: V050.parity || v030.parity,
+    handoffs: v030.handoffs,
+  };
+}
+
+// Run-specific facts for v0.5.0, filled in from the sweep report.
+const V050 = {
+  formatHandoffs: ['provider', 'flutter_hooks', 'flutter_bloc', 'gallery'],
+  measuredPairCount: 0,
+  summaryBullets: [],
+  machine: {},
+  methodologySummary: '',
+  caveats: [],
+  testNotes: {},
+  parity: null,
+};
+
 function buildV020Dataset() {
   const sourceFile = 'docs/benchmarks/v0.2.0-rc1-linux.jsonl';
   const records = readJsonl(sourceFile);
@@ -928,7 +989,7 @@ function detectAssetPlatform(name) {
 }
 
 function detectSdkTarget(tag, body) {
-  if (tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
+  if (tag.startsWith('v0.5.') || tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
     return { flutter: '3.50.1', dart: '3.14.0', dartStyle: '3.1.14' };
   }
   if (tag === 'v0.1.0') {
@@ -1016,13 +1077,14 @@ async function loadReleases() {
 async function main() {
   const v030 = buildV030Dataset();
   const v040 = buildV040Dataset(v030);
+  const v050 = buildV050Dataset(v030);
   const v020rc1 = buildV020Dataset();
   const v010 = buildV010Dataset();
   const commands = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'commands.json'), 'utf8'));
   const updates = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'updates.snapshot.json'), 'utf8'));
   const releases = await loadReleases();
 
-  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.4.0';
+  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.5.0';
 
   const output = {
     generatedAt: new Date().toISOString(),
@@ -1039,6 +1101,7 @@ async function main() {
         'With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical.',
     },
     benchmarks: {
+      v050,
       v040,
       v030,
       v020rc1,
@@ -1053,7 +1116,7 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
   console.log(
-    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
+    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v050.recordCount} v0.5.0 records, ${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
   );
 }
 

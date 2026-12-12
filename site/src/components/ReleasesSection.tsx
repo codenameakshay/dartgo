@@ -644,7 +644,7 @@ function ReleaseCard({
 export function ReleasesSection({
   releases,
   updates,
-  latestTag = 'v0.4.0',
+  latestTag = 'v0.5.0',
   repoUrl,
 }: ReleasesSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');

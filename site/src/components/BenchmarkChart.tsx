@@ -16,9 +16,9 @@ import {
   TerminalIcon,
 } from './Icons';
 
-export type AnalyzeMode = 'cold' | 'warm';
+export type AnalyzeMode = 'cold' | 'warm' | 'cached';
 export type TestMode = 'run1' | 'warm';
-export type FormatFilter = 'all' | 'native';
+export type FormatFilter = 'all' | 'native' | 'cached';
 export type SortOption = 'speedup-desc' | 'project-asc' | 'stock-desc' | 'rss-desc';
 
 export interface BenchmarkChartProps {
@@ -44,12 +44,16 @@ interface NormalizedChartRow {
 }
 
 function formatSeconds(sec: number): string {
+  if (sec > 0 && sec < 0.1) return `${Math.round(sec * 1000)} ms`;
   return `${sec.toFixed(2)}s`;
 }
 
 function formatRange(stats: MetricStats): string {
   if (stats.count <= 1) {
     return '(1 run)';
+  }
+  if (stats.max < 0.1) {
+    return `[${Math.round(stats.min * 1000)}–${Math.round(stats.max * 1000)} ms]`;
   }
   return `[${stats.min.toFixed(2)}–${stats.max.toFixed(2)}s]`;
 }
@@ -149,24 +153,27 @@ export function BenchmarkChart({
     let list: NormalizedChartRow[] = [];
 
     if (command === 'format') {
+      const cached = formatFilter === 'cached';
       list = dataset.format
         .filter((r) => (formatFilter === 'native' ? r.path === 'native' : true))
+        .filter((r) => !cached || r.dartgoCached)
         .map((r) => ({
           project: r.project,
           path: r.path,
           stock: r.stock,
-          dartgo: r.dartgo,
-          speedup: r.speedup,
+          dartgo: cached ? r.dartgoCached! : r.dartgo,
+          speedup: cached ? r.cachedSpeedup! : r.speedup,
         }));
     } else if (command === 'analyze') {
-      list = dataset.analyze.map((r) => {
+      const cached = analyzeMode === 'cached';
+      list = dataset.analyze.filter((r) => !cached || r.dartgoCached).map((r) => {
         const isCold = analyzeMode === 'cold';
         return {
           project: r.project,
           path: r.path,
           stock: isCold ? r.coldStock : r.warmStock,
-          dartgo: r.dartgo,
-          speedup: isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
+          dartgo: cached ? r.dartgoCached! : r.dartgo,
+          speedup: cached ? r.vsWarmCachedSpeedup! : isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
           coldNote: isCold ? r.coldNote : undefined,
           coldStockSingle: isCold ? r.coldStockSingle : undefined,
           vsColdSingleSpeedup: isCold ? r.vsColdSingleSpeedup : undefined,

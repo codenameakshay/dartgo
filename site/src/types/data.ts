@@ -37,6 +37,10 @@ export interface FormatBenchmarkRow {
   dartgo: MetricStats;
   /** stock.median / dartgo.median; > 1 means dartgo is faster */
   speedup: number;
+  /** v0.5.0+: repeat runs that hit dartgo's format cache */
+  dartgoCached?: MetricStats;
+  /** stock.median / dartgoCached.median */
+  cachedSpeedup?: number;
 }
 
 export interface AnalyzeBenchmarkRow {
@@ -55,6 +59,10 @@ export interface AnalyzeBenchmarkRow {
   vsColdSingleSpeedup?: number;
   /** warmStock.median / dartgo.median */
   vsWarmSpeedup: number;
+  /** v0.5.0+: repeat runs that hit dartgo's analyze cache */
+  dartgoCached?: MetricStats;
+  /** warmStock.median / dartgoCached.median: both tools with their caches warm */
+  vsWarmCachedSpeedup?: number;
 }
 
 export interface TestPhaseComparison {
@@ -148,7 +156,7 @@ export interface BenchmarkMachineMeta {
 }
 
 export interface BenchmarkDataset {
-  id: 'v040' | 'v030' | 'v020rc1' | 'v010';
+  id: 'v050' | 'v040' | 'v030' | 'v020rc1' | 'v010';
   tag: string;
   label: string;
   sdkTarget: {
@@ -271,6 +279,7 @@ export interface GeneratedSiteData {
   latestTag: string;
   supportedSdk: SupportedSdkInfo;
   benchmarks: {
+    v050: BenchmarkDataset;
     v040: BenchmarkDataset;
     v030: BenchmarkDataset;
     v020rc1: BenchmarkDataset;
