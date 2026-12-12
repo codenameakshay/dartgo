@@ -58,21 +58,28 @@ type Options struct {
 	Out           io.Writer
 	Err           io.Writer
 
-	Tags           []string
-	ExcludeTags    []string
-	FailFast       bool
-	RunSkipped     bool
-	Timeout        string
-	IgnoreTimeouts bool
-	Seed           string
-	Defines        []string
-	NoAssets       bool
-	Batch          int
-	ChunkSize      int
-	CompileOnly    bool
-	NoCache        bool
-	Reporter       string
-	Color          *bool
+	Tags                 []string
+	ExcludeTags          []string
+	FailFast             bool
+	RunSkipped           bool
+	Timeout              string
+	IgnoreTimeouts       bool
+	Seed                 string
+	SeedRandom           bool
+	Defines              []string
+	NoAssets             bool
+	HasNativeAssets      bool
+	EnsureAssets         func(context.Context) error
+	ResolveAssetInputs   func() (files []string, dirs []string, ok bool)
+	ExpectedBundleDigest func() string
+	IgnoreOutputPaths    []string
+	Batch                int
+	ChunkSize            int
+	CompileOnly          bool
+	NoCache              bool
+	ResultCache          bool
+	Reporter             string
+	Color                *bool
 
 	// JSON receives the merged package:test JSON event stream, one event per line.
 	JSON []io.Writer
@@ -180,6 +187,7 @@ type runner struct {
 	stopped   atomic.Bool
 	merger    *JSONMerger
 	live      *liveReporter
+	resCache  *resultCacheSession
 	startedAt time.Time
 }
 
@@ -295,7 +303,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		root = canonical
 	}
 	opts.Root = root
-	files, stockOrder, stockFirst, err := discoverWithOrder(opts.Root, opts.Paths)
+	files, stockOrder, stockFirst, err := discoverFast(opts.Root, opts.Paths)
 	if err != nil {
 		if len(opts.Paths) == 0 && errors.Is(err, os.ErrNotExist) {
 			return nil, &PreflightError{ErrNoTestFiles}
@@ -354,21 +362,97 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return nil, &PreflightError{err}
 	}
 	r.env = env
+	projectConfig, _ := FindPackageConfig(opts.Root)
+	r.localDepRoots = localPathDepRoots(projectConfig, opts.Root, env.FlutterRoot)
+	fixtureDepRoots := transitiveLocalDepRoots(projectConfig, opts.Root, opts.AppName, env.FlutterRoot)
+
+	type cachedEntry struct {
+		path  string
+		entry *cachedSuiteResult
+	}
+	var cachedFiles []cachedEntry
+	dirty := runnable
+	if !opts.CompileOnly {
+		r.resCache = openResultCache(env, opts, r.dir, projectConfig, fixtureDepRoots, runnable)
+		defer r.resCache.close()
+		if r.resCache != nil {
+			dirty = make([]TestFile, 0, len(runnable))
+			for _, f := range runnable {
+				if hit, ok := r.resCache.hit(f.Path); ok {
+					cachedFiles = append(cachedFiles, cachedEntry{path: f.Path, entry: hit})
+				} else {
+					dirty = append(dirty, f)
+				}
+			}
+		}
+	}
+
+	// 100% cache hit fast path: skip assets, compiler, and flutter_tester completely.
+	if !opts.CompileOnly && len(dirty) == 0 && len(cachedFiles) > 0 {
+		start := time.Now()
+		r.start = start
+		r.startedAt = start
+		if opts.Seed != "" && opts.Reporter != "json" {
+			fmt.Fprintf(opts.Out, "Shuffling test order with --test-randomize-ordering-seed=%s\n", opts.Seed)
+		}
+		if len(opts.JSON) > 0 {
+			r.merger = NewJSONMerger(opts.JSON...)
+		}
+		if opts.Reporter == "" || opts.Reporter == "compact" || opts.Reporter == "expanded" || opts.Reporter == "github" {
+			r.live = newLiveReporter(opts.Out, opts.Reporter, len(files) > 1, env.dartBinary(), opts.Color)
+			defer r.live.stop()
+		}
+		for _, cf := range cachedFiles {
+			r.replayCachedFile(cf.path, cf.entry)
+		}
+		r.report.Run = time.Since(start)
+		r.addResults(missingResults)
+		if opts.ResultsFile != "" {
+			if err := WriteResults(opts.ResultsFile, r.report.Results); err != nil {
+				return nil, err
+			}
+		}
+		if r.merger != nil {
+			if err := r.merger.Finish(r.report.OK(), time.Since(start).Milliseconds()); err != nil {
+				return nil, fmt.Errorf("write JSON reporter: %w", err)
+			}
+		}
+		if r.live != nil {
+			r.live.Finish(&r.report)
+		}
+		return &r.report, nil
+	}
+
 	if !opts.NoAssets {
+		if opts.EnsureAssets != nil {
+			if err := opts.EnsureAssets(ctx); err != nil {
+				if ctx.Err() != nil {
+					return nil, ctx.Err()
+				}
+				return nil, &PreflightError{err}
+			}
+		}
 		r.assets = filepath.Join(opts.Root, "build", "unit_test_assets")
 		if st, err := os.Stat(r.assets); err != nil || !st.IsDir() {
 			return nil, &PreflightError{fmt.Errorf("%s does not exist", r.assets)}
 		}
 	}
-	if projectConfig, err := FindPackageConfig(opts.Root); err == nil && projectConfig != "" {
+	// Re-snapshot dirty test inputs after EnsureAssets finishes (so creating
+	// build/unit_test_assets never looks like a concurrent user edit to Root)
+	// and before compilation/execution starts so mid-run edits are caught.
+	if r.resCache != nil && len(dirty) > 0 {
+		r.resCache.refreshStoreSnapshot(env, opts, projectConfig, fixtureDepRoots, dirty)
+	}
+	populateFontsAndWeights(dirty, opts.Root)
+	if projectConfig != "" {
 		toolsConfig := filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
 		if conflicts, err := conflictPackages(projectConfig, toolsConfig); err == nil {
-			markConflicts(runnable, opts.Root, conflicts, reachingPackages(projectConfig, conflicts))
+			markConflicts(dirty, opts.Root, conflicts, reachingPackages(projectConfig, conflicts))
 		}
 	}
 	timingsPath := filepath.Join(r.dir, timingsName)
-	chunks := SplitChunks(Weights(runnable, LoadTimings(timingsPath)), opts.ChunkSize)
-	prep, err := r.prepareSources(runnable, chunks)
+	chunks := SplitChunks(Weights(dirty, LoadTimings(timingsPath)), opts.ChunkSize)
+	prep, err := r.prepareSources(dirty, chunks)
 	if err != nil {
 		if ctx.Err() == nil {
 			err = &PreflightError{err}
@@ -488,6 +572,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		defer r.live.stop()
 	} else if opts.Reporter != "silent" {
 		stop = r.progress(len(runnable), start)
+	}
+	for _, cf := range cachedFiles {
+		r.replayCachedFile(cf.path, cf.entry)
 	}
 
 	sem := make(chan struct{}, max(1, r.opts.Jobs))
@@ -801,7 +888,7 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 		return nil, err
 	}
 	for _, e := range old {
-		if e.Name() != timingsName && e.Name() != cacheName && e.Name() != workDirName {
+		if e.Name() != timingsName && e.Name() != cacheName && e.Name() != workDirName && e.Name() != fileIndexName {
 			if err := os.RemoveAll(filepath.Join(r.dir, e.Name())); err != nil {
 				return nil, err
 			}
@@ -1010,6 +1097,7 @@ func (r *runner) argsWithConcurrency(events string, concurrency int) []string {
 
 type jobOutcome struct {
 	state    *ShardState
+	recorder *suiteRecorder
 	timedOut bool
 	exitErr  error
 	exitCode int
@@ -1110,6 +1198,7 @@ func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem 
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
+		r.storePassingSuites(st, out.recorder, completed)
 		return
 	}
 	if allowRerun && !j.Solo && !out.timedOut && !st.SawAnySuite() && len(missing) == len(j.Files) && conflictAbort(out.logPath) {
@@ -1370,6 +1459,10 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	waitCh := make(chan error, 1)
 	go func() { waitCh <- cmd.Wait() }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
+	if r.resCache != nil {
+		out.recorder = newSuiteRecorder()
+		tail.recorder = out.recorder
+	}
 	defer tail.close()
 	if r.merger != nil {
 		tail.stream = r.merger.Stream(time.Since(r.startedAt).Milliseconds())
@@ -1430,14 +1523,15 @@ func killProcessGroup(cmd *exec.Cmd) {
 
 // tailer feeds complete lines appended to a file into a ShardState.
 type tailer struct {
-	path   string
-	f      *os.File
-	state  *ShardState
-	stream *JSONStream
-	live   *liveReporter
-	id     int
-	offset int64
-	buf    []byte
+	path     string
+	f        *os.File
+	state    *ShardState
+	stream   *JSONStream
+	recorder *suiteRecorder
+	live     *liveReporter
+	id       int
+	offset   int64
+	buf      []byte
 }
 
 func (t *tailer) close() {
@@ -1473,6 +1567,9 @@ func (t *tailer) poll() bool {
 		t.state.Feed(t.buf[:i])
 		if t.stream != nil {
 			t.stream.Feed(t.buf[:i])
+		}
+		if t.recorder != nil {
+			t.recorder.Feed(t.buf[:i])
 		}
 		if t.live != nil {
 			t.live.Feed(t.id, t.buf[:i])

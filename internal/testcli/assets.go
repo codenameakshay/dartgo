@@ -470,22 +470,36 @@ func buildAssets(
 	verbose bool,
 	stderr io.Writer,
 ) error {
+	_, err := buildAssetsWithDigest(ctx, env, flutter, root, appName, allPkgs, closure, versionKey, verbose, stderr, false)
+	return err
+}
+
+func buildAssetsWithDigest(
+	ctx context.Context,
+	env testrunner.Env,
+	flutter, root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+	verbose bool,
+	stderr io.Writer,
+	computeDigest bool,
+) (string, error) {
 	if nativeAssetHook(closure) == "" {
-		err := buildAssetsNative(ctx, env, root, appName, allPkgs, closure, versionKey)
+		digest, err := buildAssetsNativeWithDigest(ctx, env, root, appName, allPkgs, closure, versionKey, computeDigest)
 		if err == nil {
-			return nil
+			return digest, nil
 		}
 		if ctx.Err() != nil {
-			return err
+			return "", err
 		}
 		if !errors.Is(err, errFallbackToProbe) {
-			return err
+			return "", err
 		}
 		if verbose {
 			fmt.Fprintf(stderr, "dartgo test: falling back to flutter asset probe (%v)\n", err)
 		}
 	}
-	return buildAssetsProbe(ctx, flutter, root, versionKey, stderr)
+	return "", buildAssetsProbe(ctx, flutter, root, versionKey, stderr)
 }
 
 // buildAssetsProbe lets flutter test build build/unit_test_assets and the native

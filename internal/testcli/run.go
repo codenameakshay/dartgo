@@ -149,9 +149,18 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "package configuration does not contain test_api", stderr)
 	}
 	closure, _ := transitivePackages(root, appName, config, pkgs)
-	if name := nativeAssetHook(closure); name != "" && !cfg.TestAssets {
-		return handOff(cfg, "package "+name+" builds native assets and --no-test-assets is set", stderr)
+	nativeHook := nativeAssetHook(closure)
+	if nativeHook != "" && !cfg.TestAssets {
+		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
+	resultCacheOn := cfg.ResultCache
+	if !resultCacheOn {
+		v := strings.TrimSpace(strings.ToLower(os.Getenv("DARTGO_RESULT_CACHE")))
+		resultCacheOn = v == "1" || v == "true"
+	}
+	var ensureAssets func(context.Context) error
+	var resolveAssetInputs func() ([]string, []string, bool)
+	var expectedBundleDigest func() string
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -159,18 +168,67 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			home, _ := os.UserHomeDir()
 			pubCache = filepath.Join(home, ".pub-cache")
 		}
-		if !assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure) {
-			if cfg.Verbose { // stock flutter test prints no such line
-				fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+		assetDigestPath := filepath.Join(root, "build", ".dartgo_asset_inputs.sha256")
+		bundleDir := filepath.Join(root, "build", assetsDirName)
+		var verifiedBundle string
+		ensureAssets = func(actx context.Context) error {
+			verifiedBundle = ""
+			fresh := assetsFreshWith(root, vkey, pubCache, env.FlutterRoot, config, pkgs, closure)
+			var wantDigest string
+			if resultCacheOn {
+				if files, _, err := resolveAssetInputPaths(env, root, appName, pkgs, closure); err == nil {
+					if d, derr := hashAssetInputList(files); derr == nil {
+						wantDigest = d
+						if fresh {
+							got, rerr := os.ReadFile(assetDigestPath)
+							lines := strings.Split(strings.TrimSpace(string(got)), "\n")
+							if rerr != nil || len(lines) != 2 || lines[0] != wantDigest {
+								fresh = false
+							} else if bDigest, berr := hashBundleDir(bundleDir); berr != nil || lines[1] != bDigest {
+								fresh = false
+							} else {
+								verifiedBundle = bDigest
+							}
+						}
+					}
+				}
 			}
-			err := buildAssets(ctx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr)
-			if ctx.Err() != nil {
-				return interrupted()
+			if !fresh {
+				if cfg.Verbose { // stock flutter test prints no such line
+					fmt.Fprintln(stderr, "dartgo test: building build/unit_test_assets")
+				}
+				bDigest, err := buildAssetsWithDigest(actx, env, flutter, root, appName, pkgs, closure, vkey, cfg.Verbose, stderr, resultCacheOn && wantDigest != "")
+				if err != nil {
+					return err
+				}
+				if wantDigest != "" && bDigest != "" {
+					verifiedBundle = bDigest
+					_ = os.WriteFile(assetDigestPath, []byte(wantDigest+"\n"+bDigest+"\n"), 0o644)
+				} else {
+					_ = os.Remove(assetDigestPath)
+				}
 			}
-			if err != nil {
-				return handOff(cfg, err.Error(), stderr)
-			}
+			return nil
 		}
+		resolveAssetInputs = func() ([]string, []string, bool) {
+			files, dirs, err := resolveAssetInputPaths(env, root, appName, pkgs, closure)
+			if err != nil {
+				return nil, nil, false
+			}
+			return files, dirs, true
+		}
+		if resultCacheOn {
+			expectedBundleDigest = func() string { return verifiedBundle }
+		}
+	}
+
+	var ignoreOutputs []string
+	if cfg.Results != "" {
+		resPath := cfg.Results
+		if !filepath.IsAbs(resPath) {
+			resPath = filepath.Join(root, resPath)
+		}
+		ignoreOutputs = append(ignoreOutputs, resPath)
 	}
 
 	opts := testrunner.Options{
@@ -178,8 +236,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: idleTimeout(cfg),
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
-		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, Defines: append(cfg.Defines, implicitDefines...),
-		NoAssets: !cfg.TestAssets, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly, NoCache: cfg.NoCache, Reporter: cfg.Reporter,
+		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
+		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
+		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, ExpectedBundleDigest: expectedBundleDigest,
+		IgnoreOutputPaths: ignoreOutputs, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
+		NoCache: cfg.NoCache, ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
 	}
 	if cfg.ChunkSize == 0 {
 		opts.ChunkSize = 60
@@ -210,6 +271,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 		defer f.Close()
 		opts.JSON = append(opts.JSON, f)
+		opts.IgnoreOutputPaths = append(opts.IgnoreOutputPaths, path)
 	}
 	rep, err := testrunner.Run(ctx, opts)
 	if ctx.Err() != nil {

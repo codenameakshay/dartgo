@@ -22,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -821,29 +822,41 @@ type bundleFileJob struct {
 	kind      assetKind
 }
 
-// buildAssetsNative constructs build/unit_test_assets directly in Go for
-// TargetPlatform.tester (unflavored, includeAssetsFromDevDependencies=true),
-// matching Flutter 3.50.1's ManifestAssetBundle + writeBundle + NativeAssetsManifest.json.
-func buildAssetsNative(
-	ctx context.Context,
+type nativeAssetPlan struct {
+	jobsByEntry            map[string]bundleFileJob
+	manifestMap            map[string][]string
+	fonts                  []fontManifestFamily
+	additionalLicenseFiles []string
+	impellerc              string
+	hasShaders             bool
+	inputFiles             []string
+	inputDirs              []string
+}
+
+// planNativeAssets resolves the single canonical asset plan shared by both
+// buildAssetsNative and result-cache input hashing. Any unsupported construct,
+// missing asset, non-executable impellerc, or unresolved shader include returns
+// an error (errFallbackToProbe) so both the native builder and result replay
+// fall back / bypass identically.
+func planNativeAssets(
 	env testrunner.Env,
 	root, appName string,
 	allPkgs, closure []packageEntry,
-	versionKey string,
-) error {
+) (*nativeAssetPlan, error) {
 	if nativeAssetHook(closure) != "" {
-		return fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
+		return nil, fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
 	}
-	pubspecBytes, err := os.ReadFile(filepath.Join(root, "pubspec.yaml"))
+	rootPubspec := filepath.Join(root, "pubspec.yaml")
+	pubspecBytes, err := os.ReadFile(rootPubspec)
 	if err != nil {
-		return fmt.Errorf("%w: read pubspec.yaml: %v", errFallbackToProbe, err)
+		return nil, fmt.Errorf("%w: read pubspec.yaml: %v", errFallbackToProbe, err)
 	}
 	rootManifest, err := parseFlutterManifest(string(pubspecBytes))
 	if err != nil {
-		return err
+		return nil, err
 	}
 	if rootManifest.Empty {
-		return fmt.Errorf("%w: empty pubspec.yaml", errFallbackToProbe)
+		return nil, fmt.Errorf("%w: empty pubspec.yaml", errFallbackToProbe)
 	}
 	if appName == "" {
 		appName = rootManifest.AppName
@@ -854,11 +867,46 @@ func buildAssetsNative(
 		pkgs[p.Name] = p
 	}
 
-	assetVariants, err := parsePackageAssets(pkgs, rootManifest, root, "")
-	if err != nil {
-		return err
+	fileSet := map[string]struct{}{filepath.Clean(rootPubspec): {}}
+	dirSet := map[string]struct{}{}
+	addFile := func(p string) {
+		if p != "" {
+			fileSet[filepath.Clean(p)] = struct{}{}
+		}
+	}
+	addDir := func(d string) {
+		if d != "" {
+			dirSet[filepath.Clean(d)] = struct{}{}
+		}
+	}
+	addDeclaredDirs := func(fm parsedFlutterManifest, baseDir string) {
+		lists := [][]manifestAssetEntry{fm.Assets, fm.Shaders}
+		for _, dc := range fm.DeferredComponents {
+			lists = append(lists, dc.Assets)
+		}
+		for _, list := range lists {
+			for _, e := range list {
+				if strings.HasSuffix(e.Path, "/") {
+					dirPath := filepath.Join(baseDir, filepath.FromSlash(e.Path))
+					segs := strings.Split(strings.TrimSuffix(e.Path, "/"), "/")
+					if len(segs) >= 2 && segs[0] == "packages" && segs[1] != "" {
+						if st, err := os.Stat(dirPath); err != nil || !st.IsDir() {
+							if libDir, ok := pkgs.libDir(segs[1]); ok {
+								dirPath = filepath.Join(libDir, filepath.FromSlash(path.Join(segs[2:]...)))
+							}
+						}
+					}
+					addDir(dirPath)
+				}
+			}
+		}
 	}
 
+	assetVariants, err := parsePackageAssets(pkgs, rootManifest, root, "")
+	if err != nil {
+		return nil, err
+	}
+	addDeclaredDirs(rootManifest, root)
 	fonts := collectFontManifest(rootManifest, pkgs, "", true)
 
 	// Collect assets, fonts, and additional licenses from transitive dependencies.
@@ -866,16 +914,16 @@ func buildAssetsNative(
 	// verbatim (without prepending a package-name header) after the deduplicated
 	// package NOTICES/LICENSE entries.
 	var additionalLicenseFiles []string
-
 	for _, dep := range closure {
 		pkgPubspecPath := filepath.Join(dep.RootURI, "pubspec.yaml")
 		b, err := os.ReadFile(pkgPubspecPath)
 		if err != nil {
 			continue
 		}
+		addFile(pkgPubspecPath)
 		depManifest, err := parseFlutterManifest(string(b))
 		if err != nil {
-			return err
+			return nil, err
 		}
 		isApp := depManifest.AppName == appName || dep.Name == appName
 		if len(depManifest.AdditionalLicenses) > 0 {
@@ -888,7 +936,7 @@ func buildAssetsNative(
 				if !isApp {
 					resAbs, err := filepath.Abs(absPath)
 					if err != nil || (pkgRootAbs != resAbs && !isUnder(pkgRootAbs, resAbs)) {
-						return fmt.Errorf("%w: license escapes package %s", errFallbackToProbe, dep.Name)
+						return nil, fmt.Errorf("%w: license escapes package %s", errFallbackToProbe, dep.Name)
 					}
 				}
 				additionalLicenseFiles = append(additionalLicenseFiles, absPath)
@@ -899,10 +947,11 @@ func buildAssetsNative(
 		}
 		depAssets, err := parsePackageAssets(pkgs, depManifest, dep.RootURI, dep.Name)
 		if err != nil {
-			return err
+			return nil, err
 		}
+		addDeclaredDirs(depManifest, dep.RootURI)
 		if err := assetVariants.merge(depAssets); err != nil {
-			return err
+			return nil, err
 		}
 		fonts = append(fonts, collectFontManifest(depManifest, pkgs, dep.Name, false)...)
 	}
@@ -910,15 +959,28 @@ func buildAssetsNative(
 	// Materialize bundle file jobs from assetVariants.
 	jobsByEntry := map[string]bundleFileJob{}
 	manifestMap := map[string][]string{}
+	scannedVariantParents := map[string]bool{}
 	for _, key := range assetVariants.order {
 		e := assetVariants.byKey[key]
 		mainFile := e.main.lookupFile()
+		mainDir := filepath.Dir(mainFile)
+		addDir(mainDir)
+		if !scannedVariantParents[mainDir] {
+			scannedVariantParents[mainDir] = true
+			if entries, err := os.ReadDir(mainDir); err == nil {
+				for _, ent := range entries {
+					if ent.IsDir() && assetVariantDirRE.MatchString(ent.Name()) {
+						addDir(filepath.Join(mainDir, ent.Name()))
+					}
+				}
+			}
+		}
 		mainExists := false
 		if st, err := os.Stat(mainFile); err == nil && !st.IsDir() {
 			mainExists = true
 		}
 		if !mainExists && len(e.variants) == 0 {
-			return fmt.Errorf("%w: no file or variants found for %s", errFallbackToProbe, e.main.EntryPath)
+			return nil, fmt.Errorf("%w: no file or variants found for %s", errFallbackToProbe, e.main.EntryPath)
 		}
 		variants := e.variants
 		if mainExists {
@@ -936,10 +998,13 @@ func buildAssetsNative(
 		decodedMain := decodeURIPath(e.main.EntryPath)
 		decodedVariants := make([]string, 0, len(variants))
 		for _, v := range variants {
+			vp := v.lookupFile()
+			addFile(vp)
+			addDir(filepath.Dir(vp))
 			decodedVariants = append(decodedVariants, decodeURIPath(v.EntryPath))
 			jobsByEntry[v.EntryPath] = bundleFileJob{
 				entryPath: v.EntryPath,
-				srcPath:   v.lookupFile(),
+				srcPath:   vp,
 				kind:      v.Kind,
 			}
 		}
@@ -950,8 +1015,9 @@ func buildAssetsNative(
 	if rootManifest.UsesMaterialDesign {
 		matFont := filepath.Join(env.FlutterRoot, "bin", "cache", "artifacts", "material_fonts", "MaterialIcons-Regular.otf")
 		if _, err := os.Stat(matFont); err != nil {
-			return fmt.Errorf("%w: missing MaterialIcons font: %v", errFallbackToProbe, err)
+			return nil, fmt.Errorf("%w: missing MaterialIcons font: %v", errFallbackToProbe, err)
 		}
+		addFile(matFont)
 		if _, exists := jobsByEntry["fonts/MaterialIcons-Regular.otf"]; !exists {
 			jobsByEntry["fonts/MaterialIcons-Regular.otf"] = bundleFileJob{
 				entryPath: "fonts/MaterialIcons-Regular.otf",
@@ -964,6 +1030,7 @@ func buildAssetsNative(
 	if st, err := os.Stat(matShaderDir); err == nil && st.IsDir() {
 		src := filepath.Join(matShaderDir, "ink_sparkle.frag")
 		if _, err := os.Stat(src); err == nil {
+			addFile(src)
 			if _, exists := jobsByEntry["shaders/ink_sparkle.frag"]; !exists {
 				jobsByEntry["shaders/ink_sparkle.frag"] = bundleFileJob{
 					entryPath: "shaders/ink_sparkle.frag",
@@ -977,6 +1044,7 @@ func buildAssetsNative(
 	if st, err := os.Stat(widShaderDir); err == nil && st.IsDir() {
 		src := filepath.Join(widShaderDir, "stretch_effect.frag")
 		if _, err := os.Stat(src); err == nil {
+			addFile(src)
 			if _, exists := jobsByEntry["shaders/stretch_effect.frag"]; !exists {
 				jobsByEntry["shaders/stretch_effect.frag"] = bundleFileJob{
 					entryPath: "shaders/stretch_effect.frag",
@@ -987,29 +1055,221 @@ func buildAssetsNative(
 		}
 	}
 
-	// Verify impellerc exists if we have any shaders to compile.
+	// Verify impellerc is executable and resolve transitive shader #includes
+	// for every shader job.
 	impellerc := impellercPath(env.FlutterRoot)
-	hasShaders := false
+	var shaderPaths []string
 	for _, j := range jobsByEntry {
 		if j.kind == assetKindShader {
-			hasShaders = true
-			break
+			shaderPaths = append(shaderPaths, j.srcPath)
 		}
 	}
+	hasShaders := len(shaderPaths) > 0
 	if hasShaders {
 		if !isExecutable(impellerc) {
-			return fmt.Errorf("%w: impellerc missing at %s", errFallbackToProbe, impellerc)
+			return nil, fmt.Errorf("%w: impellerc missing at %s", errFallbackToProbe, impellerc)
+		}
+		addFile(impellerc)
+		shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
+		sort.Strings(shaderPaths)
+		for _, sp := range shaderPaths {
+			visited := map[string]bool{filepath.Clean(sp): true}
+			var collectIncludes func(includer string) error
+			collectIncludes = func(includer string) error {
+				src, err := os.ReadFile(includer)
+				if err != nil {
+					return err
+				}
+				for _, m := range shaderIncludeRE.FindAllSubmatch(src, -1) {
+					inc := string(m[2])
+					incPath, found := resolveShaderIncludeWithLib(root, sp, includer, shaderLibPath, inc)
+					if !found {
+						return fmt.Errorf("%w: unresolved shader include %q in %s", errFallbackToProbe, inc, includer)
+					}
+					realInc := incPath
+					if eval, eerr := filepath.EvalSymlinks(incPath); eerr == nil && eval != "" {
+						realInc = eval
+					}
+					if visited[realInc] {
+						continue
+					}
+					visited[realInc] = true
+					addFile(realInc)
+					if err := collectIncludes(realInc); err != nil {
+						return err
+					}
+				}
+				return nil
+			}
+			if err := collectIncludes(sp); err != nil {
+				return nil, err
+			}
 		}
 	}
+
+	for _, lf := range additionalLicenseFiles {
+		if st, err := os.Stat(lf); err != nil || st.IsDir() {
+			return nil, fmt.Errorf("%w: missing license file %s", errFallbackToProbe, lf)
+		}
+		addFile(lf)
+	}
+	for _, p := range allPkgs {
+		if p.RootURI == "" {
+			continue
+		}
+		rootClean := filepath.Clean(p.RootURI)
+		base := rootClean
+		if p.PackageURI != "" {
+			pkgDir := filepath.Clean(filepath.Join(rootClean, filepath.FromSlash(p.PackageURI)))
+			if pkgDir != rootClean {
+				cand := filepath.Clean(filepath.Join(pkgDir, ".."))
+				if cand == rootClean || isUnder(rootClean, cand) {
+					base = cand
+				}
+			}
+		}
+		for _, candidate := range []string{"NOTICES", "LICENSE"} {
+			candPath := filepath.Join(base, candidate)
+			if st, err := os.Stat(candPath); err == nil && !st.IsDir() {
+				addFile(candPath)
+				break
+			}
+		}
+	}
+
+	files := make([]string, 0, len(fileSet))
+	for f := range fileSet {
+		files = append(files, f)
+	}
+	sort.Strings(files)
+	dirs := make([]string, 0, len(dirSet))
+	for d := range dirSet {
+		dirs = append(dirs, d)
+	}
+	sort.Strings(dirs)
+
+	return &nativeAssetPlan{
+		jobsByEntry:            jobsByEntry,
+		manifestMap:            manifestMap,
+		fonts:                  fonts,
+		additionalLicenseFiles: additionalLicenseFiles,
+		impellerc:              impellerc,
+		hasShaders:             hasShaders,
+		inputFiles:             files,
+		inputDirs:              dirs,
+	}, nil
+}
+
+// resolveAssetInputPaths returns the exact asset input files and watched
+// directories from the same native asset plan used by buildAssetsNative.
+func resolveAssetInputPaths(
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+) ([]string, []string, error) {
+	plan, err := planNativeAssets(env, root, appName, allPkgs, closure)
+	if err != nil {
+		return nil, nil, err
+	}
+	return plan.inputFiles, plan.inputDirs, nil
+}
+
+// hashAssetInputList hashes the paths and contents of resolved asset inputs so
+// EnsureAssets can verify that build/unit_test_assets was built from the exact
+// same bytes (including hosted and Flutter SDK assets) used for result caching.
+func hashAssetInputList(files []string) (string, error) {
+	h := sha256.New()
+	for _, p := range files {
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return "", err
+		}
+		_, _ = io.WriteString(h, p)
+		_, _ = io.WriteString(h, "\x00")
+		sum := sha256.Sum256(b)
+		_, _ = h.Write(sum[:])
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// hashBundleDir hashes all files inside build/unit_test_assets (sorted by
+// relative path) so EnsureAssets can authenticate a reused bundle against the
+// exact content produced during its build.
+func hashBundleDir(dir string) (string, error) {
+	cleanDir := filepath.Clean(dir)
+	var rels []string
+	err := filepath.WalkDir(cleanDir, func(p string, d os.DirEntry, werr error) error {
+		if werr != nil {
+			return werr
+		}
+		if d.IsDir() {
+			return nil
+		}
+		rel, rerr := filepath.Rel(cleanDir, p)
+		if rerr != nil {
+			return rerr
+		}
+		rels = append(rels, filepath.ToSlash(rel))
+		return nil
+	})
+	if err != nil {
+		return "", err
+	}
+	sort.Strings(rels)
+	h := sha256.New()
+	for _, rel := range rels {
+		b, err := os.ReadFile(filepath.Join(cleanDir, filepath.FromSlash(rel)))
+		if err != nil {
+			return "", err
+		}
+		_, _ = io.WriteString(h, rel)
+		_, _ = io.WriteString(h, "\x00")
+		sum := sha256.Sum256(b)
+		_, _ = h.Write(sum[:])
+	}
+	return hex.EncodeToString(h.Sum(nil)), nil
+}
+
+// buildAssetsNative constructs build/unit_test_assets directly in Go for
+// TargetPlatform.tester (unflavored, includeAssetsFromDevDependencies=true),
+// matching Flutter 3.50.1's ManifestAssetBundle + writeBundle + NativeAssetsManifest.json.
+func buildAssetsNative(
+	ctx context.Context,
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+) error {
+	_, err := buildAssetsNativeWithDigest(ctx, env, root, appName, allPkgs, closure, versionKey, false)
+	return err
+}
+
+func buildAssetsNativeWithDigest(
+	ctx context.Context,
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+	computeDigest bool,
+) (string, error) {
+	plan, err := planNativeAssets(env, root, appName, allPkgs, closure)
+	if err != nil {
+		return "", err
+	}
+	jobsByEntry := plan.jobsByEntry
+	manifestMap := plan.manifestMap
+	fonts := plan.fonts
+	additionalLicenseFiles := plan.additionalLicenseFiles
+	impellerc := plan.impellerc
 
 	// Build into a staging directory under build/ and swap into place cleanly.
 	buildDir := filepath.Join(root, "build")
 	if err := os.MkdirAll(buildDir, 0o755); err != nil {
-		return err
+		return "", err
 	}
 	stageDir, err := os.MkdirTemp(buildDir, ".dartgo_assets_stage-")
 	if err != nil {
-		return err
+		return "", err
 	}
 	cleanupStage := true
 	defer func() {
@@ -1029,7 +1289,7 @@ func buildAssetsNative(
 	assetManifestBin = encodeAssetManifestBin(manifestMap)
 	fontManifestJSON, err = json.Marshal(fonts)
 	if err != nil {
-		return err
+		return "", err
 	}
 
 	metaWG.Add(1)
@@ -1107,10 +1367,10 @@ func buildAssetsNative(
 	wg.Wait()
 	metaWG.Wait()
 	if firstErr != nil {
-		return firstErr
+		return "", firstErr
 	}
 	if noticesErr != nil {
-		return noticesErr
+		return "", noticesErr
 	}
 
 	// Write manifests last so AssetManifest.bin has the newest mtime.
@@ -1124,7 +1384,19 @@ func buildAssetsNative(
 		{assetsManifest, assetManifestBin},
 	} {
 		if err := os.WriteFile(filepath.Join(stageDir, mf.name), mf.data, 0o644); err != nil {
-			return err
+			return "", err
+		}
+	}
+
+	// Compute the bundle digest from the private staging directory BEFORE
+	// publishing so a concurrent edit to build/unit_test_assets can never be
+	// certified under the original source digest.
+	var stagedDigest string
+	if computeDigest {
+		var derr error
+		stagedDigest, derr = hashBundleDir(stageDir)
+		if derr != nil {
+			return "", derr
 		}
 	}
 
@@ -1133,17 +1405,20 @@ func buildAssetsNative(
 	stamp := filepath.Join(buildDir, assetsStamp)
 	_ = os.Remove(stamp)
 	if err := os.RemoveAll(finalDir); err != nil {
-		return err
+		return "", err
 	}
 	if err := os.Rename(stageDir, finalDir); err != nil {
-		return err
+		return "", err
 	}
 	cleanupStage = false
 
 	// Clear any stale flavor.txt from an earlier flavored stock run.
 	_ = os.Remove(filepath.Join(buildDir, "test_cache", "flavor.txt"))
 
-	return writeAssetsStamp(root, versionKey)
+	if err := writeAssetsStamp(root, versionKey); err != nil {
+		return "", err
+	}
+	return stagedDigest, nil
 }
 
 func impellercPath(flutterRoot string) string {
@@ -1167,21 +1442,74 @@ func shaderGlobalCacheDir(engineRev string) string {
 // working directory (the project root), then the top-level shader's directory
 // (--include), and as a last resort the including file's directory.
 func resolveShaderInclude(root, top, includer, inc string) (string, bool) {
-	for _, base := range []string{root, filepath.Dir(top), filepath.Dir(includer)} {
-		p := filepath.Clean(filepath.Join(base, filepath.FromSlash(inc)))
-		if st, err := os.Stat(p); err == nil && !st.IsDir() {
-			return p, true
-		}
+	return resolveShaderIncludeWithLib(root, top, includer, "", inc)
+}
+
+func resolveShaderIncludeWithLib(root, top, includer, shaderLibDir, inc string) (string, bool) {
+	p, _, found := resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc)
+	return p, found
+}
+
+// resolveShaderIncludeWithCandidates resolves inc in impellerc's search order
+// and also returns every higher-priority candidate path that was checked before
+// the winning file so callers can watch those candidate directories for
+// transient shadowing files during compilation.
+func resolveShaderIncludeWithCandidates(root, top, includer, shaderLibDir, inc string) (string, []string, bool) {
+	bases := []string{root, filepath.Dir(top)}
+	if shaderLibDir != "" {
+		bases = append(bases, shaderLibDir)
 	}
-	return "", false
+	bases = append(bases, filepath.Dir(includer))
+	var missed []string
+	sep := string(filepath.Separator)
+	for _, base := range bases {
+		raw := strings.TrimRight(base, sep) + sep + filepath.FromSlash(inc)
+		if st, err := os.Stat(raw); err == nil && !st.IsDir() {
+			return raw, missed, true
+		}
+		missed = append(missed, raw)
+	}
+	return "", missed, false
 }
 
 func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) {
+	return computeShaderCacheKeyWithCompiler(root, "", srcPath, flags)
+}
+
+func computeShaderCacheKeyWithCompiler(root, impellerc, srcPath string, flags []string) (string, bool) {
+	key, _, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, flags)
+	return key, ok
+}
+
+func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []string) (string, []testrunner.FileStamp, []string, bool) {
+	srcStamp, ok := testrunner.StatFileStamp(srcPath)
+	if !ok {
+		return "", nil, nil, false
+	}
 	b, err := os.ReadFile(srcPath)
 	if err != nil {
-		return "", false
+		return "", nil, nil, false
 	}
+	stamps := []testrunner.FileStamp{srcStamp}
+	var missedCandidates []string
 	h := sha256.New()
+	var shaderLibDir string
+	if impellerc != "" {
+		impStamp, ok := testrunner.StatFileStamp(impellerc)
+		if !ok {
+			return "", nil, nil, false
+		}
+		impBytes, err := os.ReadFile(impellerc)
+		if err != nil {
+			return "", nil, nil, false
+		}
+		stamps = append(stamps, impStamp)
+		impSum := sha256.Sum256(impBytes)
+		h.Write([]byte("impellerc:"))
+		h.Write(impSum[:])
+		h.Write([]byte{0})
+		shaderLibDir = filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	}
 	for _, f := range flags {
 		h.Write([]byte(f))
 		h.Write([]byte{0})
@@ -1189,25 +1517,34 @@ func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) 
 	h.Write(b)
 	h.Write([]byte{0})
 
-	visited := map[string]bool{srcPath: true}
+	visited := map[string]bool{filepath.Clean(srcPath): true}
 	var hashIncludes func(includer string, src []byte) bool
 	hashIncludes = func(includer string, src []byte) bool {
 		matches := shaderIncludeRE.FindAllSubmatch(src, -1)
 		for _, m := range matches {
 			delim := string(m[1])
 			inc := string(m[2])
-			// Engine shader_lib includes (<flutter/...>) are pinned by engineRev.
-			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
+			if shaderLibDir == "" && delim == "<" && strings.HasPrefix(inc, "flutter/") {
 				continue
 			}
-			incPath, found := resolveShaderInclude(root, srcPath, includer, inc)
+			incPath, missed, found := resolveShaderIncludeWithCandidates(root, srcPath, includer, shaderLibDir, inc)
+			missedCandidates = append(missedCandidates, missed...)
 			if !found {
 				return false
 			}
-			if visited[incPath] {
+			incStamp, ok := testrunner.StatFileStamp(incPath)
+			if !ok {
+				return false
+			}
+			stamps = append(stamps, incStamp)
+			realInc := incPath
+			if eval, eerr := filepath.EvalSymlinks(incPath); eerr == nil && eval != "" {
+				realInc = eval
+			}
+			if visited[realInc] {
 				continue
 			}
-			visited[incPath] = true
+			visited[realInc] = true
 			ib, err := os.ReadFile(incPath)
 			if err != nil {
 				return false
@@ -1216,31 +1553,161 @@ func computeShaderCacheKey(root, srcPath string, flags []string) (string, bool) 
 			h.Write([]byte{0})
 			h.Write(ib)
 			h.Write([]byte{0})
-			if !hashIncludes(incPath, ib) {
+			if !hashIncludes(realInc, ib) {
 				return false
 			}
 		}
 		return true
 	}
 	if !hashIncludes(srcPath, b) {
-		return "", false
+		return "", nil, nil, false
 	}
-	return hex.EncodeToString(h.Sum(nil)), true
+	return hex.EncodeToString(h.Sum(nil)), stamps, missedCandidates, true
+}
+
+// collectShaderPathStamps mirrors POSIX path resolution (component-by-component,
+// following every individual symlink hop with any remaining path suffix) for all
+// shader inputs, search bases, and higher-priority include candidates. Every
+// directory, intermediate symlink, symlink parent, and deepest existing parent
+// of a missing target or candidate is stamped via os.Lstat so any symlink hop
+// retarget, directory swap, or transient shadowing file blocks global cache
+// publication.
+func collectShaderPathStamps(bases []string, inputStamps []testrunner.FileStamp, missedCandidates []string) ([]testrunner.PathStamp, bool) {
+	seen := map[string]bool{}
+	var out []testrunner.PathStamp
+	record := func(p string) (testrunner.PathStamp, bool) {
+		clean := filepath.Clean(p)
+		st, ok := testrunner.StatPathStamp(clean)
+		if !ok {
+			return testrunner.PathStamp{}, false
+		}
+		if !seen[clean] {
+			seen[clean] = true
+			out = append(out, st)
+		}
+		return st, true
+	}
+
+	const maxSymlinkHops = 40
+	sep := string(filepath.Separator)
+	wd, _ := os.Getwd()
+	var watchPath func(raw string, depth int) bool
+	watchPath = func(raw string, depth int) bool {
+		if raw == "" {
+			return true
+		}
+		if depth > maxSymlinkHops {
+			return false
+		}
+		// Never call filepath.Clean / filepath.Abs before walking segments so
+		// ".." is evaluated only AFTER preceding symlink hops are expanded
+		// (matching POSIX kernel path lookup).
+		if !filepath.IsAbs(raw) {
+			if wd == "" {
+				return false
+			}
+			raw = strings.TrimRight(wd, sep) + sep + raw
+		}
+		vol := filepath.VolumeName(raw)
+		rest := strings.TrimPrefix(raw, vol)
+		cur := vol
+		if strings.HasPrefix(rest, sep) {
+			cur += sep
+			rest = strings.TrimPrefix(rest, sep)
+		}
+		if cur != "" {
+			if _, ok := record(cur); !ok {
+				return false
+			}
+		}
+		if rest == "" {
+			return true
+		}
+		segs := strings.Split(rest, sep)
+		for i, seg := range segs {
+			if seg == "" || seg == "." {
+				continue
+			}
+			if seg == ".." {
+				// cur is already symlink-free here, so stepping to its parent
+				// matches POSIX resolution of ".." after symlink expansion.
+				cur = filepath.Dir(cur)
+				continue
+			}
+			nextPath := filepath.Join(cur, seg)
+			st, ok := record(nextPath)
+			if !ok {
+				// Component does not exist (e.g., missing higher-priority
+				// candidate or dangling symlink target). Its parent `cur` was
+				// already stamped above, so creating this entry updates `cur`.
+				if _, lerr := os.Lstat(nextPath); os.IsNotExist(lerr) {
+					return true
+				}
+				return false
+			}
+			if st.IsSymlink {
+				target := st.LinkTarget
+				if !filepath.IsAbs(target) {
+					target = strings.TrimRight(cur, sep) + sep + target
+				}
+				if i+1 < len(segs) {
+					tail := strings.Join(segs[i+1:], sep)
+					target = strings.TrimRight(target, sep) + sep + tail
+				}
+				return watchPath(target, depth+1)
+			}
+			cur = nextPath
+		}
+		return true
+	}
+
+	for _, b := range bases {
+		if !watchPath(b, 0) {
+			return nil, false
+		}
+	}
+	for _, st := range inputStamps {
+		if !watchPath(st.Path, 0) {
+			return nil, false
+		}
+	}
+	for _, cand := range missedCandidates {
+		if !watchPath(cand, 0) {
+			return nil, false
+		}
+	}
+	return out, true
 }
 
 func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath, dstPath string) error {
 	targetFlags := []string{"--sksl", "--runtime-stage-vulkan", "--iplr"}
+	shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	searchBases := []string{root, filepath.Dir(srcPath), shaderLibPath}
+
 	var cacheFile string
+	var keyBefore string
+	var inputStamps []testrunner.FileStamp
+	var pathStamps []testrunner.PathStamp
+	canPublishCache := true
+	compileStart := time.Now()
 	if cacheDir != "" {
-		if key, ok := computeShaderCacheKey(root, srcPath, targetFlags); ok {
+		if key, stamps, missed, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok {
+			keyBefore = key
+			inputStamps = stamps
 			cacheFile = filepath.Join(cacheDir, key+".iplr")
 			if err := copyFile(cacheFile, dstPath); err == nil {
 				return nil
 			}
+			var okPaths bool
+			pathStamps, okPaths = collectShaderPathStamps(searchBases, stamps, missed)
+			if !okPaths {
+				canPublishCache = false
+			}
 		}
 	}
 
-	shaderLibPath := filepath.Join(filepath.Dir(impellerc), "shader_lib")
+	// Invoke impellerc with the exact same root, srcPath, impellerc, and
+	// shaderLibPath used by planNativeAssets and computeShaderCacheKeyWithInputs.
 	runImpellerc := func(targets []string) error {
 		abs := func(p string) string { // cmd.Dir changes, so pass absolute paths
 			if a, err := filepath.Abs(p); err == nil {
@@ -1278,18 +1745,25 @@ func compileOrCopyShader(ctx context.Context, root, impellerc, cacheDir, srcPath
 		return fmt.Errorf("%w: impellerc failed on %s: %v", errFallbackToProbe, srcPath, err)
 	}
 
-	if cacheFile != "" {
-		if err := os.MkdirAll(cacheDir, 0o755); err == nil {
-			tmp, err := os.CreateTemp(cacheDir, ".shader-*")
-			if err == nil {
-				tmpPath := tmp.Name()
-				_ = tmp.Close()
-				if copyFile(dstPath, tmpPath) == nil {
-					if os.Rename(tmpPath, cacheFile) != nil {
+	// Revalidate shader files, every ancestor/symlink up to filesystem root,
+	// and higher-priority include candidate directories before publishing into
+	// the global shader cache.
+	if canPublishCache && cacheFile != "" &&
+		testrunner.FileStampsUnchangedSince(compileStart, inputStamps) &&
+		testrunner.PathStampsUnchangedSince(compileStart, pathStamps) {
+		if keyAfter, _, _, ok := computeShaderCacheKeyWithInputs(root, impellerc, srcPath, targetFlags); ok && keyAfter == keyBefore {
+			if err := os.MkdirAll(cacheDir, 0o755); err == nil {
+				tmp, err := os.CreateTemp(cacheDir, ".shader-*")
+				if err == nil {
+					tmpPath := tmp.Name()
+					_ = tmp.Close()
+					if copyFile(dstPath, tmpPath) == nil {
+						if os.Rename(tmpPath, cacheFile) != nil {
+							_ = os.Remove(tmpPath)
+						}
+					} else {
 						_ = os.Remove(tmpPath)
 					}
-				} else {
-					_ = os.Remove(tmpPath)
 				}
 			}
 		}

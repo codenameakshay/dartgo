@@ -102,21 +102,70 @@ func errorCachePath(cacheDir string, chunkIdx int, keyHex string) string {
 	return filepath.Join(cacheDir, fmt.Sprintf("chunk%d-errors-%s.json", chunkIdx, shortKey))
 }
 
+func fileErrorCachePath(cacheDir, testPath, keyHex string) string {
+	shortKey := keyHex
+	if len(shortKey) > 16 {
+		shortKey = shortKey[:16]
+	}
+	pathHash := bytesHashHex([]byte(testPath))[:16]
+	return filepath.Join(cacheDir, fmt.Sprintf("file-err-%s-%s.json", pathHash, shortKey))
+}
+
+type singleFileErrorCache struct {
+	Schema      int                  `json:"schema"`
+	Key         string               `json:"key"`
+	PkgSnapshot string               `json:"pkgSnapshot"`
+	ExtraPaths  []string             `json:"extraPaths,omitempty"`
+	Failure     cachedCompileFailure `json:"failure"`
+}
+
+func (r *runner) tryLoadPerFileErrorCache(cacheDir, keyHex string, chunkIdx int, chunkItems []Item) (chunkCompileResult, bool) {
+	if len(chunkItems) == 0 {
+		return chunkCompileResult{}, false
+	}
+	failures := make([]cachedCompileFailure, 0, len(chunkItems))
+	snapCache := map[string]string{}
+	for _, it := range chunkItems {
+		b, err := os.ReadFile(fileErrorCachePath(cacheDir, it.Path, keyHex))
+		if err != nil {
+			return chunkCompileResult{}, false
+		}
+		var fc singleFileErrorCache
+		if json.Unmarshal(b, &fc) != nil || fc.Schema != errorCacheSchemaVersion || fc.Key != keyHex || fc.Failure.Path != it.Path {
+			return chunkCompileResult{}, false
+		}
+		extraKey := strings.Join(fc.ExtraPaths, "\x00")
+		snap, ok := snapCache[extraKey]
+		if !ok {
+			snap = packageDartSnapshot(r.opts.Root, r.localDepRoots, fc.ExtraPaths)
+			snapCache[extraKey] = snap
+		}
+		if snap != fc.PkgSnapshot {
+			return chunkCompileResult{}, false
+		}
+		failures = append(failures, fc.Failure)
+	}
+	return chunkCompileResult{
+		chunkIdx: chunkIdx,
+		failures: failures,
+	}, true
+}
+
 func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, chunkItems []Item, dillPath, goodCachedDill string) (chunkCompileResult, bool) {
 	p := errorCachePath(cacheDir, chunkIdx, keyHex)
 	b, err := os.ReadFile(p)
 	if err != nil {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	var ec errorPartitionCache
 	if json.Unmarshal(b, &ec) != nil {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
-	if ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
-		return chunkCompileResult{}, false
+	if ec.Schema != errorCacheSchemaVersion || ec.Key != keyHex || ec.EntrypointHash != origEntryHash || len(ec.Failures) == 0 {
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	if packageDartSnapshot(r.opts.Root, r.localDepRoots, ec.ExtraPaths) != ec.PkgSnapshot {
-		return chunkCompileResult{}, false
+		return r.tryLoadPerFileErrorCache(cacheDir, keyHex, chunkIdx, chunkItems)
 	}
 	itemByPath := make(map[string]Item, len(chunkItems))
 	for _, it := range chunkItems {
@@ -166,28 +215,155 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 // after it may be newer than the diagnostics, so nothing is saved then.
 func (r *runner) saveErrorPartitionCache(cacheDir string, chunkIdx int, keyHex, origEntryHash string, goodItems []Item, failures []cachedCompileFailure, since time.Time) {
 	var extra []string
-	for _, f := range failures {
-		extra = append(extra, extractDiagPaths(r.opts.Root, f.Diagnostics)...)
+	type perFileDeps struct {
+		failure  cachedCompileFailure
+		extra    []string
+		complete bool
+	}
+	perFile := make([]perFileDeps, len(failures))
+	allComplete := true
+	for i, f := range failures {
+		fExtra := extractDiagPaths(r.opts.Root, f.Diagnostics)
+		depExtra, complete := r.failingFileExtraDeps(f.Path)
+		if !complete {
+			allComplete = false
+		} else if len(depExtra) > 0 {
+			fExtra = append(fExtra, depExtra...)
+		}
+		perFile[i] = perFileDeps{failure: f, extra: fExtra, complete: complete}
+		extra = append(extra, fExtra...)
 	}
 	goodPaths := make([]string, len(goodItems))
 	for i, it := range goodItems {
 		goodPaths[i] = it.Path
 	}
-	snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
-	if !since.IsZero() && newest >= since.UnixNano() {
-		return
+	if allComplete {
+		snap, newest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, extra)
+		if since.IsZero() || newest < since.UnixNano() {
+			ec := errorPartitionCache{
+				Schema:         errorCacheSchemaVersion,
+				Key:            keyHex,
+				EntrypointHash: origEntryHash,
+				PkgSnapshot:    snap,
+				ExtraPaths:     extra,
+				GoodPaths:      goodPaths,
+				Failures:       failures,
+			}
+			if b, err := json.Marshal(ec); err == nil {
+				_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
+			}
+		}
 	}
-	ec := errorPartitionCache{
-		Key:            keyHex,
-		EntrypointHash: origEntryHash,
-		PkgSnapshot:    snap,
-		ExtraPaths:     extra,
-		GoodPaths:      goodPaths,
-		Failures:       failures,
+	for _, pf := range perFile {
+		if !pf.complete {
+			continue
+		}
+		fSnap, fNewest := packageDartSnapshotNewest(r.opts.Root, r.localDepRoots, pf.extra)
+		if !since.IsZero() && fNewest >= since.UnixNano() {
+			continue
+		}
+		fc := singleFileErrorCache{
+			Schema:      errorCacheSchemaVersion,
+			Key:         keyHex,
+			PkgSnapshot: fSnap,
+			ExtraPaths:  pf.extra,
+			Failure:     pf.failure,
+		}
+		if fb, err := json.Marshal(fc); err == nil {
+			_ = writeFileAtomic(fileErrorCachePath(cacheDir, pf.failure.Path, keyHex), fb, 0o644)
+		}
 	}
-	if b, err := json.Marshal(ec); err == nil {
-		_ = writeFileAtomic(errorCachePath(cacheDir, chunkIdx, keyHex), b, 0o644)
+}
+
+// isCoveredBySnapshotRoot reports whether p is visited by packageDartSnapshot's
+// walk of root: under root, not inside a skipped hidden/build/Pods/node_modules
+// dir, and without crossing any symlink (since filepath.WalkDir does not descend
+// through symlinked directories).
+func isCoveredBySnapshotRoot(p, root string) bool {
+	if !isUnderDir(p, root) {
+		return false
 	}
+	rel, err := filepath.Rel(root, p)
+	if err != nil || rel == "." || strings.HasPrefix(rel, "..") {
+		return false
+	}
+	cur := filepath.Clean(root)
+	segs := strings.Split(filepath.ToSlash(rel), "/")
+	for i, seg := range segs {
+		if seg == "" || seg == "." {
+			continue
+		}
+		if i < len(segs)-1 && isSkippedSnapshotDir(seg) {
+			return false
+		}
+		cur = filepath.Join(cur, seg)
+		lst, err := os.Lstat(cur)
+		if err != nil || lst.Mode()&os.ModeSymlink != 0 {
+			return false
+		}
+	}
+	return true
+}
+
+// failingFileExtraDeps walks the static import/export/part closure of testPath
+// and returns any resolved .dart files not covered by packageDartSnapshot's
+// walk of r.opts.Root and r.localDepRoots (including files under hidden or
+// build directories). It returns ok=false when any non-dart: directive cannot
+// be resolved or points to a missing file so single-file error caching is
+// skipped whenever the unresolved dependency closure could be satisfied
+// outside the snapshot.
+func (r *runner) failingFileExtraDeps(testPath string) ([]string, bool) {
+	pkgImports, _ := mergedPackageImportMap(r.opts.Root, r.env.FlutterRoot)
+	seen := map[string]bool{}
+	extraSet := map[string]bool{}
+	var walk func(p string) bool
+	walk = func(p string) bool {
+		if seen[p] {
+			return true
+		}
+		seen[p] = true
+		b, err := os.ReadFile(p)
+		if err != nil {
+			return false
+		}
+		covered := isCoveredBySnapshotRoot(p, r.opts.Root)
+		if !covered {
+			for _, depRoot := range r.localDepRoots {
+				if isCoveredBySnapshotRoot(p, depRoot) {
+					covered = true
+					break
+				}
+			}
+		}
+		if !covered {
+			extraSet[p] = true
+			if resolved, rerr := filepath.EvalSymlinks(p); rerr == nil && resolved != "" {
+				extraSet[filepath.Clean(resolved)] = true
+			}
+		}
+		for _, ref := range extractDirectiveURIs(string(b)) {
+			if strings.HasPrefix(ref, "dart:") {
+				continue
+			}
+			dep := fontImportPath(p, ref, pkgImports)
+			if dep == "" {
+				return false
+			}
+			if !walk(dep) {
+				return false
+			}
+		}
+		return true
+	}
+	if !walk(testPath) {
+		return nil, false
+	}
+	extra := make([]string, 0, len(extraSet))
+	for p := range extraSet {
+		extra = append(extra, p)
+	}
+	sort.Strings(extra)
+	return extra, true
 }
 
 // isolateChunkCompileErrors partitions a failing chunk's test files into

@@ -140,8 +140,8 @@ func TestParseDartgoFlagErrorsDoNotHandOff(t *testing.T) {
 }
 
 func TestParseKeepsOriginalArgumentsMinusDartgoFlags(t *testing.T) {
-	cfg, why := Parse([]string{"--dartgo-results", "r.tsv", "--dartgo-no-cache", "test/a_test.dart", "--dartgo-idle-timeout=5s", "-j2"}, t.TempDir())
-	if why != "" || cfg.Results != "r.tsv" || !cfg.NoCache || cfg.IdleTimeout.Seconds() != 5 {
+	cfg, why := Parse([]string{"--dartgo-results", "r.tsv", "--dartgo-no-cache", "--dartgo-result-cache", "test/a_test.dart", "--dartgo-idle-timeout=5s", "-j2"}, t.TempDir())
+	if why != "" || cfg.Results != "r.tsv" || !cfg.NoCache || !cfg.ResultCache || cfg.IdleTimeout.Seconds() != 5 {
 		t.Fatalf("got %+v, %q", cfg, why)
 	}
 	if want := []string{"test/a_test.dart", "-j2"}; !reflect.DeepEqual(cfg.Flutter, want) {

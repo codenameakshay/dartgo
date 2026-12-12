@@ -7,6 +7,7 @@ import (
 	"encoding/binary"
 	"encoding/json"
 	"errors"
+	"fmt"
 	"io"
 	"math"
 	"os"
@@ -722,5 +723,398 @@ func TestShaderIncludesResolveLikeImpellerc(t *testing.T) {
 	put("shaders/lib/b.glsl", "float f() { return 2.0; }\n", 10)
 	if assetsFresh(root, "vkey", cache, sdk) {
 		t.Fatal("editing shaders/lib/b.glsl must make the bundle stale")
+	}
+}
+
+func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T) {
+	tmp := t.TempDir()
+	if canonical, err := filepath.EvalSymlinks(tmp); err == nil {
+		tmp = canonical
+	}
+	root := filepath.Join(tmp, "app")
+	extDir := filepath.Join(tmp, "external_shared")
+	flutterRoot := filepath.Join(tmp, "flutter")
+
+	writeTestFiles(t, extDir, map[string]string{
+		"data.txt":      "hello",
+		"snippet.dart":  "// dart file used as asset data\n",
+		"2.0x/data.txt": "hello2x",
+	})
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":            "name: app\nflutter:\n  assets:\n    - assets/shared/\n  shaders:\n    - shaders/main.frag\n",
+		"shaders/main.frag":       "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl": "float helper() { return 1.0; }\n",
+	})
+	if err := os.MkdirAll(filepath.Join(root, "assets"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(extDir, filepath.Join(root, "assets", "shared")); err != nil {
+		t.Fatal(err)
+	}
+	impPath := impellercPath(flutterRoot)
+	if err := os.MkdirAll(filepath.Dir(impPath), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(impPath, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	stretchShader := filepath.Join(flutterRoot, "packages", "flutter", "lib", "src", "widgets", "shaders", "stretch_effect.frag")
+	if err := os.MkdirAll(filepath.Dir(stretchShader), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(stretchShader, []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	env := testrunner.Env{FlutterRoot: flutterRoot}
+	files, dirs, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths failed: %v", err)
+	}
+	fileSet := map[string]bool{}
+	for _, f := range files {
+		fileSet[f] = true
+	}
+	for _, want := range []string{
+		filepath.Join(root, "assets", "shared", "data.txt"),
+		filepath.Join(root, "assets", "shared", "snippet.dart"),
+		filepath.Join(root, "assets", "shared", "2.0x", "data.txt"),
+		filepath.Join(root, "shaders", "main.frag"),
+		filepath.Join(root, "shaders", "inc", "helper.glsl"),
+		stretchShader,
+		impPath,
+	} {
+		if !fileSet[want] {
+			t.Errorf("missing resolved asset input %s in %v", want, files)
+		}
+	}
+	if len(dirs) == 0 {
+		t.Fatalf("expected non-empty watched asset dirs")
+	}
+
+	// Non-executable impellerc must fail just like buildAssetsNative.
+	if err := os.Chmod(impPath, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
+		t.Fatalf("expected error on non-executable impellerc")
+	}
+	if err := os.Chmod(impPath, 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	// Transformer asset construct must return error so result replay is bypassed.
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - path: assets/shared/data.txt\n      transformers:\n        - package: my_transformer\n",
+	})
+	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
+		t.Fatalf("expected error on asset transformer construct")
+	}
+
+	// Shader cache key and asset planner must both hash impellerc bytes and
+	// <flutter/...> headers from shader_lib.
+	shaderLibHeader := filepath.Join(filepath.Dir(impPath), "shader_lib", "flutter", "runtime_effect.glsl")
+	if err := os.MkdirAll(filepath.Dir(shaderLibHeader), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(shaderLibHeader, []byte("// v1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":      "name: app\nflutter:\n  shaders:\n    - shaders/main.frag\n",
+		"shaders/main.frag": "#include <flutter/runtime_effect.glsl>\nvoid main() {}\n",
+	})
+	files2, _, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths with <flutter/...> header failed: %v", err)
+	}
+	foundHeader := false
+	for _, f := range files2 {
+		if f == shaderLibHeader {
+			foundHeader = true
+		}
+	}
+	if !foundHeader {
+		t.Fatalf("expected %s in resolved asset inputs, got %v", shaderLibHeader, files2)
+	}
+	k1, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok {
+		t.Fatal("computeShaderCacheKeyWithCompiler failed")
+	}
+	if err := os.WriteFile(shaderLibHeader, []byte("// v2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k2, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok || k1 == k2 {
+		t.Fatalf("editing shader_lib header must change shader cache key: k1=%s k2=%s ok=%v", k1, k2, ok)
+	}
+	if err := os.WriteFile(impPath, []byte("#!/bin/sh\n# v2\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	k3, ok := computeShaderCacheKeyWithCompiler(root, impPath, filepath.Join(root, "shaders", "main.frag"), []string{"--iplr"})
+	if !ok || k2 == k3 {
+		t.Fatalf("editing impellerc bytes must change shader cache key: k2=%s k3=%s ok=%v", k2, k3, ok)
+	}
+
+	// hashBundleDir detects tampering inside build/unit_test_assets.
+	bdir := filepath.Join(tmp, "bundle")
+	writeTestFiles(t, bdir, map[string]string{"AssetManifest.bin": "bin", "assets/a.txt": "v1"})
+	d1, err := hashBundleDir(bdir)
+	if err != nil {
+		t.Fatal(err)
+	}
+	writeTestFiles(t, bdir, map[string]string{"assets/a.txt": "v2"})
+	d2, err := hashBundleDir(bdir)
+	if err != nil || d1 == d2 {
+		t.Fatalf("tampering with bundled file must change hashBundleDir: d1=%s d2=%s err=%v", d1, d2, err)
+	}
+
+	// compileOrCopyShader must NOT publish into global shader cache if an
+	// included header changes during compilation.
+	shaderCacheDir := filepath.Join(tmp, "shader-cache")
+	mutatingImp := filepath.Join(filepath.Dir(impPath), "impellerc-mut")
+	mutScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf '// edited during compile\\n' > %q\nprintf 'compiled' > \"$out\"\n", shaderLibHeader)
+	if err := os.WriteFile(mutatingImp, []byte(mutScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	dstShader := filepath.Join(tmp, "out.iplr")
+	if err := compileOrCopyShader(context.Background(), root, mutatingImp, shaderCacheDir, filepath.Join(root, "shaders", "main.frag"), dstShader); err != nil {
+		t.Fatalf("compileOrCopyShader failed: %v", err)
+	}
+	if entries, err := os.ReadDir(shaderCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("raced shader compile must not publish to global shader cache, found %d entries", len(entries))
+	}
+
+	// compileOrCopyShader must NOT publish when an INTERMEDIATE symlink hop in
+	// a multi-hop SDK chain (sdk/current -> selectors/active -> versions/v1) is
+	// retargeted A -> B -> A during compilation.
+	sdkBase := t.TempDir()
+	sdkV1 := filepath.Join(sdkBase, "versions", "v1")
+	sdkV2 := filepath.Join(sdkBase, "versions", "v2")
+	selectorsDir := filepath.Join(sdkBase, "selectors")
+	for _, s := range []string{filepath.Join(sdkV1, "bin"), filepath.Join(sdkV2, "bin"), selectorsDir} {
+		if err := os.MkdirAll(s, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	activeLink := filepath.Join(selectorsDir, "active")
+	if err := os.Symlink(sdkV1, activeLink); err != nil {
+		t.Fatal(err)
+	}
+	sdkLink := filepath.Join(sdkBase, "current")
+	if err := os.Symlink(activeLink, sdkLink); err != nil {
+		t.Fatal(err)
+	}
+	sdkImp := filepath.Join(sdkLink, "bin", "impellerc")
+	sdkRetargetScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nrm %q\nln -s %q %q\nrm %q\nln -s %q %q\nprintf 'compiled' > \"$out\"\n", activeLink, sdkV2, activeLink, activeLink, sdkV1, activeLink)
+	if err := os.WriteFile(filepath.Join(sdkV1, "bin", "impellerc"), []byte(sdkRetargetScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	sdkCacheDir := t.TempDir()
+	sdkOutDir := t.TempDir()
+	writeTestFiles(t, root, map[string]string{
+		"shaders/plain_main.frag": "void main() {}\n",
+	})
+	if err := compileOrCopyShader(context.Background(), root, sdkImp, sdkCacheDir, filepath.Join(root, "shaders", "plain_main.frag"), filepath.Join(sdkOutDir, "sdk_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader multi-hop sdk symlink retarget failed: %v", err)
+	}
+	if entries, err := os.ReadDir(sdkCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("intermediate SDK symlink hop retarget during compile must not publish to global shader cache, found %d entries", len(entries))
+	}
+
+	// compileOrCopyShader must NOT publish when a dangling higher-priority
+	// include symlink's missing target transiently appears and vanishes during
+	// compilation while shaders/inc/helper.glsl was the resolved header.
+	danglingTargetDir := t.TempDir()
+	danglingTarget := filepath.Join(danglingTargetDir, "helper.glsl")
+	danglingCacheDir := t.TempDir()
+	danglingOutDir := t.TempDir()
+	writeTestFiles(t, root, map[string]string{
+		"shaders/dangling_main.frag": "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl":    "float helper() { return 1.0; }\n",
+	})
+	shadowDir := filepath.Join(root, "inc")
+	if err := os.MkdirAll(shadowDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	danglingLink := filepath.Join(shadowDir, "helper.glsl")
+	if err := os.Symlink(danglingTarget, danglingLink); err != nil {
+		t.Fatal(err)
+	}
+	danglingImp := filepath.Join(filepath.Dir(impPath), "impellerc-dangling")
+	danglingScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'float helper() { return 9.0; }\\n' > %q\nrm %q\nprintf 'compiled' > \"$out\"\n", danglingTarget, danglingTarget)
+	if err := os.WriteFile(danglingImp, []byte(danglingScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, danglingImp, danglingCacheDir, filepath.Join(root, "shaders", "dangling_main.frag"), filepath.Join(danglingOutDir, "dangling_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dangling higher-priority symlink failed: %v", err)
+	}
+	if entries, err := os.ReadDir(danglingCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("transient materialization of dangling higher-priority symlink target must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(danglingLink)
+
+	// Dangling higher-priority symlink whose target uses ".." AFTER a symlink
+	// hop (routes/active/../headers/helper.glsl where active -> sdk/v1/subdir):
+	// POSIX resolves it to sdk/v1/headers/helper.glsl, NOT routes/headers.
+	dotdotBase := t.TempDir()
+	realSubdir := filepath.Join(dotdotBase, "sdk", "v1", "subdir")
+	realHeaders := filepath.Join(dotdotBase, "sdk", "v1", "headers")
+	routesDir := filepath.Join(dotdotBase, "routes")
+	for _, d := range []string{realSubdir, realHeaders, routesDir} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(realSubdir, filepath.Join(routesDir, "active")); err != nil {
+		t.Fatal(err)
+	}
+	rawDotDotTarget := filepath.Join(routesDir, "active") + string(filepath.Separator) + ".." + string(filepath.Separator) + "headers" + string(filepath.Separator) + "helper.glsl"
+	if err := os.Symlink(rawDotDotTarget, danglingLink); err != nil {
+		t.Fatal(err)
+	}
+	realShadowFile := filepath.Join(realHeaders, "helper.glsl")
+	dotdotCacheDir := t.TempDir()
+	dotdotOutDir := t.TempDir()
+	dotdotImp := filepath.Join(filepath.Dir(impPath), "impellerc-dotdot")
+	dotdotScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nprintf 'float helper() { return 7.0; }\\n' > %q\nrm %q\nprintf 'compiled' > \"$out\"\n", realShadowFile, realShadowFile)
+	if err := os.WriteFile(dotdotImp, []byte(dotdotScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, dotdotImp, dotdotCacheDir, filepath.Join(root, "shaders", "dangling_main.frag"), filepath.Join(dotdotOutDir, "dotdot_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dotdot symlink target failed: %v", err)
+	}
+	if entries, err := os.ReadDir(dotdotCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("transient header after symlink/.. must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(danglingLink)
+
+	// Successful include lookup with ".." after a symlink hop when BOTH the
+	// lexical sibling (routes/headers/helper.glsl) and the POSIX-resolved
+	// target (sdk/v1/headers/helper.glsl) exist: lookup, planner, and shader
+	// cache MUST hash the POSIX-resolved target (sdk/v1/headers/helper.glsl).
+	lexicalHeaders := filepath.Join(routesDir, "headers")
+	if err := os.MkdirAll(lexicalHeaders, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(lexicalHeaders, "helper.glsl"), []byte("float helper() { return 0.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(realShadowFile, []byte("float helper() { return 1.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(routesDir, filepath.Join(root, "routes")); err != nil {
+		t.Fatal(err)
+	}
+	bothShader := filepath.Join(root, "shaders", "both_dotdot.frag")
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml":             "name: app\nflutter:\n  shaders:\n    - shaders/both_dotdot.frag\n",
+		"shaders/both_dotdot.frag": "#include \"routes/active/../headers/helper.glsl\"\nvoid main() {}\n",
+	})
+	bothFiles, _, err := resolveAssetInputPaths(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatalf("resolveAssetInputPaths with symlink/.. failed: %v", err)
+	}
+	evalRealShadow, err := filepath.EvalSymlinks(realShadowFile)
+	if err != nil {
+		t.Fatal(err)
+	}
+	foundRealShadow := false
+	for _, f := range bothFiles {
+		if f == filepath.Clean(evalRealShadow) {
+			foundRealShadow = true
+		}
+	}
+	if !foundRealShadow {
+		t.Fatalf("expected POSIX-resolved header %s in asset inputs, got %v", evalRealShadow, bothFiles)
+	}
+	bk1, ok := computeShaderCacheKeyWithCompiler(root, impPath, bothShader, []string{"--iplr"})
+	if !ok {
+		t.Fatal("computeShaderCacheKeyWithCompiler failed for symlink/.. include")
+	}
+	if err := os.WriteFile(realShadowFile, []byte("float helper() { return 2.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	bk2, ok := computeShaderCacheKeyWithCompiler(root, impPath, bothShader, []string{"--iplr"})
+	if !ok || bk1 == bk2 {
+		t.Fatalf("editing POSIX-resolved header after symlink/.. must change shader cache key: bk1=%s bk2=%s ok=%v", bk1, bk2, ok)
+	}
+
+	// Direct-plus-alias include: shader includes the real header directly first
+	// and then via routes/active/../headers/helper.glsl. Retargeting
+	// routes/active A -> B -> A during compilation MUST still be watched and
+	// block global shader cache publication.
+	altSubdir := filepath.Join(dotdotBase, "sdk", "v2", "subdir")
+	altHeaders := filepath.Join(dotdotBase, "sdk", "v2", "headers")
+	for _, d := range []string{altSubdir, altHeaders} {
+		if err := os.MkdirAll(d, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(altHeaders, "helper.glsl"), []byte("float helper() { return 99.0; }\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dotdotBase, "sdk"), filepath.Join(root, "sdk")); err != nil {
+		t.Fatal(err)
+	}
+	aliasShader := filepath.Join(root, "shaders", "direct_plus_alias.frag")
+	writeTestFiles(t, root, map[string]string{
+		"shaders/direct_plus_alias.frag": "#include \"sdk/v1/headers/helper.glsl\"\n#include \"routes/active/../headers/helper.glsl\"\nvoid main() {}\n",
+	})
+	activeRouteLink := filepath.Join(routesDir, "active")
+	aliasCacheDir := t.TempDir()
+	aliasOutDir := t.TempDir()
+	aliasImp := filepath.Join(filepath.Dir(impPath), "impellerc-alias")
+	aliasScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nrm %q\nln -s %q %q\nrm %q\nln -s %q %q\nprintf 'compiled' > \"$out\"\n", activeRouteLink, altSubdir, activeRouteLink, activeRouteLink, realSubdir, activeRouteLink)
+	if err := os.WriteFile(aliasImp, []byte(aliasScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, aliasImp, aliasCacheDir, aliasShader, filepath.Join(aliasOutDir, "alias_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader direct-plus-alias failed: %v", err)
+	}
+	if entries, err := os.ReadDir(aliasCacheDir); err == nil && len(entries) > 0 {
+		t.Fatalf("retargeting symlink alias after direct include must not publish to global shader cache, found %d entries", len(entries))
+	}
+	_ = os.Remove(filepath.Join(root, "sdk"))
+	_ = os.Remove(filepath.Join(root, "routes"))
+
+	// Temporarily swapping an ordinary include directory for a symlink and
+	// restoring it during compilation must ALSO prevent global shader cache writes.
+	dirSwapCache := t.TempDir()
+	dirSwapOut := t.TempDir()
+	altIncDir := filepath.Join(tmp, "alt_inc")
+	writeTestFiles(t, altIncDir, map[string]string{"helper.glsl": "float helper() { return 9.0; }\n"})
+	writeTestFiles(t, root, map[string]string{
+		"shaders/swap_main.frag":  "#include \"inc/helper.glsl\"\nvoid main() {}\n",
+		"shaders/inc/helper.glsl": "float helper() { return 1.0; }\n",
+	})
+	incDir := filepath.Join(root, "shaders", "inc")
+	incBak := filepath.Join(tmp, "inc_bak")
+	swapImp := filepath.Join(filepath.Dir(impPath), "impellerc-dirswap")
+	swapScript := fmt.Sprintf("#!/bin/sh\nset -eu\nout=\nfor a in \"$@\"; do\n  case \"$a\" in\n    --sl=*) out=\"${a#--sl=}\" ;;\n  esac\ndone\nmv %q %q\nln -s %q %q\nrm %q\nmv %q %q\nprintf 'compiled' > \"$out\"\n", incDir, incBak, altIncDir, incDir, incDir, incBak, incDir)
+	if err := os.WriteFile(swapImp, []byte(swapScript), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := compileOrCopyShader(context.Background(), root, swapImp, dirSwapCache, filepath.Join(root, "shaders", "swap_main.frag"), filepath.Join(dirSwapOut, "swap_out.iplr")); err != nil {
+		t.Fatalf("compileOrCopyShader dir swap failed: %v", err)
+	}
+	if entries, err := os.ReadDir(dirSwapCache); err == nil && len(entries) > 0 {
+		t.Fatalf("include-dir symlink swap during compile must not publish to global shader cache, found %d entries", len(entries))
+	}
+
+	// buildAssetsNativeWithDigest computes the bundle digest from stageDir before publish.
+	writeTestFiles(t, root, map[string]string{
+		"pubspec.yaml": "name: app\nflutter:\n  assets:\n    - assets/shared/\n",
+	})
+	stagedDigest, err := buildAssetsNativeWithDigest(context.Background(), env, root, "app", nil, nil, "v1", true)
+	if err != nil {
+		t.Fatalf("buildAssetsNativeWithDigest failed: %v", err)
+	}
+	publishedDigest, err := hashBundleDir(filepath.Join(root, "build", assetsDirName))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if stagedDigest == "" || stagedDigest != publishedDigest {
+		t.Fatalf("staged digest %q != published digest %q", stagedDigest, publishedDigest)
 	}
 }

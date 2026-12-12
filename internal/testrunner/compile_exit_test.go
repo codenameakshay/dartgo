@@ -263,6 +263,7 @@ func newFakeRunFixture(t *testing.T, testSources map[string]string) *fakeRunFixt
 	for p, body := range map[string]string{
 		frontend: "snap",
 		filepath.Join(platformDir, "platform_strong.dill"): "platform",
+		filepath.Join(filepath.Dir(tester), "icudtl.dat"):  "icu",
 		toolsPC:                                `{"configVersion":2,"packages":[]}`,
 		rootDep:                                "void dep() {}\n",
 		filepath.Join(appRoot, "pubspec.yaml"): "name: app\n",

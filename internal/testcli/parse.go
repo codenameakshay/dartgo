@@ -37,6 +37,7 @@ type Config struct {
 	ConfigTimeout  bool // a loaded dart_test.yaml sets timeout
 	IgnoreTimeouts bool
 	Seed           string
+	SeedRandom     bool
 	Reporter       string
 	FileReporter   string
 	Defines        []string
@@ -52,6 +53,7 @@ type Config struct {
 	ChunkSize      int
 	CompileOnly    bool
 	NoCache        bool
+	ResultCache    bool
 	BatchSet       bool
 
 	// ParseErr is non-empty when a dartgo-specific flag was malformed or
@@ -111,6 +113,7 @@ var options = []option{
 	{"dartgo-chunk", 0, valueOpt},
 	{"dartgo-compile-only", 0, flagOpt},
 	{"dartgo-no-cache", 0, flagOpt},
+	{"dartgo-result-cache", 0, flagOpt},
 	{"dartgo-batch", 0, valueOpt},
 }
 
@@ -301,6 +304,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	cfg.Verbose = flags["dartgo-verbose"]
 	cfg.CompileOnly = flags["dartgo-compile-only"]
 	cfg.NoCache = flags["dartgo-no-cache"]
+	cfg.ResultCache = flags["dartgo-result-cache"]
 	if v, ok := flags["fail-fast"]; ok {
 		cfg.FailFast = v
 	}
@@ -367,6 +371,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 	if v, ok := last("test-randomize-ordering-seed"); ok {
 		if v == "random" {
 			cfg.Seed = strconv.FormatUint(uint64(rand.Uint32N(4294967295)), 10)
+			cfg.SeedRandom = true
 		} else if n, err := strconv.ParseUint(v, 10, 32); err != nil {
 			return cfg, "unparsable --test-randomize-ordering-seed"
 		} else {

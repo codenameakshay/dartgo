@@ -35,6 +35,19 @@ func Discover(root string, args []string) ([]TestFile, error) {
 }
 
 func discoverWithOrder(root string, args []string) ([]TestFile, []string, string, error) {
+	files, order, first, err := discoverFast(root, args)
+	if err != nil {
+		return nil, nil, "", err
+	}
+	populateFontsAndWeights(files, root)
+	return files, order, first, nil
+}
+
+// discoverFast resolves test file paths, sizes, and nearest flutter_test_config.dart
+// without scanning Dart sources for font registrations. Run defers font scanning
+// to populateFontsAndWeights so 100% result-cache hits never read or regex-scan
+// source files.
+func discoverFast(root string, args []string) ([]TestFile, []string, string, error) {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
@@ -48,32 +61,57 @@ func discoverWithOrder(root string, args []string) ([]TestFile, []string, string
 	}
 	paths := append([]string(nil), order...)
 	sort.Strings(paths)
-	fontPackages, _ := packageImportMap(root)
-	fontCache := map[string]*fontScan{}
+	configCache := map[string]string{}
+	findConfigCached := func(p string) string {
+		dir := filepath.Dir(p)
+		if c, ok := configCache[dir]; ok {
+			return c
+		}
+		c := FindConfig(p)
+		configCache[dir] = c
+		return c
+	}
 	files := make([]TestFile, 0, len(paths))
 	for _, p := range paths {
 		if missing[p] {
-			files = append(files, TestFile{Path: p, Config: FindConfig(p), Missing: true})
+			files = append(files, TestFile{Path: p, Config: findConfigCached(p), Missing: true})
 			continue
 		}
 		st, err := os.Stat(p)
 		if err != nil {
 			return nil, nil, "", err
 		}
-		fonts := usesFonts(p, filepath.Join(root, "test"), fontPackages, fontCache)
-		est := float64(st.Size())
-		if fs := fontCache[p]; fs != nil && fs.estimatedWeight > 0 {
-			est = fs.estimatedWeight
-		}
 		files = append(files, TestFile{
-			Path:            p,
-			Size:            st.Size(),
-			EstimatedWeight: est,
-			Config:          FindConfig(p),
-			Fonts:           fonts,
+			Path:   p,
+			Size:   st.Size(),
+			Config: findConfigCached(p),
 		})
 	}
 	return files, order, first, nil
+}
+
+func populateFontsAndWeights(files []TestFile, root string) {
+	if len(files) == 0 {
+		return
+	}
+	if canonical, err := filepath.EvalSymlinks(root); err == nil {
+		root = canonical
+	}
+	fontPackages, _ := packageImportMap(root)
+	fontCache := map[string]*fontScan{}
+	testDir := filepath.Join(root, "test")
+	for i := range files {
+		if files[i].Missing {
+			continue
+		}
+		p := files[i].Path
+		files[i].Fonts = usesFonts(p, testDir, fontPackages, fontCache)
+		est := float64(files[i].Size)
+		if fs := fontCache[p]; fs != nil && fs.estimatedWeight > 0 {
+			est = fs.estimatedWeight
+		}
+		files[i].EstimatedWeight = est
+	}
 }
 
 func discoverPaths(root string, args []string) ([]string, map[string]bool, error) {
