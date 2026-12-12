@@ -141,7 +141,7 @@ export function BenchmarksSection({
     }
     if (view === 'format') {
       if (formatFilter === 'cached') {
-        return 'Unchanged repeat runs: dartgo skips files its format cache already knows are formatted (pre-3.7 short-style packages still hand off to dart format and are not cached). dart format has no cache.';
+        return 'Unchanged repeat runs: dartgo skips files its format cache already knows are formatted (pre-3.7 short-style packages hand off to dart format, are not cached and are left out here). dart format has no cache.';
       }
       if (formatFilter === 'native') {
         return 'Packages on Dart >= 3.7 tall style run natively in parallel across all CPU cores.';

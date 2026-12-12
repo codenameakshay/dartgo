@@ -160,7 +160,7 @@ export function BenchmarkChart({
       const cached = formatFilter === 'cached';
       list = dataset.format
         .filter((r) => (formatFilter === 'native' ? r.path === 'native' : true))
-        .filter((r) => !cached || r.dartgoCached)
+        .filter((r) => !cached || (r.dartgoCached && r.path === 'native'))
         .map((r) => ({
           project: r.project,
           path: r.path,

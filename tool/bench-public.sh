@@ -13,10 +13,6 @@
 set -uo pipefail
 export DARTGO_NO_DAEMON=1
 unset DARTGO_NO_CACHE DARTGO_FORMAT_CACHE DARTGO_RESULT_CACHE
-tmp_caches=()
-trap '((${#tmp_caches[@]})) && rm -rf "${tmp_caches[@]}"' EXIT
-trap 'exit 130' INT
-trap 'exit 143' TERM
 base=$PWD
 label=$1
 case $label in
@@ -63,16 +59,13 @@ for i in $(seq 0 "$runs"); do
 done
 # cached <command> <args...>: one fill run that writes dartgo's cache, then $runs repeats.
 cached() {
-  local cmd=$1 cache i; shift
-  cache=$(mktemp -d) || exit 1
-  tmp_caches+=("$cache")
-  read -r s m c < <(XDG_CACHE_HOME=$cache measure "$cmd-dartgo-fill" dartgo "$cmd" "$@")
+  local cmd=$1 i; shift
+  read -r s m c < <(measure "$cmd-dartgo-fill" dartgo "$cmd" "$@")
   record dartgo "$cmd" fill "$s" "$m" "$c"
   for i in $(seq 1 "$runs"); do
-    read -r s m c < <(XDG_CACHE_HOME=$cache measure "$cmd-dartgo-cached-$i" dartgo "$cmd" "$@")
+    read -r s m c < <(measure "$cmd-dartgo-cached-$i" dartgo "$cmd" "$@")
     record dartgo "$cmd" "cached-$i" "$s" "$m" "$c"
   done
-  rm -rf "$cache"
 }
 cached format --output=none --set-exit-if-changed .
 # --- analyze: cold flutter (empty analyzer cache), warm flutter, dartgo.
