@@ -172,7 +172,36 @@ func (this *functionTypeImplObj) SetSortedNamedParameters(v []InternalFormalPara
 	rtAssertMutable(this.self)
 	this.f_sortedNamedParameters = v
 }
+
+var (
+	emptyFormalsSlice    = []InternalFormalParameterElement{}
+	emptyTypeImplsSlice  = []TypeImpl{}
+	emptyTypeParamsSlice = []TypeParameterElementImpl{}
+	voidZeroArgFn        atomic.Pointer[typeBox]
+	dynamicZeroArgFn     atomic.Pointer[typeBox]
+)
+
+func cachedZeroArgFn(slot *atomic.Pointer[typeBox], returnType TypeImpl) FunctionTypeImpl {
+	if b := slot.Load(); b != nil {
+		return b.t.(FunctionTypeImpl)
+	}
+	t := NewFunctionTypeImpl_(nil, NullabilitySuffix_none, emptyFormalsSlice, emptyTypeImplsSlice, 0, returnType, emptyFormalsSlice, emptyTypeParamsSlice)
+	slot.CompareAndSwap(nil, &typeBox{t})
+	return slot.Load().t.(FunctionTypeImpl)
+}
+
 func NewFunctionTypeImpl(alias InstantiatedTypeAliasElementImpl, formalParameters []InternalFormalParameterElement, nullabilitySuffix NullabilitySuffix, returnType TypeImpl, typeParameters []TypeParameterElementImpl) FunctionTypeImpl {
+	if alias == nil && nullabilitySuffix == NullabilitySuffix_none && len(formalParameters) == 0 && len(typeParameters) == 0 {
+		if it, ok := returnType.(*interfaceTypeImplObj); ok {
+			return cachedZeroArgFn(&it.zeroArgFnF, returnType)
+		}
+		if returnType == VoidTypeImpl_instance {
+			return cachedZeroArgFn(&voidZeroArgFn, returnType)
+		}
+		if returnType == DynamicTypeImpl_instance {
+			return cachedZeroArgFn(&dynamicZeroArgFn, returnType)
+		}
+	}
 	var firstNamedParameterIndex *int
 	var requiredPositionalParameterCount int = 0
 	var positionalParameterTypes []TypeImpl = []TypeImpl{}
@@ -618,6 +647,7 @@ type interfaceTypeImplObj struct {
 	superclassF          atomic.Pointer[typeBox]
 	interfacesF          atomic.Pointer[listBox]
 	mixinsF              atomic.Pointer[listBox]
+	zeroArgFnF           atomic.Pointer[typeBox]
 }
 
 func (this *interfaceTypeImplObj) is_InterfaceTypeImpl() {}

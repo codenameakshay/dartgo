@@ -479,14 +479,13 @@ type languageVersion struct {
 // UTF-16 code units, like the Dart scanner.
 type Token struct {
 	Type             *TokenType
-	Offset           int
 	Previous         *Token
 	Next             *Token
-	EndToken         *Token // BeginToken only
-	Parent           *Token // CommentToken only
+	EndToken         *Token // BeginToken EndGroup, or CommentToken Parent
 	precedingComment *Token
 	rare             *tokenRare
 	value            string
+	Offset           int
 	length           int32
 	class            tokenClass
 }
@@ -741,9 +740,17 @@ func (t *Token) SetNextWithoutSettingPrevious(token *Token) *Token {
 // IsA reports whether the token has type value.
 func (t *Token) IsA(value *TokenType) bool { return value.Index == t.Type.Index }
 
+// CommentParent returns the non-comment token this comment precedes.
+func (t *Token) CommentParent() *Token {
+	if t.IsCommentToken() {
+		return t.EndToken
+	}
+	return nil
+}
+
 func (t *Token) setCommentParent(comment *Token) {
 	for comment != nil {
-		comment.Parent = t
+		comment.EndToken = t
 		comment = comment.Next
 	}
 }

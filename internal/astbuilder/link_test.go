@@ -43,7 +43,7 @@ func inMixin(n ast.Node) bool {
 	return false
 }
 
-func declarationLevel(b *ast.BlockFunctionBody) bool {
+func declarationLevel(b ast.Node) bool {
 	switch p := b.Parent().(type) {
 	case *ast.MethodDeclaration, *ast.ConstructorDeclaration, *ast.PrimaryConstructorBody:
 		return true
@@ -77,6 +77,18 @@ func methodBodyHasSuper(b *ast.BlockFunctionBody) bool {
 	return false
 }
 
+func exprBodyHasSuper(b *ast.ExpressionFunctionBody) bool {
+	if _, ok := b.Parent().(*ast.MethodDeclaration); !ok {
+		return false
+	}
+	for t := b.FunctionDefinition().Next; t != nil && t != b.Semicolon() && !t.IsA(scanner.TokenTypeEof); t = t.Next {
+		if t.Keyword() == scanner.KeywordSuper {
+			return true
+		}
+	}
+	return false
+}
+
 func compareTrees(full, link ast.Node, path string, skipped bool) error {
 	if full.NodeKind() != link.NodeKind() || full.Offset() != link.Offset() || full.End() != link.End() {
 		return fmt.Errorf("%s: %v(%d,%d) vs %v(%d,%d)", path, full.NodeKind(), full.Offset(), full.End(), link.NodeKind(), link.Offset(), link.End())
@@ -86,6 +98,14 @@ func compareTrees(full, link ast.Node, path string, skipped bool) error {
 		if lb.Block().Statements().Len() != 0 || !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
 			!sameTok(fb.Block().LeftBracket(), lb.Block().LeftBracket()) || !sameTok(fb.Block().RightBracket(), lb.Block().RightBracket()) {
 			return fmt.Errorf("%s: link body is not an empty twin", path)
+		}
+		return nil
+	}
+	if fb, ok := full.(*ast.ExpressionFunctionBody); ok && skipped && !inMixin(fb) && declarationLevel(fb) && !exprBodyHasSuper(fb) {
+		lb := link.(*ast.ExpressionFunctionBody)
+		if !sameTok(fb.Keyword(), lb.Keyword()) || !sameTok(fb.Star(), lb.Star()) ||
+			!sameTok(fb.FunctionDefinition(), lb.FunctionDefinition()) || !sameTok(fb.Semicolon(), lb.Semicolon()) {
+			return fmt.Errorf("%s: link expr body is not a skipped twin", path)
 		}
 		return nil
 	}
@@ -150,7 +170,7 @@ func TestParseLinkMatchesFull(t *testing.T) {
 				t.Errorf("%s: link mode reported %d diagnostics on a clean file", f, len(link.Diagnostics))
 				continue
 			}
-			clean := !scanner.Scan([]byte(src), scannerConfiguration(features.Latest()), true, nil, false).HasErrors
+			clean := !scanner.Scan([]byte(src), scannerConfiguration(features.Latest(), false), true, nil, false).HasErrors
 			if !clean {
 				fallbacks++
 			}
@@ -187,6 +207,42 @@ func TestParseLinkFallsBackOnScannerErrors(t *testing.T) {
 	full, link := parseBoth(src)
 	if kinds(full) != kinds(link) || len(full.Diagnostics) != len(link.Diagnostics) {
 		t.Fatalf("link mode must match full on an unbalanced file")
+	}
+}
+
+func TestParseLinkMissingSemicolonInExpressionBodyDoesNotSwallowNextMember(t *testing.T) {
+	cases := []struct {
+		name string
+		src  string
+		want int
+	}{
+		{"void_after_int", "class A {\n  int foo() => 1\n  void bar() => 2;\n}\n", 2},
+		{"int_after_string", "class A {\n  String foo() => 'hi'\n  int bar() => 2;\n}\n", 2},
+		{"late_field_after_int", "class A {\n  int foo() => 1\n  late int x = 2;\n}\n", 2},
+		{"void_after_bang", "class A {\n  int foo(int? x) => x!\n  void bar() => 2;\n}\n", 2},
+		{"void_after_empty_arrow", "class A {\n  int foo() =>\n  void bar() => 2;\n}\n", 0},
+		{"getter_after_int", "class A {\n  int foo() => 1\n  get bar => 2;\n}\n", 2},
+		{"field_after_empty_list_index", "class A {\n  List<int> get a => []\n  List<int> b = [];\n}\n", 2},
+		{"field_after_generic_is_gt", "class A {\n  bool f(Object x) => x is List<int>\n  Map<String, int> m = {};\n}\n", 2},
+		{"field_after_nested_generic_gtgt", "class A {\n  bool f(Object x) => x is List<Map<String, int>>\n  Map<String, int> m = {};\n}\n", 2},
+		{"field_after_nullable_type_question", "class A {\n  bool f(Object x) => x is List<int>?\n  Map<String, int> m = {};\n}\n", 0},
+		{"field_after_contextual_keyword", "class A {\n  Object get a => type\n  List<int> b = [];\n}\n", 2},
+	}
+	for _, tc := range cases {
+		t.Run(tc.name, func(t *testing.T) {
+			full, link := parseBoth(tc.src)
+			if err := compareTrees(full.Unit, link.Unit, tc.name, true); err != nil {
+				t.Fatalf("ParseLink diverged from ParseFile: %v", err)
+			}
+			fullMembers := full.Unit.Declarations().At(0).(*ast.ClassDeclaration).Body().(*ast.BlockClassBody).Members().Length()
+			linkMembers := link.Unit.Declarations().At(0).(*ast.ClassDeclaration).Body().(*ast.BlockClassBody).Members().Length()
+			if linkMembers != fullMembers {
+				t.Fatalf("link members = %d, full members = %d", linkMembers, fullMembers)
+			}
+			if tc.want > 0 && linkMembers != tc.want {
+				t.Fatalf("members = %d, want %d (swallowed next member)", linkMembers, tc.want)
+			}
+		})
 	}
 }
 

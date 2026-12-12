@@ -1073,8 +1073,8 @@ func (m *rtHashMap[K, V]) link(i int) {
 }
 
 func (m *rtHashMap[K, V]) rebuild() {
-	size := 32
-	for size < len(m.ents)*4 {
+	size := 16
+	for size < len(m.ents)*2+1 {
 		size <<= 1
 	}
 	if len(m.tab) == size {
@@ -1240,7 +1240,29 @@ func (m *rtHashMap[K, V]) ForEach(f func(K, V)) {
 }
 
 func (m *rtHashMap[K, V]) AddAll(o *rtHashMap[K, V]) {
-	o.ForEach(func(k K, v V) { m.Put(k, v) })
+	if o == nil || o.n == 0 {
+		return
+	}
+	if m.n == 0 && len(o.ents) == o.n {
+		m.ents = make([]rtHashEntry[K, V], len(o.ents))
+		copy(m.ents, o.ents)
+		if o.tab != nil {
+			m.tab = make([]int32, len(o.tab))
+			copy(m.tab, o.tab)
+			m.shift = o.shift
+		} else {
+			m.tab = nil
+			m.shift = 0
+		}
+		m.n = o.n
+		m.version++
+		return
+	}
+	for i := range o.ents {
+		if e := &o.ents[i]; e.live {
+			m.putH(e.k, e.h, e.v)
+		}
+	}
 }
 
 func (m *rtHashMap[K, V]) AddEntries(es []rtEntry2[K, V]) {
@@ -1694,44 +1716,61 @@ func rtCheckTableVersion(before, after uint64) {
 	}
 }
 
+const rtOrderedMapSmall = 8
+
 func rtNewOrderedMap[K comparable, V any]() *rtOrderedMap[K, V] { return &rtOrderedMap[K, V]{} }
 
-func (m *rtOrderedMap[K, V]) Get(k K) V {
-	if m != nil {
+func (m *rtOrderedMap[K, V]) find(k K) int {
+	if m == nil || m.n == 0 {
+		return -1
+	}
+	if m.idx != nil {
 		if i, ok := m.idx[k]; ok {
-			return m.vals[i]
+			return i
 		}
+		return -1
+	}
+	for i, existing := range m.keys {
+		if existing == k {
+			return i
+		}
+	}
+	return -1
+}
+
+func (m *rtOrderedMap[K, V]) Get(k K) V {
+	if i := m.find(k); i >= 0 {
+		return m.vals[i]
 	}
 	var z V
 	return z
 }
 
 func (m *rtOrderedMap[K, V]) GetPtr(k K) *V {
-	if m != nil {
-		if i, ok := m.idx[k]; ok {
-			return rtPtr(m.vals[i])
-		}
+	if i := m.find(k); i >= 0 {
+		return rtPtr(m.vals[i])
 	}
 	return nil
 }
 
 func (m *rtOrderedMap[K, V]) Has(k K) bool {
-	if m == nil {
-		return false
-	}
-	_, ok := m.idx[k]
-	return ok
+	return m.find(k) >= 0
 }
 
 func (m *rtOrderedMap[K, V]) Put(k K, v V) {
-	if i, ok := m.idx[k]; ok {
+	if i := m.find(k); i >= 0 {
 		m.vals[i] = v
 		return
 	}
-	if m.idx == nil {
-		m.idx = map[K]int{}
+	if m.idx == nil && len(m.keys) >= rtOrderedMapSmall {
+		m.idx = make(map[K]int, len(m.keys)+1)
+		for i, existing := range m.keys {
+			m.idx[existing] = i
+		}
 	}
-	m.idx[k] = len(m.keys)
+	if m.idx != nil {
+		m.idx[k] = len(m.keys)
+	}
 	m.keys = append(m.keys, k)
 	m.vals = append(m.vals, v)
 	if m.dead != nil {
@@ -1743,17 +1782,23 @@ func (m *rtOrderedMap[K, V]) Put(k K, v V) {
 
 func (m *rtOrderedMap[K, V]) Remove(k K) V {
 	var z V
-	if m == nil {
-		return z
-	}
-	i, ok := m.idx[k]
-	if !ok {
+	i := m.find(k)
+	if i < 0 {
 		return z
 	}
 	v := m.vals[i]
-	delete(m.idx, k)
 	m.n--
 	m.version++
+	if m.idx == nil {
+		last := len(m.keys) - 1
+		copy(m.keys[i:], m.keys[i+1:])
+		copy(m.vals[i:], m.vals[i+1:])
+		var zk K
+		m.keys[last], m.vals[last] = zk, z
+		m.keys, m.vals = m.keys[:last], m.vals[:last]
+		return v
+	}
+	delete(m.idx, k)
 	if last := len(m.keys) - 1; i == last {
 		var zk K
 		m.keys[i], m.vals[i] = zk, z
@@ -1788,7 +1833,7 @@ func (m *rtOrderedMap[K, V]) compact() {
 }
 
 func (m *rtOrderedMap[K, V]) PutIfAbsent(k K, f func() V) V {
-	if i, ok := m.idx[k]; ok {
+	if i := m.find(k); i >= 0 {
 		return m.vals[i]
 	}
 	v := f()
@@ -1797,7 +1842,7 @@ func (m *rtOrderedMap[K, V]) PutIfAbsent(k K, f func() V) V {
 }
 
 func (m *rtOrderedMap[K, V]) Update(k K, f func(V) V, ifAbsent ...func() V) V {
-	if i, ok := m.idx[k]; ok {
+	if i := m.find(k); i >= 0 {
 		v := f(m.vals[i])
 		m.Put(k, v)
 		return v

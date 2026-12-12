@@ -2,7 +2,6 @@
 package lint
 
 import (
-	"reflect"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -44,13 +43,16 @@ type context struct {
 }
 
 type registry struct {
-	nodes map[reflect.Type][]func(*context, ast.Node)
-	after []func(*context)
+	nodes    [ast.NumNodeKinds][]func(*context, ast.Node)
+	hasNodes bool
+	after    []func(*context)
 }
 
 func on[N ast.Node](r *registry, visit func(*context, N)) {
-	n := reflect.TypeFor[N]()
-	r.nodes[n] = append(r.nodes[n], func(c *context, node ast.Node) { visit(c, node.(N)) })
+	var zero N
+	kind := zero.NodeKind()
+	r.nodes[kind] = append(r.nodes[kind], func(c *context, node ast.Node) { visit(c, node.(N)) })
+	r.hasNodes = true
 }
 
 func (c *context) report(code *diagnostic.Code, at any, args ...any) {
@@ -73,39 +75,33 @@ func run(lib *libanalyzer.Library) {
 	if !ok || len(o.EnabledLints()) == 0 {
 		return
 	}
-	r := &registry{nodes: make(map[reflect.Type][]func(*context, ast.Node))}
+	r := &registry{}
 	for _, name := range o.EnabledLints() {
 		if register := rules[strings.ToLower(name)]; register != nil {
 			register(r)
 		}
 	}
-	if len(r.nodes) == 0 && len(r.after) == 0 {
+	if !r.hasNodes && len(r.after) == 0 {
 		return
 	}
 	c := &context{library: lib}
-	for _, f := range lib.Files {
-		if f.State != nil && !f.State.Exists {
-			continue
+	if r.hasNodes {
+		for _, f := range lib.Files {
+			if f.State != nil && !f.State.Exists {
+				continue
+			}
+			c.file = f
+			ast.Walk(f.Unit, func(n ast.Node) bool {
+				for _, visit := range r.nodes[n.NodeKind()] {
+					visit(c, n)
+				}
+				return true
+			})
 		}
-		c.file = f
-		f.Unit.Accept(ruleVisitor{r, c})
 	}
 	for _, after := range r.after {
 		after(c)
 	}
-}
-
-// Dispatch subscriptions before visiting the node's children.
-type ruleVisitor struct {
-	registry *registry
-	context  *context
-}
-
-func (v ruleVisitor) VisitNode(n ast.Node) {
-	for _, visit := range v.registry.nodes[reflect.TypeOf(n)] {
-		visit(v.context, n)
-	}
-	n.VisitChildren(v)
 }
 
 func init() {

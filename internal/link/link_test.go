@@ -125,6 +125,39 @@ func TestLinkProjectParallelImportedTypes(t *testing.T) {
 	}
 }
 
+func TestLinkProjectParallelMultiLibraryCycle(t *testing.T) {
+	previous := runtime.GOMAXPROCS(4)
+	t.Cleanup(func() { runtime.GOMAXPROCS(previous) })
+	makeLib := func(name, next string) string {
+		var b strings.Builder
+		b.WriteString("import '" + next + "';\n")
+		b.WriteString("class Tag { const Tag(this.v); final int v; }\n")
+		b.WriteString("class Base" + name + " { const Base" + name + "({this.x = 1}); final int x; int m() => x; }\n")
+		b.WriteString("mixin Mix" + name + " on Base" + name + " { int callSuper() => super.m(); }\n")
+		b.WriteString("@Tag(1)\nclass C" + name + " extends Base" + name + " with Mix" + name + " {\n")
+		b.WriteString("  const C" + name + "({super.x = 2});\n")
+		for i := 0; i < 32; i++ {
+			b.WriteString("  static const int k" + strings.Repeat("a", i%5+1) + string(rune('0'+i%10)) + string(rune('a'+i/10)) + " = 1 + 2;\n")
+		}
+		b.WriteString("  void f([int p = 3, String q = 'ok']) {}\n")
+		b.WriteString("}\n")
+		return b.String()
+	}
+	g := projectFromSources(t, map[string]string{
+		"a.dart": makeLib("A", "b.dart"),
+		"b.dart": makeLib("B", "c.dart"),
+		"c.dart": makeLib("C", "d.dart"),
+		"d.dart": makeLib("D", "a.dart"),
+	}, "a.dart", "b.dart", "c.dart", "d.dart")
+	res, err := LinkProject(g, parseLink)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(res.Libraries) < 4 {
+		t.Fatalf("linked %d libraries, want >= 4", len(res.Libraries))
+	}
+}
+
 func TestLinkProjectPanicDoesNotPublishCycle(t *testing.T) {
 	g := projectFromSources(t, map[string]string{
 		"a.dart":          "import 'b.dart'; part 'part.dart'; class A {}",

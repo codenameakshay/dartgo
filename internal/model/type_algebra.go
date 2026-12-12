@@ -365,8 +365,10 @@ func new_NullSubstitution() _NullSubstitution {
 
 var _NullSubstitution_instance _NullSubstitution = new_NullSubstitution()
 
+var emptySubstitutionMap = rtNewOrderedMap[TypeParameterElement, DartType]()
+
 func (this *_nullSubstitutionObj) Map() *rtOrderedMap[TypeParameterElement, DartType] {
-	return rtNewOrderedMap[TypeParameterElement, DartType]()
+	return emptySubstitutionMap
 }
 
 func (this *_nullSubstitutionObj) AndThen(after MapSubstitution) MapSubstitution {

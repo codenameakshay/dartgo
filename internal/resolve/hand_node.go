@@ -120,14 +120,86 @@ func ancestorCascade(id *ast.SimpleIdentifier) *ast.CascadeExpression {
 // isInValueExpressionSlot is AstNodeImpl.isInValueExpressionSlot.
 func isInValueExpressionSlot(parent ast.Node, child ast.Node) bool {
 	switch p := parent.(type) {
+	case *ast.Annotation, *ast.PrefixedIdentifier, *ast.MethodInvocation, *ast.PropertyAccess,
+		*ast.InstanceCreationExpression, *ast.NamedType, *ast.ConstructorName,
+		*ast.FunctionExpressionInvocation, *ast.ExtensionOverride, *ast.FunctionReference,
+		*ast.ConstructorReference, *ast.TypeLiteral, *ast.TypeArgumentList, *ast.DotShorthandInvocation,
+		*ast.DotShorthandPropertyAccess, *ast.DotShorthandConstructorInvocation, *ast.CommentReference:
+		return false
+	case *ast.ArgumentList:
+		return true
+	case *ast.NamedArgument:
+		return ast.Node(p.ArgumentExpression()) == child
+	case *ast.ListLiteral:
+		return child != ast.Node(p.TypeArguments())
+	case *ast.SetOrMapLiteral:
+		return child != ast.Node(p.TypeArguments())
+	case *ast.MapLiteralEntry:
+		return ast.Node(p.Key()) == child || ast.Node(p.Value()) == child
+	case *ast.VariableDeclaration:
+		return ast.Node(p.Initializer()) == child
+	case *ast.AssignmentExpression:
+		return ast.Node(p.RightHandSide()) == child
+	case *ast.BinaryExpression:
+		return ast.Node(p.LeftOperand()) == child || ast.Node(p.RightOperand()) == child
+	case *ast.ConditionalExpression:
+		return ast.Node(p.Condition()) == child || ast.Node(p.ThenExpression()) == child || ast.Node(p.ElseExpression()) == child
+	case *ast.ReturnStatement:
+		return ast.Node(p.Expression()) == child
+	case *ast.ExpressionStatement:
+		return ast.Node(p.Expression()) == child
+	case *ast.ExpressionFunctionBody:
+		return ast.Node(p.Expression()) == child
+	case *ast.ParenthesizedExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.InterpolationExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.FormalParameterDefaultClause:
+		return ast.Node(p.Value()) == child
+	case *ast.ConstructorFieldInitializer:
+		return ast.Node(p.Expression()) == child
+	case *ast.IndexExpression:
+		return ast.Node(p.Target()) == child || ast.Node(p.Index()) == child
+	case *ast.AsExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.IsExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.AwaitExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.CascadeExpression:
+		return ast.Node(p.Target()) == child
 	case *ast.PostfixExpression:
 		if p.Operator().Type.IsIncrementOperator() {
 			return false
 		}
+		return ast.Node(p.Operand()) == child
 	case *ast.PrefixExpression:
 		if p.Operator().Type.IsIncrementOperator() {
 			return false
 		}
+		return ast.Node(p.Operand()) == child
+	case *ast.IfStatement:
+		return ast.Node(p.Expression()) == child
+	case *ast.IfElement:
+		return ast.Node(p.Expression()) == child || ast.Node(p.ThenElement()) == child || ast.Node(p.ElseElement()) == child
+	case *ast.SpreadElement:
+		return ast.Node(p.Expression()) == child
+	case *ast.SwitchExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.SwitchExpressionCase:
+		return ast.Node(p.Expression()) == child
+	case *ast.RecordLiteral:
+		return true
+	case *ast.RecordLiteralNamedField:
+		return ast.Node(p.FieldExpression()) == child
+	case *ast.AdjacentStrings:
+		return true
+	case *ast.ThrowExpression:
+		return ast.Node(p.Expression()) == child
+	case *ast.AssertStatement:
+		return ast.Node(p.Condition()) == child || ast.Node(p.Message()) == child
+	case *ast.AssertInitializer:
+		return ast.Node(p.Condition()) == child || ast.Node(p.Message()) == child
 	}
 	for _, e := range parent.ChildEntities() {
 		if e.Node == child {

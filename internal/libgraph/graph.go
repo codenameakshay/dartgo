@@ -9,6 +9,7 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
+	"unsafe"
 
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -402,7 +403,7 @@ func (g *Graph) load(f *File) {
 		return
 	}
 	f.source = g.sources.load(g, f.Path)
-	g.loadData(f, []byte(f.source.text), f.source.exists, t0)
+	g.loadData(f, unsafe.Slice(unsafe.StringData(f.source.text), len(f.source.text)), f.source.exists, t0)
 }
 
 func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {

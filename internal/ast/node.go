@@ -134,16 +134,28 @@ func sourceOrdered(es []Entity) []Entity {
 	return es
 }
 
+// NumNodeKinds is the number of AST node kinds.
+const NumNodeKinds = len(kindNames)
+
+type walkVisitor struct {
+	visit func(Node) bool
+}
+
 // Walk visits n and its descendants in preorder. A false result skips the children.
 func Walk(n Node, visit func(Node) bool) {
-	if !visit(n) {
-		return
+	if visit(n) {
+		n.VisitChildren(walkVisitor{visit})
 	}
-	for _, e := range SyntacticEntities(n) {
-		if e.Node != nil {
-			Walk(e.Node, visit)
-		}
-	}
+}
+
+type skipChildVisitor struct {
+	visitor any
+	skip    Node
+}
+
+// VisitChildrenExcept visits every child node of n in source order except skip.
+func VisitChildrenExcept(n Node, visitor any, skip Node) {
+	n.VisitChildren(skipChildVisitor{visitor, skip})
 }
 
 // lexicallyFirst is Token.lexicallyFirst: the earliest non-nil token, the

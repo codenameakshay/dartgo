@@ -1636,6 +1636,10 @@ func (this *resolverVisitorObj) VisitAdjacentStrings(node AdjacentStringsImpl, c
 }
 
 func (this *resolverVisitorObj) VisitAnnotation(node ASTAnnotationImpl) {
+	if node.Arguments() == nil {
+		this.f__annotationResolver.Resolve(node, nil)
+		return
+	}
 	this.f_flowAnalysis.WithFlowAnalysis(nil, node, func() any {
 		var whyNotPromotedArguments []func() map[SharedTypeView]NonPromotionReason = []func() map[SharedTypeView]NonPromotionReason{}
 		this.f__annotationResolver.Resolve(node, whyNotPromotedArguments)
@@ -4016,8 +4020,9 @@ func (this *resolverVisitorObj) _visitFormalParameter(node FormalParameterImpl) 
 func ResolverVisitor_resolveArgumentsToParameters(argumentList ArgumentList, diagnosticReporter DiagnosticReporter, enclosingConstructorFormalParameterList FormalParameterList, formalParameters []FormalParameterElement) []InternalFormalParameterElement {
 	var requiredParameterCount int = 0
 	var unnamedParameterCount int = 0
-	var unnamedParameters []InternalFormalParameterElement = []InternalFormalParameterElement{}
-	var namedParameters map[string]InternalFormalParameterElement
+	var namedParamCount int = 0
+	var unnamedBuf [8]InternalFormalParameterElement
+	unnamedParameters := unnamedBuf[:0]
 	var length int = len(formalParameters)
 	for i := 0; i < length; i++ {
 		var parameter InternalFormalParameterElement = formalParameters[i].(InternalFormalParameterElement)
@@ -4029,160 +4034,180 @@ func ResolverVisitor_resolveArgumentsToParameters(argumentList ArgumentList, dia
 			unnamedParameters = append(unnamedParameters, parameter)
 			unnamedParameterCount++
 		} else {
-			if namedParameters == nil {
-				namedParameters = map[string]InternalFormalParameterElement{}
-			}
-			namedParameters[func() string {
-				if _v759 := parameter.Name(); _v759 != nil {
-					return *_v759
-				}
-				return ""
-			}()] = parameter
+			namedParamCount++
 		}
 	}
 	var unnamedIndex int = 0
 	var arguments NodeList[Argument] = argumentList.Arguments()
-	var argumentCount int = len(arguments.Slice())
+	var argumentSlice = arguments.Slice()
+	var argumentCount int = len(argumentSlice)
 	var resolvedParameters []InternalFormalParameterElement = rtFilled[InternalFormalParameterElement](argumentCount, nil)
 	var positionalArgumentCount int = 0
+	var namedArgCount int = 0
 	var noBlankArguments bool = true
 	var firstUnresolvedArgument ASTExpression
 	var lastPositionalArgument ASTExpression
 	for i := 0; i < argumentCount; i++ {
-		var argument Argument = arguments.OpIndex(i)
-		if !(rtIs[NamedArgument](argument)) {
-			if rtIs[ASTSimpleIdentifier](argument) && (len(argument.(ASTSimpleIdentifier).Name()) == 0) {
+		var argument Argument = argumentSlice[i]
+		if _, isNamed := argument.(NamedArgument); !isNamed {
+			if sid, ok := argument.(ASTSimpleIdentifier); ok && len(sid.Name()) == 0 {
 				noBlankArguments = false
 			}
 			positionalArgumentCount++
 			if unnamedIndex < unnamedParameterCount {
-				resolvedParameters[i] = unnamedParameters[func() int { _p := unnamedIndex; unnamedIndex++; return _p }()]
+				resolvedParameters[i] = unnamedParameters[unnamedIndex]
+				unnamedIndex++
 			} else {
 				if firstUnresolvedArgument == nil {
 					firstUnresolvedArgument = argument.ArgumentExpression()
 				}
 			}
 			lastPositionalArgument = argument.ArgumentExpression()
+		} else {
+			namedArgCount++
 		}
 	}
+	var namedParameters map[string]InternalFormalParameterElement
+	if namedParamCount > 0 && namedArgCount > 4 {
+		namedParameters = make(map[string]InternalFormalParameterElement, namedParamCount)
+		for i := 0; i < length; i++ {
+			parameter := formalParameters[i].(InternalFormalParameterElement)
+			if !parameter.IsRequiredPositional() && !parameter.IsOptionalPositional() {
+				name := ""
+				if p := parameter.Name(); p != nil {
+					name = *p
+				}
+				namedParameters[name] = parameter
+			}
+		}
+	}
+	lookupNamed := func(name string) InternalFormalParameterElement {
+		if namedParamCount == 0 {
+			return nil
+		}
+		if namedParameters != nil {
+			return namedParameters[name]
+		}
+		// Scan backwards to match last-wins semantics of map insertion.
+		for j := length - 1; j >= 0; j-- {
+			p := formalParameters[j].(InternalFormalParameterElement)
+			if !p.IsRequiredPositional() && !p.IsOptionalPositional() {
+				pname := ""
+				if pn := p.Name(); pn != nil {
+					pname = *pn
+				}
+				if pname == name {
+					return p
+				}
+			}
+		}
+		return nil
+	}
 	var usedNames map[string]struct{}
+	var usedBuf [8]string
+	usedSlice := usedBuf[:0]
+	var usedCount int
 	if enclosingConstructorFormalParameterList != nil {
 		var result VerifySuperFormalParametersResult = VerifySuperFormalParameters(diagnosticReporter, enclosingConstructorFormalParameterList, positionalArgumentCount != 0)
 		positionalArgumentCount = positionalArgumentCount + (result.PositionalArgumentCount())
 		if len(result.NamedArgumentNames()) > 0 {
 			usedNames = rtSetOf[string](result.NamedArgumentNames()...)
+			usedCount = len(usedNames)
 		}
 	}
-	for i := 0; i < argumentCount; i++ {
-		var argument Argument = arguments.OpIndex(i)
-		if rtIs[NamedArgumentImpl](argument) {
-			var nameNode ASTToken = argument.(NamedArgumentImpl).Name()
-			var name string = nameNode.Lexeme()
-			var element InternalFormalParameterElement = func() InternalFormalParameterElement {
-				if namedParameters != nil {
-					return namedParameters[name]
-				}
-				return nil
-			}()
-			if element == nil {
-				element = func() InternalFormalParameterElement {
-					if namedParameters != nil && strings.HasPrefix(name, "_") && len(name) > 1 {
-						return namedParameters[name[1:]]
-					}
-					return nil
-				}()
+	if namedArgCount > 0 {
+		for i := 0; i < argumentCount; i++ {
+			argument := argumentSlice[i]
+			if namedArg, ok := argument.(NamedArgumentImpl); ok {
+				var nameNode ASTToken = namedArg.Name()
+				var name string = nameNode.Lexeme()
+				var element InternalFormalParameterElement = lookupNamed(name)
 				if element == nil {
-					func() Diagnostic {
-						if _t760 := diagnosticReporter; _t760 != nil {
-							return LiterateDiagnosticReporter_report(_t760, UndefinedNamedParameter.WithArguments()(name).At(nameNode))
-						}
-						return nil
-					}()
-				} else {
-					func() Diagnostic {
-						if _t761 := diagnosticReporter; _t761 != nil {
-							return LiterateDiagnosticReporter_report(_t761, UseOfPrivateParameterName.WithArguments()(name[1:]).At(nameNode))
-						}
-						return nil
-					}()
-				}
-			} else {
-				resolvedParameters[i] = element
-			}
-			if usedNames == nil {
-				usedNames = map[string]struct{}{}
-			}
-			if !rtSetAdd[string](usedNames, name) {
-				func() Diagnostic {
-					if _t762 := diagnosticReporter; _t762 != nil {
-						return LiterateDiagnosticReporter_report(_t762, DuplicateNamedArgument.WithArguments()(name).At(nameNode))
+					if strings.HasPrefix(name, "_") && len(name) > 1 {
+						element = lookupNamed(name[1:])
 					}
-					return nil
-				}()
+					if element == nil {
+						if diagnosticReporter != nil {
+							LiterateDiagnosticReporter_report(diagnosticReporter, UndefinedNamedParameter.WithArguments()(name).At(nameNode))
+						}
+					} else {
+						if diagnosticReporter != nil {
+							LiterateDiagnosticReporter_report(diagnosticReporter, UseOfPrivateParameterName.WithArguments()(name[1:]).At(nameNode))
+						}
+					}
+				} else {
+					resolvedParameters[i] = element
+				}
+				dup := false
+				if usedNames != nil {
+					dup = !rtSetAdd[string](usedNames, name)
+					usedCount = len(usedNames)
+				} else {
+					for _, prev := range usedSlice {
+						if prev == name {
+							dup = true
+							break
+						}
+					}
+					if !dup {
+						if len(usedSlice) < len(usedBuf) {
+							usedSlice = append(usedSlice, name)
+							usedCount = len(usedSlice)
+						} else {
+							usedNames = make(map[string]struct{}, len(usedSlice)+4)
+							for _, prev := range usedSlice {
+								usedNames[prev] = struct{}{}
+							}
+							usedNames[name] = struct{}{}
+							usedCount = len(usedNames)
+						}
+					}
+				}
+				if dup && diagnosticReporter != nil {
+					LiterateDiagnosticReporter_report(diagnosticReporter, DuplicateNamedArgument.WithArguments()(name).At(nameNode))
+				}
 			}
 		}
 	}
 	if positionalArgumentCount < requiredParameterCount && noBlankArguments {
 		var parent ASTAstNode = argumentList.Parent()
 		if diagnosticReporter != nil && parent != nil {
-			var token ASTToken = func() ASTToken {
-				if _v763 := func() ASTToken {
-					if _v764 := func() ASTToken {
-						if _t765 := func() ASTToken {
-							if _t766 := lastPositionalArgument; _t766 != nil {
-								return _t766.EndToken()
-							}
-							return nil
-						}(); _t765 != nil {
-							return _t765.Next
-						}
-						return nil
-					}(); _v764 != nil {
-						return _v764
-					}
-					return argumentList.LeftParenthesis().Next
-				}(); _v763 != nil {
-					return _v763
-				}
-				return argumentList.RightParenthesis()
-			}()
+			var token ASTToken
+			if lastPositionalArgument != nil {
+				token = lastPositionalArgument.EndToken().Next
+			}
+			if token == nil {
+				token = argumentList.LeftParenthesis().Next
+			}
+			if token == nil {
+				token = argumentList.RightParenthesis()
+			}
 			ResolverVisitor__reportNotEnoughPositionalArguments(positionalArgumentCount, diagnosticReporter, parent, requiredParameterCount, token)
 		}
 	} else if positionalArgumentCount > unnamedParameterCount && noBlankArguments {
-		var namedParameterCount int = func() int {
-			if _v767 := func() *int {
-				if _t768 := namedParameters; _t768 != nil {
-					return rtPtr(len(_t768))
+		distinctNamedParams := namedParamCount
+		if namedParameters != nil {
+			distinctNamedParams = len(namedParameters)
+		} else if namedParamCount > 1 {
+			seen := make(map[string]struct{}, namedParamCount)
+			for i := 0; i < length; i++ {
+				p := formalParameters[i].(InternalFormalParameterElement)
+				if !p.IsRequiredPositional() && !p.IsOptionalPositional() {
+					n := ""
+					if pn := p.Name(); pn != nil {
+						n = *pn
+					}
+					seen[n] = struct{}{}
 				}
-				return nil
-			}(); _v767 != nil {
-				return *_v767
 			}
-			return 0
-		}()
-		var namedArgumentCount int = func() int {
-			if _v769 := func() *int {
-				if _t770 := usedNames; _t770 != nil {
-					return rtPtr(len(_t770))
-				}
-				return nil
-			}(); _v769 != nil {
-				return *_v769
+			distinctNamedParams = len(seen)
+		}
+		if firstUnresolvedArgument != nil && diagnosticReporter != nil {
+			if distinctNamedParams > usedCount {
+				LiterateDiagnosticReporter_report(diagnosticReporter, ExtraPositionalArgumentsCouldBeNamed.WithArguments()(unnamedParameterCount, positionalArgumentCount).At(firstUnresolvedArgument))
+			} else {
+				LiterateDiagnosticReporter_report(diagnosticReporter, ExtraPositionalArguments.WithArguments()(unnamedParameterCount, positionalArgumentCount).At(firstUnresolvedArgument))
 			}
-			return 0
-		}()
-		if firstUnresolvedArgument != nil {
-			func() Diagnostic {
-				if _t771 := diagnosticReporter; _t771 != nil {
-					return LiterateDiagnosticReporter_report(_t771, (func() DiagnosticWithArguments[func(int, int) LocatableDiagnostic] {
-						if namedParameterCount > namedArgumentCount {
-							return ExtraPositionalArgumentsCouldBeNamed
-						}
-						return ExtraPositionalArguments
-					}()).WithArguments()(unnamedParameterCount, positionalArgumentCount).At(firstUnresolvedArgument))
-				}
-				return nil
-			}()
 		}
 	}
 	return resolvedParameters

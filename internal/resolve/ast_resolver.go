@@ -87,9 +87,25 @@ func NewAstResolver(linker Linker, libraryFragment LibraryFragmentImpl, nameScop
 }
 
 func (this *astResolverObj) ResolveAnnotation(node ASTAnnotationImpl) {
+	if node.Arguments() == nil && node.ConstructorName() == nil && node.TypeArguments() == nil {
+		if name1, ok := node.Name().(ASTSimpleIdentifierImpl); ok {
+			lookup := this.f__nameScope.Lookup(name1.Name())
+			if accessor, ok := lookup.Getter().(PropertyAccessorElement); ok {
+				name1.SetScopeLookupResult(lookup)
+				name1.SetElement(accessor)
+				node.SetElement(accessor)
+				return
+			}
+		}
+	}
 	NewElementBindingVisitor_forPartialResolution(this.f__libraryFragment).BindSubtree(this.f__libraryFragment, node)
 	node.Accept(this.f__resolutionVisitor)
 	this.self._prepareEnclosingDeclarations()
+	if node.Arguments() == nil {
+		node.Accept(this.f__resolverVisitor)
+		this.f__resolverVisitor.CheckIdle()
+		return
+	}
 	this.f__flowAnalysis.BodyOrInitializer_enter(node, nil, nil)
 	node.Accept(this.f__resolverVisitor)
 	this.f__resolverVisitor.CheckIdle()

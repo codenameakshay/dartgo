@@ -38,11 +38,11 @@ func init_ConstructorInitializerScope(this *constructorInitializerScopeObj, self
 			if rtIs[FieldFormalParameterFragmentImpl](_s386) && _s386.(FieldFormalParameterFragmentImpl).PrivateName() != nil {
 				var privateName string = (*_s386.(FieldFormalParameterFragmentImpl).PrivateName())
 				if this.f__getters.Get(privateName) == nil {
-					this.f__getters.Put(privateName, formalParameter.(FieldFormalParameterFragmentImpl).Element().(FormalParameterElementImpl))
+					this.putGetter(privateName, formalParameter.(FieldFormalParameterFragmentImpl).Element().(FormalParameterElementImpl))
 				}
 			} else {
 				if this.f__getters.Get((*name)) == nil {
-					this.f__getters.Put((*name), formalParameter.Element().(FormalParameterElementImpl))
+					this.putGetter((*name), formalParameter.Element().(FormalParameterElementImpl))
 				}
 			}
 		}
@@ -299,7 +299,7 @@ func init_FormalParameterScope(this *formalParameterScopeObj, self FormalParamet
 		}
 		if name != nil {
 			if this.f__getters.Get((*name)) == nil {
-				this.f__getters.Put((*name), fragment.Element().(FormalParameterElementImpl))
+				this.putGetter((*name), fragment.Element().(FormalParameterElementImpl))
 			}
 		}
 	}
@@ -1463,7 +1463,16 @@ func init_PrefixScopeLookupResult(this *prefixScopeLookupResultObj, self PrefixS
 	init_ScopeLookupResultImpl(&this.scopeLookupResultImplObj, self, getter, setter)
 }
 
+var emptyPrefixScopeLookupResult = func() PrefixScopeLookupResult {
+	o := &prefixScopeLookupResultObj{}
+	init_PrefixScopeLookupResult(o, o, nil, false, nil, false)
+	return o
+}()
+
 func NewPrefixScopeLookupResult(getter Element, getterIsFromDeprecatedExport bool, setter Element, setterIsFromDeprecatedExport bool) PrefixScopeLookupResult {
+	if getter == nil && setter == nil && !getterIsFromDeprecatedExport && !setterIsFromDeprecatedExport {
+		return emptyPrefixScopeLookupResult
+	}
 	o := &prefixScopeLookupResultObj{}
 	init_PrefixScopeLookupResult(o, o, getter, getterIsFromDeprecatedExport, setter, setterIsFromDeprecatedExport)
 	return o
@@ -1507,7 +1516,7 @@ func init_PrimaryParameterScope(this *primaryParameterScopeObj, self PrimaryPara
 			continue
 		}
 		if this.f__getters.Get((*name)) == nil {
-			this.f__getters.Put((*name), fragment.Element().(FormalParameterElementImpl))
+			this.putGetter((*name), fragment.Element().(FormalParameterElementImpl))
 		}
 	}
 }
@@ -1605,15 +1614,27 @@ func (this *_gettersAndSettersObj) set_setters(v *rtOrderedMap[string, Element])
 }
 func init__GettersAndSetters(this *_gettersAndSettersObj, self _GettersAndSetters) {
 	this.self = self
-	this.f__getters = rtNewOrderedMap[string, Element]()
-	this.f__setters = rtNewOrderedMap[string, Element]()
+}
+
+func (this *_gettersAndSettersObj) putGetter(id string, element Element) {
+	if this.f__getters == nil {
+		this.f__getters = rtNewOrderedMap[string, Element]()
+	}
+	this.f__getters.Put(id, element)
+}
+
+func (this *_gettersAndSettersObj) putSetter(id string, element Element) {
+	if this.f__setters == nil {
+		this.f__setters = rtNewOrderedMap[string, Element]()
+	}
+	this.f__setters.Put(id, element)
 }
 
 func (this *_gettersAndSettersObj) _addGetter(element Element) {
 	var id *string = element.LookupName()
 	if id != nil {
 		if this.f__getters.Get((*id)) == nil {
-			this.f__getters.Put((*id), element)
+			this.putGetter((*id), element)
 		}
 	}
 }
@@ -1623,7 +1644,7 @@ func (this *_gettersAndSettersObj) _addSetter(element Element) {
 	if name != nil && strings.HasSuffix((*name), "=") {
 		var id string = ConsiderCanonicalizeString((*name)[0 : len((*name))-1])
 		if this.f__setters.Get(id) == nil {
-			this.f__setters.Put(id, element)
+			this.putSetter(id, element)
 		}
 	}
 }

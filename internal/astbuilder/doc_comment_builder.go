@@ -600,7 +600,7 @@ func (b *DocCommentBuilder) parseDocImport(index int, content units) bool {
 	index = readWhitespace(content, index+docImportLength)
 	syntheticImport := "import " + fromUnits(content[index:])
 
-	sc := scanner.NewUtf8BytesScanner(syntheticImport, scannerConfiguration(b.featureSet), false, nil, false)
+	sc := scanner.NewUtf8BytesScanner(syntheticImport, scannerConfiguration(b.featureSet, false), false, nil, false)
 	sc.TokenStartShift = b.seq.offset() + (index - importLength)
 	token := sc.Tokenize()
 

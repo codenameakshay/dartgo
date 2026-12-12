@@ -43,32 +43,26 @@ func (this *elementNameUnionObj) Add(name string) {
 	if this.f_mask[0] >= ElementNameUnion__maxLength {
 		return
 	}
-	var index int = 1
-	var codeUnits []int = rtCodeUnits(name)
-	for i := 0; i < len(codeUnits); i++ {
-		var char int = codeUnits[i]
-		if 65 <= char && char <= 90 {
-			{
-				_ixt366 := this.f_mask
-				_ix367 := func() int { _p := index; index++; return _p }()
-				_ixt366[_ix367] = _ixt366[_ix367] | 1<<(char-65)
-			}
-		} else if 97 <= char && char <= 122 {
-			{
-				_ixt368 := this.f_mask
-				_ix369 := func() int { _p := index; index++; return _p }()
-				_ixt368[_ix369] = _ixt368[_ix369] | 1<<(char-97)
-			}
+	index := 1
+	mask := this.f_mask
+	for i := 0; i < len(name); i++ {
+		c := name[i]
+		if 'A' <= c && c <= 'Z' {
+			mask[index] |= 1 << (c - 'A')
+			index++
+		} else if 'a' <= c && c <= 'z' {
+			mask[index] |= 1 << (c - 'a')
+			index++
+		} else {
+			continue
 		}
 		if index > ElementNameUnion__maxLength {
-			this.f_mask[0] = ElementNameUnion__maxLength
+			mask[0] = ElementNameUnion__maxLength
 			return
 		}
 	}
-	var length int = index - 1
-	var maxLength int = this.f_mask[0]
-	if maxLength < length {
-		this.f_mask[0] = length
+	if length := index - 1; mask[0] < length {
+		mask[0] = length
 	}
 }
 
@@ -102,9 +96,99 @@ func (this *elementNameUnionObj) Contains(pattern string) bool {
 }
 
 func ElementNameUnion_forLibrary(libraryElement LibraryElement) ElementNameUnion {
-	var result ElementNameUnion = NewElementNameUnion_empty()
-	libraryElement.Accept(new_ElementVisitor2(result))
-	return result
+	o := &elementNameUnionObj{}
+	init_ElementNameUnion_empty(o, o)
+	addName := func(n *string) bool {
+		if n != nil {
+			o.Add(*n)
+			return o.f_mask[0] >= ElementNameUnion__maxLength
+		}
+		return false
+	}
+	addInstance := func(inst InstanceElement) bool {
+		if addName(inst.Name()) {
+			return true
+		}
+		for _, f := range inst.Fields() {
+			if addName(f.Name()) {
+				return true
+			}
+		}
+		for _, g := range inst.Getters() {
+			if addName(g.Name()) {
+				return true
+			}
+		}
+		for _, s := range inst.Setters() {
+			if addName(s.Name()) {
+				return true
+			}
+		}
+		for _, m := range inst.Methods() {
+			if addName(m.Name()) {
+				return true
+			}
+		}
+		if iface, ok := inst.(InterfaceElement); ok {
+			for _, c := range iface.Constructors() {
+				if addName(c.Name()) {
+					return true
+				}
+			}
+		}
+		return false
+	}
+	for _, c := range libraryElement.Classes() {
+		if addInstance(c) {
+			return o
+		}
+	}
+	for _, m := range libraryElement.Mixins() {
+		if addInstance(m) {
+			return o
+		}
+	}
+	for _, e := range libraryElement.Enums() {
+		if addInstance(e) {
+			return o
+		}
+	}
+	for _, et := range libraryElement.ExtensionTypes() {
+		if addInstance(et) {
+			return o
+		}
+	}
+	for _, ext := range libraryElement.Extensions() {
+		if addInstance(ext) {
+			return o
+		}
+	}
+	for _, fn := range libraryElement.TopLevelFunctions() {
+		if addName(fn.Name()) {
+			return o
+		}
+	}
+	for _, v := range libraryElement.TopLevelVariables() {
+		if addName(v.Name()) {
+			return o
+		}
+	}
+	for _, g := range libraryElement.Getters() {
+		if addName(g.Name()) {
+			return o
+		}
+	}
+	for _, s := range libraryElement.Setters() {
+		if addName(s.Name()) {
+			return o
+		}
+	}
+	for _, ta := range libraryElement.TypeAliases() {
+		if addName(ta.Name()) {
+			return o
+		}
+	}
+	return o
 }
 
 func ElementNameUnion__hasInterestingElements(element Element) bool {

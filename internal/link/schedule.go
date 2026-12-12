@@ -215,11 +215,17 @@ func linkCycle(factory *Factory, c *libgraph.Cycle, parse ParseFunc, parallel fu
 		}
 	}()
 	linker := linkWith(factory, c.Libraries, parse, parallel)
-	libs := make([]LibraryElementImpl, 0, len(c.Libraries))
-	for _, builder := range linker.BuilderList() {
-		library := builder.Element()
-		detachRetainedNodes(library)
-		libs = append(libs, library)
+	builders := linker.BuilderList()
+	libs := make([]LibraryElementImpl, len(builders))
+	for i, builder := range builders {
+		libs[i] = builder.Element()
+	}
+	if parallel != nil && len(libs) >= 2 {
+		parallel(len(libs), func(i int) { detachRetainedNodes(libs[i]) })
+	} else {
+		for _, library := range libs {
+			detachRetainedNodes(library)
+		}
 	}
 	return libs, nil
 }

@@ -20,6 +20,9 @@ type AbstractScanner struct {
 
 	enableTripleShift   bool
 	enableAugmentations bool
+	docCommentsOnly     bool
+	tokenSlabSize       int
+	tokenSlab           []Token
 
 	// tokenStart is the string offset for the next token that will be created.
 	tokenStart int
@@ -91,7 +94,21 @@ func (s *AbstractScanner) SetConfiguration(config *ScannerConfiguration) {
 		s.enableTripleShift = config.EnableTripleShift
 		s.enableAugmentations = config.EnableAugmentations
 		s.splitSurrogates = config.SplitSurrogates
+		s.docCommentsOnly = config.DocCommentsOnly
+		s.tokenSlabSize = config.TokenSlabSize
 	}
+}
+
+func (s *AbstractScanner) allocToken() *Token {
+	if s.tokenSlabSize <= 0 {
+		return new(Token)
+	}
+	if len(s.tokenSlab) == 0 {
+		s.tokenSlab = make([]Token, s.tokenSlabSize)
+	}
+	t := &s.tokenSlab[0]
+	s.tokenSlab = s.tokenSlab[1:]
+	return t
 }
 
 func (s *AbstractScanner) HasErrors() bool { return s.hasErrors }
@@ -114,7 +131,12 @@ func (s *Utf8BytesScanner) AppendSyntheticSubstringToken(typ *TokenType, start i
 }
 
 func (s *Utf8BytesScanner) AppendPrecedenceToken(typ *TokenType) {
-	s.AppendToken(NewToken(typ, s.tokenStart, s.comments))
+	t := s.allocToken()
+	t.Type = typ
+	t.Offset = s.tokenStart
+	t.class = classSimple
+	t.SetPrecedingComments(s.comments)
+	s.AppendToken(t)
 }
 
 func (s *Utf8BytesScanner) Select(choice int, yes, no *TokenType) int {
@@ -131,7 +153,12 @@ func (s *Utf8BytesScanner) AppendKeywordToken(keyword *Keyword) {
 	if keyword == KeywordThis {
 		s.DiscardOpenLt()
 	}
-	s.AppendToken(NewKeywordToken(keyword, s.tokenStart, s.comments))
+	t := s.allocToken()
+	t.Type = keyword
+	t.Offset = s.tokenStart
+	t.class = classKeyword
+	t.SetPrecedingComments(s.comments)
+	s.AppendToken(t)
 }
 
 func (s *Utf8BytesScanner) getLineOf(token *Token) int {
@@ -286,7 +313,11 @@ func (s *Utf8BytesScanner) LineFeedInMultiline() {
 }
 
 func (s *Utf8BytesScanner) AppendBeginGroup(typ *TokenType) {
-	token := NewBeginToken(typ, s.tokenStart, s.comments)
+	token := s.allocToken()
+	token.Type = typ
+	token.Offset = s.tokenStart
+	token.class = classBegin
+	token.SetPrecedingComments(s.comments)
 	s.AppendToken(token)
 
 	if typ.Kind != LT_TOKEN && typ.Kind != OPEN_PAREN_TOKEN {
@@ -1450,7 +1481,7 @@ func (s *Utf8BytesScanner) TokenizeMultiLineComment(next int, start int) int {
 }
 
 func (s *Utf8BytesScanner) AppendComment(start int, typ *TokenType, asciiOnly bool) {
-	if !s.includeComments {
+	if !s.includeComments || s.docCommentsOnly {
 		return
 	}
 	newComment := s.CreateCommentToken(typ, start, asciiOnly, 0)
@@ -1902,8 +1933,8 @@ type LineStarts struct {
 }
 
 func NewLineStarts(numberOfBytesHint int) *LineStarts {
-	// Let's assume we have on average 22 bytes per line.
-	l := &LineStarts{array: make([]int, 0, 1+numberOfBytesHint/22)}
+	// Dart source averages ~40 bytes per line.
+	l := &LineStarts{array: make([]int, 0, 1+numberOfBytesHint/38)}
 	// The first line starts at character offset 0.
 	l.Add(0)
 	return l
@@ -1932,4 +1963,8 @@ type ScannerConfiguration struct {
 
 	EnableTripleShift   bool
 	EnableAugmentations bool
+	// DocCommentsOnly skips regular // and /* */ comments while keeping ///, /**, and // @dart=.
+	DocCommentsOnly bool
+	// TokenSlabSize batches scanned Token allocations in slices of this length when > 0.
+	TokenSlabSize int
 }
