@@ -227,6 +227,8 @@ type readResult struct {
 	snapshot    *fileSnapshot
 	cacheKey    [32]byte
 	hasCacheKey bool
+	statInfo    os.FileInfo
+	readTimeNs  int64
 	err         error
 }
 
@@ -780,14 +782,17 @@ func makeJobResult(src, out string, err error, snap *fileSnapshot, output string
 	return res
 }
 
-func recordFormatResult(fcache *formatCache, key [32]byte, hasKey bool, res jobResult) {
+func recordFormatResult(fcache *formatCache, key [32]byte, hasKey bool, optHash [32]byte, statInfo os.FileInfo, readTimeNs int64, output string, res jobResult) {
 	if fcache == nil || !hasKey || res.err != nil {
 		return
 	}
+	status := cacheStatusClean
 	if res.changed {
-		fcache.put(key, cacheStatusDirty)
-	} else {
-		fcache.put(key, cacheStatusClean)
+		status = cacheStatusDirty
+	}
+	fcache.put(key, status)
+	if fcache.stat != nil && statInfo != nil && !(output == "write" && res.changed) {
+		fcache.stat.put(statInfo, optHash, status, readTimeNs)
 	}
 }
 
@@ -823,7 +828,7 @@ func probeJob(j *job, output string, fcache *formatCache) probeResult {
 		out, ferr := FormatNative(rr.src, j.fo)
 		nameSyntaxError(ferr, j.path)
 		res := makeJobResult(rr.src, out, ferr, rr.snapshot, output)
-		recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, res)
+		recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, j.optHash, nil, 0, output, res)
 		return probeResult{res: &res}
 	}
 	out, ferr := FormatNative(rr.src, j.fo)
@@ -838,7 +843,7 @@ func probeJob(j *job, output string, fcache *formatCache) probeResult {
 		nameSyntaxError(ferr, j.path)
 	}
 	res := makeJobResult(rr.src, out, ferr, rr.snapshot, output)
-	recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, res)
+	recordFormatResult(fcache, rr.cacheKey, rr.hasCacheKey, j.optHash, rr.statInfo, rr.readTimeNs, output, res)
 	return probeResult{res: &res}
 }
 
@@ -1048,19 +1053,51 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		return jobResult{}, &readResult{src: src, snapshot: snap, err: err}, false
 	}
 
+	tallConfig := !format.ShortStyle(j.fo.LanguageVersion)
+	var readTimeNs int64
+	if tallConfig && fcache.stat != nil {
+		readTimeNs = time.Now().UnixNano()
+	}
+
 	var bp *[]byte
 	var data []byte
 	var info os.FileInfo
+	var postInfo os.FileInfo
+	var reliableFS bool
 	var err error
 	var f *os.File
+	// Always open read-only before consulting the stat index so permission checks
+	// (including supplementary groups/ACLs) and close-to-open revalidation run on
+	// every file; a stat hit then skips reading bytes, UTF-8 checks, and SHA-256.
 	f, err = os.Open(j.path)
 	if err == nil {
 		info, err = f.Stat()
 		if err == nil && output == "write" && !info.Mode().IsRegular() {
 			err = errUnsafeReplacement
 		}
+		if err == nil && tallConfig && fcache.stat != nil {
+			reliableFS = isReliableLocalStatFS(f, info)
+			if reliableFS && fcache.stat.count > 0 && (output == "none" || output == "write") && j.prev == nil {
+				if status := fcache.stat.get(info, j.optHash); status == cacheStatusClean {
+					f.Close()
+					if onStatIndexHit != nil {
+						onStatIndexHit(j.path)
+					}
+					return jobResult{changed: false}, nil, true
+				} else if status == cacheStatusDirty && output == "none" {
+					f.Close()
+					if onStatIndexHit != nil {
+						onStatIndexHit(j.path)
+					}
+					return jobResult{changed: true}, nil, true
+				}
+			}
+		}
 		if err == nil {
 			bp, data, err = readIntoPoolBuf(f, info.Size())
+			if err == nil && reliableFS {
+				postInfo, _ = f.Stat()
+			}
 		}
 		f.Close()
 	}
@@ -1069,14 +1106,22 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		return jobResult{}, &readResult{err: err}, false
 	}
 
+	var stableInfo os.FileInfo
+	if reliableFS && info != nil && postInfo != nil && int64(len(data)) == info.Size() && sameFileStat(info, postInfo) {
+		stableInfo = info
+	}
+
 	// Check the content-addressed cache before utf8.Valid for tall-style configs:
 	// invalid UTF-8 and short-style files are never cached, so any hit is guaranteed
 	// to have already passed UTF-8 validation and native tall formatting.
 	trimmed := bytes.TrimPrefix(data, utf8BOM)
 	key := formatCacheKeyBytes(j.optHash, trimmed)
-	if !format.ShortStyle(j.fo.LanguageVersion) {
+	if tallConfig {
 		status := fcache.get(key)
 		if status == cacheStatusClean {
+			if fcache.stat != nil && stableInfo != nil {
+				fcache.stat.put(stableInfo, j.optHash, cacheStatusClean, readTimeNs)
+			}
 			res := jobResult{changed: false}
 			if output != "none" && output != "write" {
 				res.out = string(trimmed)
@@ -1084,6 +1129,9 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 			return res, nil, true
 		}
 		if status == cacheStatusDirty && output == "none" && j.prev == nil {
+			if fcache.stat != nil && stableInfo != nil {
+				fcache.stat.put(stableInfo, j.optHash, cacheStatusDirty, readTimeNs)
+			}
 			return jobResult{changed: true}, nil, true
 		}
 	}
@@ -1110,6 +1158,8 @@ func (j *job) readAndCheckCache(fcache *formatCache, output string) (jobResult, 
 		snapshot:    snap,
 		cacheKey:    key,
 		hasCacheKey: true,
+		statInfo:    stableInfo,
+		readTimeNs:  readTimeNs,
 	}
 	return jobResult{}, rr, false
 }
@@ -1127,16 +1177,18 @@ func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-ch
 	var snap *fileSnapshot
 	var cacheKey [32]byte
 	var hasCacheKey bool
+	var statInfo os.FileInfo
+	var readTimeNs int64
 	var err error
 	if j.prefetched != nil {
-		src, snap, cacheKey, hasCacheKey, err = j.prefetched.src, j.prefetched.snapshot, j.prefetched.cacheKey, j.prefetched.hasCacheKey, j.prefetched.err
+		src, snap, cacheKey, hasCacheKey, statInfo, readTimeNs, err = j.prefetched.src, j.prefetched.snapshot, j.prefetched.cacheKey, j.prefetched.hasCacheKey, j.prefetched.statInfo, j.prefetched.readTimeNs, j.prefetched.err
 		j.prefetched = nil
 	} else {
 		hitRes, rr, hit := j.readAndCheckCache(fcache, output)
 		if hit {
 			return hitRes
 		}
-		src, snap, cacheKey, hasCacheKey, err = rr.src, rr.snapshot, rr.cacheKey, rr.hasCacheKey, rr.err
+		src, snap, cacheKey, hasCacheKey, statInfo, readTimeNs, err = rr.src, rr.snapshot, rr.cacheKey, rr.hasCacheKey, rr.statInfo, rr.readTimeNs, rr.err
 	}
 	if err != nil {
 		return jobResult{err: err}
@@ -1158,7 +1210,7 @@ func (j *job) formatWithBatch(output string, fcache *formatCache, batchDone <-ch
 	}
 	nameSyntaxError(ferr, j.path)
 	res := makeJobResult(src, out, ferr, snap, output)
-	recordFormatResult(fcache, cacheKey, hasCacheKey, res)
+	recordFormatResult(fcache, cacheKey, hasCacheKey, j.optHash, statInfo, readTimeNs, output, res)
 	return res
 }
 

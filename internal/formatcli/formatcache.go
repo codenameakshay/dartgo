@@ -92,6 +92,7 @@ type cacheEntry struct {
 type formatCache struct {
 	path     string
 	explicit bool
+	stat     *formatStatIndex
 	raw      []byte // backs entries
 	entries  []byte // count * formatCacheEntrySize bytes, sorted by 32-byte key
 	count    int
@@ -129,7 +130,11 @@ func openFormatCache() *formatCache {
 	if path == "" {
 		return nil
 	}
-	return loadFormatCacheWithMode(path, explicit)
+	c := loadFormatCacheWithMode(path, explicit)
+	if c != nil {
+		c.stat = openStatIndex(path, explicit)
+	}
+	return c
 }
 
 // inspectFormatCachePath safely reads a regular cache file without blocking on FIFOs
@@ -291,8 +296,15 @@ func (c *formatCache) put(key [32]byte, status uint8) {
 }
 
 func (c *formatCache) save() error {
-	if c == nil || c.path == "" || !c.hasAdded.Load() {
+	if c == nil {
 		return nil
+	}
+	var statErr error
+	if c.stat != nil {
+		statErr = c.stat.save()
+	}
+	if c.path == "" || !c.hasAdded.Load() {
+		return statErr
 	}
 	c.mu.Lock()
 	added := make(map[[32]byte]uint8, len(c.added))
@@ -301,12 +313,12 @@ func (c *formatCache) save() error {
 	}
 	c.mu.Unlock()
 	if len(added) == 0 {
-		return nil
+		return statErr
 	}
 
 	if c.explicit {
 		if _, _, writable := inspectFormatCachePath(c.path, true); !writable {
-			return nil
+			return statErr
 		}
 	}
 	dir := filepath.Dir(c.path)
@@ -398,9 +410,9 @@ func (c *formatCache) save() error {
 		return err
 	}
 	if !c.explicit {
-		pruneStaleFormatCacheTemps(dir)
+		pruneStaleCacheTemps(dir, ".format-v1-")
 	}
-	return nil
+	return statErr
 }
 
 func publishFormatCacheFile(tmpName, dst string, buf []byte, explicit, existed bool) error {
@@ -444,7 +456,7 @@ func publishFormatCacheFileWithLink(tmpName, dst string, buf []byte, explicit, e
 	return nil
 }
 
-func pruneStaleFormatCacheTemps(dir string) {
+func pruneStaleCacheTemps(dir, prefix string) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return
@@ -452,7 +464,7 @@ func pruneStaleFormatCacheTemps(dir string) {
 	cutoff := time.Now().Add(-staleFormatCacheTempAge)
 	for _, e := range entries {
 		name := e.Name()
-		if !strings.HasPrefix(name, ".format-v1-") || !strings.HasSuffix(name, ".tmp") {
+		if !strings.HasPrefix(name, prefix) || !strings.HasSuffix(name, ".tmp") {
 			continue
 		}
 		info, err := e.Info()
