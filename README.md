@@ -97,8 +97,49 @@ checksum, and puts `dartgo` on `PATH`. Its `version` input picks a release (defa
 
 **Runner version.** The action runs `actions/cache@v6`, which needs Node 24 and so
 Actions runner 2.327.1 or newer. GitHub-hosted runners have it. The runner loads that
-step when the job starts, even with `cache-build-runner` off, so update older self-hosted
-runners first.
+step when the job starts, even with `cache` and `cache-build-runner` off, so update older
+self-hosted runners first.
+
+**Caching dartgo.** Set `cache: true` to persist dartgo's caches between CI runs:
+
+```yaml
+  - uses: codenameakshay/dartgo@main
+    with:
+      cache: true
+  - run: flutter pub get
+  - run: dartgo format --output=none --set-exit-if-changed .
+  - run: dartgo analyze
+  - run: dartgo test
+```
+
+- **Version:** the `cache` input is not yet in a tagged release (use `@main` until the
+  next release). With an older release tag, GitHub warns about an unexpected input and
+  nothing is cached.
+- **What is cached:** dartgo's global cache directory (`~/.cache/dartgo` on Linux,
+  `~/Library/Caches/dartgo` and `~/.cache/dartgo` on macOS, honoring `XDG_CACHE_HOME`
+  set when the action runs) and per-package `**/.dart_tool/dartgo_test`. On current
+  releases that covers compiled test harnesses (`test-cache/`), Impeller shaders
+  (`shaders/`), and per-package test chunks; newer dartgo versions that store
+  additional caches (such as format, analyze, seed, or opt-in test-result caches) in
+  that directory are persisted automatically. Custom single-file cache overrides outside
+  those paths are not cached.
+- **Order:** set up Flutter before this step so the Dart/Flutter SDK version is
+  included in the cache key. If `dart` is not on `PATH` yet, the action still works, and
+  dartgo's own cache keys still guard against SDK mismatches.
+- **Cache key:** the runner's OS and architecture, the installed `dartgo` version, the
+  Dart/Flutter SDK version, the job's id, `pubspec.lock`/`pubspec.yaml`, and your
+  Dart/config files. When only source files change, `restore-keys` falls back to the
+  job's previous cache so matching entries are reused, and saves the refreshed cache
+  when the job succeeds.
+- **Correctness and opt-out:** dartgo validates its own cache keys, file
+  metadata/hashes, and SDK/version stamps on read (leaving `cache: false`, the default,
+  disables GitHub Actions caching). Note that if you enable an opt-in test-result cache
+  in a dartgo version that stores results under the global cache directory, cached test
+  results will be restored across CI runs matching the key.
+- **Saving and isolation:** the cache is saved only when the job succeeds. GitHub
+  Actions scopes caches by ref, so pull requests (including from forks) can restore
+  caches from the base or default branch while any cache they save stays isolated to the
+  pull request's ref and cannot affect the base branch.
 
 **build_runner.** If your job runs `dart run build_runner build`, set
 `cache-build-runner: true`. Most of a fresh build_runner run goes to compiling its build

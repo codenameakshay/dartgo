@@ -92,3 +92,54 @@ jobs:
           git diff --exit-code lib
           # Save nothing, so this job never has an entry of its own to restore on later runs.
           rm -rf .dart_tool
+
+  # The action's cache input: the first job saves dartgo's global cache directory and
+  # per-package .dart_tool/dartgo_test, and the second restores them into a fresh checkout.
+  action-dartgo-cache-save:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+      # Salt the cache key with the run id (not run_attempt, so re-running failed jobs still hits).
+      - run: mkdir -p .github/dartgo_cache_salt && echo "$GITHUB_RUN_ID" > .github/dartgo_cache_salt/pubspec.lock
+      - uses: ./
+        with:
+          cache: true
+      - run: |
+          set -euo pipefail
+          dartgo format --output=none --set-exit-if-changed .github/build_runner_fixture
+          cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dartgo"
+          mkdir -p "$cache_dir" .github/build_runner_fixture/.dart_tool/dartgo_test
+          echo "$GITHUB_RUN_ID" > "$cache_dir/ci-run-id"
+          echo "$GITHUB_RUN_ID" > .github/build_runner_fixture/.dart_tool/dartgo_test/ci-run-id
+
+  action-dartgo-cache-restore:
+    needs: action-dartgo-cache-save
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          sparse-checkout: .github
+      - uses: subosito/flutter-action@v2
+        with:
+          flutter-version: 3.50.1
+      - uses: ./
+        with:
+          cache: true
+      - run: |
+          set -euo pipefail
+          cache_dir="${XDG_CACHE_HOME:-$HOME/.cache}/dartgo"
+          [ "$(cat "$cache_dir/ci-run-id" 2>/dev/null)" = "$GITHUB_RUN_ID" ] || {
+            echo "::error::dartgo global cache was not restored from action-dartgo-cache-save"
+            exit 1
+          }
+          [ "$(cat .github/build_runner_fixture/.dart_tool/dartgo_test/ci-run-id 2>/dev/null)" = "$GITHUB_RUN_ID" ] || {
+            echo "::error::.dart_tool/dartgo_test was not restored from action-dartgo-cache-save"
+            exit 1
+          }
+          # Save nothing, so this job never has an entry of its own to restore on later runs.
+          rm -rf "$cache_dir" .github/build_runner_fixture/.dart_tool
