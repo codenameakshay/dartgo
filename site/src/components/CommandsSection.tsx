@@ -28,7 +28,7 @@ export interface CommandsSectionProps {
 const COMMAND_ORDER: readonly CommandName[] = ['test', 'analyze', 'format'];
 
 const COMMAND_TAB_BADGES: Record<CommandName, string> = {
-  test: '30-file chunks',
+  test: '60-file chunks',
   analyze: '252/255 lints',
   format: '3,177 fixtures',
 };
@@ -53,7 +53,7 @@ interface PipelineSpec {
 const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
   test: {
     title: 'dartgo test vs stock flutter test pipeline',
-    desc: 'Comparison showing stock flutter test launching one engine per file versus dartgo test compiling 30-file chunks with a resident frontend_server and executing across pooled flutter_tester workers, with safe hand-off for unsupported flags or SDKs.',
+    desc: 'Comparison showing stock flutter test launching one engine per file versus dartgo test compiling 60-file chunks with a resident frontend_server and executing across pooled flutter_tester workers, with safe hand-off for unsupported flags or SDKs.',
     stockLabel: 'STOCK FLUTTER TEST',
     stockNote: '1 engine startup per file',
     stockNodes: [
@@ -66,7 +66,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
     dartgoNote: 'Reuses resident compiler & tester pool',
     dartgoNodes: [
       { title: 'Preflight & Go assets', sub: 'Flags, pub, impellerc' },
-      { title: '30-file chunk compile', sub: 'Resident frontend_server' },
+      { title: '60-file chunk compile', sub: 'Resident frontend_server' },
       { title: '-j pooled testers', sub: 'Long-lived (≤20 / proc)' },
       { title: 'Merged reporter', sub: 'Exact parity output' },
     ],
@@ -107,7 +107,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Write / summary', sub: 'stdout + exit code' },
     ],
     dartgoLabel: 'DARTGO FORMAT (NATIVE PATH)',
-    dartgoNote: 'All-core tall-style Go port (2.5–5× faster)',
+    dartgoNote: 'All-core tall-style Go port (3.4–4.7× faster)',
     dartgoNodes: [
       { title: 'SDK & config scan', sub: 'page_width & @dart' },
       { title: 'All-core Go workers', sub: 'dart_style 3.1.14 tall' },
@@ -342,7 +342,7 @@ function ArchitectureDiagram({ commandId }: { commandId: CommandName }) {
 export function CommandsSection({
   commands,
   supportedSdk,
-  latestTag = 'v0.4.0',
+  latestTag = 'v0.5.0',
   repoUrl,
 }: CommandsSectionProps) {
   const [activeId, setActiveId] = useState<CommandName>('test');

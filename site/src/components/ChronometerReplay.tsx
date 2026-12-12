@@ -176,7 +176,7 @@ function resolveMeasurement(
     dartgoSeconds: phase.dartgo.median,
     speedup: phase.speedup,
     dartgoPeakMb: phase.dartgo.peakMb,
-    paritySummary: `${records} test records identical · exit ${exitCode}`,
+    paritySummary: `${records} test records ${records.split('/')[0] === records.split('/')[1] ? 'identical' : 'stock/dartgo'} · exit ${exitCode}`,
     handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
   };
 }

@@ -13,8 +13,11 @@ import { MethodologyDrawer } from './MethodologyDrawer';
 import { ParityMatrix } from './ParityMatrix';
 import { SegmentedControl, type SegmentedOption } from './SegmentedControl';
 
+// Filled from docs/benchmarks/v0.5.0-linux.jsonl (max dartgo analyze peak, cache off).
+const V050_ANALYZE_RSS = '1.1–3.6 GiB';
+
 type ObservatoryView = 'analyze' | 'format' | 'test' | 'parity';
-type DatasetId = 'v040' | 'v030' | 'v020rc1' | 'v010';
+type DatasetId = 'v050' | 'v040' | 'v030' | 'v020rc1' | 'v010';
 
 export interface BenchmarksSectionProps {
   benchmarks: GeneratedSiteData['benchmarks'];
@@ -22,7 +25,8 @@ export interface BenchmarksSectionProps {
 }
 
 const DATASET_OPTIONS: readonly SegmentedOption<DatasetId>[] = [
-  { value: 'v040', label: 'v0.4.0 · Latest' },
+  { value: 'v050', label: 'v0.5.0 · Latest' },
+  { value: 'v040', label: 'v0.4.0' },
   { value: 'v030', label: 'v0.3.0' },
   { value: 'v020rc1', label: 'v0.2.0-rc1' },
   { value: 'v010', label: 'v0.1.0 · 3.47' },
@@ -32,6 +36,9 @@ const ANALYZE_MODE_OPTIONS: readonly SegmentedOption<AnalyzeMode>[] = [
   { value: 'cold', label: 'vs Cold CI' },
   { value: 'warm', label: 'vs Warm Local' },
 ];
+
+const ANALYZE_CACHED_OPTION: SegmentedOption<AnalyzeMode> = { value: 'cached', label: 'Both Cached' };
+const FORMAT_CACHED_OPTION: SegmentedOption<FormatFilter> = { value: 'cached', label: 'dartgo Cached' };
 
 const TEST_MODE_OPTIONS: readonly SegmentedOption<TestMode>[] = [
   { value: 'run1', label: 'First Run (CI)' },
@@ -48,14 +55,47 @@ export function BenchmarksSection({
   repoUrl,
 }: BenchmarksSectionProps) {
   const [view, setView] = useState<ObservatoryView>('analyze');
-  const [datasetId, setDatasetId] = useState<DatasetId>('v040');
-  const [analyzeMode, setAnalyzeMode] = useState<AnalyzeMode>('cold');
+  const [datasetId, setDatasetId] = useState<DatasetId>('v050');
+  const [analyzeModeRaw, setAnalyzeMode] = useState<AnalyzeMode>('cold');
   const [testMode, setTestMode] = useState<TestMode>('warm');
-  const [formatFilter, setFormatFilter] = useState<FormatFilter>('all');
+  const [formatFilterRaw, setFormatFilter] = useState<FormatFilter>('all');
   const [sortBy, setSortBy] = useState<SortOption>('speedup-desc');
   const sortSelectId = useId();
 
   const dataset = benchmarks[datasetId];
+  // Only v0.5.0+ datasets measure dartgo's caches; older ones fall back to the default mode.
+  const hasCachedAnalyze = dataset.analyze.some((r) => Boolean(r.dartgoCached));
+  const hasCachedFormat = dataset.format.some((r) => Boolean(r.dartgoCached));
+  const analyzeMode: AnalyzeMode =
+    analyzeModeRaw === 'cached' && !hasCachedAnalyze ? 'cold' : analyzeModeRaw;
+  const formatFilter: FormatFilter =
+    formatFilterRaw === 'cached' && !hasCachedFormat ? 'all' : formatFilterRaw;
+
+  const analyzeModeOptions = useMemo<readonly SegmentedOption<AnalyzeMode>[]>(
+    () =>
+      hasCachedAnalyze
+        ? [...ANALYZE_MODE_OPTIONS, ANALYZE_CACHED_OPTION]
+        : ANALYZE_MODE_OPTIONS,
+    [hasCachedAnalyze],
+  );
+  const formatFilterOptions = useMemo<readonly SegmentedOption<FormatFilter>[]>(
+    () =>
+      hasCachedFormat
+        ? [...FORMAT_FILTER_OPTIONS, FORMAT_CACHED_OPTION]
+        : FORMAT_FILTER_OPTIONS,
+    [hasCachedFormat],
+  );
+
+  function handleDatasetChange(nextId: DatasetId) {
+    setDatasetId(nextId);
+    const nextDataset = benchmarks[nextId];
+    if (!nextDataset.analyze.some((r) => Boolean(r.dartgoCached))) {
+      setAnalyzeMode((prev) => (prev === 'cached' ? 'cold' : prev));
+    }
+    if (!nextDataset.format.some((r) => Boolean(r.dartgoCached))) {
+      setFormatFilter((prev) => (prev === 'cached' ? 'all' : prev));
+    }
+  }
 
   const viewOptions = useMemo<readonly SegmentedOption<ObservatoryView>[]>(
     () => [
@@ -76,15 +116,23 @@ export function BenchmarksSection({
 
   const contextNote = useMemo(() => {
     if (view === 'analyze') {
+      if (analyzeMode === 'cached') {
+        return 'Unchanged repeat runs: dartgo replays its analyze cache, flutter analyze uses its warm ~/.dartServer cache. Output is identical.';
+      }
       if (analyzeMode === 'cold') {
         const rssRange =
-          datasetId === 'v040' ? '1.5–3.8 GiB' : datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
-        return `Fresh ~/.dartServer cache cleared before stock runs. dartgo analyzes in one cold Go process (${rssRange} peak RSS).`;
+          datasetId === 'v050' ? V050_ANALYZE_RSS : datasetId === 'v040' ? '1.5–3.8 GiB' : datasetId === 'v030' ? '1.3–4.1 GiB' : '1.3–4.4 GiB';
+        return `Fresh ~/.dartServer cache cleared before stock runs. dartgo analyzes in one cold Go process with its cache off (${rssRange} peak RSS).`;
       }
-      return 'Warm local runs favor stock flutter analyze because its persistent Dart analysis server keeps a resident cache across invocations; dartgo runs fresh each time.';
+      return datasetId === 'v050'
+        ? 'Warm local runs: flutter analyze keeps a resident analysis server cache; dartgo is timed here with its own cache off. See Both Cached for dartgo with its cache.'
+        : 'Warm local runs favor stock flutter analyze because its persistent Dart analysis server keeps a resident cache across invocations; dartgo runs fresh each time.';
     }
     if (view === 'test') {
       if (testMode === 'run1') {
+        if (datasetId === 'v050') {
+          return 'First run in a fresh checkout with ~/.cache/dartgo cleared; dartgo compiles up to 60 test files per chunk with a resident frontend_server and caches the compiled Flutter framework for later projects.';
+        }
         return datasetId === 'v040' || datasetId === 'v030'
           ? 'First run in a fresh checkout with ~/.cache/dartgo cleared; dartgo batches up to 30 tests via a resident frontend_server and native Go asset builder.'
           : 'First run in a fresh checkout includes initial kernel compilation; dartgo batches up to 30 tests per frontend_server invocation.';
@@ -92,10 +140,13 @@ export function BenchmarksSection({
       return 'Repeat runs 2–3 reuse compiled test dill artifacts and run across long-lived flutter_tester workers.';
     }
     if (view === 'format') {
+      if (formatFilter === 'cached') {
+        return 'Unchanged repeat runs: dartgo skips files its format cache already knows are formatted (pre-3.7 short-style packages hand off to dart format, are not cached and are left out here). dart format has no cache.';
+      }
       if (formatFilter === 'native') {
         return 'Packages on Dart >= 3.7 tall style run natively in parallel across all CPU cores.';
       }
-      if (datasetId === 'v040') {
+      if (datasetId === 'v050' || datasetId === 'v040') {
         return 'Pre-3.7 short-style packages hand off to dart format (0–0.01s overhead on small packages).';
       }
       return datasetId === 'v030'
@@ -130,7 +181,7 @@ export function BenchmarksSection({
             {dataset.measuredPairCount > 0 && (
               <span className="badge badge--faster">
                 <ShieldCheckIcon size={12} strokeWidth={2} />
-                <span>{dataset.measuredPairCount} paired runs</span>
+                <span>{dataset.measuredPairCount} measured pairs</span>
               </span>
             )}
           </div>
@@ -147,7 +198,7 @@ export function BenchmarksSection({
             <SegmentedControl
               options={DATASET_OPTIONS}
               value={datasetId}
-              onChange={setDatasetId}
+              onChange={handleDatasetChange}
               ariaLabel="Benchmark dataset version"
               size="sm"
             />
@@ -158,7 +209,7 @@ export function BenchmarksSection({
               <div className="bm-toolbar__context">
                 {view === 'analyze' && (
                   <SegmentedControl
-                    options={ANALYZE_MODE_OPTIONS}
+                    options={analyzeModeOptions}
                     value={analyzeMode}
                     onChange={setAnalyzeMode}
                     ariaLabel="Analyze baseline mode"
@@ -176,7 +227,7 @@ export function BenchmarksSection({
                 )}
                 {view === 'format' && (
                   <SegmentedControl
-                    options={FORMAT_FILTER_OPTIONS}
+                    options={formatFilterOptions}
                     value={formatFilter}
                     onChange={setFormatFilter}
                     ariaLabel="Format path filter"
@@ -206,7 +257,7 @@ export function BenchmarksSection({
           )}
         </div>
 
-        {datasetId !== 'v040' &&
+        {datasetId !== 'v050' &&
           dataset.corrections &&
           dataset.corrections.length > 0 && (
             <div
@@ -249,7 +300,9 @@ export function BenchmarksSection({
           <ParityMatrix
             dataset={dataset}
             onSwitchToCurrent={
-              datasetId !== 'v040' ? () => setDatasetId('v040') : undefined
+              datasetId !== 'v050'
+                ? () => handleDatasetChange('v050')
+                : undefined
             }
           />
         ) : (

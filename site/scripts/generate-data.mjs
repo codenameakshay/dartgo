@@ -436,7 +436,7 @@ function buildV040Dataset(v030) {
   return {
     id: 'v040',
     tag: 'v0.4.0',
-    label: 'v0.4.0 (Flutter 3.50.1 · Current)',
+    label: 'v0.4.0 (Flutter 3.50.1 · Previous)',
     sdkTarget: v030.sdkTarget,
     sourceFile,
     recordCount: records.length,
@@ -474,6 +474,135 @@ function buildV040Dataset(v030) {
     handoffs: v030.handoffs,
   };
 }
+
+// v0.5.0 reran the same projects with dartgo's new caches. dartgo's numeric runs are timed
+// with DARTGO_NO_CACHE=1; "fill" writes the cache and "cached-N" are unchanged repeats.
+function buildV050Dataset(v030) {
+  const sourceFile = 'docs/benchmarks/v0.5.0-linux.jsonl';
+  const all = readJsonl(sourceFile);
+  const isCacheRun = (r) => r.tool === 'dartgo' && /^(fill|cached-)/.test(String(r.run));
+  const records = all.filter((r) => !isCacheRun(r));
+  const cachedRuns = (project, command) =>
+    all.filter((r) => r.project === project && r.command === command && String(r.run).startsWith('cached-'));
+  const projectOrder = v030.projects.map((p) => p.name);
+  const format = buildFormatRows(records, projectOrder, new Set(V050.formatHandoffs)).map((row) => {
+    const dartgoCached = buildMetricStats(cachedRuns(row.project, 'format'));
+    return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / Math.max(0.01, dartgoCached.median)) };
+  });
+  const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '').map((row) => {
+    const dartgoCached = buildMetricStats(cachedRuns(row.project, 'analyze'));
+    return { ...row, dartgoCached, vsWarmCachedSpeedup: round2(row.warmStock.median / Math.max(0.01, dartgoCached.median)) };
+  });
+  const test = buildTestRows(records, projectOrder, new Set(), V050.testNotes);
+  const projects = v030.projects.map((p) =>
+    V050.projectNotes[p.name] ? { ...p, suiteNote: V050.projectNotes[p.name] } : p,
+  );
+  const handoffs = v030.handoffs.map((h) => ({
+    ...h,
+    occurrences: V050.formatHandoffFiles.length,
+    files: [...V050.formatHandoffFiles],
+  }));
+  return {
+    id: 'v050',
+    tag: 'v0.5.0',
+    label: 'v0.5.0 (Flutter 3.50.1 · Current)',
+    sdkTarget: v030.sdkTarget,
+    sourceFile,
+    recordCount: all.length,
+    measuredPairCount: V050.measuredPairCount,
+    summaryBullets: V050.summaryBullets,
+    machine: V050.machine,
+    methodology: {
+      ...v030.methodology,
+      summary: V050.methodologySummary,
+      formatProtocol:
+        'One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.',
+      analyzeProtocol:
+        'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats.',
+      reproduceSnippet:
+        'git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider',
+      caveats: V050.caveats,
+    },
+    projects,
+    format,
+    analyze,
+    test,
+    parity: V050.parity,
+    handoffs,
+  };
+}
+
+// Run-specific facts for v0.5.0, filled in from the sweep report.
+const V050 = {
+  formatHandoffs: ['provider', 'flutter_hooks', 'flutter_bloc', 'gallery'],
+  formatHandoffFiles: [
+    'format-dartgo-0.stderr',
+    'format-dartgo-1.stderr',
+    'format-dartgo-2.stderr',
+    'format-dartgo-3.stderr',
+    'format-dartgo-4.stderr',
+    'format-dartgo-5.stderr',
+    'format-dartgo-fill.stderr',
+    'format-dartgo-cached-1.stderr',
+    'format-dartgo-cached-2.stderr',
+    'format-dartgo-cached-3.stderr',
+    'format-dartgo-cached-4.stderr',
+    'format-dartgo-cached-5.stderr',
+  ],
+  projectNotes: {
+    go_router: 'Analyzed natively (v0.2.0 handed off due to fix_data.yaml).',
+    gallery: '687 analyzer diagnostics (exit 1); 5 of 7 test files fail to compile on Flutter 3.50.1 in both tools.',
+  },
+  // 114 paired runs plus 108 dartgo fill/cached runs, each compared with its stock run.
+  measuredPairCount: 222,
+  summaryBullets: [
+    'Analyze: with its cache off, 2.60× to 4.29× faster than cold flutter analyze on all 9 projects; with its cache, an unchanged project answers in ≤10 ms with ~20 MiB, identical diagnostics.',
+    'Test: first run in a fresh checkout 1.07× to 1.98× on 6 of 8 projects (samples 0.99×, gallery 0.86×); repeat runs 1.06× to 4.10×.',
+    'Format: 3.4× to 4.7× faster with its cache off on current-style code (samples: 0.10 s vs 0.01 s); ≤10 ms on an unchanged project with its cache. Pre-3.7 short-style packages hand off to dart format.',
+    'Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record).',
+  ],
+  machine: {
+    os: 'Ubuntu 24.04.5 LTS',
+    kernel: 'Linux 7.0.0-1017-oracle aarch64 (Oracle Cloud VM, shared host)',
+    cpu: 'Neoverse-N1 (arm64)',
+    vcpus: 4,
+    ramKiB: 24548032,
+    ramGiB: 23.41,
+    swap: 'default',
+    goVersion: '1.27.5',
+    flutterSha: 'ae9b586f34a8443573f82ef57c3bf914a908cbf7',
+    engineSha: '4d35714800',
+    dartgoVersionOutput: 'dartgo v0.5.0 (fast path for Dart SDK 3.14.0, dart_style 3.1.14)',
+    binarySha256: '230f464a21516dc852bae935d896c71a3f5383b184af1bb04b05d18d996f932c',
+  },
+  methodologySummary:
+    'Sequential single-project runs via tool/bench-public.sh on a 4-core Linux arm64 host with dartgo v0.5.0 built from commit 1d78b06bc and ~/.cache/dartgo cleared before each project. dartgo’s paired runs use DARTGO_NO_CACHE=1; fill and cached runs time its caches.',
+  caveats: [
+    'This run used an arm64 host, unlike the x86-64 VM of v0.4.0 and earlier; most stock commands took 1.5–2.5× as long here, so compare speed-ups rather than raw seconds across releases.',
+    'GNU time reports whole hundredths of a second: cached times of 0.00–0.01 s mean ≤10 ms, and cached speed-ups are lower bounds computed with 0.01 s.',
+    'The host is shared; each project started once the one-minute load was ≤1.5 (0.47–1.50).',
+    'Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.',
+    'RSS is maximum observed peak MiB across measured runs via GNU time (including child processes / hand-offs), not Go heap size.',
+  ],
+  testNotes: {
+    wonderous: 'Wonderous has no test/*_test.dart; the harness skips tests (not a measured hand-off).',
+    gallery:
+      '5 of 7 files fail to compile on Flutter 3.50.1 in both tools. Stock also attached a timing-dependent “compiler exited” error to l10n_test.dart’s loading test (8 vs 7 normalized records; dartgo v0.4.2 matches v0.5.0). Repeat runs gained little on this host (1.06×).',
+    lottie:
+      'Every test file loads fonts via FontLoader, so each runs in its own solo flutter_tester process, so it gains the least.',
+  },
+  parity: [
+    { project: 'provider', formatExits: '0/0', analyzeExits: '1/1', diagnosticLines: '7/7', testExits: '0/0', normalizedTestRecords: '280/280, 280/280, 280/280' },
+    { project: 'flutter_hooks', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '224/224, 224/224, 224/224' },
+    { project: 'flutter_bloc', formatExits: '0/0', analyzeExits: '1/1', diagnosticLines: '10/10', testExits: '0/0', normalizedTestRecords: '94/94, 94/94, 94/94' },
+    { project: 'go_router', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '482/482, 482/482, 482/482' },
+    { project: 'wonderous', formatExits: '1/1', analyzeExits: '1/1', diagnosticLines: '35/35', testExits: 'not run', normalizedTestRecords: 'not run' },
+    { project: 'gallery', formatExits: '0/0', analyzeExits: '1/1', diagnosticLines: '687/687', testExits: '1/1', normalizedTestRecords: '8/7, 8/7, 8/7', note: 'Stock adds a timing-dependent compiler-exit error on l10n_test.dart loading; tests and exit codes match' },
+    { project: 'lottie', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '1/1', normalizedTestRecords: '1617/1617, 1617/1617, 1617/1617', note: '1,583 successes, 34 golden mismatches' },
+    { project: 'flutter_svg', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '95/95, 95/95, 95/95' },
+    { project: 'samples', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '9/9, 9/9, 9/9' },
+  ],
+};
 
 function buildV020Dataset() {
   const sourceFile = 'docs/benchmarks/v0.2.0-rc1-linux.jsonl';
@@ -928,7 +1057,7 @@ function detectAssetPlatform(name) {
 }
 
 function detectSdkTarget(tag, body) {
-  if (tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
+  if (tag.startsWith('v0.5.') || tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
     return { flutter: '3.50.1', dart: '3.14.0', dartStyle: '3.1.14' };
   }
   if (tag === 'v0.1.0') {
@@ -1016,13 +1145,14 @@ async function loadReleases() {
 async function main() {
   const v030 = buildV030Dataset();
   const v040 = buildV040Dataset(v030);
+  const v050 = buildV050Dataset(v030);
   const v020rc1 = buildV020Dataset();
   const v010 = buildV010Dataset();
   const commands = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'commands.json'), 'utf8'));
   const updates = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'updates.snapshot.json'), 'utf8'));
   const releases = await loadReleases();
 
-  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.4.0';
+  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.5.0';
 
   const output = {
     generatedAt: new Date().toISOString(),
@@ -1039,6 +1169,7 @@ async function main() {
         'With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical.',
     },
     benchmarks: {
+      v050,
       v040,
       v030,
       v020rc1,
@@ -1053,7 +1184,7 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
   console.log(
-    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
+    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v050.recordCount} v0.5.0 records, ${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
   );
 }
 

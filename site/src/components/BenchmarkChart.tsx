@@ -16,9 +16,9 @@ import {
   TerminalIcon,
 } from './Icons';
 
-export type AnalyzeMode = 'cold' | 'warm';
+export type AnalyzeMode = 'cold' | 'warm' | 'cached';
 export type TestMode = 'run1' | 'warm';
-export type FormatFilter = 'all' | 'native';
+export type FormatFilter = 'all' | 'native' | 'cached';
 export type SortOption = 'speedup-desc' | 'project-asc' | 'stock-desc' | 'rss-desc';
 
 export interface BenchmarkChartProps {
@@ -36,6 +36,7 @@ interface NormalizedChartRow {
   stock: MetricStats | null;
   dartgo: MetricStats | null;
   speedup: number | null;
+  isLowerBound?: boolean;
   note?: string;
   coldNote?: string;
   coldStockSingle?: MetricStats;
@@ -43,13 +44,19 @@ interface NormalizedChartRow {
   allRunsSummary?: TestPhaseComparison | null;
 }
 
-function formatSeconds(sec: number): string {
+function formatSeconds(sec: number, forceSeconds = false): string {
+  if (!forceSeconds && sec >= 0 && Math.round(sec * 1000) < 100) {
+    return `${Math.round(sec * 1000)} ms`;
+  }
   return `${sec.toFixed(2)}s`;
 }
 
 function formatRange(stats: MetricStats): string {
   if (stats.count <= 1) {
     return '(1 run)';
+  }
+  if (stats.min >= 0 && Math.round(stats.max * 1000) < 100) {
+    return `[${Math.round(stats.min * 1000)}–${Math.round(stats.max * 1000)} ms]`;
   }
   return `[${stats.min.toFixed(2)}–${stats.max.toFixed(2)}s]`;
 }
@@ -103,10 +110,11 @@ function getSpeedupBadge(row: NormalizedChartRow): {
   label: string;
   className: string;
 } {
-  if (row.path === 'not run' || row.speedup === null) {
+  if (row.path === 'not run' || row.speedup === null || !Number.isFinite(row.speedup)) {
     return { label: 'not run', className: 'badge badge--neutral' };
   }
-  const ratio = `${row.speedup.toFixed(2)}×`;
+  const isLower = Boolean(row.isLowerBound) && row.speedup >= 1;
+  const ratio = isLower ? `≥${Math.floor(row.speedup)}×` : `${row.speedup.toFixed(2)}×`;
   if (row.path === 'hand-off') {
     return { label: `hand-off · ${ratio}`, className: 'badge badge--handoff' };
   }
@@ -149,24 +157,29 @@ export function BenchmarkChart({
     let list: NormalizedChartRow[] = [];
 
     if (command === 'format') {
+      const cached = formatFilter === 'cached';
       list = dataset.format
         .filter((r) => (formatFilter === 'native' ? r.path === 'native' : true))
+        .filter((r) => !cached || (r.dartgoCached && r.path === 'native'))
         .map((r) => ({
           project: r.project,
           path: r.path,
           stock: r.stock,
-          dartgo: r.dartgo,
-          speedup: r.speedup,
+          dartgo: cached ? (r.dartgoCached ?? null) : r.dartgo,
+          speedup: cached ? (r.cachedSpeedup ?? null) : r.speedup,
+          isLowerBound: cached && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
         }));
     } else if (command === 'analyze') {
-      list = dataset.analyze.map((r) => {
+      const cached = analyzeMode === 'cached';
+      list = dataset.analyze.filter((r) => !cached || r.dartgoCached).map((r) => {
         const isCold = analyzeMode === 'cold';
         return {
           project: r.project,
           path: r.path,
           stock: isCold ? r.coldStock : r.warmStock,
-          dartgo: r.dartgo,
-          speedup: isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
+          dartgo: cached ? (r.dartgoCached ?? null) : r.dartgo,
+          speedup: cached ? (r.vsWarmCachedSpeedup ?? null) : isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
+          isLowerBound: cached && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
           coldNote: isCold ? r.coldNote : undefined,
           coldStockSingle: isCold ? r.coldStockSingle : undefined,
           vsColdSingleSpeedup: isCold ? r.vsColdSingleSpeedup : undefined,
@@ -192,14 +205,16 @@ export function BenchmarkChart({
         return a.project.localeCompare(b.project);
       }
 
-      const aNotRun = a.path === 'not run' || a.speedup === null;
-      const bNotRun = b.path === 'not run' || b.speedup === null;
+      const aNotRun = a.path === 'not run' || a.speedup === null || !Number.isFinite(a.speedup);
+      const bNotRun = b.path === 'not run' || b.speedup === null || !Number.isFinite(b.speedup);
       if (aNotRun !== bNotRun) {
         return aNotRun ? 1 : -1;
       }
 
       if (sortBy === 'speedup-desc') {
-        const diff = (b.speedup ?? -1) - (a.speedup ?? -1);
+        const aSpeedup = aNotRun ? -1 : (a.speedup ?? -1);
+        const bSpeedup = bNotRun ? -1 : (b.speedup ?? -1);
+        const diff = bSpeedup - aSpeedup;
         return diff !== 0 ? diff : a.project.localeCompare(b.project);
       }
       if (sortBy === 'stock-desc') {
@@ -366,6 +381,10 @@ export function BenchmarkChart({
             row.stock?.samples.length ?? 0,
             row.dartgo?.samples.length ?? 0,
           );
+          const stockForceSeconds =
+            row.stock !== null && Math.round(row.stock.max * 1000) >= 100;
+          const dartgoForceSeconds =
+            row.dartgo !== null && Math.round(row.dartgo.max * 1000) >= 100;
 
           return (
             <div
@@ -425,7 +444,7 @@ export function BenchmarkChart({
                         </div>
                         <span className="bm-bar-line__val">
                           <span className="bm-bar-line__sec">
-                            {formatSeconds(row.stock.median)}
+                            {formatSeconds(row.stock.median, row.stock.count > 1 && stockForceSeconds)}
                           </span>
                           <span className="bm-bar-line__range">
                             {formatRange(row.stock)}
@@ -463,7 +482,7 @@ export function BenchmarkChart({
                         </div>
                         <span className="bm-bar-line__val">
                           <span className="bm-bar-line__sec">
-                            {formatSeconds(row.dartgo.median)}
+                            {formatSeconds(row.dartgo.median, row.dartgo.count > 1 && dartgoForceSeconds)}
                           </span>
                           <span className="bm-bar-line__range">
                             {formatRange(row.dartgo)}
@@ -592,10 +611,10 @@ export function BenchmarkChart({
                           <tr>
                             <th scope="col">Run</th>
                             <th scope="col" className="bm-table__num">
-                              Stock (s)
+                              Stock
                             </th>
                             <th scope="col" className="bm-table__num">
-                              dartgo (s)
+                              dartgo
                             </th>
                             <th scope="col" className="bm-table__num">
                               Peak MiB (stock / dartgo)
@@ -617,10 +636,10 @@ export function BenchmarkChart({
                               <tr key={idx}>
                                 <td className="mono">{runLabel}</td>
                                 <td className="bm-table__num">
-                                  {sSample ? formatSeconds(sSample.seconds) : '—'}
+                                  {sSample ? formatSeconds(sSample.seconds, stockForceSeconds) : '—'}
                                 </td>
                                 <td className="bm-table__num">
-                                  {dSample ? formatSeconds(dSample.seconds) : '—'}
+                                  {dSample ? formatSeconds(dSample.seconds, dartgoForceSeconds) : '—'}
                                 </td>
                                 <td className="bm-table__num">
                                   {sSample ? sSample.peakMb.toFixed(1) : '—'} /{' '}
