@@ -1,10 +1,171 @@
 [
   {
+    "tag": "v0.5.0",
+    "name": "dartgo v0.5.0",
+    "publishedAt": "2026-12-12T07:49:36Z",
+    "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.5.0",
+    "isLatest": true,
+    "sdkTarget": {
+      "flutter": "3.50.1",
+      "dart": "3.14.0",
+      "dartStyle": "3.1.14"
+    },
+    "headline": "dartgo v0.5.0 caches its work: an unchanged project formats and analyzes in 10 ms or less, and a cold dartgo analyze is 2.6x to 4.3x faster than a cold flutter analyze. Output and exit codes are unchanged. Still Flutter 3.50.1 (Dart 3.14.0).",
+    "highlights": [
+      "Analyze cache: an unchanged project prints its stored diagnostics in 10 ms or less; after an edit, only libraries whose inputs changed are analyzed again.",
+      "Resident analyze worker keeps the linked SDK, Flutter and unchanged packages in memory for the next run or another package of a monorepo (DARTGO_NO_DAEMON=1 turns it off).",
+      "Format cache: files already known to be formatted are skipped; a stat index avoids even reading unchanged files.",
+      "Test: Flutter framework programs cached across projects, chunks of up to 60 files, and an opt-in per-file result cache (--dartgo-result-cache).",
+      "GitHub Action: cache: true keeps dartgo caches between CI runs. DARTGO_NO_CACHE=1 turns every cache off.",
+      "Cold analyze: 2.6x to 4.3x faster than a cold flutter analyze on 9 projects (Linux arm64)."
+    ],
+    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.5.0",
+    "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.5.0 sh",
+    "body": "**dartgo v0.5.0 caches its work: an unchanged project formats and analyzes in 10 ms or less, and a cold `dartgo analyze` is 2.6x to 4.3x faster than a cold `flutter analyze`.** Output and exit codes are unchanged. Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.5.0\n  with:\n    cache: true\n```\n\n## New\n\n- **Analyze cache.** `dartgo analyze` stores each run's diagnostics and each library's results under dartgo's cache directory. An unchanged project prints the stored output without analyzing anything; after an edit, only the libraries whose inputs changed are analyzed again. The key covers the dartgo build, the SDK, every analyzed file, the analysis options and their includes, the pubspec, the lock file, the package config and path dependencies.\n- **Resident analyze worker.** After a cache miss, dartgo starts a background worker that keeps the linked SDK, Flutter and unchanged packages in memory, so the next run after an edit, or a run in another package of a monorepo, starts warm. It serves only the same user and exits after 60 s idle. `DARTGO_NO_DAEMON=1` turns it off; `DARTGO_DAEMON_IDLE` sets the timeout.\n- **Format cache.** `dartgo format` remembers which files are already formatted, keyed by content, options and versions. With the default cache directory, a stat index also skips reading unchanged files.\n- **Test.** Precompiled Flutter framework programs are cached across projects, chunks hold up to 60 files, and an opt-in per-file result cache (`--dartgo-result-cache`) replays results for hermetic suites.\n- **GitHub Action `cache` input.** `cache: true` keeps dartgo's caches between CI runs, keyed by OS, dartgo and SDK versions, the job and your pubspec and Dart files. It saves only when the job succeeds.\n- `DARTGO_NO_CACHE=1` (or `--dartgo-no-cache` for test) turns every cache off.\n\n## Faster without a cache\n\n- Cold `dartgo analyze` allocates up to 57% less, uses less memory and links in parallel; on a macOS arm64 machine it was up to 1.9x faster than v0.4.x.\n\n## Numbers\n\nNine public Flutter projects on a 4-core Linux arm64 machine, Flutter 3.50.1. Full tables: [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/v0.5.0/docs/benchmarks.md).\n\n| | Stock | dartgo, no cache | dartgo, cached |\n|---|---|---|---|\n| `analyze` (vs cold flutter analyze) | 9.4–27.9 s | 2.2–10.7 s (2.6x–4.3x) | ≤0.01 s |\n| `format`, current style | 0.10–0.92 s | 0.01–0.27 s (3.4x–4.7x; 10x on the smallest) | ≤0.01 s |\n| `test`, first run | | 1.07x–1.98x on 6 of 8 | |\n| `test`, repeat runs | | 1.06x–4.1x on 8 of 8 | |\n\nEvery measured pair exited with the same code as the stock command, with identical diagnostics and formatter output. On gallery, stock adds one timing-dependent \"compiler exited\" error to a test file that compiled and passed; dartgo does not ([docs/test.md](https://github.com/codenameakshay/dartgo/blob/v0.5.0/docs/test.md#known-differences-from-stock)).\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.4.2...v0.5.0\n",
+    "assets": [
+      {
+        "name": "checksums.txt",
+        "sizeBytes": 370,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.5.0/checksums.txt",
+        "platform": "SHA-256 checksums"
+      },
+      {
+        "name": "dartgo-darwin-amd64.tar.gz",
+        "sizeBytes": 13079561,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.5.0/dartgo-darwin-amd64.tar.gz",
+        "platform": "macOS x86-64"
+      },
+      {
+        "name": "dartgo-darwin-arm64.tar.gz",
+        "sizeBytes": 11879302,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.5.0/dartgo-darwin-arm64.tar.gz",
+        "platform": "macOS arm64"
+      },
+      {
+        "name": "dartgo-linux-amd64.tar.gz",
+        "sizeBytes": 12783824,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.5.0/dartgo-linux-amd64.tar.gz",
+        "platform": "Linux x86-64"
+      },
+      {
+        "name": "dartgo-linux-arm64.tar.gz",
+        "sizeBytes": 11279272,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.5.0/dartgo-linux-arm64.tar.gz",
+        "platform": "Linux arm64"
+      }
+    ]
+  },
+  {
+    "tag": "v0.4.2",
+    "name": "dartgo v0.4.2",
+    "publishedAt": "2026-12-10T14:20:24Z",
+    "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.4.2",
+    "isLatest": false,
+    "sdkTarget": {
+      "flutter": "3.50.1",
+      "dart": "3.14.0",
+      "dartStyle": "3.1.14"
+    },
+    "headline": "dartgo test no longer aborts when a project pins another version of a package the runner uses, and dartgo analyze no longer reports a false avoid_js_rounded_ints info on x64. Still Flutter 3.50.1 (Dart 3.14.0).",
+    "highlights": [
+      "Test: a project that pins another major version of a package the runner uses (such as analyzer via custom_lint) no longer aborts the VM; those files run in their own chunks.",
+      "Analyze: no false avoid_js_rounded_ints info on x64; dartgo clamps out-of-range float-to-int conversions like the Dart VM."
+    ],
+    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.4.2",
+    "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.2 sh",
+    "body": "**`dartgo test` no longer aborts when a project pins another version of a package the runner uses, and `dartgo analyze` no longer reports a false `avoid_js_rounded_ints` info on x64.** Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.4.2\n```\n\n## Fixes\n\n- **Runner package conflicts.** The runner program holds test_core's packages at flutter_tools' versions, and test files load into its isolate group. A project on another major version of one of them (for example analyzer 8 against 14, through custom_lint) made the VM abort with `Unable to use class ... which is not loaded yet`, and every file in that chunk failed. dartgo now finds these packages, gives the test files that reach them chunks of their own, and runs those files solo. Patch and minor version skew does not count, so other files keep the fast path. If a tester still aborts this way before it loads a suite, its files rerun solo and no crash is counted.\n- **`avoid_js_rounded_ints`.** Go wraps an out-of-range float-to-int conversion on x64, so `0x7fffffffffffffff` was reported. dartgo now clamps like the Dart VM.\n\n## Numbers\n\nSplitFast's suite on an 8-vCPU x64 Linux runner, against stock Flutter 3.50.1. Every test had the same result: 11,139 app tests and 430 Bubbles tests.\n\n| Step | Stock | dartgo |\n|---|---|---|\n| `test`, app, cold | 434.8 s | 248.0 s |\n| `test`, app, warm | 282.4 s | 190.3 s |\n| `analyze` | 35.0 s | 9.6 s |\n| `format` | 7.2 s | 1.3 s |\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.4.1...v0.4.2",
+    "assets": [
+      {
+        "name": "checksums.txt",
+        "sizeBytes": 370,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.2/checksums.txt",
+        "platform": "SHA-256 checksums"
+      },
+      {
+        "name": "dartgo-darwin-amd64.tar.gz",
+        "sizeBytes": 12833036,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.2/dartgo-darwin-amd64.tar.gz",
+        "platform": "macOS x86-64"
+      },
+      {
+        "name": "dartgo-darwin-arm64.tar.gz",
+        "sizeBytes": 11638182,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.2/dartgo-darwin-arm64.tar.gz",
+        "platform": "macOS arm64"
+      },
+      {
+        "name": "dartgo-linux-amd64.tar.gz",
+        "sizeBytes": 12548042,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.2/dartgo-linux-amd64.tar.gz",
+        "platform": "Linux x86-64"
+      },
+      {
+        "name": "dartgo-linux-arm64.tar.gz",
+        "sizeBytes": 11050872,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.2/dartgo-linux-arm64.tar.gz",
+        "platform": "Linux arm64"
+      }
+    ]
+  },
+  {
+    "tag": "v0.4.1",
+    "name": "dartgo v0.4.1",
+    "publishedAt": "2026-12-03T11:20:06Z",
+    "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.4.1",
+    "isLatest": false,
+    "sdkTarget": {
+      "flutter": "3.50.1",
+      "dart": "3.14.0",
+      "dartStyle": "3.1.14"
+    },
+    "headline": "The GitHub Action can now cache build_runner's compiled build script. The dartgo binary is the same as v0.4.0, and still targets Flutter 3.50.1 (Dart 3.14.0).",
+    "highlights": [
+      "GitHub Action: cache-build-runner: true caches build_runner’s compiled build script (.dart_tool/build/entrypoint and .dart_tool/dartdev).",
+      "Cache key: runner OS and architecture, Dart SDK, workspace path, job id and pubspec.lock files.",
+      "The dartgo binary is the same as v0.4.0."
+    ],
+    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.4.1",
+    "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.1 sh",
+    "body": "**The GitHub Action can now cache build_runner's compiled build script.** The `dartgo` binary is the same as v0.4.0, and still targets Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.4.1\n  with:\n    cache-build-runner: true\n- run: flutter pub get\n- run: dart run build_runner build\n```\n\n## Why\n\nMost of a fresh `dart run build_runner build` goes to compiling build_runner's build script. Code generation takes under 4% of the time ([docs/build_runner-profile.md](https://github.com/codenameakshay/dartgo/blob/main/docs/build_runner-profile.md)). build_runner 2.9 and later reuse a compiled script when the contents of its inputs match. So a CI job that restores it from a cache skips the compile, whatever builders the project uses.\n\n| Project | First run | With the cache |\n| --- | --- | --- |\n| pana (json_serializable) | 22.9 s | 4.3 s |\n| lichess (freezed, json_serializable) | 36.8 s | 16.4 s |\n\nMeasured on a 4-core x86 Linux machine. [docs/build_runner-cache.md](https://github.com/codenameakshay/dartgo/blob/main/docs/build_runner-cache.md) has the method and every scenario. No scenario produced wrong generated code.\n\n## The `cache-build-runner` input\n\n- **What it caches:** `.dart_tool/build/entrypoint` and `.dart_tool/dartdev`, with `actions/cache@v6`.\n- **Cache key:** the runner's OS and architecture, the Dart SDK, the workspace path, the job id and your `pubspec.lock` files. A job with no entry of its own starts from another job's.\n- **When dependencies change:** build_runner sees it and compiles again, so the output stays correct.\n- **Order:** set up Flutter before the action. If you don't commit `pubspec.lock`, put the action after `flutter pub get`.\n\n## Runner version\n\n`actions/cache@v6` needs Actions runner 2.327.1 or newer. GitHub-hosted runners have it. The runner loads that step even when `cache-build-runner` is off, so update older self-hosted runners before you move to v0.4.1.\n\n## What's Changed\n* Benchmark v0.4.0 and show it on the website by @codenameakshay in https://github.com/codenameakshay/dartgo/pull/11\n* action: cache build_runner's compiled build script by @codenameakshay in https://github.com/codenameakshay/dartgo/pull/12\n* action: move the build_runner cache to actions/cache v6 by @codenameakshay in https://github.com/codenameakshay/dartgo/pull/14\n* docs: show cache-build-runner with @main until it is released by @codenameakshay in https://github.com/codenameakshay/dartgo/pull/13\n\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.4.0...v0.4.1\n",
+    "assets": [
+      {
+        "name": "checksums.txt",
+        "sizeBytes": 370,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.1/checksums.txt",
+        "platform": "SHA-256 checksums"
+      },
+      {
+        "name": "dartgo-darwin-amd64.tar.gz",
+        "sizeBytes": 12808210,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.1/dartgo-darwin-amd64.tar.gz",
+        "platform": "macOS x86-64"
+      },
+      {
+        "name": "dartgo-darwin-arm64.tar.gz",
+        "sizeBytes": 11615977,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.1/dartgo-darwin-arm64.tar.gz",
+        "platform": "macOS arm64"
+      },
+      {
+        "name": "dartgo-linux-amd64.tar.gz",
+        "sizeBytes": 12519861,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.1/dartgo-linux-amd64.tar.gz",
+        "platform": "Linux x86-64"
+      },
+      {
+        "name": "dartgo-linux-arm64.tar.gz",
+        "sizeBytes": 11030204,
+        "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.4.1/dartgo-linux-arm64.tar.gz",
+        "platform": "Linux arm64"
+      }
+    ]
+  },
+  {
     "tag": "v0.4.0",
     "name": "dartgo v0.4.0",
     "publishedAt": "2026-12-03T06:05:11Z",
     "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.4.0",
-    "isLatest": true,
+    "isLatest": false,
     "sdkTarget": {
       "flutter": "3.50.1",
       "dart": "3.14.0",
@@ -21,7 +182,7 @@
     ],
     "actionsSnippet": "- uses: codenameakshay/dartgo@v0.4.0",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.4.0 sh",
-    "body": "**`dartgo analyze` is 1.7x to 3.4x faster than dartgo v0.3.0.** The output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.4.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers\n\n**Against the stock tools** (4-vCPU x86 Linux VM, the same setup as the v0.3.0 benchmarks): `dartgo analyze` is 1.7x to 3.5x faster than a cold `flutter analyze` on all nine projects. In v0.3.0 it was faster on seven of nine. All 114 measured pairs gave the same results and exit codes as stock. [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement.\n\n**Against v0.3.0** (4-core ARM Linux machine, Flutter 3.50.1, median of 3 alternating runs of each version):\n\n| Project | v0.3.0 analyze | v0.4.0 analyze | Speed-up |\n|---|---|---|---|\n| flutter_bloc | 9.52 s | 2.81 s | 3.39x |\n| gallery | 32.47 s | 14.78 s | 2.20x |\n| samples | 7.96 s | 4.13 s | 1.93x |\n| go_router | 10.51 s | 5.57 s | 1.89x |\n| flutter_svg | 5.50 s | 3.07 s | 1.79x |\n| provider | 8.61 s | 4.95 s | 1.74x |\n\nOn the nine bench projects, the stdout, stderr and exit code of `dartgo analyze` are byte-identical to v0.3.0.\n\n## Faster analyze\n\n- The library cycle with the most work waiting on it is linked first. Idle workers parse files for the next cycles ahead of time, up to 4 MiB. Inside a large cycle, each library is linked in parallel.\n- A nested package such as `example/` that resolves a package to a different path relinks only the cycles that conflict. Before, it relinked the whole SDK.\n- Import prefixes look names up only when asked for them. A class's interface is computed once and reused by later cycles and by the analysis.\n- Some member lookups did work that grew with the square of the code size. This work is removed. Gallery's localization classes hit it.\n- Parsing dependencies does less work and uses less memory.\n- The Go garbage collector runs less often (`GOGC=400`). The soft memory limit is 60% of RAM, or of the cgroup limit on Linux. It is set only when you have not set `GOGC` or `GOMEMLIMIT` yourself.\n\n## Faster format\n\n`dartgo format` no longer runs `dart --version` (about 50 ms through Flutter's `bin/dart` wrapper) when the SDK version can be read from disk. This also applies to runs that are handed off to `dart format`.\n\n## Unchanged\n\n- `dartgo test`: the first run in a fresh checkout is bound by the compile of package:flutter, and takes the same time as in v0.3.0.\n- Hand-offs: code in the pre-3.7 short style is still handed off to `dart format`. This includes provider, flutter_hooks, flutter_bloc and gallery.",
+    "body": "**`dartgo analyze` is 1.7x to 3.4x faster than dartgo v0.3.0.** The output is unchanged. Still Flutter 3.50.1 (Dart 3.14.0).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.4.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers\n\n**Against the stock tools** (4-vCPU x86 Linux VM, the same setup as the v0.3.0 benchmarks): `dartgo analyze` is 1.7x to 3.5x faster than a cold `flutter analyze` on all nine projects. In v0.3.0 it was faster on seven of nine. All 114 measured pairs gave the same results and exit codes as stock. [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement.\n\n**Against v0.3.0** (4-core ARM Linux machine, Flutter 3.50.1, median of 3 alternating runs of each version):\n\n| Project | v0.3.0 analyze | v0.4.0 analyze | Speed-up |\n|---|---|---|---|\n| flutter_bloc | 9.52 s | 2.81 s | 3.39x |\n| gallery | 32.47 s | 14.78 s | 2.20x |\n| samples | 7.96 s | 4.13 s | 1.93x |\n| go_router | 10.51 s | 5.57 s | 1.89x |\n| flutter_svg | 5.50 s | 3.07 s | 1.79x |\n| provider | 8.61 s | 4.95 s | 1.74x |\n\nOn the nine bench projects, the stdout, stderr and exit code of `dartgo analyze` are byte-identical to v0.3.0.\n\n## Faster analyze\n\n- The library cycle with the most work waiting on it is linked first. Idle workers parse files for the next cycles ahead of time, up to 4 MiB. Inside a large cycle, each library is linked in parallel.\n- A nested package such as `example/` that resolves a package to a different path relinks only the cycles that conflict. Before, it relinked the whole SDK.\n- Import prefixes look names up only when asked for them. A class's interface is computed once and reused by later cycles and by the analysis.\n- Some member lookups did work that grew with the square of the code size. This work is removed. Gallery's localization classes hit it.\n- Parsing dependencies does less work and uses less memory.\n- The Go garbage collector runs less often (`GOGC=400`). The soft memory limit is 60% of RAM, or of the cgroup limit on Linux. It is set only when you have not set `GOGC` or `GOMEMLIMIT` yourself.\n\n## Faster format\n\n`dartgo format` no longer runs `dart --version` (about 50 ms through Flutter's `bin/dart` wrapper) when the SDK version can be read from disk. This also applies to runs that are handed off to `dart format`.\n\n## Unchanged\n\n- `dartgo test`: the first run in a fresh checkout is bound by the compile of package:flutter, and takes the same time as in v0.3.0.\n- Hand-offs: code in the pre-3.7 short style is still handed off to `dart format`. This includes provider, flutter_hooks, flutter_bloc and gallery.\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -76,7 +237,7 @@
     ],
     "actionsSnippet": "- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.3.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.3.0 sh",
-    "body": "**`dartgo test` is now faster than `flutter test` on every benchmarked project, including the first run in a fresh checkout.** Still Flutter 3.50.1 (Dart 3.14.0); for Flutter 3.47 (Dart 3.13.7), stay on [v0.1.3](https://github.com/codenameakshay/dartgo/releases/tag/v0.1.3).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.3.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers (4-vCPU Linux VM, Flutter 3.50.1)\n\n- **Test:** faster on all eight projects with tests. First run in a fresh checkout, what CI sees: 1.01x to 2.0x faster (v0.2.0: 0.7x to 1.3x). Later runs: 1.1x to 4.8x faster (gallery 21x).\n- **Analyze:** 1.7x to 2.2x faster than a cold `flutter analyze` on seven of nine projects (flutter_bloc 0.91x, gallery 0.86x). go_router is now analyzed natively.\n- **Format:** 1.8x to 2.4x faster on code in the current style.\n- In all 114 measured pairs, dartgo exited with the same code as the stock command, with identical analyzer diagnostics, normalized test results and test stderr.\n\n[docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement and how to reproduce them.\n\n## Faster tests\n\n- One resident `frontend_server` compiles the test chunks, and testers start as soon as the first chunk is ready.\n- The compiled test harness (`root.dill`) is cached once per machine in `~/.cache/dartgo` and shared by every project.\n- Unchanged test programs skip compilation entirely, using a record of every source file they were built from.\n- `build/unit_test_assets` (asset manifests, fonts, `NOTICES.Z`, native-asset manifest, shaders) is built natively in Go.\n- Files that load fonts run through a lightweight solo-tester driver instead of a full harness per file.\n\n## Fewer hand-offs\n\n- **analyze:** `fix_data.yaml` validation is ported (all 23 diagnostic codes), so packages such as go_router no longer hand off. New: several paths (`dartgo analyze lib test`), `--write`, `--suppress-analytics`, `--no-plugins`, `--no-current-package`, and pub workspace globs such as `packages/*`.\n- **test:** a test file that does not compile no longer hands the run off. dartgo runs the other files and prints the same `Failed to load` errors, compiler stderr and \"Dart compiler exited unexpectedly\" errors as stock. New: `dart_test.yaml` and `~/.dart_test.yaml` reporter, concurrency, file reporter, platform, include and `on_os` settings, `DART_TEST_REPORTER`, `--suppress-analytics`, `--platform=tester`, `--track-widget-creation`, `--[no-]dds`, `--[no-]color`, `.env` and JSON `--dart-define-from-file`, and `?name=` / `?full-name=` path selectors. `--machine` and `?plain-name=` still hand off.\n- **format:** a directory that mixes current-style and pre-3.7 short-style files is formatted natively. Only the short-style files go to `dart format`.\n\n## Upgrading\n\n- dartgo's test caches and asset bundles are rebuilt once after the upgrade, because their formats changed.\n- The caches no longer trust a compile when a source changed while it ran, or an edit that kept a file's size and timestamp. A `frontend_server` crash is no longer cached as a compile error.\n- Known differences are listed in [docs/test.md](https://github.com/codenameakshay/dartgo/blob/main/docs/test.md#known-differences-from-stock).",
+    "body": "**`dartgo test` is now faster than `flutter test` on every benchmarked project, including the first run in a fresh checkout.** Still Flutter 3.50.1 (Dart 3.14.0); for Flutter 3.47 (Dart 3.13.7), stay on [v0.1.3](https://github.com/codenameakshay/dartgo/releases/tag/v0.1.3).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.3.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Numbers (4-vCPU Linux VM, Flutter 3.50.1)\n\n- **Test:** faster on all eight projects with tests. First run in a fresh checkout, what CI sees: 1.01x to 2.0x faster (v0.2.0: 0.7x to 1.3x). Later runs: 1.1x to 4.8x faster (gallery 21x).\n- **Analyze:** 1.7x to 2.2x faster than a cold `flutter analyze` on seven of nine projects (flutter_bloc 0.91x, gallery 0.86x). go_router is now analyzed natively.\n- **Format:** 1.8x to 2.4x faster on code in the current style.\n- In all 114 measured pairs, dartgo exited with the same code as the stock command, with identical analyzer diagnostics, normalized test results and test stderr.\n\n[docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement and how to reproduce them.\n\n## Faster tests\n\n- One resident `frontend_server` compiles the test chunks, and testers start as soon as the first chunk is ready.\n- The compiled test harness (`root.dill`) is cached once per machine in `~/.cache/dartgo` and shared by every project.\n- Unchanged test programs skip compilation entirely, using a record of every source file they were built from.\n- `build/unit_test_assets` (asset manifests, fonts, `NOTICES.Z`, native-asset manifest, shaders) is built natively in Go.\n- Files that load fonts run through a lightweight solo-tester driver instead of a full harness per file.\n\n## Fewer hand-offs\n\n- **analyze:** `fix_data.yaml` validation is ported (all 23 diagnostic codes), so packages such as go_router no longer hand off. New: several paths (`dartgo analyze lib test`), `--write`, `--suppress-analytics`, `--no-plugins`, `--no-current-package`, and pub workspace globs such as `packages/*`.\n- **test:** a test file that does not compile no longer hands the run off. dartgo runs the other files and prints the same `Failed to load` errors, compiler stderr and \"Dart compiler exited unexpectedly\" errors as stock. New: `dart_test.yaml` and `~/.dart_test.yaml` reporter, concurrency, file reporter, platform, include and `on_os` settings, `DART_TEST_REPORTER`, `--suppress-analytics`, `--platform=tester`, `--track-widget-creation`, `--[no-]dds`, `--[no-]color`, `.env` and JSON `--dart-define-from-file`, and `?name=` / `?full-name=` path selectors. `--machine` and `?plain-name=` still hand off.\n- **format:** a directory that mixes current-style and pre-3.7 short-style files is formatted natively. Only the short-style files go to `dart format`.\n\n## Upgrading\n\n- dartgo's test caches and asset bundles are rebuilt once after the upgrade, because their formats changed.\n- The caches no longer trust a compile when a source changed while it ran, or an edit that kept a file's size and timestamp. A `frontend_server` crash is no longer cached as a compile error.\n- Known differences are listed in [docs/test.md](https://github.com/codenameakshay/dartgo/blob/main/docs/test.md#known-differences-from-stock).\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -131,7 +292,7 @@
     ],
     "actionsSnippet": "- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.2.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.2.0 sh",
-    "body": "**dartgo now targets Flutter 3.50.1 (Dart 3.14.0).** The analyzer, linter, formatter and test runner are ported to the 3.14 SDK, dart_style 3.1.14 and flutter_tools 3.50.1. With another Dart SDK, all three commands hand every run to the stock tools. For Flutter 3.47 (Dart 3.13.7), stay on [v0.1.3](https://github.com/codenameakshay/dartgo/releases/tag/v0.1.3).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.2.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Checked against 3.14\n\n- The analyzer's own tests, re-extracted from Dart 3.14.0: 3,640 of 3,640 resolution fixtures, 948 of 948 element fixtures, 5,160 of 5,160 lint fixtures, and 9,379 of 9,382 diagnostics fixtures (the three left: two `++`/`--` cases fixed after the sweep, one experiment-only case that hands off).\n- Every 3.14 analyzer commit the port skipped was audited for behavior visible through `flutter analyze`; each gap found has an oracle-backed regression test.\n- Next to stock Flutter 3.50.1 on 22 public projects and packages: no differing diagnostic line, and the same exit code in every comparison.\n\n## Changes\n\n- New 3.14 lint rules: `future_sync_value`, `unnecessary_this_alias`, and `analyzer_to_be_deprecated_use`.\n- `dartgo test` follows test_core 0.6.20: its `github` reporter keeps passing tests that print in the passing group; repeatable `--tags`/`--exclude-tags`; pub freshness uses `dart pub check-resolution-up-to-date`, as flutter_tools does.\n- `dartgo test` now hands off on an SDK other than the pinned one, like analyze and format.\n\n## Numbers (4-vCPU Linux VM, Flutter 3.50.1)\n\n- **Analyze:** 1.7x to 2.1x faster than a cold `flutter analyze` on seven of eight projects it analyzes itself (flutter_bloc 0.84x, gallery 1.0x). A warm `flutter analyze` is faster on most projects. 1.3 to 4.4 GiB of memory.\n- **Test:** first run in a fresh checkout 0.7x to 1.3x the speed of `flutter test`; repeat runs 1.2x to 2.4x faster.\n- **Format:** 1.7x to 2.4x faster on code in the current style.\n\nThe first test run and large-project analysis are the next things to make faster. [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement.",
+    "body": "**dartgo now targets Flutter 3.50.1 (Dart 3.14.0).** The analyzer, linter, formatter and test runner are ported to the 3.14 SDK, dart_style 3.1.14 and flutter_tools 3.50.1. With another Dart SDK, all three commands hand every run to the stock tools. For Flutter 3.47 (Dart 3.13.7), stay on [v0.1.3](https://github.com/codenameakshay/dartgo/releases/tag/v0.1.3).\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.50.1\n- uses: codenameakshay/dartgo@v0.2.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\n## Checked against 3.14\n\n- The analyzer's own tests, re-extracted from Dart 3.14.0: 3,640 of 3,640 resolution fixtures, 948 of 948 element fixtures, 5,160 of 5,160 lint fixtures, and 9,379 of 9,382 diagnostics fixtures (the three left: two `++`/`--` cases fixed after the sweep, one experiment-only case that hands off).\n- Every 3.14 analyzer commit the port skipped was audited for behavior visible through `flutter analyze`; each gap found has an oracle-backed regression test.\n- Next to stock Flutter 3.50.1 on 22 public projects and packages: no differing diagnostic line, and the same exit code in every comparison.\n\n## Changes\n\n- New 3.14 lint rules: `future_sync_value`, `unnecessary_this_alias`, and `analyzer_to_be_deprecated_use`.\n- `dartgo test` follows test_core 0.6.20: its `github` reporter keeps passing tests that print in the passing group; repeatable `--tags`/`--exclude-tags`; pub freshness uses `dart pub check-resolution-up-to-date`, as flutter_tools does.\n- `dartgo test` now hands off on an SDK other than the pinned one, like analyze and format.\n\n## Numbers (4-vCPU Linux VM, Flutter 3.50.1)\n\n- **Analyze:** 1.7x to 2.1x faster than a cold `flutter analyze` on seven of eight projects it analyzes itself (flutter_bloc 0.84x, gallery 1.0x). A warm `flutter analyze` is faster on most projects. 1.3 to 4.4 GiB of memory.\n- **Test:** first run in a fresh checkout 0.7x to 1.3x the speed of `flutter test`; repeat runs 1.2x to 2.4x faster.\n- **Format:** 1.7x to 2.4x faster on code in the current style.\n\nThe first test run and large-project analysis are the next things to make faster. [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md) has every measurement.\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -183,7 +344,7 @@
     ],
     "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.3",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.3 sh",
-    "body": "**Fixes false errors on generic tear-offs in `dartgo analyze`.** Passing a function-typed value to a generic method, such as `values.map(mapper).toList()` where `mapper` is a `T Function(S)` field or method tear-off, inferred `dynamic`. dartgo then reported `return_of_invalid_type`, `argument_type_not_assignable` and `inference_failure_on_function_invocation` where stock `flutter analyze` reports nothing (18 such errors on the drift package). The type-inference port compared types by pointer where Dart compares them structurally (#4).\n\nThe analyzer now matches the analyzer's own tests on every fixture: 9,188 of 9,188 diagnostics fixtures (the one known failure was this bug), 3,150 of 3,150 resolution fixtures, 942 of 942 element fixtures.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.3\n```",
+    "body": "**Fixes false errors on generic tear-offs in `dartgo analyze`.** Passing a function-typed value to a generic method, such as `values.map(mapper).toList()` where `mapper` is a `T Function(S)` field or method tear-off, inferred `dynamic`. dartgo then reported `return_of_invalid_type`, `argument_type_not_assignable` and `inference_failure_on_function_invocation` where stock `flutter analyze` reports nothing (18 such errors on the drift package). The type-inference port compared types by pointer where Dart compares them structurally (#4).\n\nThe analyzer now matches the analyzer's own tests on every fixture: 9,188 of 9,188 diagnostics fixtures (the one known failure was this bug), 3,150 of 3,150 resolution fixtures, 942 of 942 element fixtures.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.3\n```\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -220,7 +381,7 @@
   {
     "tag": "v0.1.2",
     "name": "dartgo v0.1.2",
-    "publishedAt": "2026-11-30T05:19:00Z",
+    "publishedAt": "2026-11-30T09:07:42Z",
     "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.1.2",
     "isLatest": false,
     "sdkTarget": {
@@ -234,7 +395,7 @@
     ],
     "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.2",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.2 sh",
-    "body": "**`dartgo test` now runs on arm64 Linux** (for example GitHub's `ubuntu-24.04-arm` runners). It looked for `flutter_tester` in `linux-x64` on every Linux host, so on arm64 every run handed off to `flutter test`. It now picks the engine folder the way flutter_tools does. Thanks @LiquidatorCoder (#3).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.2\n```",
+    "body": "**`dartgo test` now runs on arm64 Linux** (for example GitHub's `ubuntu-24.04-arm` runners). It looked for `flutter_tester` in `linux-x64` on every Linux host, so on arm64 every run handed off to `flutter test`. It now picks the engine folder the way flutter_tools does. Thanks @LiquidatorCoder (#3).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.2\n```\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -244,25 +405,25 @@
       },
       {
         "name": "dartgo-darwin-amd64.tar.gz",
-        "sizeBytes": 10688000,
+        "sizeBytes": 10688322,
         "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.2/dartgo-darwin-amd64.tar.gz",
         "platform": "macOS x86-64"
       },
       {
         "name": "dartgo-darwin-arm64.tar.gz",
-        "sizeBytes": 9674500,
+        "sizeBytes": 9677920,
         "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.2/dartgo-darwin-arm64.tar.gz",
         "platform": "macOS arm64"
       },
       {
         "name": "dartgo-linux-amd64.tar.gz",
-        "sizeBytes": 10459000,
+        "sizeBytes": 10460615,
         "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.2/dartgo-linux-amd64.tar.gz",
         "platform": "Linux x86-64"
       },
       {
         "name": "dartgo-linux-arm64.tar.gz",
-        "sizeBytes": 9182300,
+        "sizeBytes": 9182998,
         "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.2/dartgo-linux-arm64.tar.gz",
         "platform": "Linux arm64"
       }
@@ -286,7 +447,7 @@
     ],
     "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.1",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.1 sh",
-    "body": "**`dartgo test` is now faster on GitHub Actions too.** On GitHub Actions, package:test switches to its `github` reporter, and v0.1.0 handed every such run to `flutter test`. dartgo now prints that reporter itself, byte for byte the same as `flutter test -r github`.\n\n- Flutter 3.47.9 is supported: it ships the same Dart 3.13.7 as 3.47.8.\n- `tool/ci-dropin.sh` now also compares the `github` reporter output.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.1\n```",
+    "body": "**`dartgo test` is now faster on GitHub Actions too.** On GitHub Actions, package:test switches to its `github` reporter, and v0.1.0 handed every such run to `flutter test`. dartgo now prints that reporter itself, byte for byte the same as `flutter test -r github`.\n\n- Flutter 3.47.9 is supported: it ships the same Dart 3.13.7 as 3.47.8.\n- `tool/ci-dropin.sh` now also compares the `github` reporter output.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.1\n```\n",
     "assets": [
       {
         "name": "checksums.txt",
@@ -338,7 +499,7 @@
     ],
     "actionsSnippet": "- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.47.8\n- uses: codenameakshay/dartgo@v0.1.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.0 sh",
-    "body": "The first release of dartgo: a faster drop-in replacement for `flutter test`, `flutter analyze` and `dart format`, written in Go.\n\nEach command takes the same arguments as the one it replaces and prints the same output with the same exit code. When it meets something it does not support, it prints one line on stderr and runs the stock command instead.\n\n**Requires Flutter 3.47.8 (Dart 3.13.7).** With another Flutter version, `dartgo analyze` and `dartgo format` hand every run to the stock commands.\n\n## Install\n\n```sh\ncurl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.0 sh\n```\n\nIn GitHub Actions:\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.47.8\n- uses: codenameakshay/dartgo@v0.1.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\nBinaries for macOS and Linux, arm64 and x86-64, are attached, with SHA-256 checksums. Windows is not supported yet.\n\n## Numbers\n\nOn eight public Flutter projects, on a 4-vCPU Linux VM (details in [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md)):\n\n- `dartgo test`: 0.8x to 1.4x the speed of `flutter test` on the first run in a fresh checkout, and 1.8x to 2.6x faster on repeat runs, which reuse its compiled test programs (corrected: an earlier version of these notes said 1.8x to 2.8x, the median of all runs).\n- `dartgo analyze`: 1.1x to 2.7x faster than a cold `flutter analyze`, which is what CI sees without a cached `~/.dartServer`. Once the analysis server's cache is fully warm, `flutter analyze` is faster than dartgo (corrected: an earlier version of these notes said dartgo was about 2x faster than a warm run). dartgo uses 2 to 4.2 GiB of memory.\n- `dartgo format`: about 2.4x faster than `dart format` on code in the current style.\n\ndartgo printed the same diagnostics and test results, with the same exit codes, as the stock commands on every project.\n\n## Known limits\n\n- The pre-3.7 short formatting style is not ported: those runs go to `dart format`.\n- Packages that ship `fix_data` YAML, new-style analyzer plugins, language experiments and four SDK-internal lint rules hand off to `flutter analyze`.\n- `flutter test` options such as `--coverage`, `--platform` and sharding hand off to `flutter test`.\n\nThe pages in [docs/](https://github.com/codenameakshay/dartgo/tree/main/docs) list every hand-off case and known difference.",
+    "body": "The first release of dartgo: a faster drop-in replacement for `flutter test`, `flutter analyze` and `dart format`, written in Go.\n\nEach command takes the same arguments as the one it replaces and prints the same output with the same exit code. When it meets something it does not support, it prints one line on stderr and runs the stock command instead.\n\n**Requires Flutter 3.47.8 (Dart 3.13.7).** With another Flutter version, `dartgo analyze` and `dartgo format` hand every run to the stock commands.\n\n## Install\n\n```sh\ncurl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.0 sh\n```\n\nIn GitHub Actions:\n\n```yaml\n- uses: subosito/flutter-action@v2\n  with:\n    flutter-version: 3.47.8\n- uses: codenameakshay/dartgo@v0.1.0\n- run: dartgo format --output=none --set-exit-if-changed .\n- run: dartgo analyze\n- run: dartgo test\n```\n\nBinaries for macOS and Linux, arm64 and x86-64, are attached, with SHA-256 checksums. Windows is not supported yet.\n\n## Numbers\n\nOn eight public Flutter projects, on a 4-vCPU Linux VM (details in [docs/benchmarks.md](https://github.com/codenameakshay/dartgo/blob/main/docs/benchmarks.md)):\n\n- `dartgo test`: 0.8x to 1.4x the speed of `flutter test` on the first run in a fresh checkout, and 1.8x to 2.6x faster on repeat runs, which reuse its compiled test programs (corrected: an earlier version of these notes said 1.8x to 2.8x, the median of all runs).\n- `dartgo analyze`: 1.1x to 2.7x faster than a cold `flutter analyze`, which is what CI sees without a cached `~/.dartServer`. Once the analysis server's cache is fully warm, `flutter analyze` is faster than dartgo (corrected: an earlier version of these notes said dartgo was about 2x faster than a warm run). dartgo uses 2 to 4.2 GiB of memory.\n- `dartgo format`: about 2.4x faster than `dart format` on code in the current style.\n\ndartgo printed the same diagnostics and test results, with the same exit codes, as the stock commands on every project.\n\n## Known limits\n\n- The pre-3.7 short formatting style is not ported: those runs go to `dart format`.\n- Packages that ship `fix_data` YAML, new-style analyzer plugins, language experiments and four SDK-internal lint rules hand off to `flutter analyze`.\n- `flutter test` options such as `--coverage`, `--platform` and sharding hand off to `flutter test`.\n\nThe pages in [docs/](https://github.com/codenameakshay/dartgo/tree/main/docs) list every hand-off case and known difference.\n\n\n",
     "assets": [
       {
         "name": "checksums.txt",
