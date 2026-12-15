@@ -21,10 +21,9 @@ import (
 )
 
 const (
-	defaultDaemonIdle    = 60 * time.Second
-	maxDaemonMsgBytes    = 64 << 20
-	daemonDialTimeout    = 250 * time.Millisecond
-	daemonSpawnWaitLimit = 1500 * time.Millisecond
+	defaultDaemonIdle = 60 * time.Second
+	maxDaemonMsgBytes = 64 << 20
+	daemonDialTimeout = 250 * time.Millisecond
 )
 
 var (
@@ -32,6 +31,10 @@ var (
 	daemonFrameDeadline = 5 * time.Second
 	// daemonRPCTimeout bounds how long a client waits for a connected daemon to reply.
 	daemonRPCTimeout = 5 * time.Minute
+	// daemonSpawnWaitLimit bounds how long a client waits for a freshly spawned worker to listen.
+	daemonSpawnWaitLimit = 30 * time.Second
+	// spawnDaemon launches a detached worker; overridden in unit tests.
+	spawnDaemon = spawnDetachedDaemon
 )
 
 // DaemonRequest is sent from a CLI invocation to the resident analyze worker.
@@ -72,6 +75,18 @@ func DaemonIdleTimeout() time.Duration {
 		}
 	}
 	return defaultDaemonIdle
+}
+
+// DaemonRPCTimeout returns how long a client waits for a connected resident
+// worker to reply. A return value of 0 disables the wait limit so the client
+// waits indefinitely for the reply.
+func DaemonRPCTimeout() time.Duration {
+	if raw := strings.TrimSpace(os.Getenv("DARTGO_DAEMON_TIMEOUT")); raw != "" {
+		if d, err := time.ParseDuration(raw); err == nil && d >= 0 {
+			return d
+		}
+	}
+	return daemonRPCTimeout
 }
 
 // CanonicalPath resolves relative paths and symlinks (when the path exists) so
@@ -136,14 +151,10 @@ func DaemonSocketPath(version, sdkDir, cacheDir string) string {
 	h.Write(ub[:])
 	key := hex.EncodeToString(h.Sum(nil))[:16]
 
-	subDir := fmt.Sprintf("dg-%d", uid)
-	name := fmt.Sprintf("ad-%s.sock", key)
-	// Unix sun_path is 104 bytes on macOS; resolve TMPDIR to an absolute path
-	// before checking its length so client and detached daemon (cwd="/") agree.
-	if tmp := CanonicalPath(os.TempDir()); filepath.IsAbs(tmp) && len(filepath.Join(tmp, subDir, name)) <= 90 {
-		return filepath.Join(tmp, subDir, name)
-	}
-	return filepath.Join("/tmp", subDir, name)
+	// Always place sockets under /tmp/dg-<uid> rather than os.TempDir() so
+	// callers with different TMPDIR values share the same resident worker and
+	// stay well within macOS's 104-byte sun_path limit.
+	return filepath.Join("/tmp", fmt.Sprintf("dg-%d", uid), fmt.Sprintf("ad-%s.sock", key))
 }
 
 // CallDaemon sends req to the resident analyze worker at sockPath, spawning
@@ -164,11 +175,14 @@ func CallDaemon(sockPath string, req DaemonRequest, autoSpawn bool) ([]FinalItem
 		// fall back in-process immediately without respawning or retrying.
 		return nil, nil, false
 	}
-	if err := spawnDetachedDaemon(sockPath, req.SDK, DaemonIdleTimeout()); err != nil {
+	exited, err := spawnDaemon(sockPath, req.SDK, DaemonIdleTimeout())
+	if err != nil {
 		return nil, nil, false
 	}
 	deadline := time.Now().Add(daemonSpawnWaitLimit)
-	for time.Now().Before(deadline) {
+	backoff := 5 * time.Millisecond
+	const maxBackoff = 25 * time.Millisecond
+	for {
 		items, aerr, dialed, ok = dialAndCall(sockPath, req)
 		if ok {
 			return items, aerr, true
@@ -176,9 +190,39 @@ func CallDaemon(sockPath string, req DaemonRequest, autoSpawn bool) ([]FinalItem
 		if dialed {
 			return nil, nil, false
 		}
-		time.Sleep(5 * time.Millisecond)
+		rem := time.Until(deadline)
+		if rem <= 0 {
+			return nil, nil, false
+		}
+		wait := backoff
+		if wait > rem {
+			wait = rem
+		}
+		if backoff < maxBackoff {
+			backoff *= 2
+			if backoff > maxBackoff {
+				backoff = maxBackoff
+			}
+		}
+		timer := time.NewTimer(wait)
+		select {
+		case <-exited:
+			if !timer.Stop() {
+				select {
+				case <-timer.C:
+				default:
+				}
+			}
+			// A spawned worker also exits cleanly when another live worker
+			// already owns the socket, so attempt one final dial before
+			// falling back in-process.
+			if items, aerr, _, ok = dialAndCall(sockPath, req); ok {
+				return items, aerr, true
+			}
+			return nil, nil, false
+		case <-timer.C:
+		}
 	}
-	return nil, nil, false
 }
 
 func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysisErr error, dialed bool, ok bool) {
@@ -198,6 +242,7 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 	if err := verifyPeerUID(conn); err != nil {
 		return nil, nil, true, false
 	}
+	timeout := DaemonRPCTimeout()
 	req.SDK = CanonicalPath(req.SDK)
 	req.CacheDir = CanonicalPath(req.CacheDir)
 	if daemonFrameDeadline > 0 {
@@ -206,8 +251,10 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 	if err := writeFramedJSON(conn, req); err != nil {
 		return nil, nil, true, false
 	}
-	if daemonRPCTimeout > 0 {
-		_ = conn.SetReadDeadline(time.Now().Add(daemonRPCTimeout))
+	if timeout > 0 {
+		_ = conn.SetReadDeadline(time.Now().Add(timeout))
+	} else {
+		_ = conn.SetReadDeadline(time.Time{})
 	}
 	var resp DaemonResponse
 	if err := readFramedJSON(conn, &resp); err != nil {
@@ -221,8 +268,9 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 
 // ServeDaemon listens on sockPath and handles analyze requests sequentially
 // until idle expires or a termination signal is received. If afterRequest is
-// non-nil, it runs under the request lock immediately after replying to the
-// client (e.g. for memory housekeeping without adding client latency).
+// non-nil, it runs under the same request lock immediately after replying to
+// the client and before the next queued request starts (e.g. for memory
+// housekeeping without adding client latency).
 func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest) ([]FinalItem, error), afterRequest func()) error {
 	if !daemonSupported {
 		return errors.New("analyzecache: resident daemon not supported on this platform")
@@ -351,6 +399,7 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			if err != nil {
 				return
 			}
+			_ = c.SetReadDeadline(time.Time{})
 
 			// Empty request is a readiness ping.
 			if len(req.TargetItems) == 0 && req.SDK == "" {
@@ -378,6 +427,10 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			}()
 
 			reqMu.Lock()
+			defer reqMu.Unlock()
+			if peerDisconnected(c) {
+				return
+			}
 			var (
 				items   []FinalItem
 				aerr    error
@@ -391,9 +444,9 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 				}()
 				items, aerr = handler(req)
 			}()
-			reqMu.Unlock()
 			if paniced {
 				// Close connection without response so client transparently falls back.
+				_ = c.Close()
 				return
 			}
 			var resp DaemonResponse
@@ -408,9 +461,7 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			_ = writeFramedJSON(c, resp)
 			_ = c.Close()
 			if afterRequest != nil {
-				reqMu.Lock()
 				afterRequest()
-				reqMu.Unlock()
 			}
 		}(conn)
 	}

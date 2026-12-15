@@ -3,16 +3,70 @@
 package main
 
 import (
+	"errors"
+	"fmt"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
+	"syscall"
 	"testing"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/link"
 )
+
+func TestMain(m *testing.M) {
+	if len(os.Args) > 1 && os.Args[1] == "_analyze-daemon" {
+		if metaFile := os.Getenv("DARTGO_TEST_DAEMON_META_FILE"); metaFile != "" {
+			pgid, _ := syscall.Getpgid(0)
+			wd, _ := os.Getwd()
+			meta := fmt.Sprintf("pid=%d\npgid=%d\nwd=%s\n", os.Getpid(), pgid, wd)
+			tmp := metaFile + ".tmp"
+			if err := os.WriteFile(tmp, []byte(meta), 0600); err == nil {
+				_ = os.Rename(tmp, metaFile)
+			}
+		}
+		if os.Getenv("DARTGO_TEST_DAEMON_HELPER") == "serve" {
+			os.Exit(analyzeDaemonMain(os.Args[2:]))
+		}
+		os.Exit(2)
+	}
+	os.Exit(m.Run())
+}
+
+func parseDaemonTestMeta(t *testing.T, path string) (pid, pgid int, wd string) {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatalf("read daemon meta file %q: %v", path, err)
+	}
+	for _, line := range strings.Split(strings.TrimSpace(string(b)), "\n") {
+		k, v, ok := strings.Cut(line, "=")
+		if !ok {
+			continue
+		}
+		switch k {
+		case "pid":
+			pid, err = strconv.Atoi(v)
+			if err != nil {
+				t.Fatalf("parse pid %q: %v", v, err)
+			}
+		case "pgid":
+			pgid, err = strconv.Atoi(v)
+			if err != nil {
+				t.Fatalf("parse pgid %q: %v", v, err)
+			}
+		case "wd":
+			wd = v
+		}
+	}
+	return pid, pgid, wd
+}
 
 func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 	sdk, store := setupRealAnalyzeEnv(t)
@@ -174,5 +228,217 @@ func TestAnalyzePreLinkNarrowingPreservesOrphanPartDocImportParity(t *testing.T)
 	if store.Stats.LibHits.Load()-hitsBefore != 1 || store.Stats.LibMisses.Load()-missesBefore != 1 {
 		t.Fatalf("expected 1 lib hit (orphan.dart) and 1 lib miss (a.dart), got %d / %d",
 			store.Stats.LibHits.Load()-hitsBefore, store.Stats.LibMisses.Load()-missesBefore)
+	}
+}
+
+func TestAnalyzeDaemonSubprocessSpawnSetsidAndCleanExit(t *testing.T) {
+	sockDir, err := os.MkdirTemp("/tmp", "dg-sub-ok-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockDir) })
+	sock := filepath.Join(sockDir, "worker.sock")
+	metaFile := filepath.Join(t.TempDir(), "meta")
+
+	t.Setenv("DARTGO_TEST_DAEMON_HELPER", "serve")
+	t.Setenv("DARTGO_TEST_DAEMON_META_FILE", metaFile)
+	t.Setenv("DARTGO_DAEMON_IDLE", "400ms")
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "0")
+
+	// Auto-spawn a real detached `_analyze-daemon` child process via spawnDetachedDaemon.
+	if _, aerr, ok := analyzecache.CallDaemon(sock, analyzecache.DaemonRequest{}, true); !ok || aerr != nil {
+		t.Fatalf("CallDaemon(autoSpawn=true) failed: ok=%v err=%v", ok, aerr)
+	}
+
+	childPID, childPGID, childWD := parseDaemonTestMeta(t, metaFile)
+	t.Cleanup(func() {
+		if childPID > 0 {
+			_ = syscall.Kill(childPID, syscall.SIGTERM)
+		}
+	})
+	parentPGID, err := syscall.Getpgid(0)
+	if err != nil {
+		t.Fatalf("Getpgid(0): %v", err)
+	}
+	if childPID <= 0 || childPGID != childPID {
+		t.Fatalf("expected detached child to lead its own session/pgrp (Setsid): pid=%d pgid=%d", childPID, childPGID)
+	}
+	if childPGID == parentPGID {
+		t.Fatalf("expected detached child pgid (%d) != parent pgid (%d)", childPGID, parentPGID)
+	}
+	if childWD != "/" {
+		t.Fatalf("expected detached child cwd %q, want %q", childWD, "/")
+	}
+
+	// Overlapping requests with DARTGO_DAEMON_TIMEOUT=0 against the live subprocess.
+	missingTarget := filepath.Join(t.TempDir(), "does_not_exist.dart")
+	cacheDir := t.TempDir()
+	var wg sync.WaitGroup
+	for range 4 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			_, aerr, ok := analyzecache.CallDaemon(sock, analyzecache.DaemonRequest{
+				TargetItems: []string{missingTarget},
+				SDK:         "/nonexistent-sdk",
+				CacheDir:    cacheDir,
+			}, false)
+			if !ok {
+				t.Errorf("overlapping CallDaemon fell back unexpectedly")
+			}
+			if aerr == nil {
+				t.Errorf("expected analysis error for missing target %q", missingTarget)
+			}
+		}()
+	}
+	wg.Wait()
+
+	// Wait for idle exit; child must exit cleanly, unlink socket, and be reaped (ESRCH, no zombie).
+	reaped := false
+	for deadline := time.Now().Add(4 * time.Second); time.Now().Before(deadline); {
+		if errors.Is(syscall.Kill(childPID, 0), syscall.ESRCH) {
+			reaped = true
+			break
+		}
+		time.Sleep(20 * time.Millisecond)
+	}
+	if !reaped {
+		t.Fatalf("spawned daemon pid %d did not exit and get reaped cleanly (possible zombie or hung idle exit)", childPID)
+	}
+	if _, err := os.Stat(sock); !os.IsNotExist(err) {
+		t.Fatalf("expected socket %q to be unlinked after idle exit, stat err=%v", sock, err)
+	}
+}
+
+func TestAnalyzeDaemonSubprocessEarlyExitReapsChild(t *testing.T) {
+	sockDir, err := os.MkdirTemp("/tmp", "dg-sub-fail-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockDir) })
+	sock := filepath.Join(sockDir, "worker.sock")
+	metaFile := filepath.Join(t.TempDir(), "meta")
+
+	t.Setenv("DARTGO_TEST_DAEMON_HELPER", "exit-fail")
+	t.Setenv("DARTGO_TEST_DAEMON_META_FILE", metaFile)
+	t.Setenv("DARTGO_DAEMON_IDLE", "400ms")
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+
+	t0 := time.Now()
+	_, _, ok := analyzecache.CallDaemon(sock, analyzecache.DaemonRequest{}, true)
+	elapsed := time.Since(t0)
+	if ok {
+		t.Fatal("expected CallDaemon to return ok=false when spawned child exits without listening")
+	}
+	if elapsed > 2*time.Second {
+		t.Fatalf("early-exit CallDaemon took %v, expected prompt fallback far below 30s spawn limit", elapsed)
+	}
+
+	childPID, childPGID, _ := parseDaemonTestMeta(t, metaFile)
+	parentPGID, err := syscall.Getpgid(0)
+	if err != nil {
+		t.Fatalf("Getpgid(0): %v", err)
+	}
+	if childPID <= 0 || childPGID != childPID || childPGID == parentPGID {
+		t.Fatalf("expected spawned child to run with Setsid: pid=%d pgid=%d parentPGID=%d", childPID, childPGID, parentPGID)
+	}
+	// CallDaemon only wakes on <-exited after cmd.Wait() returns, so the child must already be reaped (no zombie).
+	if err := syscall.Kill(childPID, 0); !errors.Is(err, syscall.ESRCH) {
+		t.Fatalf("expected exited child pid %d to be reaped (ESRCH), got Kill(0) err=%v", childPID, err)
+	}
+}
+
+func TestAnalyzeDaemonTimeoutZeroOverlappingRequests(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "0")
+	sockDir, err := os.MkdirTemp("/tmp", "dg-sub-to0-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockDir) })
+	sock := filepath.Join(sockDir, "worker.sock")
+
+	var (
+		inFlight    atomic.Int32
+		maxInFlight atomic.Int32
+		afterCalls  atomic.Int32
+	)
+	done := make(chan error, 1)
+	go func() {
+		done <- analyzecache.ServeDaemon(sock, 400*time.Millisecond, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
+			cur := inFlight.Add(1)
+			for {
+				prev := maxInFlight.Load()
+				if cur <= prev || maxInFlight.CompareAndSwap(prev, cur) {
+					break
+				}
+			}
+			time.Sleep(100 * time.Millisecond)
+			inFlight.Add(-1)
+			return []analyzecache.FinalItem{{
+				File:    req.TargetItems[0],
+				Line:    1,
+				Column:  1,
+				Message: "ok",
+			}}, nil
+		}, func() {
+			time.Sleep(25 * time.Millisecond)
+			afterCalls.Add(1)
+		})
+	}()
+
+	ready := false
+	for range 100 {
+		if _, _, ok := analyzecache.CallDaemon(sock, analyzecache.DaemonRequest{}, false); ok {
+			ready = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatal("daemon did not become ready")
+	}
+
+	const n = 4
+	var wg sync.WaitGroup
+	for i := range n {
+		wg.Add(1)
+		go func(idx int) {
+			defer wg.Done()
+			target := fmt.Sprintf("/proj/pkg_%d/lib/a.dart", idx)
+			got, aerr, ok := analyzecache.CallDaemon(sock, analyzecache.DaemonRequest{
+				TargetItems: []string{target},
+				SDK:         "/sdk",
+			}, false)
+			if !ok || aerr != nil {
+				t.Errorf("request %d failed: ok=%v err=%v", idx, ok, aerr)
+				return
+			}
+			if len(got) != 1 || got[0].File != target {
+				t.Errorf("request %d got %+v, want single item for %q", idx, got, target)
+			}
+		}(i)
+	}
+	wg.Wait()
+
+	if got := maxInFlight.Load(); got != 1 {
+		t.Fatalf("maxInFlight = %d, want 1 (serialized)", got)
+	}
+	if got := afterCalls.Load(); got < n-1 {
+		t.Fatalf("afterCalls before shutdown = %d, want at least %d (afterRequest runs before next queued request)", got, n-1)
+	}
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("daemon did not shut down after idle timeout")
+	}
+	if got := afterCalls.Load(); got != n {
+		t.Fatalf("afterCalls after shutdown = %d, want %d", got, n)
+	}
+	if _, err := os.Stat(sock); !os.IsNotExist(err) {
+		t.Fatalf("expected socket %q to be unlinked after idle exit, stat err=%v", sock, err)
 	}
 }
