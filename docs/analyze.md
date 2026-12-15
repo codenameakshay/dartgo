@@ -112,6 +112,7 @@ without a request.
 | `DARTGO_NO_CACHE=1` (or `true`) | Does not read or write the cache, and does not use or start the worker. |
 | `DARTGO_NO_DAEMON=1` (or `true`) | Does not use or start the worker; the cache is still used. |
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `60s`, minimum `100ms`). |
+| `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |
 
 ## Checks
 

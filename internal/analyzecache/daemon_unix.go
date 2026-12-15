@@ -4,6 +4,7 @@ package analyzecache
 
 import (
 	"errors"
+	"net"
 	"os"
 	"os/exec"
 	"syscall"
@@ -98,17 +99,55 @@ func lockDaemonFile(lockPath string) (func(), error) {
 	}, nil
 }
 
+// peerDisconnected performs a non-blocking peek on conn to report whether the
+// peer closed its end of the socket while waiting in the request queue.
+func peerDisconnected(conn net.Conn) bool {
+	sc, ok := conn.(syscall.Conn)
+	if !ok {
+		return false
+	}
+	raw, err := sc.SyscallConn()
+	if err != nil {
+		return true
+	}
+	var disconnected bool
+	if err := raw.Control(func(fd uintptr) {
+		var buf [1]byte
+		for {
+			n, _, err := syscall.Recvfrom(int(fd), buf[:], syscall.MSG_PEEK|syscall.MSG_DONTWAIT)
+			if err == syscall.EINTR {
+				continue
+			}
+			if err == syscall.EAGAIN || err == syscall.EWOULDBLOCK {
+				disconnected = false
+				return
+			}
+			if err != nil {
+				disconnected = true
+				return
+			}
+			disconnected = n == 0
+			return
+		}
+	}); err != nil {
+		return true
+	}
+	return disconnected
+}
+
 // spawnDetachedDaemon launches `dartgo _analyze-daemon` fully detached from
 // the caller's session and standard file descriptors so shell pipelines and CI
-// steps never hang waiting on inherited stdout/stderr pipes.
-func spawnDetachedDaemon(sockPath, sdk string, idle time.Duration) error {
+// steps never hang waiting on inherited stdout/stderr pipes. The returned
+// channel closes when the spawned child exits so CallDaemon can detect early
+// exit without waiting out the full spawn timeout.
+func spawnDetachedDaemon(sockPath, sdk string, idle time.Duration) (<-chan struct{}, error) {
 	exe, err := os.Executable()
 	if err != nil {
-		return err
+		return nil, err
 	}
 	devNull, err := os.OpenFile(os.DevNull, os.O_RDWR, 0)
 	if err != nil {
-		return err
+		return nil, err
 	}
 	defer devNull.Close()
 
@@ -126,8 +165,12 @@ func spawnDetachedDaemon(sockPath, sdk string, idle time.Duration) error {
 	cmd.Stderr = devNull
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true}
 	if err := cmd.Start(); err != nil {
-		return err
+		return nil, err
 	}
-	_ = cmd.Process.Release()
-	return nil
+	exited := make(chan struct{})
+	go func() {
+		_ = cmd.Wait()
+		close(exited)
+	}()
+	return exited, nil
 }

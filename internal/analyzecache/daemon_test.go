@@ -4,10 +4,12 @@ package analyzecache
 
 import (
 	"errors"
+	"fmt"
 	"net"
 	"os"
 	"path/filepath"
 	"reflect"
+	"strings"
 	"sync"
 	"sync/atomic"
 	"testing"
@@ -59,6 +61,7 @@ func TestDaemonConfigAndSocketPath(t *testing.T) {
 }
 
 func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
 	// Keep temp socket path short for macOS sun_path (104 byte limit).
 	dir, err := os.MkdirTemp("/tmp", "dg-dtest-")
 	if err != nil {
@@ -137,7 +140,7 @@ func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
 	}
 
 	// Handler panic triggers immediate transparent fallback (ok == false) even
-	// with autoSpawn == true, without retrying for 1.5s!
+	// with autoSpawn == true, without retrying for the spawn wait limit.
 	panicStart := time.Now()
 	_, _, ok = CallDaemon(sock, DaemonRequest{TargetItems: []string{"/panic"}, SDK: "/sdk"}, true)
 	if ok {
@@ -314,6 +317,7 @@ func TestDaemonClientVerifiesDirDeadlinesAndProfilingBypass(t *testing.T) {
 	}
 
 	// 3. Connected client RPC deadline + stalled incomplete client does not block daemon shutdown.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
 	origFrame, origRPC := daemonFrameDeadline, daemonRPCTimeout
 	daemonFrameDeadline = 120 * time.Millisecond
 	daemonRPCTimeout = 150 * time.Millisecond
@@ -394,5 +398,552 @@ func TestDaemonClientVerifiesDirDeadlinesAndProfilingBypass(t *testing.T) {
 	pRel := DaemonSocketPath("v1", realSDK, cacheDir)
 	if !filepath.IsAbs(pRel) {
 		t.Fatalf("expected absolute socket path even with relative TMPDIR, got %q", pRel)
+	}
+}
+
+func TestDaemonRPCTimeoutParsing(t *testing.T) {
+	orig := daemonRPCTimeout
+	t.Cleanup(func() { daemonRPCTimeout = orig })
+
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	if got := DaemonRPCTimeout(); got != 5*time.Minute {
+		t.Fatalf("DaemonRPCTimeout() unset = %v, want 5m", got)
+	}
+
+	// Test override of package var is still honored when env var is unset.
+	daemonRPCTimeout = 123 * time.Millisecond
+	if got := DaemonRPCTimeout(); got != 123*time.Millisecond {
+		t.Fatalf("DaemonRPCTimeout() with var override = %v, want 123ms", got)
+	}
+	daemonRPCTimeout = orig
+
+	cases := []struct {
+		raw  string
+		want time.Duration
+	}{
+		{"0", 0},
+		{"0s", 0},
+		{"  0ms  ", 0},
+		{"100ms", 100 * time.Millisecond},
+		{"2m", 2 * time.Minute},
+		{"-1s", orig},
+		{"-5ms", orig},
+		{"invalid", orig},
+		{"   ", orig},
+	}
+	for _, tc := range cases {
+		t.Setenv("DARTGO_DAEMON_TIMEOUT", tc.raw)
+		if got := DaemonRPCTimeout(); got != tc.want {
+			t.Fatalf("DaemonRPCTimeout(%q) = %v, want %v", tc.raw, got, tc.want)
+		}
+	}
+}
+
+func TestDaemonRPCTimeoutRuntime(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	dir, err := os.MkdirTemp("/tmp", "dg-to-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "worker.sock")
+
+	origRPC := daemonRPCTimeout
+	daemonRPCTimeout = 100 * time.Millisecond
+	t.Cleanup(func() { daemonRPCTimeout = origRPC })
+
+	wantItems := []FinalItem{{File: "/proj/lib/slow.dart", Line: 1, Column: 1, Message: "ok"}}
+	done := make(chan error, 1)
+	go func() {
+		done <- ServeDaemon(sock, 300*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+			if len(req.TargetItems) == 1 && req.TargetItems[0] == "/slow" {
+				time.Sleep(250 * time.Millisecond)
+			}
+			return wantItems, nil
+		}, nil)
+	}()
+
+	ready := false
+	for range 100 {
+		if _, _, ok := CallDaemon(sock, DaemonRequest{}, false); ok {
+			ready = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatal("daemon did not become ready")
+	}
+
+	// DARTGO_DAEMON_TIMEOUT=0 disables the wait limit even when handler exceeds daemonRPCTimeout.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "0")
+	got, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/slow"}, SDK: "/sdk"}, false)
+	if !ok || aerr != nil || !reflect.DeepEqual(got, wantItems) {
+		t.Fatalf("CallDaemon with timeout=0 = (%+v, %v, %v), want (%+v, nil, true)", got, aerr, ok, wantItems)
+	}
+
+	// Dynamic per-client override against the same already-running worker: short timeout falls back promptly.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "80ms")
+	t0 := time.Now()
+	if _, _, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/slow"}, SDK: "/sdk"}, false); ok {
+		t.Fatal("expected CallDaemon with DARTGO_DAEMON_TIMEOUT=80ms to time out and fall back")
+	}
+	if dt := time.Since(t0); dt > 220*time.Millisecond {
+		t.Fatalf("short DARTGO_DAEMON_TIMEOUT took %v, expected prompt fallback near 80ms", dt)
+	}
+
+	// Dynamic per-client override back to a generous timeout succeeds against the same worker.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "1s")
+	got, aerr, ok = CallDaemon(sock, DaemonRequest{TargetItems: []string{"/slow"}, SDK: "/sdk"}, false)
+	if !ok || aerr != nil || !reflect.DeepEqual(got, wantItems) {
+		t.Fatalf("CallDaemon with timeout=1s = (%+v, %v, %v), want (%+v, nil, true)", got, aerr, ok, wantItems)
+	}
+
+	select {
+	case err := <-done:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("daemon did not shut down after idle timeout")
+	}
+}
+
+func TestDaemonSocketPathIndependentOfTMPDIR(t *testing.T) {
+	base := t.TempDir()
+	sdkDir := filepath.Join(base, "sdk")
+	cacheDir := filepath.Join(base, "cache")
+	_ = os.MkdirAll(sdkDir, 0755)
+	_ = os.MkdirAll(cacheDir, 0755)
+	t.Setenv("PUB_CACHE", filepath.Join(base, "pub"))
+
+	wantDir := filepath.Join("/tmp", fmt.Sprintf("dg-%d", os.Getuid()))
+	tmpdirs := []string{
+		"",
+		"/var/folders/xx/yy/T",
+		t.TempDir(),
+		"rel-tmp",
+	}
+	var first string
+	for _, td := range tmpdirs {
+		t.Setenv("TMPDIR", td)
+		got := DaemonSocketPath("v1", sdkDir, cacheDir)
+		if filepath.Dir(got) != wantDir {
+			t.Fatalf("TMPDIR=%q: dir = %q, want %q", td, filepath.Dir(got), wantDir)
+		}
+		name := filepath.Base(got)
+		if !strings.HasPrefix(name, "ad-") || !strings.HasSuffix(name, ".sock") {
+			t.Fatalf("TMPDIR=%q: unexpected socket name %q", td, name)
+		}
+		if len(got) > 96 {
+			t.Fatalf("TMPDIR=%q: socket path too long (%d): %q", td, len(got), got)
+		}
+		if first == "" {
+			first = got
+		} else if got != first {
+			t.Fatalf("TMPDIR=%q produced %q, want identical %q", td, got, first)
+		}
+	}
+}
+
+func TestDaemonSpawnWaitEarlyExitAndCompetingOwner(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	if daemonSpawnWaitLimit != 30*time.Second {
+		t.Fatalf("daemonSpawnWaitLimit = %v, want 30s", daemonSpawnWaitLimit)
+	}
+
+	t.Run("slow_start_beyond_old_limit", func(t *testing.T) {
+		dir, err := os.MkdirTemp("/tmp", "dg-slow-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dir) })
+		sock := filepath.Join(dir, "worker.sock")
+
+		wantItems := []FinalItem{{File: "/proj/lib/a.dart", Line: 2, Column: 3, Message: "slow-start"}}
+		serveDone := make(chan error, 1)
+
+		origSpawn := spawnDaemon
+		t.Cleanup(func() { spawnDaemon = origSpawn })
+		spawnDaemon = func(s, sdk string, idle time.Duration) (<-chan struct{}, error) {
+			exited := make(chan struct{})
+			go func() {
+				defer close(exited)
+				time.Sleep(1600 * time.Millisecond)
+				serveDone <- ServeDaemon(s, 200*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+					return wantItems, nil
+				}, nil)
+			}()
+			return exited, nil
+		}
+
+		t0 := time.Now()
+		got, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/ok"}, SDK: "/sdk"}, true)
+		if !ok || aerr != nil || !reflect.DeepEqual(got, wantItems) {
+			t.Fatalf("CallDaemon slow start = (%+v, %v, %v), want (%+v, nil, true)", got, aerr, ok, wantItems)
+		}
+		if dt := time.Since(t0); dt < 1500*time.Millisecond {
+			t.Fatalf("expected slow start to wait >1.5s, got %v", dt)
+		}
+
+		select {
+		case err := <-serveDone:
+			if err != nil {
+				t.Fatalf("ServeDaemon returned error: %v", err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("daemon did not shut down after idle timeout")
+		}
+	})
+
+	t.Run("early_exit_without_listening", func(t *testing.T) {
+		dir, err := os.MkdirTemp("/tmp", "dg-exit-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dir) })
+		sock := filepath.Join(dir, "worker.sock")
+
+		origSpawn := spawnDaemon
+		t.Cleanup(func() { spawnDaemon = origSpawn })
+		spawnDaemon = func(s, sdk string, idle time.Duration) (<-chan struct{}, error) {
+			exited := make(chan struct{})
+			go func() {
+				time.Sleep(20 * time.Millisecond)
+				close(exited)
+			}()
+			return exited, nil
+		}
+
+		t0 := time.Now()
+		if _, _, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/ok"}, SDK: "/sdk"}, true); ok {
+			t.Fatal("expected ok == false when spawned worker exits without listening")
+		}
+		if dt := time.Since(t0); dt > time.Second {
+			t.Fatalf("early-exit fallback took %v, expected far less than 30s", dt)
+		}
+	})
+
+	t.Run("exit_because_another_worker_owns_socket", func(t *testing.T) {
+		dir, err := os.MkdirTemp("/tmp", "dg-race-")
+		if err != nil {
+			t.Fatal(err)
+		}
+		t.Cleanup(func() { _ = os.RemoveAll(dir) })
+		sock := filepath.Join(dir, "worker.sock")
+
+		wantItems := []FinalItem{{File: "/proj/lib/race.dart", Line: 4, Column: 5, Message: "winner"}}
+		winnerDone := make(chan error, 1)
+		loserDone := make(chan error, 1)
+
+		origSpawn := spawnDaemon
+		t.Cleanup(func() { spawnDaemon = origSpawn })
+		spawnDaemon = func(s, sdk string, idle time.Duration) (<-chan struct{}, error) {
+			exited := make(chan struct{})
+			go func() {
+				defer close(exited)
+				// Wait briefly so CallDaemon enters its backoff sleep before the
+				// winning worker binds and our spawned worker exits on !owned.
+				time.Sleep(40 * time.Millisecond)
+				go func() {
+					winnerDone <- ServeDaemon(s, 250*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+						return wantItems, nil
+					}, nil)
+				}()
+				for deadline := time.Now().Add(time.Second); time.Now().Before(deadline); {
+					if c, derr := net.DialTimeout("unix", s, 50*time.Millisecond); derr == nil {
+						_ = c.Close()
+						break
+					}
+					time.Sleep(2 * time.Millisecond)
+				}
+				// Spawned worker tries to listen, sees winner already owns sock, and exits cleanly.
+				loserDone <- ServeDaemon(s, 250*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+					return nil, errors.New("loser should never serve")
+				}, nil)
+			}()
+			return exited, nil
+		}
+
+		t0 := time.Now()
+		got, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/ok"}, SDK: "/sdk"}, true)
+		if !ok || aerr != nil || !reflect.DeepEqual(got, wantItems) {
+			t.Fatalf("CallDaemon post-exit dial = (%+v, %v, %v), want (%+v, nil, true)", got, aerr, ok, wantItems)
+		}
+		if dt := time.Since(t0); dt > 2*time.Second {
+			t.Fatalf("post-exit dial took %v, expected prompt completion", dt)
+		}
+		if err := <-loserDone; err != nil {
+			t.Fatalf("competing ServeDaemon returned error: %v", err)
+		}
+		select {
+		case err := <-winnerDone:
+			if err != nil {
+				t.Fatalf("winning ServeDaemon returned error: %v", err)
+			}
+		case <-time.After(3 * time.Second):
+			t.Fatal("winning daemon did not shut down after idle timeout")
+		}
+	})
+}
+
+func TestDaemonSkipsDisconnectedQueuedRequest(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	dir, err := os.MkdirTemp("/tmp", "dg-disc-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "worker.sock")
+
+	blockEntered := make(chan struct{})
+	unblock := make(chan struct{})
+	var abandonedRuns atomic.Int32
+	var liveRuns atomic.Int32
+	var afterCalls atomic.Int32
+
+	wantBlock := []FinalItem{{File: "/proj/lib/block.dart", Line: 1, Column: 1, Message: "block"}}
+	wantLive := []FinalItem{{File: "/proj/lib/live.dart", Line: 2, Column: 2, Message: "live"}}
+
+	serveDone := make(chan error, 1)
+	go func() {
+		serveDone <- ServeDaemon(sock, 300*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+			switch req.TargetItems[0] {
+			case "/block":
+				close(blockEntered)
+				<-unblock
+				return wantBlock, nil
+			case "/abandoned":
+				abandonedRuns.Add(1)
+				return nil, nil
+			case "/live":
+				liveRuns.Add(1)
+				return wantLive, nil
+			default:
+				return nil, nil
+			}
+		}, func() {
+			afterCalls.Add(1)
+		})
+	}()
+
+	ready := false
+	for range 100 {
+		if _, _, ok := CallDaemon(sock, DaemonRequest{}, false); ok {
+			ready = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatal("daemon did not become ready")
+	}
+
+	type callRes struct {
+		items []FinalItem
+		err   error
+		ok    bool
+	}
+	blockResCh := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/block"}, SDK: "/sdk"}, false)
+		blockResCh <- callRes{items, aerr, ok}
+	}()
+	select {
+	case <-blockEntered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("blocking request never entered handler")
+	}
+
+	// Queue a request whose client times out and disconnects while waiting on reqMu.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "80ms")
+	if _, _, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/abandoned"}, SDK: "/sdk"}, false); ok {
+		t.Fatal("expected abandoned queued request to time out on client")
+	}
+	// Give the kernel a brief moment to deliver the close to the worker socket.
+	time.Sleep(30 * time.Millisecond)
+
+	// Queue a live request behind the active request while still blocked.
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	liveResCh := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/live"}, SDK: "/sdk"}, false)
+		liveResCh <- callRes{items, aerr, ok}
+	}()
+	time.Sleep(30 * time.Millisecond)
+
+	close(unblock)
+
+	blockRes := <-blockResCh
+	if !blockRes.ok || blockRes.err != nil || !reflect.DeepEqual(blockRes.items, wantBlock) {
+		t.Fatalf("block request = %+v, want ok with %+v", blockRes, wantBlock)
+	}
+	liveRes := <-liveResCh
+	if !liveRes.ok || liveRes.err != nil || !reflect.DeepEqual(liveRes.items, wantLive) {
+		t.Fatalf("live request = %+v, want ok with %+v", liveRes, wantLive)
+	}
+
+	if got := abandonedRuns.Load(); got != 0 {
+		t.Fatalf("abandoned request ran handler %d times, want 0", got)
+	}
+	if got := liveRuns.Load(); got != 1 {
+		t.Fatalf("live request ran handler %d times, want 1", got)
+	}
+	if got := afterCalls.Load(); got != 2 {
+		t.Fatalf("afterCalls = %d, want 2 (abandoned request must skip afterRequest)", got)
+	}
+
+	select {
+	case err := <-serveDone:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("daemon did not shut down after idle timeout")
+	}
+}
+
+func TestDaemonAfterRequestRunsBeforeNextQueuedRequest(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	dir, err := os.MkdirTemp("/tmp", "dg-after-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "worker.sock")
+
+	req1Entered := make(chan struct{})
+	allowReq1Return := make(chan struct{})
+	after1Started := make(chan struct{})
+	allowAfter1Finish := make(chan struct{})
+	req2Started := make(chan struct{})
+
+	var (
+		eventsMu   sync.Mutex
+		events     []string
+		afterCount atomic.Int32
+	)
+	record := func(ev string) {
+		eventsMu.Lock()
+		events = append(events, ev)
+		eventsMu.Unlock()
+	}
+
+	want1 := []FinalItem{{File: "/proj/lib/1.dart", Line: 1, Column: 1, Message: "first"}}
+	want2 := []FinalItem{{File: "/proj/lib/2.dart", Line: 2, Column: 2, Message: "second"}}
+
+	serveDone := make(chan error, 1)
+	go func() {
+		serveDone <- ServeDaemon(sock, 300*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+			switch req.TargetItems[0] {
+			case "/first":
+				close(req1Entered)
+				<-allowReq1Return
+				record("handler1_end")
+				return want1, nil
+			case "/second":
+				record("handler2_start")
+				close(req2Started)
+				return want2, nil
+			default:
+				return nil, nil
+			}
+		}, func() {
+			if afterCount.Add(1) == 1 {
+				record("after1_start")
+				close(after1Started)
+				<-allowAfter1Finish
+				record("after1_end")
+			}
+		})
+	}()
+
+	ready := false
+	for range 100 {
+		if _, _, ok := CallDaemon(sock, DaemonRequest{}, false); ok {
+			ready = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatal("daemon did not become ready")
+	}
+
+	type callRes struct {
+		items []FinalItem
+		err   error
+		ok    bool
+	}
+	res1Ch := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/first"}, SDK: "/sdk"}, false)
+		res1Ch <- callRes{items, aerr, ok}
+	}()
+	select {
+	case <-req1Entered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first request never entered handler")
+	}
+
+	// Queue second request behind first.
+	res2Ch := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/second"}, SDK: "/sdk"}, false)
+		res2Ch <- callRes{items, aerr, ok}
+	}()
+	time.Sleep(30 * time.Millisecond)
+
+	// Let handler 1 return while afterRequest 1 stays blocked.
+	close(allowReq1Return)
+
+	// Client 1 must receive its reply BEFORE afterRequest 1 finishes.
+	select {
+	case res1 := <-res1Ch:
+		if !res1.ok || res1.err != nil || !reflect.DeepEqual(res1.items, want1) {
+			t.Fatalf("first request = %+v, want ok with %+v", res1, want1)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("first client did not receive response before afterRequest finished")
+	}
+
+	// Ensure afterRequest 1 has started, and verify handler 2 cannot start until afterRequest 1 finishes.
+	select {
+	case <-after1Started:
+	case <-time.After(2 * time.Second):
+		t.Fatal("afterRequest 1 did not start")
+	}
+	select {
+	case <-req2Started:
+		t.Fatal("second request handler started before first request afterRequest finished")
+	case <-time.After(80 * time.Millisecond):
+	}
+
+	close(allowAfter1Finish)
+
+	select {
+	case res2 := <-res2Ch:
+		if !res2.ok || res2.err != nil || !reflect.DeepEqual(res2.items, want2) {
+			t.Fatalf("second request = %+v, want ok with %+v", res2, want2)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("second request did not complete after afterRequest 1 finished")
+	}
+
+	eventsMu.Lock()
+	gotEvents := append([]string(nil), events...)
+	eventsMu.Unlock()
+	wantEvents := []string{"handler1_end", "after1_start", "after1_end", "handler2_start"}
+	if !reflect.DeepEqual(gotEvents, wantEvents) {
+		t.Fatalf("event order = %v, want %v", gotEvents, wantEvents)
+	}
+
+	select {
+	case err := <-serveDone:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("daemon did not shut down after idle timeout")
 	}
 }
