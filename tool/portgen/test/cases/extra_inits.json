@@ -1,0 +1,10 @@
+{
+  "extraFields": {
+    "Defaulted": ["id uint64"],
+    "Redirected": ["id uint64"]
+  },
+  "extraInits": {
+    "Defaulted": ["this.id = extraInitSeq.Add(1)"],
+    "Redirected": ["this.id = extraInitSeq.Add(1)"]
+  }
+}

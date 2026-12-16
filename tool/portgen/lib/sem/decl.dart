@@ -643,7 +643,8 @@ extension SemDecl on Sem {
         }
         final init = initFnName(el, ctorName);
         b.write('func $init$tpd(this *$obj$tpu, self $iface$tpu${ps.isEmpty ? '' : ', ${ps.join(', ')}'}) {\nthis.self = self\n');
-        b.write(extraInits(el));
+        final isRedirecting = c.initializers.any((i) => i is RedirectingConstructorInvocation);
+        if (!isRedirecting) b.write(extraInits(el));
         for (final p in fps) {
           usedLocals.add(p.declaredFragment!.element);
         }

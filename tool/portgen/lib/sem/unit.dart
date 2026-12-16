@@ -44,13 +44,28 @@ class UnitSpec {
   /// Compare values of other units' classes with rtEquals (their operator == may be overridden in a subclass).
   final bool foreignEquality;
   final Set<String> atomicFields;
-  /// Go statements a class's init function runs right after it sets `this.self`, by class (for example to set an [extraFields] entry).
+  /// Go statements a class's init function runs right after it sets `this.self`, by class (for example to set an [extraFields] entry). A redirecting constructor leaves them to the constructor it redirects to, so they run once per instance.
   final Map<String, List<String>> extraInits;
 
   UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false, this.atomicFields = const {}, this.extraInits = const {}]);
 
-  UnitSpec.fixture(String path)
-      : this('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, {}, {}, true);
+  /// A fixture may have a sidecar `<name>.json` next to `<name>.dart` holding `extraFields` and `extraInits`.
+  factory UnitSpec.fixture(String path) {
+    var extraFields = <String, List<String>>{};
+    var extraInits = <String, List<String>>{};
+    if (path.endsWith('.dart')) {
+      final side = File('${path.substring(0, path.length - 5)}.json');
+      if (side.existsSync()) {
+        final j = jsonDecode(side.readAsStringSync()) as Map<String, dynamic>;
+        extraFields = _stringListMap(j['extraFields']);
+        extraInits = _stringListMap(j['extraInits']);
+      }
+    }
+    return UnitSpec('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, extraFields, {}, true, false, {}, extraInits);
+  }
+
+  static Map<String, List<String>> _stringListMap(Object? raw) =>
+      {for (final e in (raw as Map<String, dynamic>? ?? {}).entries) e.key: List<String>.from(e.value as List)};
 
   factory UnitSpec.load(String path) {
     final j = jsonDecode(File(path).readAsStringSync()) as Map<String, dynamic>;
@@ -87,12 +102,12 @@ class UnitSpec {
       {...?(j['inline'] as List?)?.cast<String>()},
       {...?(j['hand'] as List?)?.cast<String>()},
       j['suiteBase'] as String?,
-      {for (final e in (j['extraFields'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
+      _stringListMap(j['extraFields']),
       {...?(j['typed'] as List?)?.cast<String>()},
       j['nullAwareElements'] == true,
       j['foreignEquality'] == true,
       {...?(j['atomicFields'] as List?)?.cast<String>()},
-      {for (final e in (j['extraInits'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
+      _stringListMap(j['extraInits']),
     );
   }
 }
