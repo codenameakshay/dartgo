@@ -30,6 +30,9 @@ func TestDaemonHousekeeping(t *testing.T) {
 		{"garbage only", [][2]uint64{{huge, huge}, {small, small}}, 1, false, false},
 		{"store freed", [][2]uint64{{huge, huge}, {big, big}, {small, small}}, 2, true, false},
 		{"store reset frees too little", [][2]uint64{{huge, huge}, {big, big}, {big, big}}, 2, true, true},
+		{"at trigger limit", [][2]uint64{{daemonGCTriggerBytes, daemonResetLiveBytes + 1}}, 0, false, false},
+		{"at reset limit after gc", [][2]uint64{{huge, huge}, {daemonResetLiveBytes, daemonResetLiveBytes}}, 1, false, false},
+		{"at reset limit after store reset", [][2]uint64{{huge, huge}, {big, big}, {daemonResetLiveBytes, daemonResetLiveBytes}}, 2, true, false},
 	} {
 		t.Run(tc.name, func(t *testing.T) {
 			reads, gcs := 0, 0

@@ -105,9 +105,10 @@ worker (`dartgo _analyze-daemon`) that runs the analysis and keeps the linked SD
 Flutter framework and unchanged packages in memory. The next run after an edit, or a run
 in another package of the same monorepo, asks the worker instead of starting from
 nothing. The worker serves only processes of the same user, and it exits after 60 seconds
-without a request. When a run leaves it holding more than 1,800 MiB, it drops what it
-keeps; if it still holds more than that, it answers the runs already waiting and exits,
-and the next run starts a new worker.
+without a request. When a run leaves its heap using more than 2,800 MiB, it collects
+garbage; if more than 1,800 MiB stays live, it drops what it keeps and collects again; if
+more than 1,800 MiB is still live, it answers the runs already waiting and exits, and the
+next run starts a new worker.
 
 | Environment variable | Effect |
 | --- | --- |

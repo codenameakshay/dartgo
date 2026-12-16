@@ -96,7 +96,7 @@ func mib(bs []int64) []int64 {
 
 // TestAnalyzeRepeatedFreesEachRun drops the link store after each run, as a
 // worker reset does. Nothing from a finished run may stay live: before the fix
-// the live heap grew by about 530 MiB per run.
+// the live heap grew by about 129 MiB per run (over 500 MiB after four runs).
 func TestAnalyzeRepeatedFreesEachRun(t *testing.T) {
 	grown := analyzeForMemory(t, link.NewShared)
 	const limit = 16 << 20
@@ -111,7 +111,7 @@ func TestAnalyzeRepeatedFreesEachRun(t *testing.T) {
 // as the worker does between resets. The store keeps the SDK's linked
 // elements, but not what each request computed on them: before the fix the
 // SDK's ListBase kept a request's inheritance manager and every class it saw
-// (about 530 MiB here, flat from run to run, so only a limit catches it).
+// (about 129 MiB here, flat from run to run, so only a limit catches it).
 func TestAnalyzeRepeatedSharedStoreStaysSmall(t *testing.T) {
 	shared := link.NewShared()
 	grown := analyzeForMemory(t, func() *link.Shared { return shared })
