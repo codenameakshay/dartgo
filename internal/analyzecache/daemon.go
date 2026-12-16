@@ -35,6 +35,8 @@ var (
 	daemonSpawnWaitLimit = 30 * time.Second
 	// spawnDaemon launches a detached worker; overridden in unit tests.
 	spawnDaemon = spawnDetachedDaemon
+	// daemonAfterFunc schedules the idle timer; overridden in unit tests.
+	daemonAfterFunc = time.AfterFunc
 	// daemonOnAdmit is called in unit tests right after a request is admitted into active/wg.
 	daemonOnAdmit func()
 )
@@ -302,6 +304,13 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		stopping    bool
 		wg          sync.WaitGroup
 	)
+	var (
+		active      atomic.Int32
+		idleMu      sync.Mutex
+		idleTimer   *time.Timer
+		idleStopped bool
+		idleGen     uint64
+	)
 	var stopOnce sync.Once
 	stopCh := make(chan struct{})
 	stop := func() {
@@ -309,6 +318,14 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			admitMu.Lock()
 			stopping = true
 			admitMu.Unlock()
+			idleMu.Lock()
+			idleStopped = true
+			idleGen++
+			if idleTimer != nil {
+				idleTimer.Stop()
+				idleTimer = nil
+			}
+			idleMu.Unlock()
 			close(stopCh)
 			_ = ln.Close()
 			// Close any connections that are still reading their request frame so
@@ -332,35 +349,40 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		}
 	}()
 
-	var (
-		reqMu       sync.Mutex
-		active      atomic.Int32
-		idleMu      sync.Mutex
-		idleTimer   *time.Timer
-		resetIdleFn func()
-	)
-	resetIdleFn = func() {
+	var reqMu sync.Mutex
+	// pauseIdle cancels the idle timer while a request is active. armIdle
+	// (re)starts it only when no request is active and the worker is not
+	// stopping; a generation check makes a stale timer callback a no-op.
+	pauseIdle := func() {
+		idleMu.Lock()
+		idleGen++
+		if idleTimer != nil {
+			idleTimer.Stop()
+			idleTimer = nil
+		}
+		idleMu.Unlock()
+	}
+	armIdle := func() {
 		idleMu.Lock()
 		defer idleMu.Unlock()
+		if idleStopped || active.Load() != 0 {
+			return
+		}
 		if idleTimer != nil {
 			idleTimer.Stop()
 		}
-		idleTimer = time.AfterFunc(idle, func() {
-			if active.Load() == 0 {
+		idleGen++
+		gen := idleGen
+		idleTimer = daemonAfterFunc(idle, func() {
+			idleMu.Lock()
+			fire := !idleStopped && idleGen == gen && active.Load() == 0
+			idleMu.Unlock()
+			if fire {
 				stop()
-			} else {
-				resetIdleFn()
 			}
 		})
 	}
-	resetIdleFn()
-	defer func() {
-		idleMu.Lock()
-		if idleTimer != nil {
-			idleTimer.Stop()
-		}
-		idleMu.Unlock()
-	}()
+	armIdle()
 
 	defer func() {
 		stop()
@@ -427,13 +449,14 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			active.Add(1)
 			wg.Add(1)
 			admitMu.Unlock()
-			resetIdleFn()
+			pauseIdle()
 			if fn := daemonOnAdmit; fn != nil {
 				fn()
 			}
 			defer func() {
-				active.Add(-1)
-				resetIdleFn()
+				if active.Add(-1) == 0 {
+					armIdle()
+				}
 				wg.Done()
 			}()
 

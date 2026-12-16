@@ -1282,3 +1282,101 @@ func TestDaemonAfterRequestPanicRetiresAndDrainsQueue(t *testing.T) {
 	}
 	requireSocketGone(t, sock)
 }
+
+// Once the worker retires, the idle timer must be stopped and never re-armed,
+// even by requests that finish during the drain or a late timer callback.
+func TestDaemonIdleTimerStopsOnRetireAndDoesNotLeakAfterExit(t *testing.T) {
+	sock := newDaemonTestSock(t, "dg-idle-")
+	secondAdmitted := admitSignal(t, 2)
+
+	var (
+		timerMu   sync.Mutex
+		timers    int
+		callbacks []func()
+		handles   []*time.Timer
+	)
+	timerCount := func() int {
+		timerMu.Lock()
+		defer timerMu.Unlock()
+		return timers
+	}
+	origAfter := daemonAfterFunc
+	daemonAfterFunc = func(d time.Duration, f func()) *time.Timer {
+		tm := time.AfterFunc(time.Hour, func() {})
+		timerMu.Lock()
+		timers++
+		callbacks = append(callbacks, f)
+		handles = append(handles, tm)
+		timerMu.Unlock()
+		return tm
+	}
+	t.Cleanup(func() {
+		daemonAfterFunc = origAfter
+		timerMu.Lock()
+		for _, tm := range handles {
+			tm.Stop()
+		}
+		timerMu.Unlock()
+	})
+
+	firstEntered := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	queuedEntered := make(chan struct{})
+	releaseQueued := make(chan struct{})
+	closeFirst := closeOnce(t, releaseFirst)
+	closeQueued := closeOnce(t, releaseQueued)
+	var afterCalls atomic.Int32
+	want := []FinalItem{{File: "/proj/lib/a.dart", Line: 1, Column: 1, Message: "first"}}
+	wantQueued := []FinalItem{{File: "/proj/lib/b.dart", Line: 2, Column: 2, Message: "queued"}}
+
+	serveDone := make(chan error, 1)
+	go func() {
+		serveDone <- ServeDaemon(sock, 10*time.Second, func(req DaemonRequest) ([]FinalItem, error) {
+			switch req.TargetItems[0] {
+			case "/first":
+				close(firstEntered)
+				<-releaseFirst
+				return want, nil
+			case "/queued":
+				close(queuedEntered)
+				<-releaseQueued
+				return wantQueued, nil
+			}
+			return nil, nil
+		}, func() bool { return afterCalls.Add(1) == 1 })
+	}()
+	waitDaemonReady(t, sock)
+	if got := timerCount(); got != 1 {
+		t.Fatalf("timers after startup = %d, want 1", got)
+	}
+
+	timerMu.Lock()
+	startup := callbacks[0]
+	timerMu.Unlock()
+
+	firstCh := callDaemonAsync(sock, "/first")
+	waitSignal(t, firstEntered, "first request to enter the handler")
+	startup() // a timer firing while a request is active must not re-arm a new timer
+	if got := timerCount(); got != 1 {
+		t.Fatalf("timers after callback while active = %d, want 1", got)
+	}
+	queuedCh := callDaemonAsync(sock, "/queued")
+	waitSignal(t, secondAdmitted, "the queued request to be admitted")
+	closeFirst()
+	requireOKItems(t, "first request", waitCall(t, firstCh, "first reply"), want)
+	waitSignal(t, queuedEntered, "the queued request to run while draining")
+	if got := timerCount(); got != 1 {
+		t.Fatalf("timers while draining after retire = %d, want 1 (none re-armed)", got)
+	}
+	closeQueued()
+	requireOKItems(t, "queued request", waitCall(t, queuedCh, "queued reply"), wantQueued)
+	waitServe(t, serveDone, "worker should retire")
+
+	if got := timerCount(); got != 1 {
+		t.Fatalf("timers after exit = %d, want 1", got)
+	}
+	startup() // a late fire of the startup timer must be a no-op
+	if got := timerCount(); got != 1 {
+		t.Fatalf("timers after late startup callback = %d, want 1", got)
+	}
+}
