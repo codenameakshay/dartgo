@@ -2,7 +2,6 @@ package constant
 
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
-	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
@@ -40,24 +39,6 @@ type DiagnosticMessageImpl = DiagnosticMessage
 
 func NewDiagnosticMessageImpl(filePath string, length int, message string, offset int, url *string) DiagnosticMessageImpl {
 	return DiagnosticMessage{FilePath: filePath, Length: length, Message: message, Offset: offset, URL: url}
-}
-
-// annotationAdditionalErrors is ElementAnnotationImpl.additionalErrors: what
-// evaluating an annotation's constructor call reported, by annotation.
-var annotationAdditionalErrors sync.Map
-
-// AnnotationConstantEvaluationErrors is ElementAnnotationImpl.constantEvaluationErrors.
-func AnnotationConstantEvaluationErrors(a ElementAnnotationImpl) []Diagnostic {
-	if r, ok := a.EvaluationResult().(CInvalidConstant); ok {
-		l := r.LocatableDiagnostic()
-		source := a.LibraryFragment().Source()
-		d := diagnostic.NewSourceReporter(source)
-		return []Diagnostic{d.AtOffset(r.Offset(), r.Length(), l, l.Arguments(), l.ContextMessages())}
-	}
-	if v, ok := annotationAdditionalErrors.Load(a); ok {
-		return v.([]Diagnostic)
-	}
-	return nil
 }
 
 // elementDiagnosticRange is Element2Extension.diagnosticRange.
