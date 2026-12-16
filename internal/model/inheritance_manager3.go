@@ -240,6 +240,7 @@ type inheritanceManager3Obj struct {
 	f__processingClasses *rtOrderedSet[InterfaceElementImpl]
 	mu                   sync.RWMutex
 	inflight             map[uint64]map[InterfaceElementImpl]bool
+	id                   uint64
 }
 
 func (this *inheritanceManager3Obj) is_InheritanceManager3() {}
@@ -259,6 +260,7 @@ func (this *inheritanceManager3Obj) set_processingClasses(v *rtOrderedSet[Interf
 }
 func init_InheritanceManager3(this *inheritanceManager3Obj, self InheritanceManager3) {
 	this.self = self
+	this.id = inheritanceManager3IDs.Add(1)
 	this.f__interfaces = rtNewOrderedMap[InterfaceElementImpl, Interface]()
 	this.f__processingClasses = rtNewOrderedSet[InterfaceElementImpl]()
 }

@@ -1,0 +1,36 @@
+package rt
+
+import (
+	"sync/atomic"
+	"testing"
+)
+
+var extraInitSeq atomic.Uint64
+
+func TestExtraInitsRunOncePerInstance(t *testing.T) {
+	before := extraInitSeq.Load()
+	_ = NewDefaulted().(*defaultedObj).id
+	if got := extraInitSeq.Load() - before; got != 1 {
+		t.Fatalf("NewDefaulted ran extraInits %d times, want 1", got)
+	}
+
+	before = extraInitSeq.Load()
+	r := NewRedirected(7)
+	_ = r.(*redirectedObj).id
+	if got := extraInitSeq.Load() - before; got != 1 {
+		t.Fatalf("NewRedirected ran extraInits %d times, want 1", got)
+	}
+	if r.X() != 7 {
+		t.Fatalf("X() = %d, want 7", r.X())
+	}
+
+	before = extraInitSeq.Load()
+	z := NewRedirected_zero()
+	_ = z.(*redirectedObj).id
+	if got := extraInitSeq.Load() - before; got != 1 {
+		t.Fatalf("NewRedirected_zero ran extraInits %d times, want 1", got)
+	}
+	if z.X() != 0 {
+		t.Fatalf("X() = %d, want 0", z.X())
+	}
+}

@@ -415,7 +415,8 @@
     ],
     "InheritanceManager3": [
       "mu sync.RWMutex",
-      "inflight map[uint64]map[InterfaceElementImpl]bool"
+      "inflight map[uint64]map[InterfaceElementImpl]bool",
+      "id uint64"
     ],
     "Interface": [
       "inheritedOnce sync.Once"
@@ -446,6 +447,11 @@
     "TypeSystemImpl": [
       "operationMu sync.Mutex",
       "operationDepth map[uint64]int"
+    ]
+  },
+  "extraInits": {
+    "InheritanceManager3": [
+      "this.id = inheritanceManager3IDs.Add(1)"
     ]
   }
 }

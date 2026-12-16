@@ -338,7 +338,7 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 	// A manager keeps returning the interface it already handed out, so its own
 	// cache comes before the published one.
 	cache := el.(imCached).imCache()
-	if e := cache.Load(); e != nil && e.mgr == this {
+	if e := cache.Load(); e != nil && e.mgr == this.id {
 		return e.r
 	}
 	this.mu.RLock()
@@ -395,7 +395,7 @@ func (this *inheritanceManager3Obj) _getInterface(element InterfaceElement) Inte
 		}
 	}
 	this.f__interfaces.Put(el, r)
-	cache.Store(&imEntry{mgr: this, r: r})
+	cache.Store(&imEntry{mgr: this.id, r: r})
 	return r
 }
 
@@ -420,10 +420,17 @@ func (this *interfaceElementImplObj) ResetCachedAllSupertypes() {
 }
 
 // imEntry is the interface an inheritance manager computed for one element, published on the element so warm lookups take no lock and hash nothing.
+// mgr is the manager's id, not a pointer: elements in a shared link store outlive
+// the request whose manager cached on them, and a pointer would keep that manager
+// and everything it reaches alive. 0 is no manager (a published final interface).
 type imEntry struct {
-	mgr *inheritanceManager3Obj
+	mgr uint64
 	r   Interface
 }
+
+// inheritanceManager3IDs numbers the managers from 1, so imEntry.mgr never matches
+// a manager that did not cache it, even after the old one is collected.
+var inheritanceManager3IDs atomic.Uint64
 
 type imCached interface {
 	imCache() *atomic.Pointer[imEntry]

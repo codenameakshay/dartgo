@@ -153,7 +153,6 @@ func (this *constantEvaluationEngineObj) ComputeConstantValue(constant ConstantE
 			var constantVisitor ConstantVisitor = NewConstantVisitor(this.self, library, diagnosticReporter, nil, nil, nil)
 			var result Constant = this.self.EvaluateAndFormatErrorsInConstructorCall(library, constNode, rtConvSlice[TypeImpl, DartType](element.(InternalConstructorElement).ReturnType().(InterfaceTypeImpl).TypeArguments()), rtAsNil[ArgumentListImpl](constNode.Arguments()).Arguments().Slice(), element.(InternalConstructorElement), constantVisitor, nil)
 			constant.(ElementAnnotationImpl).SetEvaluationResult(result)
-			annotationAdditionalErrors.Store(constant, diagnosticListener.Diagnostics())
 		} else {
 			constant.(ElementAnnotationImpl).SetEvaluationResult(nil)
 		}

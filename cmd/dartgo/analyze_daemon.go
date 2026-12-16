@@ -65,20 +65,39 @@ func analyzeDaemonMain(args []string) int {
 			return nil, err
 		}
 		return toCachedFinalItems(items), nil
-	}, func() {
-		var m runtime.MemStats
-		runtime.ReadMemStats(&m)
-		if m.HeapInuse > daemonGCTriggerBytes {
-			runtime.GC()
-			runtime.ReadMemStats(&m)
-			if m.HeapAlloc > daemonResetLiveBytes {
-				shared = link.NewShared()
-				runtime.GC()
-			}
-		}
-	})
+	}, func() bool { return daemonHousekeeping(&shared) })
 	if err != nil {
 		return 1
 	}
 	return 0
+}
+
+// daemonReadMemStats and daemonGC are the runtime calls daemonHousekeeping
+// makes; tests replace them to simulate a heap that a reset does not free.
+var (
+	daemonReadMemStats = runtime.ReadMemStats
+	daemonGC           = runtime.GC
+)
+
+// daemonHousekeeping runs after each worker request. When the heap in use is
+// large it collects; when the live heap is still over daemonResetLiveBytes it
+// drops the shared link cache and collects again. If even that leaves the live
+// heap over the limit, something outside the cache holds the memory, so it
+// reports that the worker should retire: a fresh worker starts from nothing,
+// while this one would only grow with every request.
+func daemonHousekeeping(shared **link.Shared) (retire bool) {
+	var m runtime.MemStats
+	daemonReadMemStats(&m)
+	if m.HeapInuse <= daemonGCTriggerBytes {
+		return false
+	}
+	daemonGC()
+	daemonReadMemStats(&m)
+	if m.HeapAlloc <= daemonResetLiveBytes {
+		return false
+	}
+	*shared = link.NewShared()
+	daemonGC()
+	daemonReadMemStats(&m)
+	return m.HeapAlloc > daemonResetLiveBytes
 }
