@@ -35,6 +35,8 @@ var (
 	daemonSpawnWaitLimit = 30 * time.Second
 	// spawnDaemon launches a detached worker; overridden in unit tests.
 	spawnDaemon = spawnDetachedDaemon
+	// daemonOnAdmit is called in unit tests right after a request is admitted into active/wg.
+	daemonOnAdmit func()
 )
 
 // DaemonRequest is sent from a CLI invocation to the resident analyze worker.
@@ -271,7 +273,8 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 // non-nil, it runs under the same request lock immediately after replying to
 // the client and before the next queued request starts (e.g. for memory
 // housekeeping without adding client latency). It also runs after a request
-// whose handler panicked. When it returns true, the worker retires the way it
+// whose handler panicked. A panic in afterRequest is recovered and retires the
+// worker. When it returns true, the worker retires the way it
 // stops on idle: it stops accepting requests, still answers the ones already
 // queued, one at a time, and then returns nil. The next client starts a fresh
 // worker. Answering the queue keeps those clients from each falling back to a
@@ -425,6 +428,9 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			wg.Add(1)
 			admitMu.Unlock()
 			resetIdleFn()
+			if fn := daemonOnAdmit; fn != nil {
+				fn()
+			}
 			defer func() {
 				active.Add(-1)
 				resetIdleFn()
@@ -465,8 +471,19 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 			// client transparently falls back. Housekeeping still runs: the
 			// failed request may have left as much behind as a finished one.
 			_ = c.Close()
-			if afterRequest != nil && afterRequest() {
-				stop()
+			if afterRequest != nil {
+				retire := false
+				func() {
+					defer func() {
+						if r := recover(); r != nil {
+							retire = true
+						}
+					}()
+					retire = afterRequest()
+				}()
+				if retire {
+					stop()
+				}
 			}
 		}(conn)
 	}
