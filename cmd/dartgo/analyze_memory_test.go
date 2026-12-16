@@ -106,3 +106,22 @@ func TestAnalyzeRepeatedFreesEachRun(t *testing.T) {
 		}
 	}
 }
+
+// TestAnalyzeRepeatedSharedStoreStaysSmall keeps one link store across runs,
+// as the worker does between resets. The store keeps the SDK's linked
+// elements, but not what each request computed on them: before the fix the
+// SDK's ListBase kept a request's inheritance manager and every class it saw
+// (about 530 MiB here, flat from run to run, so only a limit catches it).
+func TestAnalyzeRepeatedSharedStoreStaysSmall(t *testing.T) {
+	shared := link.NewShared()
+	grown := analyzeForMemory(t, func() *link.Shared { return shared })
+	const limit = 100 << 20
+	for i, g := range grown {
+		if g > limit {
+			t.Errorf("run %d left %d MiB live with the store kept, want under %d MiB (all runs: %v MiB)", i+1, g>>20, limit>>20, mib(grown))
+		}
+	}
+	if shared.Reused() == 0 {
+		t.Error("later runs reused no linked cycle from the shared store")
+	}
+}

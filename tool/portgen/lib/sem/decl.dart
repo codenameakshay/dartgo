@@ -536,6 +536,7 @@ extension SemDecl on Sem {
       final b = StringBuffer();
       final init = initFnName(el, null);
       b.write('func $init$tpd(this *$obj$tpu, self $iface$tpu) {\nthis.self = self\n');
+      b.write(extraInits(el));
       b.write(fieldInits(el, fields, late: false));
       b.write(superInitDefault(el));
       b.write(fieldInits(el, fields, late: true));
@@ -547,6 +548,8 @@ extension SemDecl on Sem {
       return b.toString();
     })!;
   }
+
+  String extraInits(InterfaceElement el) => [for (final x in spec.extraInits[el.name] ?? const <String>[]) '$x\n'].join();
 
   String newBase(InterfaceElement el, String? ctor) {
     final b = typeName(el.name!);
@@ -640,6 +643,7 @@ extension SemDecl on Sem {
         }
         final init = initFnName(el, ctorName);
         b.write('func $init$tpd(this *$obj$tpu, self $iface$tpu${ps.isEmpty ? '' : ', ${ps.join(', ')}'}) {\nthis.self = self\n');
+        b.write(extraInits(el));
         for (final p in fps) {
           usedLocals.add(p.declaredFragment!.element);
         }

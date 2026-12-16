@@ -44,8 +44,10 @@ class UnitSpec {
   /// Compare values of other units' classes with rtEquals (their operator == may be overridden in a subclass).
   final bool foreignEquality;
   final Set<String> atomicFields;
+  /// Go statements a class's init function runs right after it sets `this.self`, by class (for example to set an [extraFields] entry).
+  final Map<String, List<String>> extraInits;
 
-  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false, this.atomicFields = const {}]);
+  UnitSpec(this.name, this.package, this.root, this.files, this.typeMap, this.imports, this.skip, this.install, this.outDir, this.stubsFile, this.erase, this.dry, [this.noop = const {}, this.inline = const {}, this.hand = const {}, this.suiteBase, this.extraFields = const {}, this.typed = const {}, this.nullAwareElements = false, this.foreignEquality = false, this.atomicFields = const {}, this.extraInits = const {}]);
 
   UnitSpec.fixture(String path)
       : this('fixture', 'fixture', '', [SrcFile(path, null, null)], {}, {}, {}, null, '', null, {}, false, {}, {}, {}, null, {}, {}, true);
@@ -90,6 +92,7 @@ class UnitSpec {
       j['nullAwareElements'] == true,
       j['foreignEquality'] == true,
       {...?(j['atomicFields'] as List?)?.cast<String>()},
+      {for (final e in (j['extraInits'] as Map<String, dynamic>? ?? {}).entries) e.key: (e.value as List).cast<String>()},
     );
   }
 }
