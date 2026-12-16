@@ -270,8 +270,13 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 // until idle expires or a termination signal is received. If afterRequest is
 // non-nil, it runs under the same request lock immediately after replying to
 // the client and before the next queued request starts (e.g. for memory
-// housekeeping without adding client latency).
-func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest) ([]FinalItem, error), afterRequest func()) error {
+// housekeeping without adding client latency). It also runs after a request
+// whose handler panicked. When it returns true, the worker retires the way it
+// stops on idle: it stops accepting requests, still answers the ones already
+// queued, one at a time, and then returns nil. The next client starts a fresh
+// worker. Answering the queue keeps those clients from each falling back to a
+// full in-process analysis at the same time.
+func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest) ([]FinalItem, error), afterRequest func() (retire bool)) error {
 	if !daemonSupported {
 		return errors.New("analyzecache: resident daemon not supported on this platform")
 	}
@@ -444,24 +449,24 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 				}()
 				items, aerr = handler(req)
 			}()
-			if paniced {
-				// Close connection without response so client transparently falls back.
-				_ = c.Close()
-				return
+			if !paniced {
+				var resp DaemonResponse
+				if aerr != nil {
+					resp.Err = aerr.Error()
+				} else {
+					resp.Items = items
+				}
+				if daemonFrameDeadline > 0 {
+					_ = c.SetWriteDeadline(time.Now().Add(daemonFrameDeadline))
+				}
+				_ = writeFramedJSON(c, resp)
 			}
-			var resp DaemonResponse
-			if aerr != nil {
-				resp.Err = aerr.Error()
-			} else {
-				resp.Items = items
-			}
-			if daemonFrameDeadline > 0 {
-				_ = c.SetWriteDeadline(time.Now().Add(daemonFrameDeadline))
-			}
-			_ = writeFramedJSON(c, resp)
+			// After a panic the connection closes without a response so the
+			// client transparently falls back. Housekeeping still runs: the
+			// failed request may have left as much behind as a finished one.
 			_ = c.Close()
-			if afterRequest != nil {
-				afterRequest()
+			if afterRequest != nil && afterRequest() {
+				stop()
 			}
 		}(conn)
 	}

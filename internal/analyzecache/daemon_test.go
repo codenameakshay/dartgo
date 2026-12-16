@@ -109,8 +109,9 @@ func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
 			default:
 				return nil, nil
 			}
-		}, func() {
+		}, func() bool {
 			afterCalls.Add(1)
+			return false
 		})
 	}()
 
@@ -167,8 +168,8 @@ func TestDaemonServeCallPanicRecoveryStaleSocketAndIdleExit(t *testing.T) {
 	if calls.Load() != 7 {
 		t.Fatalf("calls = %d, want 7", calls.Load())
 	}
-	if afterCalls.Load() != 6 {
-		t.Fatalf("afterCalls = %d, want 6 (panic skips afterRequest)", afterCalls.Load())
+	if afterCalls.Load() != 7 {
+		t.Fatalf("afterCalls = %d, want 7 (afterRequest also runs after a panic)", afterCalls.Load())
 	}
 
 	// Wait for idle timeout to cleanly shut down and unlink socket.
@@ -722,8 +723,9 @@ func TestDaemonSkipsDisconnectedQueuedRequest(t *testing.T) {
 			default:
 				return nil, nil
 			}
-		}, func() {
+		}, func() bool {
 			afterCalls.Add(1)
+			return false
 		})
 	}()
 
@@ -848,13 +850,14 @@ func TestDaemonAfterRequestRunsBeforeNextQueuedRequest(t *testing.T) {
 			default:
 				return nil, nil
 			}
-		}, func() {
+		}, func() bool {
 			if afterCount.Add(1) == 1 {
 				record("after1_start")
 				close(after1Started)
 				<-allowAfter1Finish
 				record("after1_end")
 			}
+			return false
 		})
 	}()
 
@@ -945,5 +948,158 @@ func TestDaemonAfterRequestRunsBeforeNextQueuedRequest(t *testing.T) {
 		}
 	case <-time.After(3 * time.Second):
 		t.Fatal("daemon did not shut down after idle timeout")
+	}
+}
+
+// TestDaemonRetiresWhenAfterRequestAsks checks the worker's memory backstop: when
+// afterRequest reports that the worker should retire, the client it just served
+// keeps its reply, the worker stops accepting connections, still answers the
+// request queued behind it, then exits long before its idle timeout and removes
+// its socket, and a fresh worker can take the same socket.
+func TestDaemonRetiresWhenAfterRequestAsks(t *testing.T) {
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	dir, err := os.MkdirTemp("/tmp", "dg-retire-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(dir) })
+	sock := filepath.Join(dir, "worker.sock")
+
+	firstEntered := make(chan struct{})
+	releaseFirst := make(chan struct{})
+	queuedEntered := make(chan struct{})
+	releaseQueued := make(chan struct{})
+	var handled, afterCalls atomic.Int32
+	want := []FinalItem{{File: "/proj/lib/a.dart", Line: 1, Column: 1, Message: "first"}}
+	wantQueued := []FinalItem{{File: "/proj/lib/b.dart", Line: 2, Column: 2, Message: "queued"}}
+
+	serveDone := make(chan error, 1)
+	go func() {
+		serveDone <- ServeDaemon(sock, 10*time.Second, func(req DaemonRequest) ([]FinalItem, error) {
+			handled.Add(1)
+			switch req.TargetItems[0] {
+			case "/first":
+				close(firstEntered)
+				<-releaseFirst
+				return want, nil
+			case "/queued":
+				close(queuedEntered)
+				<-releaseQueued
+				return wantQueued, nil
+			}
+			return nil, nil
+		}, func() bool {
+			afterCalls.Add(1)
+			return true
+		})
+	}()
+
+	ready := false
+	for range 100 {
+		if _, _, ok := CallDaemon(sock, DaemonRequest{}, false); ok {
+			ready = true
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ready {
+		t.Fatal("daemon did not become ready")
+	}
+
+	type callRes struct {
+		items []FinalItem
+		err   error
+		ok    bool
+	}
+	firstCh := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/first"}, SDK: "/sdk"}, false)
+		firstCh <- callRes{items, aerr, ok}
+	}()
+	select {
+	case <-firstEntered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("first request never entered the handler")
+	}
+	queuedCh := make(chan callRes, 1)
+	go func() {
+		items, aerr, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/queued"}, SDK: "/sdk"}, false)
+		queuedCh <- callRes{items, aerr, ok}
+	}()
+	time.Sleep(50 * time.Millisecond) // let the queued request reach the request lock
+	close(releaseFirst)
+
+	if res := <-firstCh; !res.ok || res.err != nil || !reflect.DeepEqual(res.items, want) {
+		t.Fatalf("first request = %+v, want ok with %+v", res, want)
+	}
+	select {
+	case <-queuedEntered:
+	case <-time.After(2 * time.Second):
+		t.Fatal("the request queued before the worker retired never ran")
+	}
+	// While it drains, the retiring worker accepts nothing new: a new client
+	// finds no listener at once, so it would start a fresh worker. (Had the
+	// worker accepted it, the call would wait behind the queue and time out.)
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "500ms")
+	lateStart := time.Now()
+	if _, _, ok := CallDaemon(sock, DaemonRequest{TargetItems: []string{"/late"}, SDK: "/sdk"}, false); ok {
+		t.Fatal("a retiring worker answered a new request")
+	}
+	if dt := time.Since(lateStart); dt > 250*time.Millisecond {
+		t.Fatalf("a retiring worker accepted a new connection (the call waited %v)", dt)
+	}
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "")
+	close(releaseQueued)
+	select {
+	case res := <-queuedCh:
+		if !res.ok || res.err != nil || !reflect.DeepEqual(res.items, wantQueued) {
+			t.Fatalf("queued request = %+v, want ok with %+v", res, wantQueued)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("queued request got no reply from the retiring worker")
+	}
+	select {
+	case err := <-serveDone:
+		if err != nil {
+			t.Fatalf("ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatal("worker did not exit after afterRequest asked it to retire")
+	}
+	if got := handled.Load(); got != 2 {
+		t.Fatalf("handler ran %d times, want 2 (the first and the queued request)", got)
+	}
+	if got := afterCalls.Load(); got != 2 {
+		t.Fatalf("afterCalls = %d, want 2", got)
+	}
+	if _, err := os.Stat(sock); !os.IsNotExist(err) {
+		t.Fatalf("expected socket %q to be removed after retiring, stat err=%v", sock, err)
+	}
+
+	// The next client's fresh worker takes over the same socket.
+	nextDone := make(chan error, 1)
+	go func() {
+		nextDone <- ServeDaemon(sock, 200*time.Millisecond, func(req DaemonRequest) ([]FinalItem, error) {
+			return want, nil
+		}, nil)
+	}()
+	var got []FinalItem
+	ok := false
+	for range 100 {
+		if got, _, ok = CallDaemon(sock, DaemonRequest{TargetItems: []string{"/again"}, SDK: "/sdk"}, false); ok {
+			break
+		}
+		time.Sleep(5 * time.Millisecond)
+	}
+	if !ok || !reflect.DeepEqual(got, want) {
+		t.Fatalf("fresh worker = (%+v, %v), want ok with %+v", got, ok, want)
+	}
+	select {
+	case err := <-nextDone:
+		if err != nil {
+			t.Fatalf("fresh ServeDaemon returned error: %v", err)
+		}
+	case <-time.After(3 * time.Second):
+		t.Fatal("fresh worker did not shut down after idle timeout")
 	}
 }

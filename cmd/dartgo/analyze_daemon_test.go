@@ -380,9 +380,10 @@ func TestAnalyzeDaemonTimeoutZeroOverlappingRequests(t *testing.T) {
 				Column:  1,
 				Message: "ok",
 			}}, nil
-		}, func() {
+		}, func() bool {
 			time.Sleep(25 * time.Millisecond)
 			afterCalls.Add(1)
+			return false
 		})
 	}()
 
