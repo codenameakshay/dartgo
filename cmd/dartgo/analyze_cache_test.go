@@ -31,7 +31,7 @@ func setupRealAnalyzeEnv(t *testing.T) (string, *analyzecache.Store) {
 		t.Skipf("no Flutter/Dart SDK: %v", err)
 	}
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
-	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); strings.TrimSpace(string(v)) != formatcli.DartSDKVersion {
+	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
 		t.Skipf("Dart SDK at %s is not %s", sdk, formatcli.DartSDKVersion)
 	}
 	cacheDir := t.TempDir()

@@ -81,7 +81,9 @@ go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 ```
 
 **Flutter version.** dartgo is a port of one SDK release and is checked against it:
-**Dart 3.14.0, which Flutter 3.50.1 ships**. With another Dart SDK, `dartgo analyze`,
+**Dart 3.14.4, which Flutter 3.50.4 ships**. Dart 3.14.0 to 3.14.3 (Flutter 3.50.0 to
+3.50.3) have the same analyzer, linter and formatter, so they are supported too. With
+another Dart SDK, `dartgo analyze`,
 `dartgo format` and `dartgo test` hand every run to the stock commands, so they stay
 correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `dartgo version` prints the SDK version it supports.
 
@@ -94,7 +96,7 @@ steps:
   - uses: actions/checkout@v7
   - uses: subosito/flutter-action@v2
     with:
-      flutter-version: 3.50.1
+      flutter-version: 3.50.4
   - uses: codenameakshay/dartgo@v0.5.0
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
@@ -221,7 +223,8 @@ dartgo analyze
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, new-style analyzer
-plugins, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0.
+plugins, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0 to
+3.14.4.
 You see one line on stderr, such as:
 
 ```

@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"slices"
 	"strings"
 	"syscall"
 )
@@ -18,6 +19,18 @@ var pinFile string
 // DartStyleVersion and DartSDKVersion are the releases the output is byte-compared
 // against. They come from dart_style.pin, which tool/ scripts and docs read too.
 var DartStyleVersion, DartSDKVersion = pinned("dart_style"), pinned("dart_sdk")
+
+// sameSDKs are the patch releases whose analyzer, linter and dart_style sources are
+// identical to DartSDKVersion's, oldest first. docs/analyze.md says how to check one.
+var sameSDKs = strings.Fields(pinned("dart_sdk_same"))
+
+// SupportedSDKs names the supported releases in messages.
+var SupportedSDKs = sameSDKs[0] + " to " + DartSDKVersion
+
+// SupportsSDK reports whether dartgo's output is the same as that of Dart SDK version.
+func SupportsSDK(version string) bool {
+	return version == DartSDKVersion || slices.Contains(sameSDKs, version)
+}
 
 func pinned(key string) string {
 	for _, line := range strings.Split(pinFile, "\n") {
@@ -104,8 +117,8 @@ func versionGuard(dart string) string {
 	switch {
 	case version == "":
 		return fmt.Sprintf("cannot read the version of the Dart SDK of %s", dart)
-	case version != DartSDKVersion:
-		return fmt.Sprintf("Dart SDK %s is not the pinned %s (dart_style %s)", version, DartSDKVersion, DartStyleVersion)
+	case !SupportsSDK(version):
+		return fmt.Sprintf("Dart SDK %s is not the pinned %s (dart_style %s)", version, SupportedSDKs, DartStyleVersion)
 	}
 	return ""
 }

@@ -828,3 +828,14 @@ func TestMixedShortStyleWithoutDartHandsOffBeforeWriting(t *testing.T) {
 		}
 	}
 }
+
+func TestSupportsSDK(t *testing.T) {
+	for v, want := range map[string]bool{
+		"3.14.0": true, "3.14.2": true, "3.14.4": true,
+		"": false, "3.13.7": false, "3.14.5": false, "3.14.4-dev": false, "3.15.0": false,
+	} {
+		if got := SupportsSDK(v); got != want {
+			t.Errorf("SupportsSDK(%q) = %v, want %v", v, got, want)
+		}
+	}
+}

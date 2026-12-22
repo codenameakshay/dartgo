@@ -11,7 +11,7 @@ and by the `tool/` scripts):
 | What | Version |
 | --- | --- |
 | dart_style | 3.1.14 |
-| Dart SDK that ships it | 3.14.0 (Flutter 3.50.1) |
+| Dart SDKs that ship it | 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) |
 
 The upstream pin is `5a9534fad9ff2faba89596a70323d2b1f1bcf163`. Compared with
 3.1.13, it only changes disabled profiling instrumentation, the version string,
@@ -19,7 +19,7 @@ and a test-only URI-to-path conversion; no formatting rules or tall fixtures cha
 The pinned formatter still declares 3.13 as its latest language version, including
 in `--version --verbose`. Keep that default and fixture version history for parity;
 explicit 3.14 language versions are covered by the CLI parity checks. The SDK
-handoff guard reads the 3.14.0 pin, not the formatter's language-version history.
+handoff guard reads the Dart SDK versions in the pin, not the formatter's language-version history.
 
 ## Usage
 
@@ -65,7 +65,7 @@ exits with the exit code of `dart format`. Nothing is written before the hand-of
 
 The run is handed off when:
 
-- The Dart SDK is not the pinned one. dartgo runs `dart --version` so wrappers and
+- The Dart SDK is not one of the pinned ones. dartgo runs `dart --version` so wrappers and
   shims report the SDK they select. Starting a process is skipped when the answer is
   on disk: for a `dart` executable in an SDK's `bin/` it reads the SDK's `version` file,
   and for Flutter's `bin/dart` wrapper it reads the cached SDK's `version` file when the

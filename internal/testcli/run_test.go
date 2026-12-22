@@ -367,7 +367,7 @@ func TestReporterEnvironment(t *testing.T) {
 }
 
 func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
-	for _, version := range []string{"", "3.13.7", "3.14.1", "3.15.0"} {
+	for _, version := range []string{"", "3.13.7", "3.14.5", "3.15.0"} {
 		t.Run(version, func(t *testing.T) {
 			calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
 			path := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/dart-sdk/version")
@@ -389,7 +389,7 @@ func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
 			var out, stderr bytes.Buffer
 			args := []string{"smoke_test.dart"}
 			code := Run(args, &out, &stderr)
-			want := "dartgo test: handing the run to flutter test: the Dart SDK is not " + formatcli.DartSDKVersion + "\n"
+			want := "dartgo test: handing the run to flutter test: the Dart SDK is not " + formatcli.SupportedSDKs + "\n"
 			if code != 42 || out.Len() != 0 || stderr.String() != want || len(*calls) != 1 {
 				t.Fatalf("code %d, stdout %q, stderr %q, calls %v", code, out.String(), stderr.String(), *calls)
 			}

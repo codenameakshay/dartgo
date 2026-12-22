@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"unicode/utf8"
 )
 
 // TestFile is one discovered test file.
@@ -201,6 +202,20 @@ func CheckSelection(root string, args []string) error {
 		// Match Flutter's startsWith(), including siblings with that prefix.
 		if strings.HasPrefix(path, integration) {
 			return fmt.Errorf("integration tests need Flutter")
+		}
+	}
+	for _, path := range paths {
+		// Flutter 3.50.3 stopped running AppleDouble files (macOS metadata copies) and
+		// rejects test files that are not UTF-8. Earlier releases try to compile both.
+		if strings.HasPrefix(filepath.Base(path), "._") {
+			return fmt.Errorf("%s is a macOS metadata file", path)
+		}
+		src, err := os.ReadFile(path)
+		if err != nil {
+			return err
+		}
+		if !utf8.Valid(src) {
+			return fmt.Errorf("%s is not valid UTF-8", path)
 		}
 	}
 	return nil

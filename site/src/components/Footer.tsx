@@ -8,7 +8,7 @@ export interface FooterProps {
 
 export function Footer({
   repoUrl = 'https://github.com/codenameakshay/dartgo',
-  sdkLabel = 'Flutter 3.50.1 · Dart 3.14.0',
+  sdkLabel = 'Flutter 3.50.4 · Dart 3.14.4',
   latestTag = 'v0.5.0',
 }: FooterProps) {
   return (

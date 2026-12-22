@@ -1159,8 +1159,8 @@ async function main() {
     repoUrl: REPO_URL,
     latestTag,
     supportedSdk: {
-      flutter: '3.50.1',
-      dart: '3.14.0',
+      flutter: '3.50.4',
+      dart: '3.14.4',
       dartStyle: '3.1.14',
       goMin: '1.27+',
       platforms: ['macOS arm64', 'macOS x86-64', 'Linux arm64', 'Linux x86-64'],

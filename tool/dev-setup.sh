@@ -6,12 +6,13 @@
 set -eu
 cd "$(dirname "$0")/.."
 cache=${DARTGO_CACHE:-$HOME/.cache/dartgo}
-sdk_tag=3.14.0
+sdk_tag=3.14.4
 dart_style_rev=5a9534fad9ff2faba89596a70323d2b1f1bcf163
 mkdir -p "$cache"
 cache=$(cd "$cache" && pwd)
 cache_yaml=$(printf '%s' "$cache" | sed "s/'/''/g")
 [ -e "$cache/sdk/.git" ] || git clone --filter=blob:none --no-checkout https://github.com/dart-lang/sdk "$cache/sdk"
+git -C "$cache/sdk" fetch -q --filter=blob:none origin tag "$sdk_tag"
 git -C "$cache/sdk" checkout -q "$sdk_tag"
 [ -e "$cache/dart_style/.git" ] || git clone --filter=blob:none --no-checkout https://github.com/dart-lang/dart_style "$cache/dart_style"
 git -C "$cache/dart_style" checkout -q "$dart_style_rev"

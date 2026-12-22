@@ -6,8 +6,8 @@ diagnostics and lint rules) and prints the same output, on the same streams, wit
 exit code as `flutter analyze`. Replace `flutter analyze` with `dartgo analyze` in scripts
 and CI; the arguments do not change.
 
-It needs Dart 3.14.0 (Flutter 3.50.1), the SDK it was ported from and is checked
-against.
+It needs Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4). It was ported from 3.14.0, and
+the later patch releases change nothing in the analyzer or the linter.
 With any other SDK it hands the run to `flutter analyze`.
 
 ## Usage
@@ -57,7 +57,7 @@ dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is
 
 It hands off when:
 
-- the Dart SDK is not 3.14.0;
+- the Dart SDK is not 3.14.0 to 3.14.4;
 - `analysis_options.yaml` enables one of the three unported lint rules (the line names it),
   new-style analyzer `plugins:` (unless `--no-plugins` is passed), language experiments,
   or Chrome OS manifest checks;
@@ -116,6 +116,22 @@ next run starts a new worker.
 | `DARTGO_NO_DAEMON=1` (or `true`) | Does not use or start the worker; the cache is still used. |
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `60s`, minimum `100ms`). |
 | `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |
+
+## Supporting a new Dart patch release
+
+dartgo accepts only the releases listed in `internal/formatcli/dart_style.pin`. To check a
+new one, list what it changed in the sources dartgo ports:
+
+```sh
+gh api repos/dart-lang/sdk/compare/3.14.4...3.14.5 --jq '.files[].filename' |
+  grep -E '^(DEPS|pkg/(analyzer|_fe_analyzer_shared|linter|analysis_server|front_end)/|sdk/lib/)'
+gh api repos/flutter/flutter/compare/3.50.4...3.50.5 --jq '.files[].filename' |
+  grep -E '^packages/(flutter_tools|flutter_test)/lib/'
+```
+
+The API lists at most 300 files, so compare a larger release in a checkout. If nothing in
+the output changes what the commands print, move the old `dart_sdk` value to
+`dart_sdk_same`, set the new `dart_sdk`, and run `tool/ci-dropin.sh` with that Flutter.
 
 ## Checks
 

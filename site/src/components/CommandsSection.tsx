@@ -93,7 +93,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Byte-identical', sub: 'Sorted diagnostics' },
     ],
     handoffText:
-      'Hand-off: 3 internal lints, plugins:, experiments, or non-3.14.0 SDK → flutter analyze',
+      'Hand-off: 3 internal lints, plugins:, experiments, or an SDK outside 3.14.0–3.14.4 → flutter analyze',
   },
   format: {
     title: 'dartgo format vs stock dart format pipeline',

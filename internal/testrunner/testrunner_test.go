@@ -375,3 +375,23 @@ func TestTimingsRoundTrip(t *testing.T) {
 		t.Fatal(got)
 	}
 }
+
+func TestCheckSelectionHandsOffUnreadableTestFiles(t *testing.T) {
+	for _, tc := range []struct{ name, src, want string }{
+		{"a_test.dart", "void main() {}\n", ""},
+		{"._a_test.dart", "void main() {}\n", "macOS metadata"},
+		{"utf16_test.dart", "\xff\xfev\x00o\x00i\x00d\x00", "not valid UTF-8"},
+	} {
+		root := t.TempDir()
+		if err := os.MkdirAll(filepath.Join(root, "test"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(filepath.Join(root, "test", tc.name), []byte(tc.src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		err := CheckSelection(root, nil)
+		if tc.want == "" && err != nil || tc.want != "" && (err == nil || !strings.Contains(err.Error(), tc.want)) {
+			t.Errorf("%s: CheckSelection = %v, want %q", tc.name, err, tc.want)
+		}
+	}
+}
