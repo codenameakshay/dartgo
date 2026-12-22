@@ -41,6 +41,8 @@ func globalRootCacheDir(fallback string) string {
 	return fallback
 }
 
+// fileStamp leaves out ctime: a CI runner unpacks the SDK again on every run, which keeps
+// mtime but not ctime, and a restored cache has to match.
 func fileStamp(path string) string {
 	if path == "" {
 		return ""
@@ -49,7 +51,7 @@ func fileStamp(path string) string {
 	if err != nil {
 		return ""
 	}
-	return strconv.FormatInt(st.Size(), 10) + ":" + strconv.FormatInt(st.ModTime().UnixNano(), 10) + ":" + strconv.FormatInt(ctimeNs(st), 10)
+	return strconv.FormatInt(st.Size(), 10) + ":" + strconv.FormatInt(st.ModTime().UnixNano(), 10)
 }
 
 func readTrimmedFile(path string) string {

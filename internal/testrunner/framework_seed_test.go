@@ -770,3 +770,25 @@ func TestCompileAndFrameworkSeedKeysIsolateAcrossSDKChanges(t *testing.T) {
 		t.Fatalf("FLUTTER_ROOT symlink retarget must change compileKey (%v) and compileFingerprint (%v)", kLink1 != kLink2, fpLink1 != fpLink2)
 	}
 }
+
+func TestSDKCacheIdentitySurvivesUnpackingTheSameSDK(t *testing.T) {
+	tester := filepath.Join(t.TempDir(), "flutter_tester")
+	mtime := time.Unix(1_700_000_000, 0)
+	unpack := func(body string) string {
+		if err := os.WriteFile(tester, []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(tester, mtime, mtime); err != nil {
+			t.Fatal(err)
+		}
+		return sdkCacheIdentity(Env{Tester: tester})
+	}
+	first := unpack("engine")
+	time.Sleep(20 * time.Millisecond) // a new ctime
+	if again := unpack("engine"); again != first {
+		t.Errorf("identity changed for the same SDK: %q, then %q", first, again)
+	}
+	if other := unpack("new engine"); other == first {
+		t.Error("identity did not change for another engine")
+	}
+}
