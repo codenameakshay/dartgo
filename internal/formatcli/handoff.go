@@ -25,7 +25,14 @@ var DartStyleVersion, DartSDKVersion = pinned("dart_style"), pinned("dart_sdk")
 var sameSDKs = strings.Fields(pinned("dart_sdk_same"))
 
 // SupportedSDKs names the supported releases in messages.
-var SupportedSDKs = sameSDKs[0] + " to " + DartSDKVersion
+var SupportedSDKs = supportedSDKsLabel(DartSDKVersion, sameSDKs)
+
+func supportedSDKsLabel(sdk string, same []string) string {
+	if len(same) == 0 {
+		return sdk
+	}
+	return same[0] + " to " + sdk
+}
 
 // SupportsSDK reports whether dartgo's output is the same as that of Dart SDK version.
 func SupportsSDK(version string) bool {

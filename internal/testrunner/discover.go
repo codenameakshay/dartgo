@@ -115,16 +115,21 @@ func populateFontsAndWeights(files []TestFile, root string) {
 	}
 }
 
-func discoverPaths(root string, args []string) ([]string, map[string]bool, error) {
-	paths, missing, err := stockPaths(root, args)
+func discoverPaths(root string, args []string) ([]string, map[string]bool, map[string]bool, error) {
+	paths, missing, fromDir, err := stockPathsWithOrigin(root, args)
 	sort.Strings(paths)
-	return paths, missing, err
+	return paths, missing, fromDir, err
 }
 
 // stockPaths lists the selected files in the order flutter_tools hands them
 // to package:test: arguments as given, and directories in raw readdir order
 // (Directory.listSync), unsorted.
 func stockPaths(root string, args []string) ([]string, map[string]bool, error) {
+	paths, missing, _, err := stockPathsWithOrigin(root, args)
+	return paths, missing, err
+}
+
+func stockPathsWithOrigin(root string, args []string) ([]string, map[string]bool, map[string]bool, error) {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
@@ -134,12 +139,17 @@ func stockPaths(root string, args []string) ([]string, map[string]bool, error) {
 	}
 	seen := map[string]bool{}
 	missing := map[string]bool{}
+	fromDir := map[string]bool{}
 	var paths []string
 	add := func(p string) {
 		if !seen[p] {
 			seen[p] = true
 			paths = append(paths, p)
 		}
+	}
+	addFromDir := func(p string) {
+		fromDir[p] = true
+		add(p)
 	}
 	for _, a := range args {
 		p := a
@@ -151,36 +161,37 @@ func stockPaths(root string, args []string) ([]string, map[string]bool, error) {
 		if err != nil {
 			if os.IsNotExist(err) {
 				if defaultSelection {
-					return nil, nil, nil
+					return nil, nil, nil, nil
 				}
 				add(p)
 				missing[p] = true
 				continue
 			}
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 		if !st.IsDir() {
 			if defaultSelection {
-				return nil, nil, nil
+				return nil, nil, nil, nil
 			}
 			add(p)
 			continue
 		}
-		err = walkTestFiles(p, add)
+		err = walkTestFiles(p, addFromDir)
 		if err != nil {
-			return nil, nil, err
+			return nil, nil, nil, err
 		}
 	}
-	return paths, missing, nil
+	return paths, missing, fromDir, nil
 }
 
 // CheckSelection identifies paths that need stock Flutter before pub or assets
-// are prepared. It does not load test source or the package config.
+// are prepared. It reads selected test files to check UTF-8 validity without
+// loading the package config.
 func CheckSelection(root string, args []string) error {
 	if canonical, err := filepath.EvalSymlinks(root); err == nil {
 		root = canonical
 	}
-	paths, missing, err := discoverPaths(root, args)
+	paths, missing, fromDir, err := discoverPaths(root, args)
 	if err != nil {
 		return err
 	}
@@ -205,9 +216,9 @@ func CheckSelection(root string, args []string) error {
 		}
 	}
 	for _, path := range paths {
-		// Flutter 3.50.3 stopped running AppleDouble files (macOS metadata copies) and
-		// rejects test files that are not UTF-8. Earlier releases try to compile both.
-		if strings.HasPrefix(filepath.Base(path), "._") {
+		// Flutter 3.50.3 skips AppleDouble files only during directory discovery
+		// and rejects any selected test file that is unreadable or not UTF-8.
+		if fromDir[path] && strings.HasPrefix(filepath.Base(path), "._") {
 			return fmt.Errorf("%s is a macOS metadata file", path)
 		}
 		src, err := os.ReadFile(path)

@@ -383,7 +383,7 @@ func compileFingerprint(e Env, packages string, defines []string, inputs ...stri
 	if err != nil {
 		return zero, err
 	}
-	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00")
+	_, _ = io.WriteString(h, sdkCacheIdentity(e)+"\x00")
 	for _, d := range defines {
 		_, _ = io.WriteString(h, d+"\x00")
 	}

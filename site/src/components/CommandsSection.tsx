@@ -71,11 +71,11 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Merged reporter', sub: 'Exact parity output' },
     ],
     handoffText:
-      'Hand-off: --coverage, integration tests, unsupported yaml, or non-3.14 SDK → flutter test',
+      'Hand-off: --coverage, integration tests, unsupported yaml, or an SDK outside 3.14.0–3.14.4 → flutter test',
   },
   analyze: {
     title: 'dartgo analyze vs stock flutter analyze pipeline',
-    desc: 'Comparison showing stock flutter analyze booting the Dart analysis server versus dartgo analyze running a single-process parallel Go package graph with 252 of 255 SDK lint rules, with safe hand-off for plugins or non-3.14 SDKs.',
+    desc: 'Comparison showing stock flutter analyze booting the Dart analysis server versus dartgo analyze running a single-process parallel Go package graph with 252 of 255 SDK lint rules, with safe hand-off for plugins or SDKs outside 3.14.0–3.14.4.',
     stockLabel: 'STOCK FLUTTER ANALYZE',
     stockNote: 'Cold CI pays Dart Analysis Server startup',
     stockNodes: [
@@ -115,7 +115,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Byte-identical', sub: '3,177 / 3,177 fixtures' },
     ],
     handoffText:
-      'Hand-off: short-style (<3.7), --summary=profile, or non-3.14 SDK → dart format',
+      'Hand-off: short-style (<3.7), --summary=profile, or an SDK outside 3.14.0–3.14.4 → dart format',
   },
 };
 
@@ -671,14 +671,20 @@ export function CommandsSection({
                   <td className="tabular-nums">
                     <span className="badge badge--faster">{latestTag} · Latest</span>
                   </td>
-                  <td className="mono tabular-nums">{supportedSdk.flutter}</td>
-                  <td className="mono tabular-nums">{supportedSdk.dart}</td>
+                  <td className="mono tabular-nums">
+                    {supportedSdk.flutterRange ?? supportedSdk.flutter}
+                  </td>
+                  <td className="mono tabular-nums">
+                    {supportedSdk.dartRange ?? supportedSdk.dart}
+                  </td>
                   <td className="mono tabular-nums">
                     dart_style {supportedSdk.dartStyle}
                   </td>
                   <td>
                     Native Go fast path for <code>test</code>,{' '}
-                    <code>analyze</code>, and <code>format</code> (<code>v0.2.0</code>–<code>{latestTag}</code>)
+                    <code>analyze</code>, and <code>format</code> (
+                    <code>v0.2.0</code>–<code>v0.5.2</code> targeted Flutter{' '}
+                    <code>3.50.1</code> / Dart <code>3.14.0</code>)
                   </td>
                 </tr>
                 <tr>

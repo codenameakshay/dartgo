@@ -75,6 +75,27 @@ func TestBinaryAndSDKFingerprints(t *testing.T) {
 	if s2 == s3 {
 		t.Fatal("SDKFingerprint must change when flutter.version.json changes")
 	}
+	engineVer := filepath.Join(sdkRoot, "bin", "internal", "engine.version")
+	if err := os.MkdirAll(filepath.Dir(engineVer), 0755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(engineVer, []byte("eng-3502\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	s4 := SDKFingerprint(sdk)
+	cacheDir := t.TempDir()
+	sockA := DaemonSocketPath("v1.0.0", sdk, cacheDir)
+	if err := os.WriteFile(engineVer, []byte("eng-3504\n"), 0644); err != nil {
+		t.Fatal(err)
+	}
+	s5 := SDKFingerprint(sdk)
+	sockB := DaemonSocketPath("v1.0.0", sdk, cacheDir)
+	if s4 == s5 {
+		t.Fatal("SDKFingerprint must change when bin/internal/engine.version changes")
+	}
+	if sockA == sockB {
+		t.Fatal("DaemonSocketPath must change when bin/internal/engine.version changes")
+	}
 }
 
 func TestCodecContextAndLibraryRoundTripAndCorruption(t *testing.T) {

@@ -126,7 +126,7 @@ new one, list what it changed in the sources dartgo ports:
 gh api repos/dart-lang/sdk/compare/3.14.4...3.14.5 --jq '.files[].filename' |
   grep -E '^(DEPS|pkg/(analyzer|_fe_analyzer_shared|linter|analysis_server|front_end)/|sdk/lib/)'
 gh api repos/flutter/flutter/compare/3.50.4...3.50.5 --jq '.files[].filename' |
-  grep -E '^packages/(flutter_tools|flutter_test)/lib/'
+  grep -E '^(DEPS|pubspec\.lock|packages/flutter_tools/pubspec\.yaml|packages/(flutter_tools|flutter_test)/lib/)'
 ```
 
 The API lists at most 300 files, so compare a larger release in a checkout. If nothing in

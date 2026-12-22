@@ -431,3 +431,78 @@ func TestTopLevelRunnerKeysBeatOnOS(t *testing.T) {
 		t.Fatalf("got %+v, %q; want reporter compact, concurrency 3", got, reason)
 	}
 }
+
+func TestVersionKeyIsolatesAcrossSDKWithoutFlutterVersionJSON(t *testing.T) {
+	base := t.TempDir()
+	sdk1 := filepath.Join(base, "sdk1")
+	sdk2 := filepath.Join(base, "sdk2")
+	for _, root := range []string{sdk1, sdk2} {
+		for rel, body := range map[string]string{
+			"bin/cache/dart-sdk/version":  "3.14.0\n",
+			"bin/internal/engine.version": "eng-1\n",
+		} {
+			p := filepath.Join(root, rel)
+			if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+	}
+	link := filepath.Join(base, "current")
+	if err := os.Symlink(sdk1, link); err != nil {
+		t.Fatal(err)
+	}
+	k0 := versionKey(testrunner.Env{FlutterRoot: link})
+	if err := os.WriteFile(filepath.Join(sdk1, "bin/cache/dart-sdk/version"), []byte("3.14.4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k1 := versionKey(testrunner.Env{FlutterRoot: link})
+	if k1 == k0 {
+		t.Fatalf("versionKey did not change when dart-sdk/version changed: %q", k1)
+	}
+	if err := os.WriteFile(filepath.Join(sdk1, "bin/internal/engine.version"), []byte("eng-2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k2 := versionKey(testrunner.Env{FlutterRoot: link})
+	if k2 == k1 {
+		t.Fatalf("versionKey did not change when bin/internal/engine.version changed: %q", k2)
+	}
+	if err := os.Remove(link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(sdk2, link); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(sdk2, "bin/cache/dart-sdk/version"), []byte("3.14.4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(sdk2, "bin/internal/engine.version"), []byte("eng-2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k3 := versionKey(testrunner.Env{FlutterRoot: link})
+	if k3 == k2 {
+		t.Fatalf("versionKey did not change when FLUTTER_ROOT symlink retargeted: %q", k3)
+	}
+}
+
+func TestRunAcceptsSupportedSameSDKBeforePackageConfigCheck(t *testing.T) {
+	calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
+	path := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/dart-sdk/version")
+	if err := os.WriteFile(path, []byte("3.14.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inDir(t, t.TempDir())
+	if err := os.WriteFile("pubspec.yaml", []byte("name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("smoke_test.dart", []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, stderr bytes.Buffer
+	code := Run([]string{"--no-pub", "smoke_test.dart"}, &out, &stderr)
+	if code != 42 || len(*calls) != 1 || !strings.Contains(stderr.String(), "no .dart_tool/package_config.json") {
+		t.Fatalf("expected 3.14.0 to pass SDK guard and fail on missing package_config.json, got code=%d stderr=%q", code, stderr.String())
+	}
+}

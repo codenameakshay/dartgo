@@ -307,5 +307,18 @@ func idleTimeout(cfg Config) time.Duration {
 
 func versionKey(env testrunner.Env) string {
 	s := func(k string) string { v, _ := env.Version[k].(string); return v }
-	return s("frameworkRevision") + "/" + s("engineRevision") + "/" + env.FlutterRoot
+	root := env.FlutterRoot
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
+	readTrim := func(parts ...string) string {
+		b, err := os.ReadFile(filepath.Join(parts...))
+		if err != nil {
+			return ""
+		}
+		return strings.TrimSpace(string(b))
+	}
+	dartVer := readTrim(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")
+	engineVer := readTrim(env.FlutterRoot, "bin", "internal", "engine.version")
+	return s("frameworkRevision") + "/" + s("engineRevision") + "/" + dartVer + "/" + engineVer + "/" + root
 }

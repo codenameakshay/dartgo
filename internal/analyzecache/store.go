@@ -259,6 +259,11 @@ func sdkFingerprint(sdkDir string) ([32]byte, bool) {
 	hashOptional(filepath.Join(sdkDir, "lib", "_internal", "allowed_experiments.json"))
 	hashOptional(filepath.Join(sdkDir, "lib", "_internal", "sdk_library_metadata", "lib", "libraries.dart"))
 	hasFlutterVer := hashOptional(filepath.Join(filepath.Dir(sdkDir), "flutter.version.json"))
+	if filepath.Base(sdkDir) == "dart-sdk" &&
+		filepath.Base(filepath.Dir(sdkDir)) == "cache" &&
+		filepath.Base(filepath.Dir(filepath.Dir(sdkDir))) == "bin" {
+		hashOptional(filepath.Join(filepath.Dir(filepath.Dir(sdkDir)), "internal", "engine.version"))
+	}
 
 	var out [32]byte
 	copy(out[:], h.Sum(nil))

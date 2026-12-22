@@ -85,7 +85,7 @@ go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 3.50.3) have the same analyzer, linter and formatter, so they are supported too. With
 another Dart SDK, `dartgo analyze`,
 `dartgo format` and `dartgo test` hand every run to the stock commands, so they stay
-correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `dartgo version` prints the SDK version it supports.
+correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `dartgo version` prints the SDK versions it supports.
 
 ## Use it in CI
 

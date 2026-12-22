@@ -1172,3 +1172,55 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 		t.Fatalf("post-mismatch run must miss cache, got testers=%d", rep.Testers)
 	}
 }
+
+func TestResultCacheKeyChangesAcrossDartSDKVersion(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "void main() {}\n",
+	})
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	sdkVer := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")
+	engineVer := filepath.Join(env.FlutterRoot, "bin", "internal", "engine.version")
+	if err := os.MkdirAll(filepath.Dir(engineVer), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sdkVer, []byte("3.14.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(engineVer, []byte("eng-1\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	pc, err := FindPackageConfig(fx.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	opts := Options{Root: fx.root, AppName: "app"}
+	snap1, err := computeRunBaseHash(env, opts, pc, nil, loadFileIndex(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(sdkVer, []byte("3.14.4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	snap2, err := computeRunBaseHash(env, opts, pc, nil, loadFileIndex(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap1.hash == snap2.hash {
+		t.Fatal("computeRunBaseHash must change when dart-sdk/version changes")
+	}
+	if err := os.WriteFile(engineVer, []byte("eng-2\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	snap3, err := computeRunBaseHash(env, opts, pc, nil, loadFileIndex(""))
+	if err != nil {
+		t.Fatal(err)
+	}
+	if snap2.hash == snap3.hash {
+		t.Fatal("computeRunBaseHash must change when bin/internal/engine.version changes")
+	}
+}

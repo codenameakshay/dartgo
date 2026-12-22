@@ -32,7 +32,7 @@ func setupRealAnalyzeEnv(t *testing.T) (string, *analyzecache.Store) {
 	}
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
 	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		t.Skipf("Dart SDK at %s is not %s", sdk, formatcli.DartSDKVersion)
+		t.Skipf("Dart SDK at %s is not %s", sdk, formatcli.SupportedSDKs)
 	}
 	cacheDir := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cacheDir)

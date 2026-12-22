@@ -43,6 +43,7 @@
       "Global or local dart_test.yaml (including include: chains) with unsupported keys (non-VM platforms, paths, filename, define_platforms, pause_after_load: true, add_presets, complex on_os).",
       "Runs outside a package root, missing .dart_tool/package_config.json, or no test/ directory / test files.",
       "--no-test-assets when transitive dependencies have native asset hooks (hook/build.dart or hook/link.dart).",
+      "Unreadable or non-UTF-8 selected test files, or macOS metadata files (._*_test.dart) found when scanning a directory.",
       "Incomplete Flutter SDK, unfinished asset build, or Dart SDK version other than 3.14.0 to 3.14.4."
     ],
     "knownDifferences": [

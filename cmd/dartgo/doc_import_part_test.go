@@ -45,7 +45,7 @@ func TestAnalyzePartDocumentationScope314(t *testing.T) {
 	}
 	// The analyzer only takes its fast path on the pinned SDK.
 	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		t.Skipf("Dart SDK %s is not pinned version %s", strings.TrimSpace(string(v)), formatcli.DartSDKVersion)
+		t.Skipf("Dart SDK %s is not in supported versions %s", strings.TrimSpace(string(v)), formatcli.SupportedSDKs)
 	}
 	mockAnalyzeFlutter(t, nil)
 	mockSDK := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "cache", "dart-sdk")
