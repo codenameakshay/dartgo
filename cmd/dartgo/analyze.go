@@ -17,6 +17,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/filestamp"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/lint"
@@ -405,7 +406,10 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 
 // discover finds the context roots of targetItems and what they depend on.
 func discover(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store) (*discovery, error) {
-	discoveryStart := time.Now()
+	var discoveryStart time.Time
+	if store != nil {
+		discoveryStart = filestamp.Tick()
+	}
 	var allRoots []diagsRoot
 	for _, item := range targetItems {
 		root, isFile, err := elementsRoot(item)

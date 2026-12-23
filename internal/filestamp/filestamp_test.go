@@ -68,3 +68,29 @@ func TestMemo(t *testing.T) {
 		t.Fatalf("nil memo: %q", got)
 	}
 }
+
+func TestTickSeparatesFileTimes(t *testing.T) {
+	dir := t.TempDir()
+	write := func(name string) time.Time {
+		path := filepath.Join(dir, name)
+		if err := os.WriteFile(path, nil, 0o644); err != nil {
+			t.Fatal(err)
+		}
+		st, err := os.Stat(path)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return st.ModTime()
+	}
+	if m := write("whole"); m.Nanosecond() == 0 {
+		t.Skip("the file system keeps whole seconds")
+	}
+	for range 50 {
+		before := write("before")
+		tick := Tick()
+		after := write("after")
+		if !before.Before(tick) || after.Before(tick) {
+			t.Fatalf("file before the tick %v, tick %v, file after it %v", before, tick, after)
+		}
+	}
+}
