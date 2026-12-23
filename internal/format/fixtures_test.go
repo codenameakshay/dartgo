@@ -1,7 +1,7 @@
 package format
 
-// Runs the dart_style "tall" fixture files (*.stmt and *.unit) against the
-// port. The parsing follows lib/src/testing/test_file.dart and the harness in
+// Runs the dart_style "tall" and "short" fixture files (*.stmt and *.unit) against
+// the port. The parsing follows lib/src/testing/test_file.dart and the harness in
 // test/utils.dart (testDirectory) of dart_style.
 //
 // Env:
@@ -56,6 +56,9 @@ var fxAllVersions = func() []fxVersion {
 }()
 
 func fxLatest() fxVersion { return fxAllVersions[len(fxAllVersions)-1] }
+
+// fxLatestShortStyle mirrors DartVersionHistory.latestShortStyle.
+var fxLatestShortStyle = fxVersion{3, 6}
 
 // fxBefore mirrors DartVersionHistory.before.
 func fxBefore(v fxVersion) (fxVersion, error) {
@@ -292,10 +295,13 @@ func fxVersionedEntries(outputs map[fxVersion]fxEntry, upper fxVersion) (map[fxV
 	return tested, nil
 }
 
-// fxUpperBound is the highest version a test runs at (tall files only).
-func fxUpperBound(t fxTest) (fxVersion, error) {
+// fxUpperBound is the highest version a test in f runs at.
+func fxUpperBound(f *fxFile, t fxTest) (fxVersion, error) {
 	if t.unsupported != nil {
 		return fxBefore(*t.unsupported)
+	}
+	if strings.HasPrefix(f.path, "short/") {
+		return fxLatestShortStyle, nil
 	}
 	return fxLatest(), nil
 }
@@ -375,16 +381,64 @@ func fxStyleDir() string {
 	return filepath.Join(home, ".cache", "dartgo", "dart_style")
 }
 
-func TestFixtures(t *testing.T) {
+func TestFixtures(t *testing.T) { runFixtures(t, "tall") }
+
+func TestShortFixtures(t *testing.T) { runFixtures(t, "short") }
+
+// TestShortBenchmarks mirrors testBenchmarks in test/utils.dart for the short style.
+func TestShortBenchmarks(t *testing.T) {
+	expected, _ := filepath.Glob(filepath.Join(fxStyleDir(), "benchmark", "case", "*.expect_short"))
+	if len(expected) == 0 {
+		t.Skip("dart_style benchmarks not found")
+	}
+	for _, path := range expected {
+		base := strings.TrimSuffix(path, ".expect_short")
+		t.Run(filepath.Base(base), func(t *testing.T) {
+			t.Parallel()
+			want, err := os.ReadFile(path)
+			if err != nil {
+				t.Fatal(err)
+			}
+			isUnit := true
+			input, err := os.ReadFile(base + ".unit")
+			if err != nil {
+				isUnit = false
+				if input, err = os.ReadFile(base + ".stmt"); err != nil {
+					t.Fatal(err)
+				}
+			}
+			text, opts := string(input), Options{LanguageVersion: Version{3, 6}}
+			// The first line may have a "|" to indicate the page width.
+			if first, rest, _ := strings.Cut(text, "\n"); strings.HasSuffix(first, "|") {
+				opts.PageWidth = strings.Index(first, "|")
+				text = rest
+			}
+			got, err := FormatSourceAnyStyle(NewSourceCode(text, isUnit), opts)
+			if err != nil {
+				t.Fatal(err)
+			}
+			out := got.Text
+			if !isUnit {
+				out += "\n"
+			}
+			if out != string(want) {
+				t.Error(fxLineDiff(string(want), out))
+			}
+		})
+	}
+}
+
+// runFixtures runs the fixtures in the style's directory of dart_style's tests.
+func runFixtures(t *testing.T, style string) {
 	root := fxStyleDir()
 	testDir := filepath.Join(root, "test")
-	tallDir := filepath.Join(testDir, "tall")
-	if st, err := os.Stat(tallDir); err != nil || !st.IsDir() {
-		t.Skipf("dart_style tall fixtures not found at %s", tallDir)
+	styleDir := filepath.Join(testDir, style)
+	if st, err := os.Stat(styleDir); err != nil || !st.IsDir() {
+		t.Skipf("dart_style %s fixtures not found at %s", style, styleDir)
 	}
 
 	var paths []string
-	err := filepath.WalkDir(tallDir, func(p string, d os.DirEntry, err error) error {
+	err := filepath.WalkDir(styleDir, func(p string, d os.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
@@ -445,7 +499,7 @@ func TestFixtures(t *testing.T) {
 // runFixtureCase runs one case at every version the dart_style harness tests
 // and checks idempotency too. Returns true when everything passed.
 func runFixtureCase(t *testing.T, f *fxFile, ft fxTest) bool {
-	upper, err := fxUpperBound(ft)
+	upper, err := fxUpperBound(f, ft)
 	if err != nil {
 		t.Errorf("%v", err)
 		return false
@@ -487,7 +541,7 @@ func runFixtureCase(t *testing.T, f *fxFile, ft fxTest) bool {
 			if sel != nil {
 				src.WithSelection(sel[0], sel[1])
 			}
-			return FormatSource(src, opts)
+			return FormatSourceAnyStyle(src, opts)
 		}
 		selOf := func(s *SourceCode) *[2]int {
 			if !s.HasSelection {

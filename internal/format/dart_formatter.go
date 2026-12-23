@@ -185,6 +185,15 @@ func FormatStatement(source string, opts Options) (string, error) {
 // FormatSource formats source and returns the result with its selection, if source
 // has one.
 func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err error) {
+	return formatSource(source, opts, false)
+}
+
+// FormatSourceAnyStyle is FormatSource that also formats short style code.
+func FormatSourceAnyStyle(source *SourceCode, opts Options) (*SourceCode, error) {
+	return formatSource(source, opts, true)
+}
+
+func formatSource(source *SourceCode, opts Options, shortStyle bool) (result *SourceCode, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			result, err = nil, &InternalError{Value: r, Stack: debug.Stack()}
@@ -269,16 +278,23 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 		sourceLanguageVersion = Version{override.Major, override.Minor}
 	}
 
-	// Use language version to determine what formatting style to apply.
-	if sourceLanguageVersion.Compare(latestShortStyleLanguageVersion) <= 0 {
-		return nil, ErrShortStyle
-	}
-
-	// Look for a page width comment before the code.
 	pageWidth := opts.PageWidth
 	if pageWidth == 0 && !opts.PageWidthSet {
 		pageWidth = DefaultPageWidth
 	}
+
+	// Use language version to determine what formatting style to apply.
+	if ShortStyle(sourceLanguageVersion) {
+		if !shortStyle {
+			return nil, ErrShortStyle
+		}
+
+		// Use the old style.
+		visitor := NewSourceVisitor(pageWidth, opts.Indent, lineInfo, unitSourceCode)
+		return checkOutput(source, visitor.Run(node, inferredLineEnding))
+	}
+
+	// Look for a page width comment before the code.
 	for comment := node.BeginToken().PrecedingComments(); comment != nil; comment = comment.Next {
 		if rest, ok := strings.CutPrefix(comment.Lexeme(), "// dart format width="); ok && len(rest) > 0 {
 			digits := true
@@ -306,9 +322,12 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 		LeadingIndent:   opts.Indent,
 	}
 	visitor := NewAstNodeVisitor(style, lineInfo, unitSourceCode)
-	output := visitor.Run(unitSourceCode, node)
+	return checkOutput(source, visitor.Run(unitSourceCode, node))
+}
 
-	// Sanity check that only whitespace was changed if that's all we expect.
+// checkOutput is a sanity check that only whitespace was changed if that's all we
+// expect.
+func checkOutput(source, output *SourceCode) (*SourceCode, error) {
 	if !EqualIgnoringWhitespace(source.Text, output.Text) {
 		return nil, &UnexpectedOutputException{Input: source.Text, Output: output.Text}
 	}
