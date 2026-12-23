@@ -64,31 +64,8 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 		for _, lib := range c.Libraries {
 			h.Write([]byte("library\x00"))
 			for _, f := range libgraph.FileKinds(lib) {
-				content := f.Hash[:]
-				if f.API != nil {
-					content = f.API[:]
-				}
-				fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, content, f.Exists, f.Lang)
-				if f.Override != nil {
-					fmt.Fprintf(h, "%v", *f.Override)
-				}
-				if f.Features != nil {
-					h.Write([]byte(f.Features.Key()))
-				}
-				h.Write([]byte{1})
-				for _, d := range f.Imports {
-					writeDirectiveKey(h, d)
-				}
-				if f == lib && f.CoreImport != nil {
-					writeDirectiveKey(h, f.CoreImport)
-				}
-				for _, d := range f.Exports {
-					writeDirectiveKey(h, d)
-				}
-				for _, d := range f.Parts {
-					writeDirectiveKey(h, d)
-					fmt.Fprintf(h, "%t\x00", libgraph.IncludedPart(f, d) != nil)
-				}
+				k := fileKey(f, f == lib)
+				h.Write(k[:])
 			}
 		}
 		deps := make([]string, 0, len(c.Deps))
@@ -102,6 +79,45 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 		keys[c] = hex.EncodeToString(h.Sum(nil))
 	}
 	return keys
+}
+
+// fileKey is f's part of its cycle's key. It depends on f alone, and on whether f is the
+// library or a part, which its kind settles: only an orphan part is linked as a library.
+func fileKey(f *libgraph.File, library bool) [32]byte {
+	if f.LinkKey != nil && library == f.IsLibrary() {
+		return *f.LinkKey
+	}
+	h := sha256.New()
+	content := f.Hash[:]
+	if f.API != nil {
+		content = f.API[:]
+	}
+	fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, content, f.Exists, f.Lang)
+	if f.Override != nil {
+		fmt.Fprintf(h, "%v", *f.Override)
+	}
+	if f.Features != nil {
+		h.Write([]byte(f.Features.Key()))
+	}
+	h.Write([]byte{1})
+	for _, d := range f.Imports {
+		writeDirectiveKey(h, d)
+	}
+	if library && f.CoreImport != nil {
+		writeDirectiveKey(h, f.CoreImport)
+	}
+	for _, d := range f.Exports {
+		writeDirectiveKey(h, d)
+	}
+	for _, d := range f.Parts {
+		writeDirectiveKey(h, d)
+		fmt.Fprintf(h, "%t\x00", libgraph.IncludedPart(f, d) != nil)
+	}
+	sum := [32]byte(h.Sum(nil))
+	if library == f.IsLibrary() {
+		f.LinkKey = &sum
+	}
+	return sum
 }
 
 // cycleSource hashes the text of the cycle's own files.

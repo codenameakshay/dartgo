@@ -40,10 +40,10 @@ type sourceView struct {
 	fs   *features.FeatureSet
 	lang project.Version
 
-	directives sync.Once
-	unlinked   *Unlinked // shared by every graph that loads the file: read-only
-	override   *features.Version
-	why        string // leanOK, or why the file was parsed in full
+	read     sync.Once
+	unlinked *Unlinked // shared by every graph that loads the file: read-only
+	override *features.Version
+	why      string // leanOK, or why the file was parsed in full
 
 	signature sync.Once
 	api       *[32]byte
@@ -59,6 +59,13 @@ func (s *sourceSnapshot) view(fs *features.FeatureSet, lang project.Version) *so
 	}
 	v := &sourceView{fs: fs, lang: lang}
 	s.views = append(s.views, v)
+	return v
+}
+
+// directives is the view with its directives read.
+func (s *sourceSnapshot) directives(fs *features.FeatureSet, lang project.Version) *sourceView {
+	v := s.view(fs, lang)
+	v.read.Do(func() { v.unlinked, v.override, v.why = readDirectives(s.bytes(), fs, lang) })
 	return v
 }
 

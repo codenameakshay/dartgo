@@ -30,10 +30,12 @@ type workerState struct {
 	links   *link.Shared
 	sources *libgraph.SourceMemo
 	hashes  *analyzecache.Hashes
+	// discoveries are by discoveryKey.
+	discoveries map[string]*discovery
 }
 
 func newWorkerState() *workerState {
-	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes)}
+	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes), discoveries: map[string]*discovery{}}
 }
 
 // analyzeDaemonMain runs the detached resident analyze worker that keeps

@@ -164,6 +164,35 @@ func (s *Store) SnapshotContext(targetItems []string, roots []ContextRootInput, 
 	return snap
 }
 
+// RefreshSnapshot is a snapshot of the files as they are now, when nothing differs from
+// snap but the text of files that source accepts. Otherwise it is nil, and what was
+// discovered from snap's files is out of date.
+func (s *Store) RefreshSnapshot(snap *ContextSnapshot, source func(path string) bool) *ContextSnapshot {
+	next := *snap
+	next.startTime = time.Now()
+	next.dirs = make([]WatchedDir, len(snap.dirs))
+	next.files = make([]WatchedFile, len(snap.files))
+	dirs, files := make([]string, len(snap.dirs)), make([]string, len(snap.files))
+	for i, d := range snap.dirs {
+		dirs[i] = d.Path
+	}
+	for i, f := range snap.files {
+		files[i] = f.Path
+	}
+	if !s.hashes.hashAll(dirs, next.dirs, files, next.files) || !slices.Equal(next.dirs, snap.dirs) {
+		return nil
+	}
+	for i, f := range next.files {
+		if old := snap.files[i]; f != old && !(f.Exists && old.Exists && source(f.Path)) {
+			return nil
+		}
+	}
+	if !s.hashes.verifyAll(nil, nil, snap.probes) {
+		return nil
+	}
+	return &next
+}
+
 // SaveContext builds the sound whole-context manifest and persists it atomically.
 // I/O errors are ignored gracefully so caching never breaks analysis.
 func (s *Store) SaveContext(targetItems []string, usePlugins bool, roots []ContextRootInput, loadedFiles []*libgraph.File, items []FinalItem) {

@@ -34,17 +34,59 @@ type LibOptions struct {
 //
 // The key covers the full content of every file the library can reach.
 func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions) [][32]byte {
-	return s.computeLibKeys(g, libs, opts, false)
+	return s.computeLibKeys(g, libs, opts, nil, false)
 }
 
 // ComputeAPILibKeys is ComputeLibKeys with the API signature of each editable file the
 // library depends on instead of its content, so an edit importers cannot see leaves
 // their keys alone. They go with LookupAPILib and SaveAPILib.
-func (s *Store) ComputeAPILibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions) [][32]byte {
+func (s *Store) ComputeAPILibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions, pubspecs *Pubspecs) [][32]byte {
 	if s != nil {
 		s.computeAPIs(g)
 	}
-	return s.computeLibKeys(g, libs, opts, true)
+	return s.computeLibKeys(g, libs, opts, pubspecs, true)
+}
+
+// Pubspecs is the hash of the nearest pubspec.yaml of each directory asked about.
+type Pubspecs struct {
+	hashes *Hashes
+	dirs   map[string][32]byte
+}
+
+func (s *Store) NewPubspecs() *Pubspecs {
+	return &Pubspecs{hashes: s.hashes, dirs: map[string][32]byte{}}
+}
+
+// Nearest is zero when neither dir nor a parent has a pubspec.yaml.
+func (p *Pubspecs) Nearest(dir string) [32]byte {
+	if d, ok := p.dirs[dir]; ok {
+		return d
+	}
+	var out [32]byte
+	path := filepath.Join(dir, "pubspec.yaml")
+	if sz, sum, exists, err := p.hashes.file(path); err == nil && exists {
+		h := sha256.New()
+		h.Write([]byte{1})
+		writeHashString(h, path)
+		writeHashInt64(h, sz)
+		h.Write(sum[:])
+		copy(out[:], h.Sum(nil))
+	} else if parent := filepath.Dir(dir); parent != dir {
+		out = p.Nearest(parent)
+	}
+	p.dirs[dir] = out
+	return out
+}
+
+// Refresh reads the same directories again, and returns nil when one has another pubspec.
+func (p *Pubspecs) Refresh(s *Store) *Pubspecs {
+	next := s.NewPubspecs()
+	for dir, sum := range p.dirs {
+		if next.Nearest(dir) != sum {
+			return nil
+		}
+	}
+	return next
 }
 
 // computeAPIs signs the files that people edit. SDK and hosted packages keep their
@@ -79,7 +121,7 @@ func (s *Store) computeAPIs(g *libgraph.Graph) {
 	wg.Wait()
 }
 
-func (s *Store) computeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions, api bool) [][32]byte {
+func (s *Store) computeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions, pubspecs *Pubspecs, api bool) [][32]byte {
 	keys := make([][32]byte, len(libs))
 	if s == nil || len(libs) == 0 {
 		return keys
@@ -88,59 +130,25 @@ func (s *Store) computeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 	// Pre-hash declared variables (--define) once for this context.
 	declHash := hashDeclared(g.Ctx.Declared)
 
-	// Memoized per-directory nearest pubspec hash and per-file content hash.
-	pubspecCache := map[string][32]byte{}
-	nearestPubspecHash := func(dir string) [32]byte {
-		if d, ok := pubspecCache[dir]; ok {
-			return d
-		}
-		var visited []string
-		cur := dir
-		for {
-			if d, ok := pubspecCache[cur]; ok {
-				for _, v := range visited {
-					pubspecCache[v] = d
-				}
-				return d
-			}
-			visited = append(visited, cur)
-			p := filepath.Join(cur, "pubspec.yaml")
-			sz, sum, exists, err := s.hashes.file(p)
-			if err == nil && exists {
-				h := sha256.New()
-				h.Write([]byte{1})
-				writeHashString(h, p)
-				writeHashInt64(h, sz)
-				h.Write(sum[:])
-				var out [32]byte
-				copy(out[:], h.Sum(nil))
-				for _, v := range visited {
-					pubspecCache[v] = out
-				}
-				return out
-			}
-			parent := filepath.Dir(cur)
-			if parent == cur {
-				var out [32]byte
-				for _, v := range visited {
-					pubspecCache[v] = out
-				}
-				return out
-			}
-			cur = parent
-		}
+	if pubspecs == nil {
+		pubspecs = s.NewPubspecs()
 	}
-
+	nearestPubspecHash := pubspecs.Nearest
 	ctxRoot := g.Ctx.Root.Root
 	fileDigests := func(api bool) func(f *libgraph.File) [32]byte {
-		digests := make(map[*libgraph.File][32]byte, len(g.Cycles)*2)
+		kind := 0
+		if api {
+			kind = 1
+		}
 		return func(f *libgraph.File) [32]byte {
-			if d, ok := digests[f]; ok {
-				return d
+			var pubspec [32]byte
+			if f.Path != "" {
+				pubspec = nearestPubspecHash(filepath.Dir(f.Path))
 			}
-			d := s.hashGraphFile(f, ctxRoot, nearestPubspecHash, api)
-			digests[f] = d
-			return d
+			if d := &f.Digests[kind]; !d.Set || d.Pubspec != pubspec {
+				*d = libgraph.Digest{Pubspec: pubspec, Sum: s.hashGraphFile(f, ctxRoot, pubspec, api), Set: true}
+			}
+			return f.Digests[kind].Sum
 		}
 	}
 	// A library sees all of its own files, and of the others only what api leaves in.
@@ -262,7 +270,7 @@ func (s *Store) computeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 	return keys
 }
 
-func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHash func(string) [32]byte, api bool) [32]byte {
+func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, pubspec [32]byte, api bool) [32]byte {
 	h := sha256.New()
 	writeHashString(h, f.Path)
 	writeHashString(h, f.URIString())
@@ -289,8 +297,7 @@ func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHa
 		// Fold ancestor pubspec.yaml for non-SDK files (including relative file:
 		// dependencies whose pubspec affects verify.PubPackages.Contains).
 		if f.Path != "" {
-			np := nearestPubspecHash(filepath.Dir(f.Path))
-			h.Write(np[:])
+			h.Write(pubspec[:])
 		}
 	}
 

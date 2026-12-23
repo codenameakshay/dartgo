@@ -102,6 +102,14 @@ class Base {
   void close() {}
 }
 
+class Sub extends Base {
+  const Sub(super.n);
+  @override
+  void close() {
+    super.close();
+  }
+}
+
 mixin Closer on Base {
   void shut() {
     print('x');
@@ -164,11 +172,15 @@ func TestAnalyzeEditsMatchColdRun(t *testing.T) {
 		{"comment that moves every offset", func() { p.replace("lib/base.dart", "import 'dart:async';", "// moved\n\nimport 'dart:async';") }, 1, false},
 		{"body", func() { p.replace("lib/base.dart", "    return n;", "    final twice = n * 2;\n    return twice - n;") }, 1, false},
 		{"expression body", func() { p.replace("lib/base.dart", "async => size;", "async => size + 1;") }, 1, false},
-		{"diagnostic in a body", func() { p.replace("lib/base.dart", "void close() {}", "void close() {\n    int nope = 1;\n  }") }, 1, true},
+		{"body with a super call", func() { p.replace("lib/base.dart", "    super.close();\n", "    super.close();\n    super.later();\n") }, 1, false},
+		{"super call gone", func() { p.replace("lib/base.dart", "    super.close();\n    super.later();\n", "    super.later();\n") }, 3, false},
+		{"diagnostic in a body", func() {
+			p.replace("lib/base.dart", "=> size + 1;\n  void close() {}", "=> size + 1;\n  void close() {\n    int nope = 1;\n  }")
+		}, 1, true},
 		{"body of a part", func() { p.replace("lib/base_part.dart", "return 1;", "return 1 + 1;") }, 1, false},
 		{"user after its import moved", func() { p.replace("lib/user.dart", "print(made.later());", "made.later();") }, 1, true},
 		{"new super call in a mixin body", func() { p.replace("lib/base.dart", "print('x');", "super.close();") }, 3, true},
-		{"new public member", func() { p.replace("lib/base.dart", "void close()", "void more() {}\n  void close()") }, 3, false},
+		{"new public member", func() { p.replace("lib/base.dart", "mixin Closer", "void more() {}\n\nmixin Closer") }, 3, false},
 		{"changed return type", func() { p.replace("lib/base.dart", "int get size {", "num get size {") }, 3, true},
 		{"changed field type", func() { p.replace("lib/base.dart", "final int n;", "final String n;") }, 3, true},
 		{"field type back", func() { p.replace("lib/base.dart", "final String n;", "final int n;") }, 0, true},
@@ -178,6 +190,8 @@ func TestAnalyzeEditsMatchColdRun(t *testing.T) {
 		// check does not evaluate now, and that is reported where a constant says.
 		{"comment under an invalid constant", func() { p.replace("lib/base.dart", "// moved", "// moved\n// again") }, 2, false},
 		{"const value back", func() { p.replace("lib/base.dart", "const divisor = 0;", "const divisor = 1;") }, -1, true},
+		{"text that does not scan", func() { p.replace("lib/base_part.dart", "return 1 + 1;", "return 'open;") }, 3, true},
+		{"text that scans again", func() { p.replace("lib/base_part.dart", "return 'open;", "return 1 + 1;") }, 0, true},
 		{"member of a part", func() { p.replace("lib/base_part.dart", "int fromPart()", "String fromPart()") }, 3, true},
 		{"deleted import", func() { p.replace("lib/user.dart", "import 'base.dart';\n", "") }, 2, true},
 		{"import back", func() { p.replace("lib/user.dart", "class User", "import 'base.dart';\n\nclass User") }, 1, true},

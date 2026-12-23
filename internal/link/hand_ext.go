@@ -183,41 +183,8 @@ func CorrespondingPublicName(identifier string) *string {
 	return &publicName
 }
 
-// MethodDeclarationExtension_invokesSuperSelf reports whether the method's body
-// invokes the same-named member of super: a write for a setter, a read otherwise.
 func MethodDeclarationExtension_invokesSuperSelf(node *ast.MethodDeclaration) bool {
-	name, writing := node.Name().Lexeme(), node.IsSetter()
-	isSuper := func(e ast.Expression) bool { _, ok := e.(*ast.SuperExpression); return ok }
-	found := false
-	ast.Walk(node.Body(), func(n ast.Node) bool {
-		switch n := n.(type) {
-		case *ast.AssignmentExpression:
-			if left, ok := n.LeftHandSide().(*ast.PropertyAccess); writing && ok && isSuper(left.Target()) && left.PropertyName().Name() == name {
-				found = true
-				return false
-			}
-		case *ast.BinaryExpression:
-			if !writing && isSuper(n.LeftOperand()) && n.Operator().Lexeme() == name {
-				found = true
-				return false
-			}
-		case *ast.MethodInvocation:
-			if !writing && isSuper(n.Target()) && n.MethodName().Name() == name {
-				found = true
-				return false
-			}
-		case *ast.PropertyAccess:
-			if a, ok := n.Parent().(*ast.AssignmentExpression); ok && a.LeftHandSide() == ast.Expression(n) {
-				break
-			}
-			if !writing && isSuper(n.Target()) && n.PropertyName().Name() == name {
-				found = true
-				return false
-			}
-		}
-		return true
-	})
-	return found
+	return ast.InvokesSuperSelf(node)
 }
 
 // The analyzer's Tokens: unlinked tokens at offset 0 for synthetic nodes.

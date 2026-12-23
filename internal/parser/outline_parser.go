@@ -40,35 +40,56 @@ func (p *Parser) skipExpression(token *scanner.Token) *scanner.Token {
 // stream the scanner reported clean.
 func (p *Parser) SetSkipDeclarationBodies(skip bool) { p.skipDeclarationBodies = skip }
 
-// OnDeclarationBody calls f for each declaration body while outlining: with its last
-// token when the body is skipped, and with nil when it is parsed.
-func (p *Parser) OnDeclarationBody(f func(begin, end *scanner.Token)) { p.onDeclarationBody = f }
+// BodyUse is what outlining did with a declaration body.
+type BodyUse uint8
 
-func (p *Parser) declarationBody(begin, end *scanner.Token) {
+const (
+	BodyParsed  BodyUse = iota
+	BodySkipped         // the listener got an empty body
+	// BodySuper is a method body parsed only because it has a super reference.
+	BodySuper
+)
+
+// OnDeclarationBody calls f for each declaration body while outlining, with its first
+// token, and its last one unless use is BodyParsed.
+func (p *Parser) OnDeclarationBody(f func(begin, end *scanner.Token, use BodyUse)) {
+	p.onDeclarationBody = f
+}
+
+func (p *Parser) declarationBody(begin, end *scanner.Token, use BodyUse) {
 	if p.onDeclarationBody != nil {
-		p.onDeclarationBody(begin, end)
+		p.onDeclarationBody(begin, end, use)
 	}
 }
 
 func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract, preserveSuper bool) *scanner.Token {
+	begin := nonNull(token.Next)
 	if p.skipDeclarationBodies && !p.inMixin && p.mode == parseFull {
-		if begin := nonNull(token.Next); begin.IsA(scanner.TokenTypeOpenCurlyBracket) {
-			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() && (!preserveSuper || !bodyHasSuper(begin, end)) {
-				p.Listener.BeginBlockFunctionBody(begin)
-				p.Listener.EndBlockFunctionBody(0, begin, end)
-				p.declarationBody(begin, end)
-				return end
+		if begin.IsA(scanner.TokenTypeOpenCurlyBracket) {
+			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() {
+				if !preserveSuper || !bodyHasSuper(begin, end) {
+					p.Listener.BeginBlockFunctionBody(begin)
+					p.Listener.EndBlockFunctionBody(0, begin, end)
+					p.declarationBody(begin, end, BodySkipped)
+					return end
+				}
+				p.declarationBody(begin, end, BodySuper)
+				return p.ParseFunctionBody(token, false, allowAbstract)
 			}
 		} else if begin.IsA(scanner.TokenTypeFunction) {
 			if end := findExpressionBodySemicolon(begin, preserveSuper); end != nil {
 				p.Listener.HandleLiteralNull(begin)
 				p.Listener.HandleExpressionFunctionBody(begin, end)
-				p.declarationBody(begin, end)
+				p.declarationBody(begin, end, BodySkipped)
 				return end
+			}
+			if end := findExpressionBodySemicolon(begin, false); preserveSuper && end != nil {
+				p.declarationBody(begin, end, BodySuper)
+				return p.ParseFunctionBody(token, false, allowAbstract)
 			}
 		}
 	}
-	p.declarationBody(token.Next, nil)
+	p.declarationBody(begin, nil, BodyParsed)
 	return p.ParseFunctionBody(token, false, allowAbstract)
 }
 

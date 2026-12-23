@@ -9,7 +9,7 @@ import (
 type Parser struct {
 	mode                                   parseMode
 	skipDeclarationBodies                  bool
-	onDeclarationBody                      func(begin, end *scanner.Token)
+	onDeclarationBody                      func(begin, end *scanner.Token, use BodyUse)
 	inMixin                                bool
 	skipParser                             *Parser
 	Listener                               Listener

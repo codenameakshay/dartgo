@@ -97,7 +97,10 @@ type File struct {
 	Hash    [16]byte
 	// API is the file's API signature, for files ComputeAPI was called on. Keys use it in
 	// place of Hash for what a library depends on.
-	API      *[32]byte
+	API *[32]byte
+	// Digests and LinkKey are kept by the packages that make keys from the file.
+	Digests  [2]Digest
+	LinkKey  *[32]byte
 	Size     int // source bytes
 	Unlinked *Unlinked
 	source   *sourceSnapshot
@@ -236,6 +239,7 @@ type Graph struct {
 	statMu sync.Mutex
 	Stats  Stats
 
+	listed     bool // discoverSiblings read a directory
 	libsByName map[string][]*File
 	Cycles     []*Cycle
 }
@@ -427,8 +431,7 @@ func (g *Graph) loadData(f *File, data []byte, exists bool, hash [16]byte, t0 ti
 		if f.source == nil {
 			f.Unlinked, f.Override, why = readDirectives(data, fs, lang)
 		} else {
-			v := f.source.view(fs, lang)
-			v.directives.Do(func() { v.unlinked, v.override, v.why = readDirectives(data, fs, lang) })
+			v := f.source.directives(fs, lang)
 			f.Unlinked, f.Override, why = v.unlinked, v.override, v.why
 		}
 		g.statMu.Lock()
@@ -529,20 +532,24 @@ func (g *Graph) resolve(f *File) {
 	for _, d := range u.Parts {
 		f.Parts = append(f.Parts, g.state(f, d))
 	}
-	var docs []Directive
+	for _, d := range f.docDirectives() {
+		f.DocImports = append(f.DocImports, g.state(f, d))
+	}
+}
+
+// docDirectives are the doc imports of the directive that makes f what it is.
+func (f *File) docDirectives() []Directive {
+	u := f.Unlinked
 	switch f.Kind {
 	case Library:
 		if u.HasLibrary {
-			docs = u.LibraryDocs
+			return u.LibraryDocs
 		}
+		return nil
 	case PartOfName:
-		docs = u.PartOfNameDocs
-	default:
-		docs = u.PartOfURIDocs
+		return u.PartOfNameDocs
 	}
-	for _, d := range docs {
-		f.DocImports = append(f.DocImports, g.state(f, d))
-	}
+	return u.PartOfURIDocs
 }
 
 func (g *Graph) indexLibraries() {
@@ -586,6 +593,7 @@ func (g *Graph) Discover(paths []string) {
 }
 
 func (g *Graph) discoverSiblings(f *File) {
+	g.listed = true
 	folders, files, err := project.Children(filepath.Dir(f.Path))
 	if err != nil {
 		return

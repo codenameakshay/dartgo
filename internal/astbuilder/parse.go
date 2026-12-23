@@ -188,6 +188,9 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 	builder.SetAllowNativeClause(true)
 	builder.linkDocComments = link
 	if api != nil {
+		if result.HasErrors {
+			return res // no signature
+		}
 		api.record(result.Tokens)
 		p.OnDeclarationBody(api.body)
 	}

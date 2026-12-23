@@ -102,9 +102,10 @@ func hashDirEntries(dir string) (sum [32]byte, self, ok bool) {
 		var kind byte
 		var target string
 		switch {
-		case typ == 0 || typ&fs.ModeSymlink != 0:
-			// Symlink or filesystem without d_type: resolve target so changing
-			// what a symlink points to invalidates the directory digest.
+		case typ&fs.ModeSymlink != 0:
+			// Resolve the target so changing what a symlink points to invalidates
+			// the directory digest. ReadDir has the type of every entry: it stats
+			// those a file system lists without one.
 			self = false
 			full := filepath.Join(dir, name)
 			st, err := os.Stat(full)
