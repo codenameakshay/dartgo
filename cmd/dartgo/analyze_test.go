@@ -756,3 +756,29 @@ func TestAnalyzeMultiPathMergesSameContextRootPreservingPartOf(t *testing.T) {
 		t.Fatalf("expected 0 diagnostics (part of foo resolved), got %+v", items)
 	}
 }
+
+func TestAnalyzeAcceptsSupportedSameSDKAndHandsOffUnsupported(t *testing.T) {
+	args := []string{"--no-pub", "--no-preamble"}
+	mockAnalyzeFlutter(t, append([]string{"analyze"}, args...))
+	fakeTerminal(t, &termInfo{columns: 100})
+	t.Chdir(writeDiagsFixture(t, nil))
+
+	verPath := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "cache", "dart-sdk", "version")
+	if err := os.WriteFile(verPath, []byte("3.14.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var stdout, stderr bytes.Buffer
+	if code := runAnalyze(args, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
+		t.Fatalf("3.14.0 should run natively: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
+	}
+
+	if err := os.WriteFile(verPath, []byte("3.14.5\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	stdout.Reset()
+	stderr.Reset()
+	want := "dartgo analyze: handing off to flutter analyze: the Dart SDK is not " + formatcli.SupportedSDKs + "\n"
+	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
+		t.Fatalf("3.14.5 handoff: code=%d stdout=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), want)
+	}
+}

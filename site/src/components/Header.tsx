@@ -28,7 +28,7 @@ const DEFAULT_NAV_ITEMS: readonly HeaderNavItem[] = [
 
 export function Header({
   repoUrl = 'https://github.com/codenameakshay/dartgo',
-  sdkLabel = 'Flutter 3.50.1 · Dart 3.14.0',
+  sdkLabel = 'Flutter 3.50.4 · Dart 3.14.4',
   latestTag,
   navItems = DEFAULT_NAV_ITEMS,
 }: HeaderProps) {

@@ -3,8 +3,10 @@
   "repoUrl": "https://github.com/codenameakshay/dartgo",
   "latestTag": "v0.4.0",
   "supportedSdk": {
-    "flutter": "3.50.1",
-    "dart": "3.14.0",
+    "flutter": "3.50.4",
+    "flutterRange": "3.50.0–3.50.4",
+    "dart": "3.14.4",
+    "dartRange": "3.14.0–3.14.4",
     "dartStyle": "3.1.14",
     "goMin": "1.27+",
     "platforms": [
@@ -17059,7 +17061,7 @@
       "tagline": "Parallel unit & widget test runner using multi-file chunked compilation and pooled flutter_tester workers.",
       "docPath": "docs/test.md",
       "whyFaster": "Compiles test files together in chunks of up to 60 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
-      "sdkRequirement": "Flutter 3.50.1 (Dart 3.14.0) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
+      "sdkRequirement": "Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
       "examples": [
         "dartgo test",
         "dartgo test test/models test/app_test.dart",
@@ -17156,7 +17158,8 @@
         "Global or local dart_test.yaml (including include: chains) with unsupported keys (non-VM platforms, paths, filename, define_platforms, pause_after_load: true, add_presets, complex on_os).",
         "Runs outside a package root, missing .dart_tool/package_config.json, or no test/ directory / test files.",
         "--no-test-assets when transitive dependencies have native asset hooks (hook/build.dart or hook/link.dart).",
-        "Incomplete Flutter SDK, unfinished asset build, or Dart SDK version other than 3.14.0."
+        "Unreadable or non-UTF-8 selected test files, or macOS metadata files (._*_test.dart) found when scanning a directory.",
+        "Incomplete Flutter SDK, unfinished asset build, or Dart SDK version other than 3.14.0 to 3.14.4."
       ],
       "knownDifferences": [
         "Files in one tester process share native process state (like cwd), though each file gets an isolated Dart isolate and engine; font-loading tests (FontLoader / loadFontFromList) run solo via a localhost WebSocket host.",
@@ -17209,7 +17212,7 @@
       "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
       "docPath": "docs/analyze.md",
       "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a short-lived resident worker for repeat runs (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
-      "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1); hands off to flutter analyze on any other SDK.",
+      "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4); hands off to flutter analyze on any other SDK.",
       "examples": [
         "dartgo analyze",
         "dartgo analyze --no-pub --no-fatal-infos",
@@ -17243,7 +17246,7 @@
       ],
       "handoffExample": "dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is not ported",
       "handoffTriggers": [
-        "Dart SDK version is not 3.14.0.",
+        "Dart SDK version is not 3.14.0 to 3.14.4.",
         "analysis_options.yaml enables any of the 3 unported SDK-internal lint rules (analyzer_element_model_tracking, analyzer_public_api, erase_dart_type_extension_types), new-style analyzer plugins: (without --no-plugins), language experiments, or Chrome OS manifest checks.",
         "Unsupported flags such as --watch, --machine, -v, or --suggestions.",
         "Unreadable manifest or unported Flutter manifest check, explicit path excluded by analysis_options.yaml, or internal analyzer error.",
@@ -17302,7 +17305,7 @@
       "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact tall-style byte parity.",
       "docPath": "docs/format.md",
       "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (3.4× to 4.7× faster with cache off on tall-style projects; ≤10 ms cached with the content-addressed format cache, disable with DARTGO_NO_CACHE=1).",
-      "sdkRequirement": "Dart 3.14.0 (Flutter 3.50.1) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
+      "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
       "examples": [
         "dartgo format .",
         "dartgo format --output=none --set-exit-if-changed .",
@@ -17360,7 +17363,7 @@
       ],
       "handoffExample": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 2.12, below 3.7), which is not ported",
       "handoffTriggers": [
-        "Dart SDK is not the pinned 3.14.0 (resolved via $DARTGO_DART, $FLUTTER_ROOT/bin/cache/dart-sdk, PATH, or ~/fvm/default/bin/dart).",
+        "Dart SDK is not 3.14.0 to 3.14.4 (resolved via $DARTGO_DART, $FLUTTER_ROOT/bin/cache/dart-sdk, PATH, or ~/fvm/default/bin/dart).",
         "--summary=profile is passed with paths.",
         "Invalid YAML in analysis_options.yaml (or included file), YAML directive warning, or unreadable .dart_tool/package_config.json.",
         "Stdin is invalid UTF-8, --selection is out of bounds, or stdin uses short style (<3.7) with JSON output or selection.",

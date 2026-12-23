@@ -23,6 +23,10 @@ jobs:
       fail-fast: false
       matrix:
         os: [ubuntu-latest, macos-latest]
+        flutter: [3.50.4]
+        include:
+          - os: ubuntu-latest
+            flutter: 3.50.1 # the oldest Flutter in common use that dartgo supports
     runs-on: ${{ matrix.os }}
     steps:
       - uses: actions/checkout@v7
@@ -37,7 +41,7 @@ jobs:
           go-version-file: go.mod
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: ${{ matrix.flutter }}
       - run: make install BINDIR="$HOME/.local/bin" && echo "$HOME/.local/bin" >> "$GITHUB_PATH"
       - run: go test -count=1 ./tool
       - run: tool/ci-dropin.sh
@@ -55,7 +59,7 @@ jobs:
           sparse-checkout: .github
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: 3.50.4
       # Salt the cache key with the run id (not run_attempt, so re-running failed jobs still hits).
       - run: mkdir -p .github/build_runner_salt && echo "$GITHUB_RUN_ID" > .github/build_runner_salt/pubspec.lock
       - uses: ./
@@ -76,7 +80,7 @@ jobs:
           sparse-checkout: .github
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: 3.50.4
       - uses: ./
         with:
           cache-build-runner: true
@@ -103,7 +107,7 @@ jobs:
           sparse-checkout: .github
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: 3.50.4
       # Salt the cache key with the run id (not run_attempt, so re-running failed jobs still hits).
       - run: mkdir -p .github/dartgo_cache_salt && echo "$GITHUB_RUN_ID" > .github/dartgo_cache_salt/pubspec.lock
       - uses: ./
@@ -126,7 +130,7 @@ jobs:
           sparse-checkout: .github
       - uses: subosito/flutter-action@v2
         with:
-          flutter-version: 3.50.1
+          flutter-version: 3.50.4
       - uses: ./
         with:
           cache: true

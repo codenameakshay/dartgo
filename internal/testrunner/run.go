@@ -31,8 +31,9 @@ const (
 var ErrNoTestFiles = errors.New("no test files found")
 
 // ErrNoTestsSelected is returned (inside a PreflightError) when every named
-// path is a directory that holds no test files. Stock runs the package's
-// default test directory then, so the caller hands the run to flutter.
+// path is a directory that holds no test files. Flutter 3.50.0 to 3.50.2 run
+// the default test directory and 3.50.3+ exit with an error, so the caller
+// hands the run to flutter.
 var ErrNoTestsSelected = errors.New("no test files found in the named paths")
 
 // PreflightError wraps a failure that happened before any tester started, so

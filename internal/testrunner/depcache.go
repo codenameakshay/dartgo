@@ -41,12 +41,51 @@ func globalRootCacheDir(fallback string) string {
 	return fallback
 }
 
-func platformDillStamp(platformDir string) string {
-	st, err := os.Stat(filepath.Join(platformDir, "platform_strong.dill"))
+// fileStamp leaves out ctime: a CI runner unpacks the SDK again on every run, which keeps
+// mtime but not ctime, and a restored cache has to match.
+func fileStamp(path string) string {
+	if path == "" {
+		return ""
+	}
+	st, err := os.Stat(path)
 	if err != nil {
 		return ""
 	}
 	return strconv.FormatInt(st.Size(), 10) + ":" + strconv.FormatInt(st.ModTime().UnixNano(), 10)
+}
+
+func readTrimmedFile(path string) string {
+	if path == "" {
+		return ""
+	}
+	b, err := os.ReadFile(path)
+	if err != nil {
+		return ""
+	}
+	return strings.TrimSpace(string(b))
+}
+
+func sdkCacheIdentity(e Env) string {
+	root := e.FlutterRoot
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
+	dartVer := readTrimmedFile(filepath.Join(e.FlutterRoot, "bin", "cache", "dart-sdk", "version"))
+	engineVer := readTrimmedFile(filepath.Join(e.FlutterRoot, "bin", "internal", "engine.version"))
+	return strings.Join([]string{
+		e.FlutterRoot,
+		root,
+		e.DartAOT,
+		fileStamp(e.DartAOT),
+		e.Frontend,
+		fileStamp(e.Frontend),
+		e.Tester,
+		fileStamp(e.Tester),
+		e.PlatformDir,
+		fileStamp(filepath.Join(e.PlatformDir, "platform_strong.dill")),
+		dartVer,
+		engineVer,
+	}, "\x00")
 }
 
 func bytesHashHex(b []byte) string {
@@ -83,8 +122,7 @@ func compileKeyHex(e Env, packages string, defines []string, trackWidgetCreation
 	if trackWidgetCreation {
 		twc = "1"
 	}
-	_, _ = io.WriteString(h, e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00"+
-		platformDillStamp(e.PlatformDir)+"\x00twc="+twc+"\x00")
+	_, _ = io.WriteString(h, sdkCacheIdentity(e)+"\x00twc="+twc+"\x00")
 	for _, d := range defines {
 		_, _ = io.WriteString(h, d+"\x00")
 	}

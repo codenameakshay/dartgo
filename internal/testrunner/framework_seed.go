@@ -191,6 +191,11 @@ func frameworkSeedKeyHex(
 	otherDefines []string,
 	trackWidgetCreation bool,
 ) (string, bool) {
+	if rev, _ := e.Version["frameworkRevision"].(string); rev == "" {
+		if ver, _ := e.Version["frameworkVersion"].(string); ver == "" {
+			return "", false
+		}
+	}
 	h := sha256.New()
 	version, err := json.Marshal(e.Version)
 	if err != nil {
@@ -201,8 +206,7 @@ func frameworkSeedKeyHex(
 		twc = "1"
 	}
 	_, _ = io.WriteString(h, frameworkSeedSchemaVersion+"\x00"+tier+"\x00"+
-		e.FlutterRoot+"\x00"+e.DartAOT+"\x00"+e.Frontend+"\x00"+e.PlatformDir+"\x00"+
-		platformDillStamp(e.PlatformDir)+"\x00twc="+twc+"\x00")
+		sdkCacheIdentity(e)+"\x00twc="+twc+"\x00")
 	_, _ = h.Write(version)
 	_, _ = io.WriteString(h, "\x00defines\x00")
 	for _, d := range otherDefines {

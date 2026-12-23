@@ -2,7 +2,7 @@
 
 `dartgo test` is a drop-in replacement for `flutter test` for unit and widget tests. It
 takes the same arguments and prints the same results, and it hands any run it does not
-support to `flutter test`. It targets Flutter 3.50.1 (Dart 3.14.0). It needs a Flutter SDK: it uses `FLUTTER_ROOT`, or the
+support to `flutter test`. It targets Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4). It needs a Flutter SDK: it uses `FLUTTER_ROOT`, or the
 `flutter` on `PATH`.
 
 ## Usage
@@ -92,10 +92,12 @@ It hands off for:
   `paths`, `filename`, `define_platforms`, `override_platforms`, `pause_after_load: true`,
   `add_presets`, complex `on_os:` selectors, or local-only keys in a global config);
 - a run outside a package root, or with no `.dart_tool/package_config.json`;
-- a default run in a package with no `test/` directory or no test files, or a run whose named paths hold no test files (stock then runs the whole `test/` directory);
+- a default run in a package with no `test/` directory or no test files, or a run whose named paths hold no test files (Flutter 3.50.0 to 3.50.2 then run the whole `test/` directory; 3.50.3 and later exit with an error);
 - `--no-test-assets` in a package whose transitive dependencies build native assets;
 - an incomplete Flutter SDK or a test asset build that did not finish;
-- a Flutter SDK whose Dart SDK is not 3.14.0 (Flutter 3.50.1): the generated test
+- a selected test file that cannot be read or is not valid UTF-8, or a macOS metadata file (`._*_test.dart`) found when scanning a directory:
+  Flutter 3.50.3 and later reject or skip them, and earlier releases try to compile them;
+- a Flutter SDK whose Dart SDK is not 3.14.0 to 3.14.4: the generated test
   bootstrap and the reporters follow one flutter_tools release.
 
 If `flutter pub get` runs and fails, dartgo returns its exit code without
@@ -197,5 +199,5 @@ analyze terminal output, and flutter_test's generated-source dependencies.
 - Flutter manifest validation and analyze terminal formatting are unchanged.
   Workspace discovery now ignores invalid child manifests and skips hidden/build
   directories during glob traversal.
-- `dartgo test` hands off unless the Dart SDK is 3.14.0, like analyze and format.
+- `dartgo test` hands off unless the Dart SDK is 3.14.0 to 3.14.4, like analyze and format.
   SDK metadata also participates in compiler and asset cache keys.

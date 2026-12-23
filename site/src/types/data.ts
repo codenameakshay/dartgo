@@ -265,7 +265,9 @@ export interface UnreleasedUpdate {
 
 export interface SupportedSdkInfo {
   flutter: string;
+  flutterRange?: string;
   dart: string;
+  dartRange?: string;
   dartStyle: string;
   goMin: string;
   platforms: string[];

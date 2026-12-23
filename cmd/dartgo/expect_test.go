@@ -83,8 +83,8 @@ func stripExpectHeader(expect string) string {
 func skipUnlessPinnedSDKCheckout(t *testing.T, sdk string) {
 	t.Helper()
 	version, err := exec.Command("git", "-C", sdk, "describe", "--tags", "--exact-match", "HEAD").Output()
-	if err != nil || strings.TrimSpace(string(version)) != formatcli.DartSDKVersion {
-		t.Skipf("Dart SDK checkout is not pinned version %s (tag %q, error %v)", formatcli.DartSDKVersion, strings.TrimSpace(string(version)), err)
+	if err != nil || !formatcli.SupportsSDK(strings.TrimSpace(string(version))) {
+		t.Skipf("Dart SDK checkout is not a supported version (%s; tag %q, error %v)", formatcli.SupportedSDKs, strings.TrimSpace(string(version)), err)
 	}
 }
 
@@ -129,4 +129,45 @@ func TestUpstreamParserExpectations(t *testing.T) {
 		t.Fatal(err)
 	}
 	t.Logf("%d of %d upstream expectations match", matched, total)
+}
+
+func TestSkipUnlessPinnedSDKCheckoutAcceptsSupportedSDK(t *testing.T) {
+	dir := t.TempDir()
+	gitRun := func(args ...string) {
+		t.Helper()
+		cmd := exec.Command("git", append([]string{"-C", dir}, args...)...)
+		cmd.Env = append(os.Environ(),
+			"GIT_AUTHOR_NAME=test", "GIT_AUTHOR_EMAIL=test@example.com",
+			"GIT_COMMITTER_NAME=test", "GIT_COMMITTER_EMAIL=test@example.com",
+		)
+		if out, err := cmd.CombinedOutput(); err != nil {
+			t.Fatalf("git %v: %v\n%s", args, err, out)
+		}
+	}
+	gitRun("init", "-q")
+	if err := os.WriteFile(filepath.Join(dir, "README"), []byte("x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	gitRun("add", "README")
+	gitRun("commit", "-q", "-m", "init")
+
+	for _, tc := range []struct {
+		tag        string
+		wantCalled bool
+	}{
+		{"3.14.0", true},
+		{"3.14.4", true},
+		{"3.14.5", false},
+	} {
+		gitRun("tag", "-f", tc.tag)
+		called := false
+		t.Run(tc.tag, func(t *testing.T) {
+			skipUnlessPinnedSDKCheckout(t, dir)
+			called = true
+		})
+		if called != tc.wantCalled {
+			t.Errorf("tag %s: ran=%v, want %v", tc.tag, called, tc.wantCalled)
+		}
+		gitRun("tag", "-d", tc.tag)
+	}
 }

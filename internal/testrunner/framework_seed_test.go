@@ -651,3 +651,144 @@ func TestPrepareSourcesPreservesActiveWorkDir(t *testing.T) {
 		t.Fatalf("expected top-level stray file to be swept, err=%v", err)
 	}
 }
+
+func TestFrameworkSeedDeclinesMissingFlutterVersion(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	env, cfg, _, merged := writeFakeFrameworkWorkspace(t, t.TempDir(), "15.4.0", "2.4.4")
+	env.Version = nil
+	if plan := prepareFrameworkSeeds(env, cfg, "", merged, nil, true, false); plan != nil {
+		t.Fatalf("expected nil framework seed plan when flutter.version.json metadata is absent, got %+v", plan)
+	}
+}
+
+func TestCompileAndFrameworkSeedKeysIsolateAcrossSDKChanges(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+
+	base := t.TempDir()
+	env, cfg, _, merged := writeFakeFrameworkWorkspace(t, base, "15.4.0", "2.4.4")
+	sdkVerPath := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")
+	engineVerPath := filepath.Join(env.FlutterRoot, "bin", "internal", "engine.version")
+	for p, body := range map[string]string{
+		sdkVerPath:    "3.14.0\n",
+		engineVerPath: "engine-3501\n",
+		env.DartAOT:   "aot-v1",
+		env.Frontend:  "fe-v1",
+	} {
+		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(p, []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+
+	envNoVer := env
+	envNoVer.Version = nil
+
+	keys := func() (compileKey string, fp [32]byte, seedKey string) {
+		t.Helper()
+		var err error
+		compileKey, err = compileKeyHex(envNoVer, merged, nil, true)
+		if err != nil {
+			t.Fatal(err)
+		}
+		fp, err = compileFingerprint(envNoVer, merged, nil)
+		if err != nil {
+			t.Fatal(err)
+		}
+		plan := prepareFrameworkSeeds(env, cfg, "", merged, nil, true, false)
+		if plan == nil || plan.full == nil {
+			t.Fatal("expected full framework seed plan")
+		}
+		return compileKey, fp, plan.full.keyHex
+	}
+
+	k0, fp0, s0 := keys()
+
+	if err := os.WriteFile(sdkVerPath, []byte("3.14.4\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k1, fp1, s1 := keys()
+	if k1 == k0 || fp1 == fp0 || s1 == s0 {
+		t.Fatalf("dart-sdk/version change must change compileKey (%v), compileFingerprint (%v), and frameworkSeedKey (%v)", k1 != k0, fp1 != fp0, s1 != s0)
+	}
+
+	if err := os.WriteFile(engineVerPath, []byte("engine-3504\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k2, fp2, s2 := keys()
+	if k2 == k1 || fp2 == fp1 || s2 == s1 {
+		t.Fatalf("bin/internal/engine.version change must change compileKey (%v), compileFingerprint (%v), and frameworkSeedKey (%v)", k2 != k1, fp2 != fp1, s2 != s1)
+	}
+
+	if err := os.WriteFile(env.Frontend, []byte("fe-v2-longer"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	k3, fp3, s3 := keys()
+	if k3 == k2 || fp3 == fp2 || s3 == s2 {
+		t.Fatalf("frontend snapshot change must change compileKey (%v), compileFingerprint (%v), and frameworkSeedKey (%v)", k3 != k2, fp3 != fp2, s3 != s2)
+	}
+
+	linkRoot := filepath.Join(base, "flutter-link")
+	altRoot := filepath.Join(base, "flutter-alt")
+	if err := os.MkdirAll(altRoot, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(env.FlutterRoot, linkRoot); err != nil {
+		t.Fatal(err)
+	}
+	envLink := envNoVer
+	envLink.FlutterRoot = linkRoot
+	kLink1, err := compileKeyHex(envLink, merged, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fpLink1, err := compileFingerprint(envLink, merged, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Remove(linkRoot); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(altRoot, linkRoot); err != nil {
+		t.Fatal(err)
+	}
+	kLink2, err := compileKeyHex(envLink, merged, nil, true)
+	if err != nil {
+		t.Fatal(err)
+	}
+	fpLink2, err := compileFingerprint(envLink, merged, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if kLink1 == kLink2 || fpLink1 == fpLink2 {
+		t.Fatalf("FLUTTER_ROOT symlink retarget must change compileKey (%v) and compileFingerprint (%v)", kLink1 != kLink2, fpLink1 != fpLink2)
+	}
+}
+
+func TestSDKCacheIdentitySurvivesUnpackingTheSameSDK(t *testing.T) {
+	tester := filepath.Join(t.TempDir(), "flutter_tester")
+	mtime := time.Unix(1_700_000_000, 0)
+	unpack := func(body string) string {
+		if err := os.WriteFile(tester, []byte(body), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(tester, mtime, mtime); err != nil {
+			t.Fatal(err)
+		}
+		return sdkCacheIdentity(Env{Tester: tester})
+	}
+	first := unpack("engine")
+	time.Sleep(20 * time.Millisecond) // a new ctime
+	if again := unpack("engine"); again != first {
+		t.Errorf("identity changed for the same SDK: %q, then %q", first, again)
+	}
+	if other := unpack("new engine"); other == first {
+		t.Error("identity did not change for another engine")
+	}
+}

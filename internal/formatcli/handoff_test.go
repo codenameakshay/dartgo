@@ -688,7 +688,7 @@ func realPinnedDart(t *testing.T) string {
 			return p
 		}
 	}
-	t.Skipf("pinned Dart SDK %s not found", DartSDKVersion)
+	t.Skipf("pinned Dart SDK %s not found", SupportedSDKs)
 	return ""
 }
 
@@ -826,5 +826,31 @@ func TestMixedShortStyleWithoutDartHandsOffBeforeWriting(t *testing.T) {
 		if got, _ := os.ReadFile(path); string(got) != want {
 			t.Errorf("%s was written: %q", path, got)
 		}
+	}
+}
+
+func TestSupportsSDK(t *testing.T) {
+	for v, want := range map[string]bool{
+		"3.14.0": true, "3.14.1": true, "3.14.2": true, "3.14.3": true, "3.14.4": true,
+		"": false, "3.13.7": false, "3.14.5": false, "3.14.4-dev": false, "3.15.0": false,
+	} {
+		if got := SupportsSDK(v); got != want {
+			t.Errorf("SupportsSDK(%q) = %v, want %v", v, got, want)
+		}
+	}
+	if got := supportedSDKsLabel("3.15.0", nil); got != "3.15.0" {
+		t.Errorf("supportedSDKsLabel(empty) = %q, want %q", got, "3.15.0")
+	}
+	if got := supportedSDKsLabel("3.14.4", []string{"3.14.0", "3.14.1"}); got != "3.14.0 to 3.14.4" {
+		t.Errorf("supportedSDKsLabel(range) = %q, want %q", got, "3.14.0 to 3.14.4")
+	}
+	dir := t.TempDir()
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "older-same"), "3.14.0", "exit 0"))
+	if got := guardReason(); got != "" {
+		t.Errorf("supported older patch SDK 3.14.0 handed off: %q", got)
+	}
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "newer-unsupported"), "3.14.5", "exit 0"))
+	if got := guardReason(); !strings.Contains(got, "3.14.5") || !strings.Contains(got, SupportedSDKs) {
+		t.Errorf("unsupported patch SDK 3.14.5 reason = %q, want 3.14.5 and %q", got, SupportedSDKs)
 	}
 }

@@ -45,8 +45,8 @@ check() {
   same "$1-format" dart format --output=none --set-exit-if-changed . -- dartgo format --output=none --set-exit-if-changed .
   if [ -d test ]; then
     # The reporters print timings and ordering that differ run to run; compare results.
-    flutter test --no-pub -r expanded --file-reporter "json:$work/stock.json" >/dev/null 2>&1; local sc=$?
-    dartgo test --no-pub -r expanded --file-reporter "json:$work/dg.json" >"$work/test.out" 2>"$work/test.err"; local dc=$?
+    flutter test --no-pub -j 2 -r expanded --file-reporter "json:$work/stock.json" >/dev/null 2>&1; local sc=$?
+    dartgo test --no-pub -j 2 -r expanded --file-reporter "json:$work/dg.json" >"$work/test.out" 2>"$work/test.err"; local dc=$?
     if grep -q 'dartgo.*handing' "$work/test.err"; then
       echo "FAIL $1-test: dartgo handed off: $(grep -m1 handing "$work/test.err")"; fail=1
     elif ! dartgo test-normalize "$work/stock.json" >"$work/stock.results" ||

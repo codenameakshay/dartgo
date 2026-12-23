@@ -1417,6 +1417,23 @@ func computeRunBaseHash(
 			return runBaseSnapshot{}, err
 		}
 	}
+	if env.FlutterRoot != "" {
+		for _, sp := range []string{
+			filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version"),
+			filepath.Join(env.FlutterRoot, "bin", "internal", "engine.version"),
+		} {
+			if ent, ok := idx.statOrHash(sp, false); ok {
+				wc.addFile(sp, ent)
+				writeStr("sdkmeta:" + sp)
+				_, _ = h.Write(ent.SHA256[:])
+			} else if _, err := os.Stat(sp); os.IsNotExist(err) {
+				wc.addFileAbsent(sp)
+				writeStr("sdkmeta:absent:" + sp)
+			} else {
+				return runBaseSnapshot{}, fmt.Errorf("unstable SDK metadata file %s", sp)
+			}
+		}
+	}
 
 	for _, envName := range []string{"FLUTTER_TEST", "TZ", "LC_ALL", "LC_CTYPE", "LANG"} {
 		if v, ok := os.LookupEnv(envName); ok {

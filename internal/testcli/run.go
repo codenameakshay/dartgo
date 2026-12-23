@@ -100,8 +100,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
-	if v, _ := os.ReadFile(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")); strings.TrimSpace(string(v)) != formatcli.DartSDKVersion {
-		return handOff(cfg, "the Dart SDK is not "+formatcli.DartSDKVersion, stderr)
+	if v, _ := os.ReadFile(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
+		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
 	defaults, key := loadTestConfig(root)
@@ -307,5 +307,18 @@ func idleTimeout(cfg Config) time.Duration {
 
 func versionKey(env testrunner.Env) string {
 	s := func(k string) string { v, _ := env.Version[k].(string); return v }
-	return s("frameworkRevision") + "/" + s("engineRevision") + "/" + env.FlutterRoot
+	root := env.FlutterRoot
+	if resolved, err := filepath.EvalSymlinks(root); err == nil {
+		root = resolved
+	}
+	readTrim := func(parts ...string) string {
+		b, err := os.ReadFile(filepath.Join(parts...))
+		if err != nil {
+			return ""
+		}
+		return strings.TrimSpace(string(b))
+	}
+	dartVer := readTrim(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")
+	engineVer := readTrim(env.FlutterRoot, "bin", "internal", "engine.version")
+	return s("frameworkRevision") + "/" + s("engineRevision") + "/" + dartVer + "/" + engineVer + "/" + root
 }
