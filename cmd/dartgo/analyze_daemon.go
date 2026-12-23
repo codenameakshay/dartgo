@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
+	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
 )
 
@@ -15,7 +16,7 @@ const (
 	// daemonGCTriggerBytes triggers a GC pass after a request when HeapInuse
 	// exceeds this threshold so temporary AST/resolver allocations don't linger.
 	daemonGCTriggerBytes = 2800 << 20
-	// daemonResetLiveBytes resets the shared link cache only if live HeapAlloc
+	// daemonResetLiveBytes resets the worker state only if live HeapAlloc
 	// STILL exceeds this limit after GC.
 	daemonResetLiveBytes = 1800 << 20
 )
@@ -23,6 +24,17 @@ const (
 // daemonAutoSpawn controls whether collectAnalyze spawns a detached resident
 // worker. Tests disable it so `go test` binaries never exec themselves.
 var daemonAutoSpawn = true
+
+// workerState is what the worker keeps from one request to the next.
+type workerState struct {
+	links   *link.Shared
+	sources *libgraph.SourceMemo
+	hashes  *analyzecache.Hashes
+}
+
+func newWorkerState() *workerState {
+	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes)}
+}
 
 // analyzeDaemonMain runs the detached resident analyze worker that keeps
 // immutable linked cycles (Dart SDK, Flutter framework, hosted packages) hot
@@ -46,7 +58,7 @@ func analyzeDaemonMain(args []string) int {
 		fmt.Fprintln(os.Stderr, "dartgo _analyze-daemon: --socket is required")
 		return 64
 	}
-	shared := link.NewShared()
+	state := newWorkerState()
 	var store *analyzecache.Store
 	if sdk != "" {
 		store = openAnalyzeCache(sdk)
@@ -60,12 +72,13 @@ func analyzeDaemonMain(args []string) int {
 				reqStore = openAnalyzeCache(req.SDK)
 			}
 		}
-		items, err := collectAnalyzeLocal(req.TargetItems, req.SDK, req.UsePlugins, reqStore, shared)
+		reqStore.UseHashes(state.hashes)
+		items, err := collectAnalyzeLocal(req.TargetItems, req.SDK, req.UsePlugins, reqStore, state)
 		if err != nil {
 			return nil, err
 		}
 		return toCachedFinalItems(items), nil
-	}, func() bool { return daemonHousekeeping(&shared) })
+	}, func() bool { return daemonHousekeeping(&state) })
 	if err != nil {
 		return 1
 	}
@@ -81,11 +94,11 @@ var (
 
 // daemonHousekeeping runs after each worker request. When the heap in use is
 // large it collects; when the live heap is still over daemonResetLiveBytes it
-// drops the shared link cache and collects again. If even that leaves the live
+// drops the worker state and collects again. If even that leaves the live
 // heap over the limit, something outside the cache holds the memory, so it
 // reports that the worker should retire: a fresh worker starts from nothing,
 // while this one would only grow with every request.
-func daemonHousekeeping(shared **link.Shared) (retire bool) {
+func daemonHousekeeping(state **workerState) (retire bool) {
 	var m runtime.MemStats
 	daemonReadMemStats(&m)
 	if m.HeapInuse <= daemonGCTriggerBytes {
@@ -96,7 +109,7 @@ func daemonHousekeeping(shared **link.Shared) (retire bool) {
 	if m.HeapAlloc <= daemonResetLiveBytes {
 		return false
 	}
-	*shared = link.NewShared()
+	*state = newWorkerState()
 	daemonGC()
 	daemonReadMemStats(&m)
 	return m.HeapAlloc > daemonResetLiveBytes

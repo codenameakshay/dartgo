@@ -40,22 +40,35 @@ func (p *Parser) skipExpression(token *scanner.Token) *scanner.Token {
 // stream the scanner reported clean.
 func (p *Parser) SetSkipDeclarationBodies(skip bool) { p.skipDeclarationBodies = skip }
 
+// OnDeclarationBody calls f for each declaration body while outlining: with its last
+// token when the body is skipped, and with nil when it is parsed.
+func (p *Parser) OnDeclarationBody(f func(begin, end *scanner.Token)) { p.onDeclarationBody = f }
+
+func (p *Parser) declarationBody(begin, end *scanner.Token) {
+	if p.onDeclarationBody != nil {
+		p.onDeclarationBody(begin, end)
+	}
+}
+
 func (p *Parser) parseDeclarationBody(token *scanner.Token, allowAbstract, preserveSuper bool) *scanner.Token {
 	if p.skipDeclarationBodies && !p.inMixin && p.mode == parseFull {
 		if begin := nonNull(token.Next); begin.IsA(scanner.TokenTypeOpenCurlyBracket) {
 			if end := begin.EndGroup(); end != nil && !end.IsSynthetic() && (!preserveSuper || !bodyHasSuper(begin, end)) {
 				p.Listener.BeginBlockFunctionBody(begin)
 				p.Listener.EndBlockFunctionBody(0, begin, end)
+				p.declarationBody(begin, end)
 				return end
 			}
 		} else if begin.IsA(scanner.TokenTypeFunction) {
 			if end := findExpressionBodySemicolon(begin, preserveSuper); end != nil {
 				p.Listener.HandleLiteralNull(begin)
 				p.Listener.HandleExpressionFunctionBody(begin, end)
+				p.declarationBody(begin, end)
 				return end
 			}
 		}
 	}
+	p.declarationBody(token.Next, nil)
 	return p.ParseFunctionBody(token, false, allowAbstract)
 }
 

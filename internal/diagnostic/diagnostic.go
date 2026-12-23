@@ -207,6 +207,9 @@ type Diagnostic struct {
 	Message         string
 	Correction      string
 	ContextMessages []DiagnosticMessage
+	// Evaluated says that the position comes from a constant that did not evaluate. That
+	// constant can be another library's, and then so is the offset.
+	Evaluated bool
 }
 
 var placeholder = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`\{(\d+)\}`) })
@@ -265,7 +268,10 @@ type Source interface {
 // the analyzer keeps them in a set, so an equal one is not recorded twice).
 type Listener struct {
 	Diagnostics []*Diagnostic
-	seen        map[diagnosticKey]bool
+	// Evaluated says that a diagnostic with an Evaluated position was reported, even if
+	// it was dropped later: whether an ignore comment matches depends on the position.
+	Evaluated bool
+	seen      map[diagnosticKey]bool
 }
 
 type diagnosticKey struct {
@@ -275,6 +281,7 @@ type diagnosticKey struct {
 }
 
 func (l *Listener) OnDiagnostic(d *Diagnostic) {
+	l.Evaluated = l.Evaluated || d.Evaluated
 	if l.seen == nil {
 		l.seen = map[diagnosticKey]bool{}
 	}
@@ -333,6 +340,11 @@ func (r *Reporter) Report(l *Located) *Diagnostic {
 	return r.create(l.Locatable.DiagnosticCode(), l.offset, l.length, l.Locatable.Arguments(), l.Locatable.ContextMessages())
 }
 
+// AtEvaluated is AtOffset for a range taken from an invalid constant.
+func (r *Reporter) AtEvaluated(offset, length int, code DiagnosticCode, args []any, messages []DiagnosticMessage) *Diagnostic {
+	return r.report(&Diagnostic{Code: code.DiagnosticCode(), Offset: offset, Length: length, ContextMessages: messages, Evaluated: true}, args)
+}
+
 // AtOffset reports code with arguments and context messages at a range.
 func (r *Reporter) AtOffset(offset, length int, code DiagnosticCode, args []any, messages []DiagnosticMessage) *Diagnostic {
 	return r.create(code.DiagnosticCode(), offset, length, args, messages)
@@ -362,12 +374,18 @@ func (r *Reporter) ReportCode(code *Code, offset, length int, args []any) {
 }
 
 func (r *Reporter) create(code *Code, offset, length int, args []any, messages []DiagnosticMessage) *Diagnostic {
+	return r.report(&Diagnostic{Code: code, Offset: offset, Length: length, ContextMessages: messages}, args)
+}
+
+// report fills in d's messages from args and records it.
+func (r *Reporter) report(d *Diagnostic, args []any) *Diagnostic {
+	code := d.Code
 	args = append([]any(nil), args...)
-	messages = append([]DiagnosticMessage(nil), messages...)
+	d.ContextMessages = append([]DiagnosticMessage(nil), d.ContextMessages...)
 	if ConvertTypeNames != nil && r.records() {
-		messages = append(messages, ConvertTypeNames(args)...)
+		d.ContextMessages = append(d.ContextMessages, ConvertTypeNames(args)...)
 	}
-	d := &Diagnostic{Code: code, Offset: offset, Length: length, Message: Format(code.Problem, args), ContextMessages: messages}
+	d.Message = Format(code.Problem, args)
 	if code.Correction != "" {
 		d.Correction = Format(code.Correction, args)
 	}

@@ -1,7 +1,10 @@
 // Package features holds the language version and feature set a syntax tree is built with.
 package features
 
-import "fmt"
+import (
+	"fmt"
+	"slices"
+)
 
 // Version is a language version, such as 3.13.
 type Version struct {
@@ -37,6 +40,11 @@ type FeatureSet struct {
 	sdk      Version
 	enabled  []bool
 	disabled []bool
+}
+
+// Equal says whether the two sets enable the same features.
+func (s *FeatureSet) Equal(o *FeatureSet) bool {
+	return s == o || (s.sdk == o.sdk && slices.Equal(s.flags, o.flags) && slices.Equal(s.enabled, o.enabled) && slices.Equal(s.disabled, o.disabled))
 }
 
 // Key identifies the feature set: two sets with the same key enable the same features.

@@ -26,6 +26,8 @@ type diagsFile struct {
 	diagnostics []*diagnostic.Diagnostic
 	lineStarts  []int
 	options     *project.Options
+	// evaluated: the library has a diagnostic at a diagnostic.Diagnostic.Evaluated position.
+	evaluated bool
 }
 
 // diagsMain is oracle/bin/diags.dart: `hash <root>` prints one line per analyzed file

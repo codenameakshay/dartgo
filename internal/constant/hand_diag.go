@@ -87,3 +87,10 @@ func (DiagnosticFactory) EqualKeysInConstMap(source diagnostic.Source, duplicate
 func (DiagnosticFactory) EqualKeysInMapPattern(source diagnostic.Source, duplicate, original ast.Expression) LocatedDiagnostic {
 	return firstAt(EqualKeysInMapPattern, source, "The first key with this value.", duplicate, original)
 }
+
+// reportInvalid reports an invalid constant where its evaluation failed. That can be
+// inside another library, so the diagnostic is marked (see diagnostic.Diagnostic.Evaluated).
+func reportInvalid(reporter DiagnosticReporter, invalid CInvalidConstant) {
+	d := invalid.LocatableDiagnostic()
+	reporter.AtEvaluated(invalid.Offset(), invalid.Length(), d, d.Arguments(), d.ContextMessages())
+}

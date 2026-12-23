@@ -77,7 +77,7 @@ func (s *Store) VerifiedContext(targetItems []string, usePlugins bool, before fu
 	if before != nil {
 		before(entry)
 	}
-	if !verifyAll(entry.WatchedDirs, entry.WatchedFiles, entry.WatchedProbes) {
+	if !s.hashes.verifyAll(entry.WatchedDirs, entry.WatchedFiles, entry.WatchedProbes) {
 		s.Stats.ContextMisses.Add(1)
 		return nil, false
 	}
@@ -155,7 +155,7 @@ func (s *Store) SnapshotContext(targetItems []string, roots []ContextRootInput, 
 	}
 	snap.dirs = make([]WatchedDir, len(dirPaths))
 	snap.files = make([]WatchedFile, len(filePaths))
-	if !hashAll(dirPaths, snap.dirs, filePaths, snap.files) {
+	if !s.hashes.hashAll(dirPaths, snap.dirs, filePaths, snap.files) {
 		return nil
 	}
 	if anyModifiedAtOrAfter(dirPaths, discoveryStart) || anyModifiedAtOrAfter(filePaths, discoveryStart) {
@@ -194,7 +194,7 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 	}
 	// If any pre-analysis directory, file, or probe changed during analysis,
 	// skip saving so stale diagnostics are never frozen under new content hashes.
-	if !verifyAll(snap.dirs, snap.files, snap.probes) {
+	if !s.hashes.verifyAll(snap.dirs, snap.files, snap.probes) {
 		return
 	}
 
@@ -231,7 +231,7 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 			if err != nil || modifiedAtOrAfter(st.ModTime(), snap.startTime) {
 				return
 			}
-			sum, ok := hashDir(dir)
+			sum, ok := s.hashes.dir(dir)
 			if !ok {
 				return
 			}
@@ -250,7 +250,7 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 		}
 		slices.Sort(extraPaths)
 		for _, path := range extraPaths {
-			wf, ok := hashAndVerifyLoadedFile(extraFiles[path])
+			wf, ok := s.hashes.loaded(extraFiles[path])
 			if !ok {
 				return
 			}
@@ -272,7 +272,8 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 	_ = writeAtomic(s.entryPath("ctx", key), encoded)
 }
 
-func hashAndVerifyLoadedFile(f *libgraph.File) (WatchedFile, bool) {
+// loaded is f's watch entry, when the file still has the text the graph read.
+func (m *Hashes) loaded(f *libgraph.File) (WatchedFile, bool) {
 	if !f.Exists {
 		_, _, exists, err := hashFile(f.Path)
 		if err != nil || exists {
@@ -280,19 +281,23 @@ func hashAndVerifyLoadedFile(f *libgraph.File) (WatchedFile, bool) {
 		}
 		return WatchedFile{Path: f.Path, Exists: false}, true
 	}
-	data, err := os.ReadFile(f.Path)
-	if err != nil {
+	read := func() (h loadedHash, keep bool) {
+		data, err := os.ReadFile(f.Path)
+		if err != nil {
+			return h, false
+		}
+		return loadedHash{int64(len(data)), md5.Sum(data), sha256.Sum256(data)}, true
+	}
+	var h loadedHash
+	if m == nil {
+		h, _ = read()
+	} else {
+		h = m.graphFiles.Get(f.Path, read)
+	}
+	if h.size != int64(f.Size) || h.md5 != f.Hash {
 		return WatchedFile{}, false
 	}
-	if len(data) != f.Size || md5.Sum(data) != f.Hash {
-		return WatchedFile{}, false
-	}
-	return WatchedFile{
-		Path:        f.Path,
-		Exists:      true,
-		Size:        int64(len(data)),
-		ContentHash: sha256.Sum256(data),
-	}, true
+	return WatchedFile{Path: f.Path, Exists: true, Size: h.size, ContentHash: h.sum}, true
 }
 
 func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput, loadedFiles []*libgraph.File, items []FinalItem) (*ContextEntry, bool) {
@@ -322,7 +327,7 @@ func (s *Store) buildContextEntry(targetItems []string, roots []ContextRootInput
 
 	watchedDirs := make([]WatchedDir, len(dirPaths))
 	watchedFiles := make([]WatchedFile, len(filePaths))
-	if !hashAll(dirPaths, watchedDirs, filePaths, watchedFiles) {
+	if !s.hashes.hashAll(dirPaths, watchedDirs, filePaths, watchedFiles) {
 		return nil, false
 	}
 
@@ -767,7 +772,7 @@ func collectPubspecProbes(pubspecPath string, probeSet map[WatchedProbe]bool) {
 	}
 }
 
-func hashAll(dirPaths []string, dirsOut []WatchedDir, filePaths []string, filesOut []WatchedFile) bool {
+func (m *Hashes) hashAll(dirPaths []string, dirsOut []WatchedDir, filePaths []string, filesOut []WatchedFile) bool {
 	total := len(dirPaths) + len(filePaths)
 	if total == 0 {
 		return true
@@ -775,14 +780,14 @@ func hashAll(dirPaths []string, dirsOut []WatchedDir, filePaths []string, filesO
 	workers := hashWorkers(total)
 	if workers == 1 {
 		for i, p := range dirPaths {
-			sum, ok := hashDir(p)
+			sum, ok := m.dir(p)
 			if !ok {
 				return false
 			}
 			dirsOut[i] = WatchedDir{Path: p, EntriesHash: sum}
 		}
 		for i, p := range filePaths {
-			sz, sum, exists, err := hashFile(p)
+			sz, sum, exists, err := m.file(p)
 			if err != nil {
 				return false
 			}
@@ -808,7 +813,7 @@ func hashAll(dirPaths []string, dirsOut []WatchedDir, filePaths []string, filesO
 				}
 				if idx < nDirs {
 					p := dirPaths[idx]
-					sum, ok := hashDir(p)
+					sum, ok := m.dir(p)
 					if !ok {
 						failed.Store(true)
 						return
@@ -817,7 +822,7 @@ func hashAll(dirPaths []string, dirsOut []WatchedDir, filePaths []string, filesO
 				} else {
 					fi := idx - nDirs
 					p := filePaths[fi]
-					sz, sum, exists, err := hashFile(p)
+					sz, sum, exists, err := m.file(p)
 					if err != nil {
 						failed.Store(true)
 						return

@@ -22,17 +22,29 @@ type Shared struct {
 	factory  *Factory
 	declared string
 	sdk      string
-	cycles   map[string][]LibraryElementImpl
+	cycles   map[string]sharedCycle
 	uriKey   map[string]string
 	reused   int
+	stale    bool
 }
+
+// sharedCycle is a linked cycle and a hash of the source it was linked from. Its key
+// has only the API signature of files that have one, so the source may have changed since.
+type sharedCycle struct {
+	libs   []LibraryElementImpl
+	source [32]byte
+}
+
+// Stale says that the last link reused a cycle linked from an earlier version of its
+// source with the same API: its elements are right but may have old offsets.
+func (s *Shared) Stale() bool { return s.stale }
 
 // Reused counts the cycles that contexts took from the store instead of linking.
 func (s *Shared) Reused() int { return s.reused }
 
 // NewShared is an empty store.
 func NewShared() *Shared {
-	return &Shared{cycles: map[string][]LibraryElementImpl{}, uriKey: map[string]string{}}
+	return &Shared{cycles: map[string]sharedCycle{}, uriKey: map[string]string{}}
 }
 
 func declaredKey(declared map[string]string) string {
@@ -52,7 +64,11 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 		for _, lib := range c.Libraries {
 			h.Write([]byte("library\x00"))
 			for _, f := range libgraph.FileKinds(lib) {
-				fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, f.Hash, f.Exists, f.Lang)
+				content := f.Hash[:]
+				if f.API != nil {
+					content = f.API[:]
+				}
+				fmt.Fprintf(h, "%q\x00%q\x00%x\x00%v\x00%v\x00", f.URIString(), f.Path, content, f.Exists, f.Lang)
 				if f.Override != nil {
 					fmt.Fprintf(h, "%v", *f.Override)
 				}
@@ -88,6 +104,17 @@ func cycleKeys(g *libgraph.Graph) map[*libgraph.Cycle]string {
 	return keys
 }
 
+// cycleSource hashes the text of the cycle's own files.
+func cycleSource(c *libgraph.Cycle) [32]byte {
+	h := sha256.New()
+	for _, lib := range c.Libraries {
+		for _, f := range libgraph.FileKinds(lib) {
+			h.Write(f.Hash[:])
+		}
+	}
+	return [32]byte(h.Sum(nil))
+}
+
 // Dependency keys cover imported and exported libraries, but not invalid targets
 // (such as an import of a part). These still affect the linked directive's URI.
 func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
@@ -102,8 +129,9 @@ func writeDirectiveKey(h hash.Hash, d *libgraph.DirectiveState) {
 // match the store's. Cycles whose libraries the store already holds from other
 // sources, and the cycles that depend on them, are added to local: they link into a
 // private copy of the reference tree and are not stored. Otherwise it is a private
-// factory, and nothing of g is recorded.
-func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool) (*Factory, map[*libgraph.Cycle]bool, bool) {
+// factory, and nothing of g is recorded. With exact, a cycle the store linked from
+// another version of its source is local too.
+func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, local map[*libgraph.Cycle]bool, exact bool) (*Factory, map[*libgraph.Cycle]bool, bool) {
 	declared, sdk := declaredKey(g.Ctx.Declared), fmt.Sprint(g.Ctx.SDK.Dir, g.Ctx.SDK.Embedder)
 	if s.factory != nil && (s.declared != declared || s.sdk != sdk) {
 		return NewFactory(g.Ctx.Declared), local, false
@@ -118,6 +146,9 @@ func (s *Shared) factoryFor(g *libgraph.Graph, keys map[*libgraph.Cycle]string, 
 			if k, ok := s.uriKey[lib.URIString()]; ok && k != keys[c] {
 				conflict = true
 			}
+		}
+		if stored, ok := s.cycles[keys[c]]; exact && ok && stored.source != cycleSource(c) {
+			conflict = true
 		}
 		for _, dep := range c.Deps {
 			conflict = conflict || shared[dep]

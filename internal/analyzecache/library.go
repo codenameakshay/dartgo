@@ -6,8 +6,12 @@ import (
 	"hash"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"sort"
+	"strings"
+	"sync"
+	"sync/atomic"
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
@@ -27,7 +31,55 @@ type LibOptions struct {
 
 // ComputeLibKeys computes the exact content-addressed Merkle key for every
 // library in libs in O(V + E) time over g.Cycles.
+//
+// The key covers the full content of every file the library can reach.
 func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions) [][32]byte {
+	return s.computeLibKeys(g, libs, opts, false)
+}
+
+// ComputeAPILibKeys is ComputeLibKeys with the API signature of each editable file the
+// library depends on instead of its content, so an edit importers cannot see leaves
+// their keys alone. They go with LookupAPILib and SaveAPILib.
+func (s *Store) ComputeAPILibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions) [][32]byte {
+	if s != nil {
+		s.computeAPIs(g)
+	}
+	return s.computeLibKeys(g, libs, opts, true)
+}
+
+// computeAPIs signs the files that people edit. SDK and hosted packages keep their
+// content hash: they do not change, and signing them costs a parse.
+func (s *Store) computeAPIs(g *libgraph.Graph) {
+	var files []*libgraph.File
+	for _, c := range g.Cycles {
+		for _, lib := range c.Libraries {
+			for _, f := range libgraph.FileKinds(lib) {
+				if f.API == nil && f.Exists && !s.isSDKPath(f.Path) && !s.isFlutterPackagePath(f.Path) && !s.isPubCacheHostedPath(f.Path) {
+					files = append(files, f)
+				}
+			}
+		}
+	}
+	// A part of two libraries is listed twice, and two workers must not sign it at once.
+	slices.SortFunc(files, func(a, b *libgraph.File) int { return strings.Compare(a.Path, b.Path) })
+	files = slices.Compact(files)
+	var next atomic.Int64
+	var wg sync.WaitGroup
+	for range min(runtime.GOMAXPROCS(0), len(files)) {
+		wg.Go(func() {
+			for {
+				i := int(next.Add(1) - 1)
+				if i >= len(files) {
+					return
+				}
+				files[i].ComputeAPI()
+			}
+		})
+	}
+	wg.Wait()
+}
+
+func (s *Store) computeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []LibOptions, api bool) [][32]byte {
 	keys := make([][32]byte, len(libs))
 	if s == nil || len(libs) == 0 {
 		return keys
@@ -53,7 +105,7 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 			}
 			visited = append(visited, cur)
 			p := filepath.Join(cur, "pubspec.yaml")
-			sz, sum, exists, err := hashFile(p)
+			sz, sum, exists, err := s.hashes.file(p)
 			if err == nil && exists {
 				h := sha256.New()
 				h.Write([]byte{1})
@@ -79,15 +131,23 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 		}
 	}
 
-	fileHashes := make(map[*libgraph.File][32]byte, len(g.Cycles)*2)
 	ctxRoot := g.Ctx.Root.Root
-	fileDigest := func(f *libgraph.File) [32]byte {
-		if d, ok := fileHashes[f]; ok {
+	fileDigests := func(api bool) func(f *libgraph.File) [32]byte {
+		digests := make(map[*libgraph.File][32]byte, len(g.Cycles)*2)
+		return func(f *libgraph.File) [32]byte {
+			if d, ok := digests[f]; ok {
+				return d
+			}
+			d := s.hashGraphFile(f, ctxRoot, nearestPubspecHash, api)
+			digests[f] = d
 			return d
 		}
-		d := s.hashGraphFile(f, ctxRoot, nearestPubspecHash)
-		fileHashes[f] = d
-		return d
+	}
+	// A library sees all of its own files, and of the others only what api leaves in.
+	fileDigest := fileDigests(false)
+	depDigest := fileDigest
+	if api {
+		depDigest = fileDigests(true)
 	}
 
 	// Compute transitive cycle digests bottom-up (g.Cycles is already topological:
@@ -101,7 +161,7 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 			files := libgraph.FileKinds(lib)
 			writeHashUint32(h, uint32(len(files)))
 			for _, f := range files {
-				d := fileDigest(f)
+				d := depDigest(f)
 				h.Write(d[:])
 			}
 		}
@@ -129,7 +189,11 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 
 	for i, lib := range libs {
 		h := sha256.New()
-		h.Write([]byte("lib-v1\x00"))
+		if api {
+			h.Write([]byte("lib-api-v1\x00"))
+		} else {
+			h.Write([]byte("lib-v1\x00"))
+		}
 		h.Write(s.envHash[:])
 		h.Write(declHash[:])
 		hashLibOptions(h, opts[i])
@@ -198,7 +262,7 @@ func (s *Store) ComputeLibKeys(g *libgraph.Graph, libs []*libgraph.File, opts []
 	return keys
 }
 
-func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHash func(string) [32]byte) [32]byte {
+func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHash func(string) [32]byte, api bool) [32]byte {
 	h := sha256.New()
 	writeHashString(h, f.Path)
 	writeHashString(h, f.URIString())
@@ -215,8 +279,13 @@ func (s *Store) hashGraphFile(f *libgraph.File, ctxRoot string, nearestPubspecHa
 	if !immutableSDK {
 		// f.Size and f.Hash (MD5 of exact raw file bytes including BOM) are
 		// already computed by libgraph, avoiding redundant full-file hashing.
-		writeHashInt64(h, int64(f.Size))
-		h.Write(f.Hash[:])
+		if api && f.API != nil {
+			h.Write([]byte("api"))
+			h.Write(f.API[:])
+		} else {
+			writeHashInt64(h, int64(f.Size))
+			h.Write(f.Hash[:])
+		}
 		// Fold ancestor pubspec.yaml for non-SDK files (including relative file:
 		// dependencies whose pubspec affects verify.PubPackages.Contains).
 		if f.Path != "" {
@@ -392,21 +461,53 @@ func writeHashInt64(h hash.Hash, v int64) {
 
 // LookupLib retrieves a cached per-library analysis result by its Merkle key.
 func (s *Store) LookupLib(key [32]byte) ([]CachedLibFile, bool) {
+	files, ok := s.readLib(key)
+	return s.countLib(files, ok && len(files) > 0)
+}
+
+// LookupAPILib is LookupLib by an API key, or by the full key that exact returns when
+// SaveAPILib saved the result there.
+func (s *Store) LookupAPILib(key [32]byte, exact func() [32]byte) ([]CachedLibFile, bool) {
+	files, ok := s.readLib(key)
+	if ok && len(files) == 0 {
+		files, ok = s.readLib(exact())
+	}
+	return s.countLib(files, ok && len(files) > 0)
+}
+
+func (s *Store) readLib(key [32]byte) ([]CachedLibFile, bool) {
 	if s == nil {
 		return nil, false
 	}
 	data, err := os.ReadFile(s.entryPath("lib", key))
 	if err != nil {
-		s.Stats.LibMisses.Add(1)
 		return nil, false
 	}
 	files, err := decodeLibEntry(data)
-	if err != nil {
+	return files, err == nil
+}
+
+func (s *Store) countLib(files []CachedLibFile, ok bool) ([]CachedLibFile, bool) {
+	switch {
+	case s == nil:
+		return nil, false
+	case !ok:
 		s.Stats.LibMisses.Add(1)
 		return nil, false
 	}
 	s.Stats.LibHits.Add(1)
 	return files, true
+}
+
+// SaveAPILib is SaveLib under an API key. A result that depends on more than the
+// signatures cover has its full key in exact: it is saved there, and an entry without
+// files under the API key says so (every library has at least one file).
+func (s *Store) SaveAPILib(key [32]byte, exact *[32]byte, files []CachedLibFile) {
+	if exact != nil {
+		s.SaveLib(*exact, files)
+		files = nil
+	}
+	s.SaveLib(key, files)
 }
 
 // SaveLib atomically persists a per-library analysis result under its Merkle key.

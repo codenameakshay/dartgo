@@ -593,9 +593,9 @@ func (this *constantVerifierObj) _reportError(error_ CInvalidConstant, defaultDi
 	}
 	var diagnosticCode *diagnostic.Code = error_.LocatableDiagnostic().DiagnosticCode()
 	if isCode(diagnosticCode, ConstEvalExtensionMethod) || isCode(diagnosticCode, ConstEvalExtensionTypeMethod) || isCode(diagnosticCode, ConstEvalForElement) || isCode(diagnosticCode, ConstEvalMethodInvocation) || isCode(diagnosticCode, ConstEvalPrimitiveEquality) || isCode(diagnosticCode, ConstEvalPropertyAccess) || isCode(diagnosticCode, ConstEvalThrowsException) || isCode(diagnosticCode, ConstEvalThrowsIdbze) || isCode(diagnosticCode, ConstEvalTypeBoolNumString) || isCode(diagnosticCode, ConstEvalTypeBool) || isCode(diagnosticCode, ConstEvalTypeBoolInt) || isCode(diagnosticCode, ConstEvalTypeInt) || isCode(diagnosticCode, ConstEvalTypeNum) || isCode(diagnosticCode, ConstEvalTypeNumString) || isCode(diagnosticCode, ConstEvalTypeString) || isCode(diagnosticCode, RecursiveCompileTimeConstant) || isCode(diagnosticCode, ConstConstructorFieldTypeMismatch) || isCode(diagnosticCode, ConstConstructorParamTypeMismatch) || isCode(diagnosticCode, ConstTypeParameter) || isCode(diagnosticCode, ConstWithTypeParametersFunctionTearoff) || isCode(diagnosticCode, ConstSpreadExpectedListOrSet) || isCode(diagnosticCode, ConstSpreadExpectedMap) || isCode(diagnosticCode, ExpressionInMap) || isCode(diagnosticCode, VariableTypeMismatch) || isCode(diagnosticCode, NonBoolCondition) || isCode(diagnosticCode, NonConstantDefaultValueFromDeferredLibrary) || isCode(diagnosticCode, NonConstantMapKeyFromDeferredLibrary) || isCode(diagnosticCode, NonConstantMapValueFromDeferredLibrary) || isCode(diagnosticCode, SetElementFromDeferredLibrary) || isCode(diagnosticCode, SpreadExpressionFromDeferredLibrary) || isCode(diagnosticCode, NonConstantCaseExpressionFromDeferredLibrary) || isCode(diagnosticCode, InvalidAnnotationConstantValueFromDeferredLibrary) || isCode(diagnosticCode, IfElementConditionFromDeferredLibrary) || isCode(diagnosticCode, ConstInitializedWithNonConstantValueFromDeferredLibrary) || isCode(diagnosticCode, NonConstantListElementFromDeferredLibrary) || isCode(diagnosticCode, NonConstantRecordFieldFromDeferredLibrary) || isCode(diagnosticCode, ConstInitializedWithNonConstantValueFromDeferredLibrary) || isCode(diagnosticCode, PatternConstantFromDeferredLibrary) || isCode(diagnosticCode, WrongNumberOfTypeArgumentsElement) || isCode(diagnosticCode, WrongNumberOfTypeArgumentsFunction) {
-		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, error_.LocatableDiagnostic().AtOffset(error_.Length(), error_.Offset()))
+		reportInvalid(this.f__diagnosticReporter, error_)
 	} else if defaultDiagnosticCode != nil {
-		this.f__diagnosticReporter.AtOffset(error_.Offset(), error_.Length(), defaultDiagnosticCode, nil, nil)
+		this.f__diagnosticReporter.AtEvaluated(error_.Offset(), error_.Length(), defaultDiagnosticCode, nil, nil)
 	}
 }
 
@@ -651,7 +651,7 @@ func (this *constantVerifierObj) _validateConstructorInvocation(node ASTAstNode,
 	case CInvalidConstant:
 		_ = tsv
 		if !result.(CInvalidConstant).AvoidReporting() {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, result.(CInvalidConstant).LocatableDiagnostic().AtOffset(result.(CInvalidConstant).Length(), result.(CInvalidConstant).Offset()))
+			reportInvalid(this.f__diagnosticReporter, result.(CInvalidConstant))
 		}
 	case CDartObjectImpl:
 		_ = tsv

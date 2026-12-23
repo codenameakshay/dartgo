@@ -19,7 +19,6 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
@@ -370,7 +369,7 @@ func collectAnalyzeRecorded(targetItems []string, sdk string, usePlugins bool, i
 	return collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
 }
 
-func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, sharedLinks *link.Shared) (items []finalItem, err error) {
+func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, worker *workerState) (items []finalItem, err error) {
 	// Discovery can also reject an unsupported workspace by panicking.
 	defer func() {
 		if r := recover(); r != nil {
@@ -428,7 +427,7 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 		snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
 	}
 	var loadedFiles []*libgraph.File
-	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store, sharedLinks)
+	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store, worker)
 	if err != nil {
 		err = fmt.Errorf("dartgo failed: %w", err)
 		return nil, err
@@ -560,12 +559,13 @@ func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
 	return items, err
 }
 
-func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store, sharedLinks *link.Shared) ([]finalItem, []*libgraph.File, error) {
+func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store, worker *workerState) ([]finalItem, []*libgraph.File, error) {
 	merged := mergeDiagsRoots(roots)
 	var items []finalItem
 	session := newDiagsSession()
-	if sharedLinks != nil {
-		session.links = sharedLinks
+	if worker != nil {
+		session.links = worker.links
+		session.sources.Memo = worker.sources
 		session.shareResolvable = true
 	}
 	session.cache = cache

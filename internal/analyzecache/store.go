@@ -53,6 +53,7 @@ type Store struct {
 	hasFlutterVersion  bool
 	pubCacheHostedDirs []string
 	pruning            atomic.Bool
+	hashes             *Hashes
 
 	Stats Stats
 }
@@ -87,6 +88,14 @@ func (s *Store) Dir() string {
 		return ""
 	}
 	return s.dir
+}
+
+// UseHashes makes s keep the hashes it computes in h. Only a process that serves several
+// runs gains from it.
+func (s *Store) UseHashes(h *Hashes) {
+	if s != nil {
+		s.hashes = h
+	}
 }
 
 // Open returns a Store using the default cache directory, or nil when disabled.

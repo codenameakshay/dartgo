@@ -126,12 +126,16 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 	}
 
 	var (
-		libKeys  [][32]byte
-		missIdx  []int
-		missLibs []*libgraph.File
+		libKeys [][32]byte
+		libOpts []analyzecache.LibOptions
+		// exactKeys is ComputeLibKeys. Relinking only the missed libraries drops the
+		// cycles of the others, but keeps the keys of the missed ones the same.
+		exactKeys func() [][32]byte
+		missIdx   []int
+		missLibs  []*libgraph.File
 	)
 	if s.cache != nil {
-		libOpts := make([]analyzecache.LibOptions, len(libs))
+		libOpts = make([]analyzecache.LibOptions, len(libs))
 		for i, st := range settings {
 			libOpts[i] = analyzecache.LibOptions{
 				StrictCasts:      st.StrictCasts(),
@@ -143,12 +147,17 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 				EnabledLints:     st.EnabledLints(),
 			}
 		}
-		libKeys = s.cache.ComputeLibKeys(g, libs, libOpts)
+		libKeys = s.cache.ComputeAPILibKeys(g, libs, libOpts)
+		// Few libraries have a result that needs the full key.
+		exactKeys = sync.OnceValue(func() [][32]byte { return s.cache.ComputeLibKeys(g, libs, libOpts) })
+		lookup := func(i int) ([]analyzecache.CachedLibFile, bool) {
+			return s.cache.LookupAPILib(libKeys[i], func() [32]byte { return exactKeys()[i] })
+		}
 		hits := make([]bool, len(libs))
 		workers := min(runtime.GOMAXPROCS(0), len(libs))
 		if workers <= 1 {
 			for i := range libs {
-				if cached, ok := s.cache.LookupLib(libKeys[i]); ok {
+				if cached, ok := lookup(i); ok {
 					hits[i] = true
 					results[i].files = unpackCachedLibFiles(g, cached)
 				}
@@ -165,7 +174,7 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 						if i >= len(libs) {
 							return
 						}
-						if cached, ok := s.cache.LookupLib(libKeys[i]); ok {
+						if cached, ok := lookup(i); ok {
 							hits[i] = true
 							results[i].files = unpackCachedLibFiles(g, cached)
 						}
@@ -204,40 +213,59 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			g.ComputeCycles(linkRoots)
 			g.ComputeDocumentationCycles()
 		}
-		linked := diagsPhase(timing, "link", root)
-		var res *link.Result
-		var err error
-		if s.shareResolvable && shareLinks {
-			res, err = s.links.LinkForResolution(g, link.ParseFunc(elementsParse(true)), linkRoots)
-		} else {
-			res, err = linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
-		}
-		linked()
-		if err != nil {
-			return nil, err
-		}
-		defer diagsPhase(timing, "analysis", root)()
-		if s.cache == nil {
-			analyzeIndependentLibraries(libs, func(i int) {
-				results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
-			})
-		} else {
+		run := func(exact bool) error {
+			linked := diagsPhase(timing, "link", root)
+			var res *link.Result
+			var err error
+			switch {
+			case !s.shareResolvable || !shareLinks:
+				res, err = linkContext(s.links, g, link.ParseFunc(elementsParse(true)))
+			case exact:
+				res, err = s.links.LinkForResolutionExact(g, link.ParseFunc(elementsParse(true)), linkRoots)
+			default:
+				res, err = s.links.LinkForResolution(g, link.ParseFunc(elementsParse(true)), linkRoots)
+			}
+			linked()
+			if err != nil {
+				return err
+			}
+			defer diagsPhase(timing, "analysis", root)()
+			if s.cache == nil {
+				analyzeIndependentLibraries(libs, func(i int) {
+					results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
+				})
+				return nil
+			}
 			analyzeIndependentLibraries(missLibs, func(mi int) {
 				i := missIdx[mi]
-				files, err := s.analyzeLibrary(g, res, libs[i], settings[i])
-				results[i].files, results[i].err = files, err
-				if err == nil {
-					cached := make([]analyzecache.CachedLibFile, len(files))
-					for j, f := range files {
-						cached[j] = analyzecache.CachedLibFile{
-							Path:        f.path,
-							LineStarts:  f.lineStarts,
-							Diagnostics: analyzecache.PackDiagnostics(f.diagnostics),
-						}
-					}
-					s.cache.SaveLib(libKeys[i], cached)
-				}
+				results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
 			})
+			return nil
+		}
+		if err := run(false); err != nil {
+			return nil, err
+		}
+		evaluated := func(i int) bool {
+			return slices.ContainsFunc(results[i].files, func(f *diagsFile) bool { return f.evaluated })
+		}
+		if s.cache != nil {
+			// A position from an evaluated constant can be an offset in a library the
+			// store linked before its last edit.
+			if s.links.Stale() && slices.ContainsFunc(missIdx, evaluated) {
+				if err := run(true); err != nil {
+					return nil, err
+				}
+			}
+			for _, i := range missIdx {
+				if results[i].err != nil {
+					continue
+				}
+				var exact *[32]byte
+				if evaluated(i) {
+					exact = &exactKeys()[i]
+				}
+				s.cache.SaveAPILib(libKeys[i], exact, packLibFiles(results[i].files))
+			}
 		}
 	}
 	out := map[string]*diagsFile{}
@@ -275,9 +303,10 @@ func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *
 	if err != nil {
 		return nil, err
 	}
+	evaluated := slices.ContainsFunc(analysis.Files, func(f *libanalyzer.File) bool { return f.Reporter.Evaluated })
 	out := make([]*diagsFile, 0, len(files))
 	for _, f := range analysis.Files {
-		out = append(out, &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path)})
+		out = append(out, &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path), evaluated: evaluated})
 	}
 	return out, nil
 }
@@ -315,4 +344,16 @@ func unpackCachedLibFiles(g *libgraph.Graph, cached []analyzecache.CachedLibFile
 		}
 	}
 	return out
+}
+
+func packLibFiles(files []*diagsFile) []analyzecache.CachedLibFile {
+	cached := make([]analyzecache.CachedLibFile, len(files))
+	for i, f := range files {
+		cached[i] = analyzecache.CachedLibFile{
+			Path:        f.path,
+			LineStarts:  f.lineStarts,
+			Diagnostics: analyzecache.PackDiagnostics(f.diagnostics),
+		}
+	}
+	return cached
 }

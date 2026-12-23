@@ -3,8 +3,6 @@ package main
 import (
 	"runtime"
 	"testing"
-
-	"github.com/codenameakshay/dartgo/internal/link"
 )
 
 // TestDaemonHousekeeping drives the worker's after-request housekeeping with
@@ -47,7 +45,7 @@ func TestDaemonHousekeeping(t *testing.T) {
 			}
 			daemonGC = func() { gcs++ }
 
-			start := link.NewShared()
+			start := newWorkerState()
 			shared := start
 			retire := daemonHousekeeping(&shared)
 			if retire != tc.wantRetire {

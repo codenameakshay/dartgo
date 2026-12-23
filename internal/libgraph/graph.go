@@ -9,7 +9,6 @@ import (
 	"sync"
 	"time"
 	"unicode/utf8"
-	"unsafe"
 
 	"github.com/codenameakshay/dartgo/internal/astbuilder"
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -94,8 +93,11 @@ type File struct {
 	Override *features.Version
 	Features *features.FeatureSet
 	// Options are the analysis options that apply to the file.
-	Options  *project.Options
-	Hash     [16]byte
+	Options *project.Options
+	Hash    [16]byte
+	// API is the file's API signature, for files ComputeAPI was called on. Keys use it in
+	// place of Hash for what a library depends on.
+	API      *[32]byte
 	Size     int // source bytes
 	Unlinked *Unlinked
 	source   *sourceSnapshot
@@ -398,22 +400,21 @@ func (g *Graph) load(f *File) {
 	t0 := time.Now()
 	if g.sources == nil {
 		g.withSource(f.Path, func(data []byte, exists bool) {
-			g.loadData(f, data, exists, t0)
+			if !exists {
+				data = nil
+			}
+			g.loadData(f, data, exists, md5.Sum(data), t0)
 		})
 		return
 	}
 	f.source = g.sources.load(g, f.Path)
-	g.loadData(f, unsafe.Slice(unsafe.StringData(f.source.text), len(f.source.text)), f.source.exists, t0)
+	g.loadData(f, f.source.bytes(), f.source.exists, f.source.hash, t0)
 }
 
-func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {
-	f.Exists = exists
+func (g *Graph) loadData(f *File, data []byte, exists bool, hash [16]byte, t0 time.Time) {
+	f.Exists, f.Hash = exists, hash
 	if f.Exists {
 		f.Size = len(data)
-		f.Hash = md5.Sum(data)
-	} else {
-		data = nil
-		f.Hash = md5.Sum(nil)
 	}
 	t1 := time.Now()
 	f.Package = g.Ctx.Root.WS.FindPackageFor(f.Path)
@@ -422,12 +423,14 @@ func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {
 	f.Options = g.Ctx.OptionsFor(f.Path)
 	f.Unlinked = &Unlinked{}
 	if f.Exists {
-		restricted := fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor})
-		u, override, why := leanRead(data, fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
-		if why != leanOK || fullOnly {
-			u, override = fullDirectives(data, fs, restricted, lang)
+		var why string
+		if f.source == nil {
+			f.Unlinked, f.Override, why = readDirectives(data, fs, lang)
+		} else {
+			v := f.source.view(fs, lang)
+			v.directives.Do(func() { v.unlinked, v.override, v.why = readDirectives(data, fs, lang) })
+			f.Unlinked, f.Override, why = v.unlinked, v.override, v.why
 		}
-		f.Unlinked, f.Override = u, override
 		g.statMu.Lock()
 		if why == leanOK {
 			g.Stats.Lean++
@@ -449,6 +452,15 @@ func (g *Graph) loadData(f *File, data []byte, exists bool, t0 time.Time) {
 	g.Stats.Files++
 	g.Stats.Bytes += int64(len(data))
 	g.statMu.Unlock()
+}
+
+func readDirectives(data []byte, fs *features.FeatureSet, lang project.Version) (*Unlinked, *features.Version, string) {
+	restricted := fs.RestrictToVersion(features.Version{Major: lang.Major, Minor: lang.Minor})
+	u, override, why := leanRead(data, fs, restricted, features.Version{Major: lang.Major, Minor: lang.Minor})
+	if why != leanOK || fullOnly {
+		u, override = fullDirectives(data, fs, restricted, lang)
+	}
+	return u, override, why
 }
 
 func fullDirectives(data []byte, fs, restricted *features.FeatureSet, lang project.Version) (*Unlinked, *features.Version) {
