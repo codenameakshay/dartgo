@@ -21,7 +21,6 @@ import (
 	"unicode"
 	"unicode/utf8"
 
-	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/scanner"
@@ -631,13 +630,13 @@ func (r *runner) formatPaths(paths []string) {
 	r.formatJobs(steps, jobs)
 }
 
+// effectiveVersion is the version that decides the style of src: that of the first
+// `// @dart=` comment, however new it is, or else base.
 func effectiveVersion(src string, base format.Version) format.Version {
-	version := base
-	maxVer := format.Version{Major: features.CurrentVersion.Major, Minor: features.CurrentVersion.Minor}
+	version, found := base, false
 	scanner.ScanDirectives([]byte(src), &scanner.ScannerConfiguration{}, func(_ *scanner.Utf8BytesScanner, token *scanner.Token) {
-		v := format.Version{Major: token.Major(), Minor: token.Minor()}
-		if v.Major >= 0 && v.Minor >= 0 && v.Compare(maxVer) <= 0 {
-			version = v
+		if !found {
+			version, found = format.Version{Major: token.Major(), Minor: token.Minor()}, true
 		}
 	})
 	return version

@@ -414,16 +414,25 @@ func TestShortStyleCrashRunsDart(t *testing.T) {
 		return nil, &format.InternalError{Value: "crash"}
 	}
 	dir := t.TempDir()
-	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, "echo '// @dart=3.6'"))
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, "cat; echo"))
 	short, tall := filepath.Join(dir, "short.dart"), filepath.Join(dir, "tall.dart")
 	write(t, short, "// @dart=3.6")
 	write(t, tall, "// @dart=3.7")
+	// The first comment decides the style, even with a version that does not exist.
+	first, future := filepath.Join(dir, "first.dart"), filepath.Join(dir, "future.dart")
+	write(t, first, "// @dart=3.6\n// @dart=3.7")
+	write(t, future, "// @dart=3.99\n// @dart=3.6")
 
 	for _, tc := range []struct {
 		path string
 		code int
 		want string
-	}{{short, 0, "// @dart=3.6\n"}, {tall, 65, "// @dart=3.7"}} {
+	}{
+		{short, 0, "// @dart=3.6\n"},
+		{tall, 65, "// @dart=3.7"},
+		{first, 0, "// @dart=3.6\n// @dart=3.7\n"},
+		{future, 65, "// @dart=3.99\n// @dart=3.6"},
+	} {
 		var stdout, stderr bytes.Buffer
 		if code := Run([]string{tc.path}, nil, &stdout, &stderr); code != tc.code {
 			t.Errorf("%s: exit %d, want %d, stderr %q", tc.path, code, tc.code, &stderr)
@@ -439,9 +448,28 @@ func TestShortStyleCrashRunsDart(t *testing.T) {
 	}
 	defer stdin.Close()
 	var stdout, stderr bytes.Buffer
-	if code := Run(nil, stdin, &stdout, &stderr); code != 0 || stdout.String() != "// @dart=3.6\n" ||
+	if code := Run(nil, stdin, &stdout, &stderr); code != 0 || stdout.String() != "// @dart=3.6\n\n" ||
 		!strings.Contains(stderr.String(), "handing off to dart format: the short style formatter failed") {
 		t.Errorf("stdin: exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
+	}
+}
+
+// Without the patterns feature, dart_style 3.1.14 loses the guard of this case. Such output
+// must never reach the file. dart refuses it too, so it is not asked again.
+func TestShortStyleRefusesToLoseCode(t *testing.T) {
+	withoutDartFormat(t)
+	const src = "f() {\n  switch (a) {\n    case [b,] when [b,]:\n      c;\n  }\n}\n"
+	path := filepath.Join(t.TempDir(), "a.dart")
+	write(t, path, src)
+	for _, args := range [][]string{{path}, {"-o", "none", path}, {"-o", "show", path}} {
+		var stdout, stderr bytes.Buffer
+		code := Run(append([]string{"--language-version=2.17"}, args...), nil, &stdout, &stderr)
+		if code != 65 || strings.Contains(stdout.String(), "case") || !strings.Contains(stderr.String(), "\nThe formatter produced unexpected output. Input was:\n") {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q", args, code, &stdout, &stderr)
+		}
+		if got, _ := os.ReadFile(path); string(got) != src {
+			t.Fatalf("%q changed the file to %q", args, got)
+		}
 	}
 }
 
