@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -505,7 +506,9 @@ func validPlatforms(p *project.Node) bool {
 	return true
 }
 
-var pluginIdentifier = regexp.MustCompile(`^[a-zA-Z_$][a-zA-Z0-9_$]*(\.[a-zA-Z_$][a-zA-Z0-9_$]*)*$`)
+var pluginIdentifier = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^[a-zA-Z_$][a-zA-Z0-9_$]*(\.[a-zA-Z_$][a-zA-Z0-9_$]*)*$`)
+})
 
 // Mirrors the static validate of AndroidPlugin, IOSPlugin, MacOSPlugin,
 // WindowsPlugin and LinuxPlugin (platform_plugins.dart).
@@ -525,7 +528,7 @@ func validPlatform(n *project.Node, android, darwin bool) bool {
 	if !declared {
 		return false
 	}
-	return (!android || !pkgOK || pluginIdentifier.MatchString(pkg)) &&
-		(!classOK || pluginIdentifier.MatchString(class)) &&
-		(!dartOK || pluginIdentifier.MatchString(dartClass))
+	return (!android || !pkgOK || pluginIdentifier().MatchString(pkg)) &&
+		(!classOK || pluginIdentifier().MatchString(class)) &&
+		(!dartOK || pluginIdentifier().MatchString(dartClass))
 }
