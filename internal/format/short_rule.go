@@ -61,10 +61,18 @@ type Rule struct {
 	// constraints are what this rule implies about other rules, in insertion order.
 	constraints []ruleConstraints
 
-	allConstrainedRules []*Rule
+	// lists has the lists that many rules do not need. It is not nil for argument and
+	// type argument rules.
+	lists *ruleLists
+}
 
+// ruleLists are lists of a rule.
+type ruleLists struct {
 	// arguments are the chunks before each argument (argument and type argument rules).
 	arguments []*Chunk
+
+	// allConstrainedRules is the cached result of getAllConstrainedRules.
+	allConstrainedRules []*Rule
 }
 
 // ruleConstraints are the constraints a rule places on other.
@@ -86,6 +94,9 @@ type ruleConstraint struct {
 func (m *shortMemory) newRule(kind RuleKind, cost int) *Rule {
 	r := m.rules.next()
 	r.kind, r.cost, r.index = kind, int32(cost), -1
+	if kind == RuleKindPositional || kind == RuleKindNamed || kind == RuleKindTypeArgument {
+		r.lists = m.ruleLists.next()
+	}
 	return r
 }
 
@@ -108,7 +119,7 @@ var dummyRule = &Rule{index: -1, isHardened: true}
 func (m *shortMemory) NewPositionalRule(collectionRule *Rule, argumentCount, leadingCollections, trailingCollections int) *Rule {
 	r := m.newRule(RuleKindPositional, CostNormal)
 	r.leadingCollections, r.trailingCollections = int32(leadingCollections), int32(trailingCollections)
-	r.arguments = m.chunkLists.take(argumentCount)
+	r.lists.arguments = m.chunkLists.take(argumentCount)
 
 	// Don't split inside collections if there are leading collections and
 	// we split before the first argument.
@@ -158,10 +169,10 @@ func (r *Rule) numValues() int {
 	switch r.kind {
 	case RuleKindPositional:
 		// Can split before any one argument or none.
-		result := len(r.arguments) + 1
+		result := len(r.lists.arguments) + 1
 
 		// If there are multiple arguments, can split before all of them.
-		if len(r.arguments) > 1 {
+		if len(r.lists.arguments) > 1 {
 			result++
 		}
 
@@ -174,10 +185,10 @@ func (r *Rule) numValues() int {
 	case RuleKindNamed:
 		return 3
 	case RuleKindTypeArgument:
-		if len(r.arguments) == 1 {
+		if len(r.lists.arguments) == 1 {
 			return 2
 		}
-		return len(r.arguments) + 2
+		return len(r.lists.arguments) + 2
 	case RuleKindCombinator:
 		if r.combinators == 2 {
 			return 5 // Wrap first set of names, second, or both.
@@ -207,7 +218,7 @@ func (r *Rule) isSplit(value int, chunk *Chunk) bool {
 
 		// Split before a single argument. Try later arguments before earlier ones
 		// to try to keep as much on the first line as possible.
-		return chunk == r.arguments[len(r.arguments)-value]
+		return chunk == r.lists.arguments[len(r.lists.arguments)-value]
 	}
 
 	if r.isHardened {
@@ -223,7 +234,7 @@ func (r *Rule) isSplit(value int, chunk *Chunk) bool {
 		return r.isPositionalSplit(value, chunk)
 	case RuleKindNamed:
 		// Move all arguments to the second line as a unit, or split before all of them.
-		return value != 1 || chunk == r.arguments[0]
+		return value != 1 || chunk == r.lists.arguments[0]
 	case RuleKindCombinator:
 		switch {
 		case value == 1:
@@ -242,7 +253,7 @@ func (r *Rule) isSplit(value int, chunk *Chunk) bool {
 }
 
 func (r *Rule) isPositionalSplit(value int, chunk *Chunk) bool {
-	arguments := r.arguments
+	arguments := r.lists.arguments
 
 	// Split only before the first argument. Keep the entire argument list
 	// together on the next line.
@@ -325,6 +336,9 @@ func (r *Rule) addRangeConstraint(min, max int, other *Rule, otherValue int) {
 	constraint := ruleConstraint{int32(min), int32(max), int32(otherValue)}
 	for i := range r.constraints {
 		if r.constraints[i].other == other {
+			if r.constraints[i].first == constraint {
+				return // The first one that applies wins, so this adds nothing.
+			}
 			if r.constraints[i].rest == nil {
 				r.constraints[i].rest = new([]ruleConstraint)
 			}
@@ -371,16 +385,21 @@ func (r *Rule) forgetUnusedRules() {
 	r.constraints = kept
 
 	// Clear the cached ones too.
-	r.allConstrainedRules = nil
+	if r.lists != nil {
+		r.lists.allConstrainedRules = nil
+	}
 }
 
 // getAllConstrainedRules is the transitive closure of the rules this rule places
 // constraints on, including itself, in the order they are found.
 func (r *Rule) getAllConstrainedRules() []*Rule {
-	if r.allConstrainedRules == nil {
-		r.allConstrainedRules = traverseConstraints(nil, r)
+	if r.lists == nil {
+		r.lists = &ruleLists{}
 	}
-	return r.allConstrainedRules
+	if r.lists.allConstrainedRules == nil {
+		r.lists.allConstrainedRules = traverseConstraints(nil, r)
+	}
+	return r.lists.allConstrainedRules
 }
 
 func traverseConstraints(rules []*Rule, rule *Rule) []*Rule {
@@ -399,7 +418,7 @@ func traverseConstraints(rules []*Rule, rule *Rule) []*Rule {
 
 // beforeArgument remembers chunk as containing the split right before an argument. It
 // is nil when there is no such split.
-func (r *Rule) beforeArgument(chunk *Chunk) { r.arguments = append(r.arguments, chunk) }
+func (r *Rule) beforeArgument(chunk *Chunk) { r.lists.arguments = append(r.lists.arguments, chunk) }
 
 func (r *Rule) disableSplitOnInnerRules() { r.ignoreInnerRules = true }
 func (r *Rule) enableSplitOnInnerRules()  { r.ignoreInnerRules = false }

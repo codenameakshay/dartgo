@@ -28,8 +28,8 @@ type ArgumentListVisitor struct {
 }
 
 // NewArgumentListVisitor creates the visitor for arguments between the parentheses.
-func NewArgumentListVisitor(visitor *SourceVisitor, leftParenthesis, rightParenthesis *scanner.Token, arguments []ast.Argument) *ArgumentListVisitor {
-	v := &ArgumentListVisitor{
+func NewArgumentListVisitor(visitor *SourceVisitor, leftParenthesis, rightParenthesis *scanner.Token, arguments []ast.Argument) (v ArgumentListVisitor) {
+	v = ArgumentListVisitor{
 		visitor: visitor, leftParenthesis: leftParenthesis, rightParenthesis: rightParenthesis,
 		allArguments: arguments,
 	}

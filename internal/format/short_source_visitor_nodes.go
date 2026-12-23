@@ -458,7 +458,7 @@ func (v *SourceVisitor) visit(node ast.Node) {
 		v.visit(n.Operand())
 		v.token(n.Operator())
 	case *ast.PrefixedIdentifier:
-		NewCallChainVisitor(v, n).visit()
+		v.visitCallChain(n)
 	case *ast.PrefixExpression:
 		v.token(n.Operator())
 
@@ -505,7 +505,7 @@ func (v *SourceVisitor) visit(node ast.Node) {
 			return
 		}
 
-		NewCallChainVisitor(v, n).visit()
+		v.visitCallChain(n)
 	case *ast.RedirectingConstructorInvocation:
 		v.visitConstructorInvocation(n.ThisKeyword(), n.Period(), n.ConstructorName(), n.ArgumentList())
 	case *ast.RecordLiteral:
@@ -764,7 +764,8 @@ func (v *SourceVisitor) visitArgumentList(node *ast.ArgumentList, nestExpression
 	if nestExpression {
 		v.nestExpression()
 	}
-	NewArgumentListVisitor(v, node.LeftParenthesis(), node.RightParenthesis(), arguments).visit()
+	list := NewArgumentListVisitor(v, node.LeftParenthesis(), node.RightParenthesis(), arguments)
+	list.visit()
 	if nestExpression {
 		v.unnest()
 	}
@@ -815,7 +816,8 @@ func (v *SourceVisitor) visitAssertion(node ast.Assertion, nestExpression bool) 
 	if nestExpression {
 		v.nestExpression()
 	}
-	NewArgumentListVisitor(v, node.LeftParenthesis(), node.RightParenthesis(), arguments).visit()
+	list := NewArgumentListVisitor(v, node.LeftParenthesis(), node.RightParenthesis(), arguments)
+	list.visit()
 	if nestExpression {
 		v.unnest()
 	}
@@ -2133,7 +2135,7 @@ func (v *SourceVisitor) visitMethodInvocation(node *ast.MethodInvocation) {
 		return
 	}
 
-	NewCallChainVisitor(v, node).visit()
+	v.visitCallChain(node)
 }
 
 func (v *SourceVisitor) visitMixinDeclaration(node *ast.MixinDeclaration) {

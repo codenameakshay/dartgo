@@ -125,7 +125,7 @@ type openSpan struct {
 // additional cost. It is a pointer so that the cost is not paid twice when several
 // chunks split the same span.
 type Span struct {
-	cost     int
+	cost     int32
 	isMarked bool
 }
 

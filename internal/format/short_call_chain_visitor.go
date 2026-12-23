@@ -22,16 +22,16 @@ type CallChainVisitor struct {
 
 	// properties is the list of dotted names at the start of the call chain. It is empty
 	// if the target is not a SimpleIdentifier.
-	properties []*callSelector
+	properties []callSelector
 
 	// calls are the mixed method calls and property accesses in the call chain in the
 	// order that they appear in the source reading from left to right.
-	calls []*callSelector
+	calls []callSelector
 
 	// blockCalls are the method calls containing block function literals that break the
 	// method chain and escape its indentation. They must be contiguous and must be a
 	// suffix of the list of calls (except for the one allowed hanging call).
-	blockCalls []*callSelector
+	blockCalls []callSelector
 
 	// hangingCall is, if there is one or more block calls and a single chained expression
 	// after that, that expression.
@@ -48,15 +48,25 @@ type CallChainVisitor struct {
 	propertyRule *Rule
 }
 
-// NewCallChainVisitor creates a new call chain visitor for the method chain contained
-// in node, the outermost expression containing the chained "." operators.
-func NewCallChainVisitor(visitor *SourceVisitor, node ast.Expression) *CallChainVisitor {
-	c := &CallChainVisitor{visitor: visitor}
-
+// visitCallChain visits the method chain contained in node, the outermost expression
+// containing the chained "." operators.
+func (v *SourceVisitor) visitCallChain(node ast.Expression) {
 	// Flatten the call chain tree to a list of selectors with postfix
-	// expressions.
-	var calls []*callSelector
-	c.target = unwrapTarget(node, &calls)
+	// expressions. The chains inside this one put their selectors after these.
+	start := len(v.selectors)
+	target := unwrapTarget(node, start, &v.selectors)
+	end := len(v.selectors)
+
+	c := newCallChainVisitor(v, target, v.selectors[start:end:end])
+	c.visit()
+
+	clear(v.selectors[start:])
+	v.selectors = v.selectors[:start]
+}
+
+// newCallChainVisitor creates a new call chain visitor for calls on target.
+func newCallChainVisitor(visitor *SourceVisitor, target ast.Expression, calls []callSelector) (c CallChainVisitor) {
+	c.visitor, c.target = visitor, target
 
 	// An expression that starts with a series of dotted names gets treated a
 	// little specially. We don't force leading properties to split with the
@@ -75,8 +85,8 @@ func NewCallChainVisitor(visitor *SourceVisitor, node ast.Expression) *CallChain
 
 	// Separate out the block calls, if there are any.
 	firstBlockCall := -1
-	for i, call := range calls {
-		if call.isBlockCall(visitor) {
+	for i := range calls {
+		if calls[i].isBlockCall(visitor) {
 			if firstBlockCall == -1 {
 				firstBlockCall = i
 			}
@@ -84,7 +94,7 @@ func NewCallChainVisitor(visitor *SourceVisitor, node ast.Expression) *CallChain
 			// We found a non-block call after a block call.
 			if i == len(calls)-1 {
 				// It's the one allowed hanging one, so it's OK.
-				c.hangingCall = call
+				c.hangingCall = &calls[i]
 				break
 			}
 
@@ -144,9 +154,9 @@ func (c *CallChainVisitor) visit() {
 			visitor.builder.startRule(c.propertyRule)
 		}
 
-		for _, property := range c.properties {
+		for i := range c.properties {
 			c.propertyRule.beforeArgument(visitor.zeroSplit())
-			property.write(c)
+			c.properties[i].write(c)
 		}
 
 		visitor.builder.endRule()
@@ -165,10 +175,10 @@ func (c *CallChainVisitor) visit() {
 
 	// The chain of calls splits atomically (either all or none). Any block
 	// arguments inside them get indented to line up with the `.`.
-	for _, call := range c.calls {
+	for i := range c.calls {
 		c.enableRule(false)
 		visitor.zeroSplit()
-		call.write(c)
+		c.calls[i].write(c)
 	}
 
 	if len(c.calls) > 1 {
@@ -182,8 +192,8 @@ func (c *CallChainVisitor) visit() {
 		visitor.zeroSplit()
 		c.disableRule()
 
-		for _, blockCall := range c.blockCalls {
-			blockCall.write(c)
+		for i := range c.blockCalls {
+			c.blockCalls[i].write(c)
 		}
 
 		// If there is a hanging call after the last block, write it without any
@@ -260,7 +270,7 @@ func (c *CallChainVisitor) beforeMethodArguments(selector *callSelector) {
 	//
 	//     foo().bar().baz(
 	//         argument, list);
-	if c.blockCalls == nil && len(c.calls) != 0 && selector == c.calls[len(c.calls)-1] {
+	if c.blockCalls == nil && len(c.calls) != 0 && selector == &c.calls[len(c.calls)-1] {
 		c.disableRule()
 	}
 
@@ -351,7 +361,8 @@ func (s *callSelector) isBlockCall(visitor *SourceVisitor) bool {
 		return false
 	}
 	list := node.ArgumentList()
-	return NewArgumentListVisitor(visitor, list.LeftParenthesis(), list.RightParenthesis(), list.Arguments().Slice()).hasBlockArguments()
+	arguments := NewArgumentListVisitor(visitor, list.LeftParenthesis(), list.RightParenthesis(), list.Arguments().Slice())
+	return arguments.hasBlockArguments()
 }
 
 // write writes the selector portion of the expression wrapped by this selector,
@@ -407,9 +418,9 @@ func unwrapNullAssertion(expression ast.Expression) ast.Expression {
 }
 
 // unwrapTarget, given node, which is the outermost expression for some call chain,
-// recursively traverses the selectors to fill in the list of calls. It returns the
-// remaining target expression that precedes the method chain.
-func unwrapTarget(node ast.Expression, calls *[]*callSelector) ast.Expression {
+// recursively traverses the selectors to fill in the list of calls after its first start
+// elements. It returns the remaining target expression that precedes the method chain.
+func unwrapTarget(node ast.Expression, start int, calls *[]callSelector) ast.Expression {
 	// Don't include things that look like static method or constructor
 	// calls in the call chain because that tends to split up named
 	// constructors from their class.
@@ -421,25 +432,25 @@ func unwrapTarget(node ast.Expression, calls *[]*callSelector) ast.Expression {
 	// Selectors.
 	case *ast.MethodInvocation:
 		if n.Target() != nil {
-			return unwrapSelector(n.Target(), node, calls)
+			return unwrapSelector(n.Target(), node, start, calls)
 		}
 	case *ast.PropertyAccess:
 		if n.Target() != nil {
-			return unwrapSelector(n.Target(), node, calls)
+			return unwrapSelector(n.Target(), node, start, calls)
 		}
 	case *ast.PrefixedIdentifier:
-		return unwrapSelector(n.Prefix(), node, calls)
+		return unwrapSelector(n.Prefix(), node, start, calls)
 
 	// Postfix expressions.
 	case *ast.IndexExpression:
 		if n.Target() != nil {
-			return unwrapPostfix(node, n.Target(), calls)
+			return unwrapPostfix(node, n.Target(), start, calls)
 		}
 	case *ast.FunctionExpressionInvocation:
-		return unwrapPostfix(node, n.Function(), calls)
+		return unwrapPostfix(node, n.Function(), start, calls)
 	case *ast.PostfixExpression:
 		if n.Operator().Type == scanner.TokenTypeBang {
-			return unwrapPostfix(node, n.Operand(), calls)
+			return unwrapPostfix(node, n.Operand(), start, calls)
 		}
 	}
 
@@ -447,25 +458,25 @@ func unwrapTarget(node ast.Expression, calls *[]*callSelector) ast.Expression {
 	return node
 }
 
-func unwrapPostfix(node, target ast.Expression, calls *[]*callSelector) ast.Expression {
-	target = unwrapTarget(target, calls)
+func unwrapPostfix(node, target ast.Expression, start int, calls *[]callSelector) ast.Expression {
+	target = unwrapTarget(target, start, calls)
 
 	// If we don't have a preceding selector to hang the postfix expression off
 	// of, don't unwrap it and leave it attached to the target expression. For
 	// example:
 	//
 	//     (list + another)[index]
-	if len(*calls) == 0 {
+	if len(*calls) == start {
 		return node
 	}
 
-	last := (*calls)[len(*calls)-1]
+	last := &(*calls)[len(*calls)-1]
 	last.postfixes = append(last.postfixes, node)
 	return target
 }
 
-func unwrapSelector(target, selector ast.Expression, calls *[]*callSelector) ast.Expression {
-	target = unwrapTarget(target, calls)
-	*calls = append(*calls, &callSelector{node: selector})
+func unwrapSelector(target, selector ast.Expression, start int, calls *[]callSelector) ast.Expression {
+	target = unwrapTarget(target, start, calls)
+	*calls = append(*calls, callSelector{node: selector})
 	return target
 }

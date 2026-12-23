@@ -185,7 +185,7 @@ func formatSource(source *SourceCode, opts Options, shortStyle bool) (result *So
 	// the lines start.
 	inferredLineEnding := opts.LineEnding
 	if inferredLineEnding == "" {
-		inferredLineEnding = inferLineEnding(lineInfo, unitSourceCode)
+		inferredLineEnding = inferLineEnding(text)
 	}
 
 	// Throw if there are syntactic errors.
@@ -290,10 +290,9 @@ func checkOutput(source, output *SourceCode) (*SourceCode, error) {
 
 // inferLineEnding infers the line endings in source from the ending of the first
 // newline.
-func inferLineEnding(lineInfo *LineInfo, source *SourceCode) string {
+func inferLineEnding(source string) string {
 	// If the first newline is "\r\n", use that. Otherwise, use "\n".
-	lineStarts := lineInfo.LineStarts
-	if len(lineStarts) > 1 && lineStarts[1] >= 2 && source.Substring(lineStarts[1]-2, lineStarts[1]-1) == "\r" {
+	if i := strings.IndexAny(source, "\r\n"); i >= 0 && strings.HasPrefix(source[i:], "\r\n") {
 		return "\r\n"
 	}
 

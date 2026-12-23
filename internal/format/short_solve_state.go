@@ -329,7 +329,7 @@ func (s *SolveState) calculateCost() {
 				if span := node.span; !span.isMarked {
 					span.isMarked = true
 					splitSpans = append(splitSpans, span)
-					cost += span.cost
+					cost += int(span.cost)
 				}
 			}
 

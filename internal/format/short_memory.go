@@ -12,6 +12,7 @@ type shortMemory struct {
 	chunks      slab[Chunk]
 	blocks      slab[BlockChunk]
 	rules       slab[Rule]
+	ruleLists   slab[ruleLists]
 	constraints slab[ruleConstraints]
 	chunkLists  slab[*Chunk]
 	nesting     slab[NestingLevel]

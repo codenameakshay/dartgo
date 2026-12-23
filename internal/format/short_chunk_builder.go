@@ -96,6 +96,7 @@ func (m *shortMemory) newBuilder() *ChunkBuilder {
 		b = m.builders[n-1]
 		m.builders = m.builders[:n-1]
 		*b = ChunkBuilder{
+			chunks:               b.chunks[:0],
 			rules:                b.rules[:0],
 			hardSplitRules:       b.hardSplitRules[:0],
 			lazyRules:            b.lazyRules[:0],
@@ -303,7 +304,7 @@ func (b *ChunkBuilder) endSpan() {
 		if !chunk.rule.isHardened {
 			if span == nil {
 				span = b.memory.spans.next()
-				span.cost = open.cost
+				span.cost = int32(open.cost)
 			}
 			node := b.memory.spanNodes.next()
 			node.span, node.next = span, chunk.spans
@@ -458,7 +459,8 @@ func (b *ChunkBuilder) endBlock(forceSplit bool) *ChunkBuilder {
 		}
 	}
 
-	b.block.children = b.chunks
+	// The builder and its list are used for other blocks.
+	b.block.children = append(b.memory.chunkLists.take(len(b.chunks)), b.chunks...)
 	b.block.unsplitLength = length
 
 	// If there is a hard newline within the block, force the surrounding rule
@@ -478,7 +480,7 @@ func (b *ChunkBuilder) end(lineEnding string) *SourceCode {
 	writer := NewLineWriter(b.memory, b.pageWidth, lineEnding)
 	writer.writeLines(b.chunks, b.source.IsCompilationUnit)
 
-	text := string(writer.buffer)
+	text := writer.buffer.String()
 	output := NewSourceCode(text, b.source.IsCompilationUnit)
 	output.URI = b.source.URI
 	if b.source.HasSelection {

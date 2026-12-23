@@ -43,6 +43,10 @@ type SourceVisitor struct {
 	// already been handled and written and thus don't need to be written when the token is.
 	suppressPrecedingCommentsAndNewLines map[*scanner.Token]struct{}
 
+	// selectors are the selectors of the call chains being visited, the innermost chain
+	// last.
+	selectors []callSelector
+
 	// The callbacks of visitNodes, bound once.
 	spaceFunc, splitFunc, newlineFunc, oneOrTwoNewlinesFunc func()
 }

@@ -1,6 +1,8 @@
 // Port of short/line_writer.dart.
 package format
 
+import "strings"
+
 // LineWriter, given a series of chunks, splits them into lines and writes the result to
 // a buffer.
 //
@@ -10,7 +12,7 @@ package format
 type LineWriter struct {
 	memory *shortMemory
 
-	buffer []byte
+	buffer strings.Builder
 
 	lineEnding string
 
@@ -45,7 +47,7 @@ type blockResult struct {
 }
 
 // length is the number of UTF-16 code units that have been written to the output.
-func (w *LineWriter) length() int32 { return int32(Length16(string(w.buffer))) }
+func (w *LineWriter) length() int32 { return int32(Length16(w.buffer.String())) }
 
 // formatBlock gets the results of formatting block at starting column.
 //
@@ -68,12 +70,12 @@ func (w *LineWriter) formatBlock(block *BlockChunk, column int) blockResult {
 // writeLines writes chunks, the top-level code, to the buffer.
 func (w *LineWriter) writeLines(chunks []*Chunk, isCompilationUnit bool) {
 	result := w.splitLines(chunks, 0)
-	w.buffer = make([]byte, 0, len(w.memory.text)+len(w.memory.text)/2)
+	w.buffer.Grow(len(w.memory.text) + len(w.memory.text)/2)
 	w.write(chunks, result)
 
 	// Be a good citizen, end with a newline.
 	if isCompilationUnit {
-		w.buffer = append(w.buffer, w.lineEnding...)
+		w.buffer.WriteString(w.lineEnding)
 	}
 }
 
@@ -107,7 +109,7 @@ func (w *LineWriter) splitLines(chunks []*Chunk, blockIndentation int) blockResu
 
 // write writes each of the chunks with the splits of result between them.
 func (w *LineWriter) write(chunks []*Chunk, result blockResult) {
-	bufferStart := len(w.buffer)
+	bufferStart := w.buffer.Len()
 	for i, chunk := range chunks {
 		column := int(result.columns[i])
 		isSplit := column != -1
@@ -119,7 +121,7 @@ func (w *LineWriter) write(chunks []*Chunk, result blockResult) {
 				// of that block split either, recursively), so write them all inline.
 				w.writeChunksUnsplit(block)
 			} else {
-				w.buffer = append(w.buffer, w.lineEnding...)
+				w.buffer.WriteString(w.lineEnding)
 
 				// Include the formatted block contents.
 				w.write(block.children, w.formatBlock(block, column))
@@ -131,16 +133,16 @@ func (w *LineWriter) write(chunks []*Chunk, result blockResult) {
 			// If this is for a block, then the newline will be written before
 			// writing the block. If it's the top level output, then it shouldn't
 			// have an extra leading newline.
-			if len(w.buffer) != bufferStart {
-				w.buffer = append(w.buffer, w.lineEnding...)
+			if w.buffer.Len() != bufferStart {
+				w.buffer.WriteString(w.lineEnding)
 				if chunk.isDouble {
-					w.buffer = append(w.buffer, w.lineEnding...)
+					w.buffer.WriteString(w.lineEnding)
 				}
 			}
 
 			w.writeSpaces(column)
 		} else if chunk.spaceWhenUnsplit {
-			w.buffer = append(w.buffer, ' ')
+			w.buffer.WriteByte(' ')
 		}
 
 		w.writeChunk(chunk)
@@ -149,9 +151,9 @@ func (w *LineWriter) write(chunks []*Chunk, result blockResult) {
 
 func (w *LineWriter) writeSpaces(n int) {
 	for ; n > len(spaces64); n -= len(spaces64) {
-		w.buffer = append(w.buffer, spaces64...)
+		w.buffer.WriteString(spaces64)
 	}
-	w.buffer = append(w.buffer, spaces64[:max(n, 0)]...)
+	w.buffer.WriteString(spaces64[:max(n, 0)])
 }
 
 // writeChunksUnsplit writes the child chunks of block (and any child chunks of them,
@@ -159,7 +161,7 @@ func (w *LineWriter) writeSpaces(n int) {
 func (w *LineWriter) writeChunksUnsplit(block *BlockChunk) {
 	for _, chunk := range block.children {
 		if chunk.spaceWhenUnsplit {
-			w.buffer = append(w.buffer, ' ')
+			w.buffer.WriteByte(' ')
 		}
 
 		// Recurse into the block.
@@ -181,5 +183,5 @@ func (w *LineWriter) writeChunk(chunk *Chunk) {
 		w.selectionEnd = int(w.length() + chunk.selectionEnd)
 	}
 
-	w.buffer = append(w.buffer, w.memory.chunkText(chunk)...)
+	w.buffer.Write(w.memory.chunkText(chunk))
 }
