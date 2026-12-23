@@ -5,36 +5,38 @@ import . "github.com/codenameakshay/dartgo/internal/model"
 // The linker has resolved the types, bounds, default values and redirections of declared
 // elements from the same text that resolution visits again. Dart writes them a second time.
 // Here libraries that can see each other are analyzed at the same time, so what the linker
-// set must not be written again.
+// set must not be written again. In code with errors the second value can differ, such as
+// the bound of a type parameter that extends itself. Then KeepsLinked marks the library, and
+// it is analyzed again in order, on elements that are not frozen.
 
 func setFormalParameterType(element FormalParameterElementImpl, value TypeImpl) {
-	if !IsLinked(element) {
+	if !KeepsLinked(element, func() bool { return SameType(element.Type(), value) }) {
 		element.SetType(value)
 	}
 }
 
 func setTypeParameterBound(element TypeParameterElementImpl, value TypeImpl) {
-	if !IsLinked(element) {
+	if !KeepsLinked(element, func() bool { return SameType(element.Bound(), value) }) {
 		element.SetBound(value)
 	}
 }
 
-// hasLinkedTypeParameters reports whether the linker computed the default types of list.
-func hasLinkedTypeParameters(list TypeParameterListImpl) bool {
-	for _, p := range list.TypeParameters().Slice() {
-		return IsLinked(rtAsNil[TypeParameterFragmentImpl](p.DeclaredFragment()).Element().(TypeParameterElementImpl))
-	}
-	return false
-}
-
 func setRedirectedConstructor(element ConstructorElementImpl, value InternalConstructorElement) {
-	if !IsLinked(element) {
+	same := func() bool {
+		linked := rtAsNil[InternalConstructorElement](element.RedirectedConstructor())
+		if linked == nil || value == nil {
+			return linked == nil && value == nil
+		}
+		return linked.BaseElement() == value.BaseElement() && SameType(linked.ReturnType(), value.ReturnType())
+	}
+	if !KeepsLinked(element, same) {
 		element.SetRedirectedConstructor(value)
 	}
 }
 
 func setDefaultValue(fragment FormalParameterFragmentImpl, value ExpressionImpl) {
-	if element := fragment.Element().(FormalParameterElementImpl); !IsLinked(element) {
+	element := fragment.Element().(FormalParameterElementImpl)
+	if !KeepsLinked(element, func() bool { return element.ConstantInitializer2() != nil && fragment.ConstantInitializer2() != nil }) {
 		fragment.SetConstantInitializer(value)
 		element.ResetConstantInitializer()
 	}

@@ -3,8 +3,11 @@ package main
 import (
 	"bytes"
 	"fmt"
+	"reflect"
 	"runtime"
+	"slices"
 	"strings"
+	"sync"
 	"sync/atomic"
 	"testing"
 	"time"
@@ -27,6 +30,47 @@ func TestLibrariesUseMultipleWorkers(t *testing.T) {
 			t.Errorf("library %d did not run alongside the other libraries", i)
 		}
 	})
+}
+
+func TestAnalysisEdgesKeepSerialOrderThroughImports(t *testing.T) {
+	a, b, c, z, excluded := new(libgraph.File), new(libgraph.File), new(libgraph.File), new(libgraph.File), new(libgraph.File)
+	directives := func(f *libgraph.File) []*libgraph.DirectiveState {
+		return []*libgraph.DirectiveState{{Selected: -1, Primary: libgraph.DirURI{Kind: libgraph.WithFile, File: f}}}
+	}
+	a.DocImports = directives(z)
+	z.Imports = directives(excluded)
+	excluded.Exports = directives(b)
+	b.Imports = directives(a)
+	libs := []*libgraph.File{a, b, c, z}
+	want := [][]int{{1, 3}, {3}, nil, nil}
+	if got := analysisEdges(libs); !reflect.DeepEqual(got, want) {
+		t.Fatalf("got %v, want %v; c must remain independent", got, want)
+	}
+
+	marked := func(files ...*libgraph.File) func(*libgraph.File) bool {
+		return func(f *libgraph.File) bool { return slices.Contains(files, f) }
+	}
+	if got := orderSensitive(libs, marked()); got != nil {
+		t.Errorf("nothing is marked, got %v", got)
+	}
+	if got := orderSensitive(libs, marked(b)); !slices.Equal(got, []int{0, 1, 3}) {
+		t.Errorf("b is marked: got %v, want b and what reaches it", got)
+	}
+	if got := orderSensitive(libs, marked(c)); !slices.Equal(got, []int{2}) {
+		t.Errorf("c is marked: got %v, want c alone", got)
+	}
+
+	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(4))
+	var mu sync.Mutex
+	var order []int
+	analyzeInOrder(libs, func(i int) {
+		mu.Lock()
+		defer mu.Unlock()
+		order = append(order, i)
+	})
+	if dependent := slices.DeleteFunc(slices.Clone(order), func(i int) bool { return i == 2 }); len(order) != 4 || !slices.Equal(dependent, []int{0, 1, 3}) {
+		t.Errorf("ran in the order %v, want a, b and z in that order", order)
+	}
 }
 
 func TestParallelDiagsMatchSerial(t *testing.T) {
@@ -131,5 +175,106 @@ class B%[1]d<T extends Comparable<T>> extends A%[1]d<T> {
 		if got := dump(); got != want {
 			t.Fatalf("parallel diagnostics differ:\n%s\nwant:\n%s", got, want)
 		}
+	}
+}
+
+// In code with errors, what a library sees can depend on which libraries were analyzed
+// before it. The diagnostics are always those of the serial order: a.dart before b.dart.
+func TestParallelDiagsWhenTheOrderMatters(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	for _, tc := range []struct {
+		name, a, b string
+		want       []string // v0.5.3 reports these
+		unwanted   string   // and not this
+	}{
+		{
+			"default value without a type", // verifying it removes the result a.dart reads
+			"import 'b.dart';\nconst x = A();\n",
+			"class A {\n  final int p;\n  const A({this.p = undefinedThing}) : assert(p > 0);\n}\n",
+			[]string{"a.dart\t27\t3\tinvalid_constant", "a.dart\t27\t3\tconst_initialized_with_non_constant_value"},
+			"",
+		},
+		{
+			"enum constant", // only b.dart knows where it is declared
+			"import 'b.dart';\nconst x = E.bad;\n",
+			"enum E {\n  ok(1),\n  bad(-1);\n  final int v;\n  const E(this.v) : assert(v > 0);\n}\n",
+			[]string{"b.dart\t-1\t28\tconst_eval_throws_exception"},
+			"",
+		},
+		{
+			"field that needs type arguments", // b.dart evaluates it without them
+			"import 'b.dart';\nconst x = A<int>();\n",
+			"class A<T> {\n  final Type t = T;\n  const A();\n}\n",
+			[]string{"b.dart\t30\t1\tconst_type_parameter"},
+			"",
+		},
+		{
+			"parameter that inherits an unresolved type", // it is dynamic after b.dart
+			"import 'b.dart';\nvoid Function(int) f = Q().f;\n",
+			"class P { void f(Undefined x) {} }\nclass Q extends P { void f(x) { x.foo; } int g(int Function(String) y) => y; }\n",
+			[]string{"b.dart\t17\t9\tundefined_class", "\tavoid_dynamic_calls\t"},
+			"",
+		},
+		{
+			"bound that is the type parameter", // the linker makes it dynamic
+			"import 'b.dart';\nvar x = f;\n",
+			"class A<T extends T> {}\nvoid f<S extends S>() {}\n",
+			[]string{"a subclass of 'T'.", "a subclass of 'S'."},
+			"",
+		},
+		{
+			"default value of an augmented parameter", // linking loses it
+			"import 'b.dart';\nvar x = f;\n",
+			"void f({int n1 = 0});\naugment void f(int p1) {}\n",
+			[]string{"augmentation_named_formal_parameter_missing"},
+			"missing_default_value_for_parameter",
+		},
+		{
+			"mixin application without constructors", // building them again writes to b.dart
+			"import 'b.dart';\nvar x = C();\n",
+			"import 'dart:async';\nmixin M {}\nclass C = FutureOr with M;\n",
+			[]string{"b.dart\t42\t8\textends_disallowed_class"},
+			"",
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			dir := writeDiagsFixture(t, map[string]string{
+				"a.dart": tc.a, "b.dart": tc.b,
+				"analysis_options.yaml": "analyzer:\n  enable-experiment:\n    - augmentations\n  language:\n    strict-casts: true\nlinter:\n  rules:\n    - avoid_dynamic_calls\n",
+			})
+			dump := func() string {
+				t.Helper()
+				var out bytes.Buffer
+				if err := runDiags(&out, "dump", dir, sdk, nil, ""); err != nil {
+					t.Fatal(err)
+				}
+				return out.String()
+			}
+			defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
+			serial := dump()
+			for _, want := range tc.want {
+				if !strings.Contains(serial, want) {
+					t.Errorf("no %q in\n%s", want, serial)
+				}
+			}
+			if tc.unwanted != "" && strings.Contains(serial, tc.unwanted) {
+				t.Errorf("%q in\n%s", tc.unwanted, serial)
+			}
+			reorderAnalysis = slices.Reverse[[]int]
+			reversed := dump()
+			reorderAnalysis = nil
+			if reversed != serial {
+				t.Errorf("b.dart first gives\n%s\nwant\n%s", reversed, serial)
+			}
+			runtime.GOMAXPROCS(4)
+			for range 3 {
+				if got := dump(); got != serial {
+					t.Fatalf("in parallel\n%s\nwant\n%s", got, serial)
+				}
+			}
+		})
 	}
 }

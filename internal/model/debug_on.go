@@ -30,7 +30,7 @@ func rtAssertMutable(o any) {
 		return
 	}
 	pc, _, _, _ := runtime.Caller(1)
-	if name := runtime.FuncForPC(pc).Name(); strings.HasSuffix(name, ".SetEvaluationResult") || strings.HasSuffix(name, ".SetIsConstantEvaluated") {
+	if name := runtime.FuncForPC(pc).Name(); strings.HasSuffix(name, ".SetEvaluationResult") || strings.HasSuffix(name, ".SetIsConstantEvaluated") || strings.HasSuffix(name, ".SetIsCycleFree") {
 		return
 	}
 	panic(fmt.Sprintf("model: setter called on %T of the frozen library %v", o, e.Library().Uri()))

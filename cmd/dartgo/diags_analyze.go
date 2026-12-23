@@ -19,6 +19,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
+	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/resolve"
 	"github.com/codenameakshay/dartgo/internal/verify"
@@ -220,9 +221,17 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			slices.SortFunc(linkRoots, func(a, b *libgraph.File) int { return project.CompareDartStrings(a.Path, b.Path) })
 			defer g.LimitCycles(linkRoots)()
 		}
-		run := func(exact bool) error {
+		todo, todoLibs := missIdx, missLibs
+		if s.cache == nil {
+			todoLibs = libs
+			todo = make([]int, len(libs))
+			for i := range todo {
+				todo[i] = i
+			}
+		}
+		var res *link.Result
+		run := func(exact, ordered bool) error {
 			linked := diagsPhase(timing, "link", root)
-			var res *link.Result
 			var err error
 			switch {
 			case !s.shareResolvable || !shareLinks:
@@ -232,7 +241,13 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			default:
 				res, err = s.links.LinkForResolution(g, link.ParseFunc(elementsParse(true)), linkRoots)
 			}
-			if err == nil {
+			schedule := analyzeLibraries
+			switch {
+			case err != nil:
+			case ordered:
+				res.Freeze(todoLibs...)
+				schedule = analyzeInOrder
+			default:
 				res.Freeze()
 			}
 			linked()
@@ -240,19 +255,13 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 				return err
 			}
 			defer diagsPhase(timing, "analysis", root)()
-			if s.cache == nil {
-				analyzeLibraries(libs, func(i int) {
-					results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
-				})
-				return nil
-			}
-			analyzeLibraries(missLibs, func(mi int) {
-				i := missIdx[mi]
+			schedule(todoLibs, func(k int) {
+				i := todo[k]
 				results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
 			})
 			return nil
 		}
-		if err := run(false); err != nil {
+		if err := run(false, false); err != nil {
 			return nil, err
 		}
 		evaluated := func(i int) bool {
@@ -262,10 +271,34 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			// A position from an evaluated constant can be an offset in a library the
 			// store linked before its last edit.
 			if s.links.Stale() && slices.ContainsFunc(missIdx, evaluated) {
-				if err := run(true); err != nil {
+				if err := run(true, false); err != nil {
 					return nil, err
 				}
 			}
+		}
+		// Some errors make the analysis of a library change what later ones see. Analyze it
+		// and the libraries that see it again, one after the other as Dart does. The elements
+		// must be new: these hold the constant values of the run that just ended. The worker
+		// always links what it analyzes anew.
+		if again := orderSensitive(todoLibs, func(lib *libgraph.File) bool {
+			element, ok := res.Libraries[lib.URIString()]
+			return ok && model.IsOrderSensitive(element)
+		}); len(again) > 0 {
+			if !s.shareResolvable {
+				s.links = link.NewShared()
+			}
+			for k, t := range again {
+				again[k] = todo[t]
+			}
+			todo, todoLibs = again, make([]*libgraph.File, len(again))
+			for k, i := range todo {
+				todoLibs[k] = libs[i]
+			}
+			if err := run(false, true); err != nil {
+				return nil, err
+			}
+		}
+		if s.cache != nil {
 			for _, i := range missIdx {
 				if results[i].err != nil {
 					continue

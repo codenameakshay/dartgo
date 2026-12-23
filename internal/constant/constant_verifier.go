@@ -676,6 +676,7 @@ func (this *constantVerifierObj) _validateDefaultValues(parameters FormalParamet
 				} else {
 					result = this.self._evaluateAndReportError(defaultValue, NonConstantDefaultValue, element.Type().(TypeImpl))
 				}
+				markChangedDefault(element, result)
 				element.SetEvaluationResult(result)
 			}
 		}

@@ -35,11 +35,18 @@ type Result struct {
 }
 
 // Freeze ends linking: from here on the libraries are read by several goroutines, and
-// results derived from their elements can be kept.
-func (r *Result) Freeze() {
+// results derived from their elements can be kept. The libraries in except, whose analysis
+// is to change them, stay as they are.
+func (r *Result) Freeze(except ...*libgraph.File) {
+	skip := make(map[string]bool, len(except))
+	for _, f := range except {
+		skip[f.URIString()] = true
+	}
 	libs := make(chan LibraryElementImpl, len(r.Libraries))
-	for _, lib := range r.Libraries {
-		libs <- lib
+	for uri, lib := range r.Libraries {
+		if !skip[uri] {
+			libs <- lib
+		}
 	}
 	close(libs)
 	var wg sync.WaitGroup

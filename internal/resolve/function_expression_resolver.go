@@ -91,9 +91,6 @@ func (this *functionExpressionResolverObj) Resolve(node FunctionExpressionImpl, 
 	var typeParameterList TypeParameterListImpl = rtAsNil[TypeParameterListImpl](node.TypeParameters())
 	if typeParameterList != nil {
 		CheckForTypeParameterBoundRecursion(this.f__resolver.DiagnosticReporter(), typeParameterList.TypeParameters())
-		if hasLinkedTypeParameters(typeParameterList) {
-			return
-		}
 		var map_ map[Fragment]TypeParameter = map[Fragment]TypeParameter{}
 		for _, typeParameter := range typeParameterList.TypeParameters().Slice() {
 			map_[rtAsNil[TypeParameterFragmentImpl](typeParameter.DeclaredFragment())] = typeParameter
