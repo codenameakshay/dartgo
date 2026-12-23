@@ -19,7 +19,8 @@ import (
 // be kept in a process-global map with its whole library graph, and many
 // classes that extend an SDK class, whose cached interface kept the request's
 // inheritance manager (and through it every class it saw) on the shared SDK
-// element.
+// element. It also has a class with missing overrides, which a process-global map
+// for an editor's fixes used to keep.
 
 const memoryTestRuns = 4
 
@@ -44,6 +45,7 @@ func writeMemoryTestPackage(t *testing.T) string {
 	for i := range 2000 {
 		fmt.Fprintf(&b, "abstract class C%d extends ListBase<int> {}\n", i)
 	}
+	b.WriteString("\nclass Missing implements List<int> {}\n")
 	write("lib/leak.dart", b.String())
 	return root
 }
