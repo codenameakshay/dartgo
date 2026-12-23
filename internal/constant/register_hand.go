@@ -8,7 +8,9 @@ import (
 
 // The constant steps of LibraryAnalyzer: _computeConstants after resolution,
 // then _computeConstantErrors (the ConstantVerifier) for each file.
-func init() {
+func init() { libanalyzer.RegisterProvider(registerSteps) }
+
+func registerSteps() {
 	libanalyzer.Register(libanalyzer.Step{Name: "computeConstants", Order: libanalyzer.OrderComputeConstants, Library: computeLibraryConstants})
 	libanalyzer.Register(libanalyzer.Step{Name: "ConstantVerifier", Order: libanalyzer.OrderConstantVerifier, File: func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		if lib.Element == nil {
