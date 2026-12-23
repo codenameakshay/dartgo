@@ -35,10 +35,6 @@ const (
 // line splitter needs no dynamic dispatch.
 type Rule struct {
 	kind RuleKind
-	cost int
-
-	// index is the index of this rule in the LineSplitter's list of rules, or -1.
-	index int
 
 	// isHardened is whether the rule is in a permanent "must fully split" state.
 	isHardened bool
@@ -47,6 +43,21 @@ type Rule struct {
 	// a collection argument is written.
 	ignoreInnerRules bool
 
+	cost int32
+
+	// index is the index of this rule in the LineSplitter's list of rules, or -1.
+	index int32
+
+	// leadingCollections and trailingCollections are the number of collection arguments
+	// at the start or end of a positional argument list. Not both are positive.
+	leadingCollections, trailingCollections int32
+
+	// combinators is the number of combinators (CombinatorRule._names.length).
+	combinators int32
+
+	// hardSplitIn is the id of the builder whose hardSplitRules contain this rule.
+	hardSplitIn int32
+
 	// constraints are what this rule implies about other rules, in insertion order.
 	constraints []ruleConstraints
 
@@ -54,48 +65,50 @@ type Rule struct {
 
 	// arguments are the chunks before each argument (argument and type argument rules).
 	arguments []*Chunk
-
-	// leadingCollections and trailingCollections are the number of collection arguments
-	// at the start or end of a positional argument list. Not both are positive.
-	leadingCollections, trailingCollections int
-
-	// combinators is the number of combinators (CombinatorRule._names.length).
-	combinators int
-
-	// hardSplitIn is the builder whose hardSplitRules contain this rule.
-	hardSplitIn *ChunkBuilder
 }
 
 // ruleConstraints are the constraints a rule places on other.
 type ruleConstraints struct {
 	other *Rule
 	first ruleConstraint
-	rest  []ruleConstraint
+
+	// rest are the constraints after the first one, if any.
+	rest *[]ruleConstraint
 }
 
 // ruleConstraint forces the other rule to otherValue when the first rule's value is in
 // min to max, inclusive.
 type ruleConstraint struct {
-	min, max, otherValue int
+	min, max, otherValue int32
+}
+
+// newRule creates a rule of the given class.
+func (m *shortMemory) newRule(kind RuleKind, cost int) *Rule {
+	r := m.rules.next()
+	r.kind, r.cost, r.index = kind, int32(cost), -1
+	return r
 }
 
 // NewRule is Rule(cost).
-func NewRule(cost int) *Rule { return &Rule{cost: cost, index: -1} }
+func (m *shortMemory) NewRule(cost int) *Rule { return m.newRule(RuleKindSimple, cost) }
 
 // NewHardRule is Rule.hard: a rule that is already fully split. It costs nothing since
 // it is always applied.
-func NewHardRule() *Rule { return &Rule{index: -1, isHardened: true} }
+func (m *shortMemory) NewHardRule() *Rule {
+	r := m.newRule(RuleKindSimple, 0)
+	r.isHardened = true
+	return r
+}
 
 // dummyRule is Rule.dummy, the rule of dummy chunks. It must not be modified.
-var dummyRule = NewHardRule()
+var dummyRule = &Rule{index: -1, isHardened: true}
 
 // NewPositionalRule creates a rule for a positional argument list. collectionRule splits
 // the collection arguments; it may be nil when there are none.
-func NewPositionalRule(collectionRule *Rule, argumentCount, leadingCollections, trailingCollections int) *Rule {
-	r := &Rule{
-		kind: RuleKindPositional, cost: CostNormal, index: -1,
-		leadingCollections: leadingCollections, trailingCollections: trailingCollections,
-	}
+func (m *shortMemory) NewPositionalRule(collectionRule *Rule, argumentCount, leadingCollections, trailingCollections int) *Rule {
+	r := m.newRule(RuleKindPositional, CostNormal)
+	r.leadingCollections, r.trailingCollections = int32(leadingCollections), int32(trailingCollections)
+	r.arguments = m.chunkLists.take(argumentCount)
 
 	// Don't split inside collections if there are leading collections and
 	// we split before the first argument.
@@ -121,8 +134,8 @@ func NewPositionalRule(collectionRule *Rule, argumentCount, leadingCollections, 
 }
 
 // NewNamedRule creates a rule for a list of named arguments or parameters.
-func NewNamedRule(collectionRule *Rule, leadingCollections, trailingCollections int) *Rule {
-	r := &Rule{kind: RuleKindNamed, cost: CostNormal, index: -1}
+func (m *shortMemory) NewNamedRule(collectionRule *Rule, leadingCollections, trailingCollections int) *Rule {
+	r := m.newRule(RuleKindNamed, CostNormal)
 	if leadingCollections > 0 || trailingCollections > 0 {
 		// Split only before the first argument. Don't allow the collections to split.
 		r.addConstraint(1, collectionRule, ruleUnsplit)
@@ -131,13 +144,13 @@ func NewNamedRule(collectionRule *Rule, leadingCollections, trailingCollections 
 }
 
 // NewTypeArgumentRule creates a rule for a list of type arguments or type parameters.
-func NewTypeArgumentRule() *Rule {
-	return &Rule{kind: RuleKindTypeArgument, cost: CostTypeArgument, index: -1}
+func (m *shortMemory) NewTypeArgumentRule() *Rule {
+	return m.newRule(RuleKindTypeArgument, CostTypeArgument)
 }
 
 // NewCombinatorRule creates a rule for a list of combinators.
-func NewCombinatorRule() *Rule {
-	return &Rule{kind: RuleKindCombinator, cost: CostNormal, index: -1}
+func (m *shortMemory) NewCombinatorRule() *Rule {
+	return m.newRule(RuleKindCombinator, CostNormal)
 }
 
 // numValues is the number of different states this rule can be in.
@@ -245,12 +258,12 @@ func (r *Rule) isPositionalSplit(value int, chunk *Chunk) bool {
 
 	// Only split before the non-collection arguments.
 	if value == len(arguments)+1 {
-		for i := 0; i < r.leadingCollections; i++ {
+		for i := 0; i < int(r.leadingCollections); i++ {
 			if chunk == arguments[i] {
 				return false
 			}
 		}
-		for i := len(arguments) - r.trailingCollections; i < len(arguments); i++ {
+		for i := len(arguments) - int(r.trailingCollections); i < len(arguments); i++ {
 			if chunk == arguments[i] {
 				return false
 			}
@@ -281,12 +294,14 @@ func (c *ruleConstraints) constrain(value int) int {
 	if value == ruleUnsplit {
 		return ruleNoConstraint
 	}
-	if value >= c.first.min && value <= c.first.max {
-		return c.otherValue(c.first.otherValue)
+	if value >= int(c.first.min) && value <= int(c.first.max) {
+		return c.otherValue(int(c.first.otherValue))
 	}
-	for _, constraint := range c.rest {
-		if value >= constraint.min && value <= constraint.max {
-			return c.otherValue(constraint.otherValue)
+	if c.rest != nil {
+		for _, constraint := range *c.rest {
+			if value >= int(constraint.min) && value <= int(constraint.max) {
+				return c.otherValue(int(constraint.otherValue))
+			}
 		}
 	}
 	return ruleNoConstraint
@@ -307,10 +322,13 @@ func (r *Rule) addConstraint(value int, other *Rule, otherValue int) {
 // addRangeConstraint constrains other to otherValue when this rule's value is between
 // min and max, inclusive.
 func (r *Rule) addRangeConstraint(min, max int, other *Rule, otherValue int) {
-	constraint := ruleConstraint{min, max, otherValue}
+	constraint := ruleConstraint{int32(min), int32(max), int32(otherValue)}
 	for i := range r.constraints {
 		if r.constraints[i].other == other {
-			r.constraints[i].rest = append(r.constraints[i].rest, constraint)
+			if r.constraints[i].rest == nil {
+				r.constraints[i].rest = new([]ruleConstraint)
+			}
+			*r.constraints[i].rest = append(*r.constraints[i].rest, constraint)
 			return
 		}
 	}

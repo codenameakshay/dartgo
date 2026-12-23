@@ -34,19 +34,33 @@ type LineSplitter struct {
 	// usedNestingLevels and splitSpans are scratch lists of SolveState.
 	usedNestingLevels []*NestingLevel
 	splitSpans        []*Span
+
+	// states and ints are memory for the solve states. The first usedStates and usedInts
+	// are in use.
+	states     []*SolveState
+	usedStates int
+	ints       []int32
+	usedInts   int
 }
 
-// NewLineSplitter creates a new splitter for writer that tries to fit chunks into the
-// page width.
-func NewLineSplitter(writer *LineWriter, chunks []*Chunk, blockIndentation int) *LineSplitter {
-	s := &LineSplitter{writer: writer, chunks: chunks, blockIndentation: blockIndentation}
-	s.queue.splitter = s
+// newLineSplitter returns a splitter for writer that tries to fit chunks into the page
+// width. The caller must give it back with release.
+func (w *LineWriter) newLineSplitter(chunks []*Chunk, blockIndentation int) *LineSplitter {
+	var s *LineSplitter
+	if n := len(w.splitters); n != 0 {
+		s = w.splitters[n-1]
+		w.splitters = w.splitters[:n-1]
+	} else {
+		s = &LineSplitter{writer: w}
+		s.queue.splitter = s
+	}
+	s.chunks, s.blockIndentation = chunks, blockIndentation
 
 	// Collect the set of rules that we need to select values for. Store the rule's
 	// index in the rule so we can get from a chunk to a rule index quickly.
 	for _, chunk := range chunks {
 		if !s.hasRule(chunk.rule) {
-			chunk.rule.index = len(s.rules)
+			chunk.rule.index = int32(len(s.rules))
 			s.rules = append(s.rules, chunk.rule)
 		}
 	}
@@ -59,17 +73,55 @@ func NewLineSplitter(writer *LineWriter, chunks []*Chunk, blockIndentation int) 
 	return s
 }
 
+// release makes the memory of s available to other lines.
+func (s *LineSplitter) release() {
+	s.rules = s.rules[:0]
+	s.queue.length = 0
+	s.usedStates, s.usedInts = 0, 0
+	s.writer.splitters = append(s.writer.splitters, s)
+}
+
+// newState returns an empty state.
+func (s *LineSplitter) newState() *SolveState {
+	if s.usedStates == len(s.states) {
+		s.states = append(s.states, &SolveState{})
+	}
+	state := s.states[s.usedStates]
+	s.usedStates++
+	*state = SolveState{}
+	return state
+}
+
+// newInts returns a list of n elements with any value.
+func (s *LineSplitter) newInts(n int) []int32 {
+	if s.usedInts+n > len(s.ints) {
+		s.ints = make([]int32, max(n, 256, min(2*len(s.ints), 1<<16)))
+		s.usedInts = 0
+	}
+	list := s.ints[s.usedInts : s.usedInts+n : s.usedInts+n]
+	s.usedInts += n
+	return list
+}
+
+func (s *LineSplitter) cloneRules(rules RuleSet) RuleSet {
+	clone := RuleSet(s.newInts(len(rules)))
+	copy(clone, rules)
+	return clone
+}
+
 // hasRule is whether rule is in rules. The index of a rule that is not may be left over
 // from another splitter.
 func (s *LineSplitter) hasRule(rule *Rule) bool {
-	return rule.index >= 0 && rule.index < len(s.rules) && s.rules[rule.index] == rule
+	return rule.index >= 0 && int(rule.index) < len(s.rules) && s.rules[rule.index] == rule
 }
 
 // apply determines the best way to split the chunks into lines that fit in the page, if
-// possible.
+// possible. The result is valid until the splitter is released.
 func (s *LineSplitter) apply() SplitSet {
 	// Start with a completely unbound, unsplit solution.
-	bestSolution := NewSolveState(s, make(RuleSet, len(s.rules)))
+	unbound := RuleSet(s.newInts(len(s.rules)))
+	clear(unbound)
+	bestSolution := NewSolveState(s, unbound)
 	s.queue.add(bestSolution)
 
 	attempts := 0
@@ -118,8 +170,6 @@ func (s RuleSet) getValue(rule *Rule) int {
 	}
 	return ruleUnsplit
 }
-
-func (s RuleSet) clone() RuleSet { return append(make(RuleSet, 0, len(s)), s...) }
 
 // tryBind binds rule to value then checks to see if that violates any constraints.
 //

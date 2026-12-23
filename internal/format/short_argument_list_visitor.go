@@ -347,7 +347,7 @@ func (l *ArgumentSublist) hasBlocks() bool { return l.leadingBlocks != 0 || l.tr
 
 func (l *ArgumentSublist) visit(visitor *SourceVisitor) {
 	if l.hasBlocks() {
-		l.blockRule = NewRule(CostSplitBlocks)
+		l.blockRule = visitor.memory.NewRule(CostSplitBlocks)
 	}
 
 	rule := l.visitPositional(visitor)
@@ -364,7 +364,7 @@ func (l *ArgumentSublist) visitPositional(visitor *SourceVisitor) *Rule {
 	// Only count the blocks in the positional rule.
 	leadingBlocks := min(l.leadingBlocks, l.positionalCount)
 	trailingBlocks := max(l.trailingBlocks-(len(l.arguments)-l.positionalCount), 0)
-	rule := NewPositionalRule(l.blockRule, l.positionalCount, leadingBlocks, trailingBlocks)
+	rule := visitor.memory.NewPositionalRule(l.blockRule, l.positionalCount, leadingBlocks, trailingBlocks)
 	l.visitArguments(visitor, 0, l.positionalCount, true, rule)
 
 	return rule
@@ -380,7 +380,7 @@ func (l *ArgumentSublist) visitNamed(visitor *SourceVisitor, positionalRule *Rul
 	// Only count the blocks in the named rule.
 	leadingBlocks := max(l.leadingBlocks-l.positionalCount, 0)
 	trailingBlocks := min(l.trailingBlocks, named)
-	namedRule := NewNamedRule(l.blockRule, leadingBlocks, trailingBlocks)
+	namedRule := visitor.memory.NewNamedRule(l.blockRule, leadingBlocks, trailingBlocks)
 
 	// Let the positional args force the named ones to split.
 	if positionalRule != nil {

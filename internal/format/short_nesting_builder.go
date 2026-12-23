@@ -12,6 +12,8 @@ const (
 // NestingBuilder keeps track of block indentation and expression nesting while the
 // source code is being visited and the chunks are being built.
 type NestingBuilder struct {
+	memory *shortMemory
+
 	// stack are the block indentation levels, each the total number of spaces.
 	stack []int
 
@@ -47,7 +49,9 @@ func (b *NestingBuilder) unindent() { b.stack = b.stack[:len(b.stack)-1] }
 
 // nest begins a new expression nesting level indent deeper than the current one if it
 // splits.
-func (b *NestingBuilder) nest(indent int) { b.pendingNesting = b.currentNesting().nest(indent) }
+func (b *NestingBuilder) nest(indent int) {
+	b.pendingNesting = b.memory.nest(b.currentNesting(), indent)
+}
 
 // unnest discards the most recent level of expression nesting.
 func (b *NestingBuilder) unnest() {

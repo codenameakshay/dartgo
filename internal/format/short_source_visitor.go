@@ -12,6 +12,8 @@ import (
 // SourceVisitor visits every token of the AST and passes all of the relevant bits to a
 // ChunkBuilder.
 type SourceVisitor struct {
+	memory *shortMemory
+
 	// builder is the builder for the block that is currently being visited.
 	builder *ChunkBuilder
 
@@ -48,8 +50,10 @@ type SourceVisitor struct {
 // NewSourceVisitor creates a visitor that will write source code representing the
 // visited nodes.
 func NewSourceVisitor(pageWidth, indent int, lineInfo *LineInfo, source *SourceCode) *SourceVisitor {
+	memory := &shortMemory{text: make([]byte, 0, len(source.Text))}
 	v := &SourceVisitor{
-		builder:                              NewChunkBuilder(pageWidth, indent, source),
+		memory:                               memory,
+		builder:                              NewChunkBuilder(memory, pageWidth, indent, source),
 		comments:                             NewCommentWriter(lineInfo),
 		selection:                            newSelectionMarkers(source),
 		blockRules:                           map[*scanner.Token]*Rule{},
@@ -81,8 +85,8 @@ func (v *SourceVisitor) nestExpression() { v.builder.nestExpression(shortIndentE
 func (v *SourceVisitor) unnest()         { v.builder.unnest(true) }
 
 // startRule and startLazyRule start a new rule with the default cost.
-func (v *SourceVisitor) startRule()     { v.builder.startRule(NewRule(CostNormal)) }
-func (v *SourceVisitor) startLazyRule() { v.builder.startLazyRule(NewRule(CostNormal)) }
+func (v *SourceVisitor) startRule()     { v.builder.startRule(v.memory.NewRule(CostNormal)) }
+func (v *SourceVisitor) startLazyRule() { v.builder.startLazyRule(v.memory.NewRule(CostNormal)) }
 
 func (v *SourceVisitor) visitTypeArguments(typeArguments *ast.TypeArgumentList) {
 	if typeArguments != nil {
@@ -240,7 +244,7 @@ func (v *SourceVisitor) visitBinary(node ast.Node, destructureNode func(ast.Node
 
 // visitClauses visits the "with" and "implements" clauses in a type declaration.
 func (v *SourceVisitor) visitClauses(withClause *ast.WithClause, implementsClause *ast.ImplementsClause) {
-	v.builder.startRule(NewCombinatorRule())
+	v.builder.startRule(v.memory.NewCombinatorRule())
 	if withClause != nil {
 		v.visit(withClause)
 	}
@@ -252,14 +256,14 @@ func (v *SourceVisitor) visitClauses(withClause *ast.WithClause, implementsClaus
 
 // visitCombinators visits a list of combinators in a directive.
 func (v *SourceVisitor) visitCombinators(combinators *ast.NodeList[ast.Combinator]) {
-	v.builder.startRule(NewCombinatorRule())
+	v.builder.startRule(v.memory.NewCombinatorRule())
 	visitNodes(v, combinators.Slice(), nil, nil, nil)
 	v.builder.endRule()
 }
 
 // visitGenericList visits a type parameter or type argument list.
 func visitGenericList[E ast.Node](v *SourceVisitor, leftBracket, rightBracket *scanner.Token, nodes []E) {
-	rule := NewTypeArgumentRule()
+	rule := v.memory.NewTypeArgumentRule()
 	v.builder.startLazyRule(rule)
 	v.builder.startSpan(CostNormal)
 	v.nestExpression()
@@ -409,7 +413,7 @@ func (v *SourceVisitor) visitFunctionBody(typeParameters *ast.TypeParameterList,
 		v.nestExpression()
 
 		// This rule is ended by visitExpressionFunctionBody.
-		v.builder.startLazyRule(NewRule(CostArrow))
+		v.builder.startLazyRule(v.memory.NewRule(CostArrow))
 	}
 
 	v.visitParameterSignature(typeParameters, parameters)
@@ -530,7 +534,7 @@ func visitCollectionLiteral[E ast.Node](v *SourceVisitor, leftBracket *scanner.T
 		v.builder.startSpan(CostNormal)
 		v.nestExpression()
 		v.token(typeArguments.LeftBracket())
-		v.builder.startRule(NewRule(CostTypeArgument))
+		v.builder.startRule(v.memory.NewRule(CostTypeArgument))
 
 		arguments := typeArguments.Arguments().Slice()
 		for i, typeArgument := range arguments {
@@ -576,7 +580,7 @@ func visitCollectionLiteral[E ast.Node](v *SourceVisitor, leftBracket *scanner.T
 		// on the same line all share an argument-list-like rule that allows
 		// splitting between zero, one, or all of them. This is faster in long
 		// lists than using individual splits after each element.
-		lineRule := NewTypeArgumentRule()
+		lineRule := v.memory.NewTypeArgumentRule()
 		v.builder.startLazyRule(lineRule)
 
 		for _, element := range elements {
@@ -587,7 +591,7 @@ func visitCollectionLiteral[E ast.Node](v *SourceVisitor, leftBracket *scanner.T
 
 				// Start a new rule for the new line.
 				v.builder.endRule()
-				lineRule = NewTypeArgumentRule()
+				lineRule = v.memory.NewTypeArgumentRule()
 				v.builder.startLazyRule(lineRule)
 			} else {
 				lineRule.beforeArgument(v.split())
@@ -634,7 +638,7 @@ func (v *SourceVisitor) visitTrailingCommaParameterList(parameters *ast.FormalPa
 	list := parameters.Parameters().Slice()
 
 	// Always split the parameters.
-	v.builder.startRule(NewHardRule())
+	v.builder.startRule(v.memory.NewHardRule())
 
 	v.token(parameters.LeftParenthesis())
 
@@ -691,7 +695,7 @@ func (v *SourceVisitor) visitTrailingCommaParameterList(parameters *ast.FormalPa
 
 // beginFormalParameter begins writing a formal parameter of any kind.
 func (v *SourceVisitor) beginFormalParameter(node ast.FormalParameter) {
-	v.builder.startLazyRule(NewRule(CostParameterType))
+	v.builder.startLazyRule(v.memory.NewRule(CostParameterType))
 	v.nestExpression()
 	v.modifier(node.RequiredKeyword())
 	v.modifier(node.CovariantKeyword())
@@ -842,7 +846,7 @@ func (v *SourceVisitor) beginBody(leftBracket *scanner.Token, space bool) {
 	// default rule.
 	rule := v.blockRules[leftBracket]
 	if rule == nil {
-		rule = NewRule(CostNormal)
+		rule = v.memory.NewRule(CostNormal)
 	}
 	v.builder.startRule(rule)
 
@@ -1109,7 +1113,7 @@ func (v *SourceVisitor) zeroSplit() *Chunk { return v.builder.split(true, false)
 
 // soloSplit writes a single space split with its own rule.
 func (v *SourceVisitor) soloSplit(cost int) *Rule {
-	rule := NewRule(cost)
+	rule := v.memory.NewRule(cost)
 	v.builder.startRule(rule)
 	v.split()
 	v.builder.endRule()

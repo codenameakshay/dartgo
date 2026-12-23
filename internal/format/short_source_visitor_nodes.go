@@ -948,9 +948,9 @@ func (v *SourceVisitor) visitCascadeExpression(node *ast.CascadeExpression) {
 		}
 	}
 
-	rule := NewHardRule()
+	rule := v.memory.NewHardRule()
 	if AllowInline(node) {
-		rule = NewRule(CostNormal)
+		rule = v.memory.NewRule(CostNormal)
 	}
 
 	if splitIfTargetSplits {
@@ -996,7 +996,7 @@ func (v *SourceVisitor) visitSplitCascade(node *ast.CascadeExpression) {
 	sections := node.CascadeSections()
 
 	// Rule to split the block.
-	v.builder.startLazyRule(NewHardRule())
+	v.builder.startLazyRule(v.memory.NewHardRule())
 	v.visit(node.Target())
 
 	v.builder.nestExpression(shortIndentCascade, true)
@@ -1620,7 +1620,7 @@ func (v *SourceVisitor) visitFormalParameterList(node *ast.FormalParameterList, 
 
 	var rule *Rule
 	if len(requiredParams) != 0 {
-		rule = NewPositionalRule(nil, len(requiredParams), 0, 0)
+		rule = v.memory.NewPositionalRule(nil, len(requiredParams), 0, 0)
 
 		v.builder.startRule(rule)
 		if IsFunctionExpressionBody(node) {
@@ -1652,7 +1652,7 @@ func (v *SourceVisitor) visitFormalParameterList(node *ast.FormalParameterList, 
 	}
 
 	if len(optionalParams) != 0 {
-		namedRule := NewNamedRule(nil, 0, 0)
+		namedRule := v.memory.NewNamedRule(nil, 0, 0)
 		if rule != nil {
 			rule.addNamedArgsConstraints(namedRule)
 		}
@@ -1886,7 +1886,7 @@ func (v *SourceVisitor) visitIfElement(node *ast.IfElement) {
 	//
 	// To do that, if we see that either clause is a spread collection, we
 	// create a single rule and force both collections to use it.
-	spreadRule := NewRule(CostNormal)
+	spreadRule := v.memory.NewRule(CostNormal)
 	for _, element := range ifElements {
 		if bracket := SpreadCollectionBracket(element.ThenElement()); bracket != nil {
 			v.beforeBlock(bracket, spreadRule, nil)
@@ -2156,7 +2156,7 @@ func (v *SourceVisitor) visitMixinDeclaration(node *ast.MixinDeclaration) {
 		v.visit(onClause.SuperclassConstraints().First())
 	}
 
-	v.builder.startRule(NewCombinatorRule())
+	v.builder.startRule(v.memory.NewCombinatorRule())
 
 	// If there are multiple superclass constraints, format them like the
 	// "implements" clause.

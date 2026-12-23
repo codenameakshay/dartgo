@@ -124,7 +124,7 @@ func (c *CallChainVisitor) visit() {
 
 	if splitOnTarget {
 		if len(c.properties) > 1 {
-			c.propertyRule = NewPositionalRule(nil, len(c.properties), 0, 0)
+			c.propertyRule = visitor.memory.NewPositionalRule(nil, len(c.properties), 0, 0)
 			visitor.builder.startLazyRule(c.propertyRule)
 		} else {
 			c.enableRule(true)
@@ -140,7 +140,7 @@ func (c *CallChainVisitor) visit() {
 		c.properties[0].write(c)
 	} else if len(c.properties) > 1 {
 		if !splitOnTarget {
-			c.propertyRule = NewPositionalRule(nil, len(c.properties), 0, 0)
+			c.propertyRule = visitor.memory.NewPositionalRule(nil, len(c.properties), 0, 0)
 			visitor.builder.startRule(c.propertyRule)
 		}
 
@@ -302,7 +302,7 @@ func (c *CallChainVisitor) enableRule(lazy bool) {
 	}
 
 	// If the properties split, force the calls to split too.
-	rule := NewRule(CostNormal)
+	rule := c.visitor.memory.NewRule(CostNormal)
 	if c.propertyRule != nil {
 		c.propertyRule.addNamedArgsConstraints(rule)
 	}

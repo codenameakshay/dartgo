@@ -61,7 +61,8 @@ type disallowedValues struct {
 
 // NewSolveState creates the state that binds ruleValues.
 func NewSolveState(splitter *LineSplitter, ruleValues RuleSet) *SolveState {
-	s := &SolveState{splitter: splitter, ruleValues: ruleValues}
+	s := splitter.newState()
+	s.splitter, s.ruleValues = splitter, ruleValues
 	s.calculateSplits()
 	s.calculateCost()
 	return s
@@ -114,7 +115,7 @@ func (s *SolveState) compareOverlap(other *SolveState) int {
 // rules to zero. (In other words, try all subsolutions where that rule becomes the
 // first new rule to split at.)
 func (s *SolveState) expand() {
-	unsplitRules := s.ruleValues.clone()
+	unsplitRules := s.splitter.cloneRules(s.ruleValues)
 
 	// Walk down the rules looking for unbound ones to try.
 	triedRules := 0
@@ -123,7 +124,7 @@ func (s *SolveState) expand() {
 			// We found one worth trying, so try all of its values.
 			numValues := rule.numValues()
 			for value := 1; value < numValues; value++ {
-				boundRules := unsplitRules.clone()
+				boundRules := s.splitter.cloneRules(unsplitRules)
 
 				var mustSplitRules []*Rule
 				valid := boundRules.tryBind(rule, value, &mustSplitRules)
@@ -231,7 +232,7 @@ func (s *SolveState) isOverlapping(other *SolveState) bool {
 // rules are set to zero.
 func (s *SolveState) calculateSplits() {
 	splitter := s.splitter
-	columns := make([]int32, len(splitter.chunks))
+	columns := splitter.newInts(len(splitter.chunks))
 
 	// Figure out which expression nesting levels got split and need to be
 	// assigned columns.
@@ -241,6 +242,7 @@ func (s *SolveState) calculateSplits() {
 			columns[i] = -1
 			continue
 		}
+		columns[i] = 0
 		nesting := chunk.nesting
 		if !nesting.isMarked {
 			nesting.isMarked = true
@@ -263,13 +265,13 @@ func (s *SolveState) calculateSplits() {
 		}
 
 		// Add in the chunk's indent and any expression nesting.
-		indent := splitter.blockIndentation + chunk.indent + chunk.nesting.totalUsedIndent
+		indent := int32(splitter.blockIndentation) + chunk.indent + chunk.nesting.totalUsedIndent
 
 		if chunk.indentBlock(s) {
 			indent += shortIndentExpression
 		}
 
-		columns[i] = int32(indent)
+		columns[i] = indent
 	}
 
 	s.splits.columns = columns
@@ -323,8 +325,8 @@ func (s *SolveState) calculateCost() {
 		if isSplit {
 			endLine(i)
 
-			for _, span := range chunk.spans {
-				if !span.isMarked {
+			for node := chunk.spans; node != nil; node = node.next {
+				if span := node.span; !span.isMarked {
 					span.isMarked = true
 					splitSpans = append(splitSpans, span)
 					cost += span.cost
@@ -354,23 +356,23 @@ func (s *SolveState) calculateCost() {
 			length++
 		}
 
-		if chunk.isBlock {
+		if chunk.block != nil {
 			if isSplit {
 				// Include the cost of the nested block.
-				cost += splitter.writer.formatBlock(chunk, s.splits.getColumn(i)).cost
+				cost += splitter.writer.formatBlock(chunk.block, s.splits.getColumn(i)).cost
 			} else {
 				// Include the nested block inline, if any.
-				length += chunk.unsplitBlockLength
+				length += chunk.block.unsplitLength
 			}
 		}
 
-		length += chunk.textLength
+		length += int(chunk.textLength)
 	}
 
 	// Add the costs for the rules that have any splits.
 	for i, value := range s.ruleValues {
 		if value > ruleUnsplit+1 {
-			cost += splitter.rules[i].cost
+			cost += int(splitter.rules[i].cost)
 		}
 	}
 

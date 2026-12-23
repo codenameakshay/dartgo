@@ -21,14 +21,19 @@ type ShortComment struct {
 // text along with any comments and preserved whitespace, and produces a coherent tree
 // of Chunks which can then be split into physical lines.
 type ChunkBuilder struct {
+	memory *shortMemory
+
+	// id tells the builders apart, including those that use the same memory.
+	id int32
+
 	pageWidth int
 
 	// parent is the builder for the code surrounding the block that this writer is for,
 	// or nil if this is writing the top-level code.
 	parent *ChunkBuilder
 
-	// block is the chunk whose children this builds, or nil for the top-level code.
-	block *Chunk
+	// block is the block whose children this builds, or nil for the top-level code.
+	block *BlockChunk
 
 	source *SourceCode
 
@@ -75,10 +80,33 @@ type ChunkBuilder struct {
 }
 
 // NewChunkBuilder creates the builder for the top-level code.
-func NewChunkBuilder(pageWidth, indent int, source *SourceCode) *ChunkBuilder {
-	b := &ChunkBuilder{pageWidth: pageWidth, source: source, nesting: NestingBuilder{nesting: &NestingLevel{}}}
+func NewChunkBuilder(memory *shortMemory, pageWidth, indent int, source *SourceCode) *ChunkBuilder {
+	memory.rootNesting = memory.nesting.next()
+	b := memory.newBuilder()
+	b.pageWidth, b.source = pageWidth, source
 	b.indent(indent)
 	b.startBlockArgumentNesting()
+	return b
+}
+
+// newBuilder returns an empty builder, which may have been used for another block.
+func (m *shortMemory) newBuilder() *ChunkBuilder {
+	b := &ChunkBuilder{}
+	if n := len(m.builders); n != 0 {
+		b = m.builders[n-1]
+		m.builders = m.builders[:n-1]
+		*b = ChunkBuilder{
+			rules:                b.rules[:0],
+			hardSplitRules:       b.hardSplitRules[:0],
+			lazyRules:            b.lazyRules[:0],
+			openSpans:            b.openSpans[:0],
+			blockArgumentNesting: b.blockArgumentNesting[:0],
+			nesting:              NestingBuilder{stack: b.nesting.stack[:0]},
+		}
+	}
+	m.lastBuilderID++
+	b.memory, b.id = m, m.lastBuilderID
+	b.nesting.memory, b.nesting.nesting = m, m.rootNesting
 	return b
 }
 
@@ -185,7 +213,7 @@ func (b *ChunkBuilder) writeComments(comments []*ShortComment, linesBeforeToken 
 		if chunk != nil {
 			// The comment follows other text, so decide if it gets a space before
 			// it.
-			b.pendingSpace = needsSpaceBeforeComment(comment, chunk)
+			b.pendingSpace = b.needsSpaceBeforeComment(comment, chunk)
 			if b.pendingSpace && chunk != b.lastChunk() {
 				// We've already created a split after the comment, so if it doesn't
 				// split, it should get a space.
@@ -197,7 +225,7 @@ func (b *ChunkBuilder) writeComments(comments []*ShortComment, linesBeforeToken 
 				if comment.linesBefore > 0 && (b.afterComment || comment.Type != CommentTypeInlineBlock) {
 					b.writeNewline(b.needsBlankLineBeforeComment(comment), comment.FlushLeft, true)
 				} else if len(b.chunks) != 0 {
-					b.pendingSpace = needsSpaceBeforeComment(comment, b.lastChunk())
+					b.pendingSpace = b.needsSpaceBeforeComment(comment, b.lastChunk())
 				}
 			} else {
 				b.pendingFlushLeft = comment.FlushLeft
@@ -274,9 +302,12 @@ func (b *ChunkBuilder) endSpan() {
 		chunk := b.chunks[i]
 		if !chunk.rule.isHardened {
 			if span == nil {
-				span = &Span{cost: open.cost}
+				span = b.memory.spans.next()
+				span.cost = open.cost
 			}
-			chunk.spans = append(chunk.spans, span)
+			node := b.memory.spanNodes.next()
+			node.span, node.next = span, chunk.spans
+			chunk.spans = node
 		}
 	}
 }
@@ -299,6 +330,9 @@ func (b *ChunkBuilder) activateLazyRules() {
 
 func (b *ChunkBuilder) activateRule(rule *Rule) {
 	// See if any of the rules that contain this one care if it splits.
+	if rule.constraints == nil {
+		rule.constraints = b.memory.constraints.take(len(b.rules))
+	}
 	for _, outer := range b.rules {
 		if outer.ignoreInnerRules {
 			continue
@@ -377,25 +411,12 @@ func (b *ChunkBuilder) startBlock(argumentChunk *Chunk, indent, space bool) *Chu
 	// Start a block chunk for the block. It will contain the chunks for the
 	// contents of the block, and its own text will be the closing block
 	// delimiter.
-	chunk := &Chunk{
-		isBlock:          true,
-		argument:         argumentChunk,
-		rule:             b.rule(),
-		indent:           b.nesting.indentation(),
-		nesting:          b.blockArgumentNesting[len(b.blockArgumentNesting)-1],
-		spaceWhenUnsplit: space,
-		flushLeft:        b.pendingFlushLeft,
-		canDivide:        true,
-		selectionStart:   -1,
-		selectionEnd:     -1,
-	}
-	b.chunks = append(b.chunks, chunk)
-	b.pendingFlushLeft = false
+	chunk := b.newChunk(b.rule(), b.blockArgumentNesting[len(b.blockArgumentNesting)-1], space)
+	chunk.block = b.memory.blocks.next()
+	chunk.block.argument = argumentChunk
 
-	builder := &ChunkBuilder{
-		pageWidth: b.pageWidth, parent: b, block: chunk, source: b.source,
-		nesting: NestingBuilder{nesting: &NestingLevel{}},
-	}
+	builder := b.memory.newBuilder()
+	builder.pageWidth, builder.parent, builder.block, builder.source = b.pageWidth, b, chunk.block, b.source
 	builder.startBlockArgumentNesting()
 
 	if indent {
@@ -405,7 +426,7 @@ func (b *ChunkBuilder) startBlock(argumentChunk *Chunk, indent, space bool) *Chu
 	// Create a hard split for the contents. The rule on the parent BlockChunk
 	// determines whether the body is split or not. This hard rule is only when
 	// the block's contents are split.
-	builder.startRule(NewHardRule())
+	builder.startRule(b.memory.NewHardRule())
 	builder.split(false, space)
 
 	return builder
@@ -427,7 +448,7 @@ func (b *ChunkBuilder) endBlock(forceSplit bool) *ChunkBuilder {
 	// contains any hard splits or is longer than a page.
 	length := 0
 	for _, chunk := range b.chunks {
-		length += chunk.length() + chunk.unsplitBlockLength
+		length += chunk.length() + chunk.unsplitBlockLength()
 
 		// If there are any hardened splits in the chunks (aside from ones
 		// using the initial hard rule created by startBlock which are for
@@ -438,34 +459,37 @@ func (b *ChunkBuilder) endBlock(forceSplit bool) *ChunkBuilder {
 	}
 
 	b.block.children = b.chunks
-	b.block.unsplitBlockLength = length
+	b.block.unsplitLength = length
 
 	// If there is a hard newline within the block, force the surrounding rule
 	// for it so that we apply that constraint.
+	parent := b.parent
 	if forceSplit {
-		b.parent.forceRules()
+		parent.forceRules()
 	}
-	return b.parent
+	b.memory.builders = append(b.memory.builders, b)
+	return parent
 }
 
 // end finishes writing and returns the final output and updated selection, if any.
 func (b *ChunkBuilder) end(lineEnding string) *SourceCode {
 	b.divideChunks()
 
-	writer := NewLineWriter(b.pageWidth, lineEnding, b.chunks, 0)
-	result := writer.writeLines(b.source.IsCompilationUnit)
+	writer := NewLineWriter(b.memory, b.pageWidth, lineEnding)
+	writer.writeLines(b.chunks, b.source.IsCompilationUnit)
 
-	output := NewSourceCode(result.text, b.source.IsCompilationUnit)
+	text := string(writer.buffer)
+	output := NewSourceCode(text, b.source.IsCompilationUnit)
 	output.URI = b.source.URI
 	if b.source.HasSelection {
 		// If we haven't hit the beginning and/or end of the selection yet, they
 		// must be at the very end of the code.
-		selectionStart, selectionEnd := result.selectionStart, result.selectionEnd
+		selectionStart, selectionEnd := writer.selectionStart, writer.selectionEnd
 		if selectionStart < 0 {
-			selectionStart = Length16(result.text)
+			selectionStart = Length16(text)
 		}
 		if selectionEnd < 0 {
-			selectionEnd = Length16(result.text)
+			selectionEnd = Length16(text)
 		}
 		output.WithSelection(selectionStart, selectionEnd-selectionStart)
 	}
@@ -516,13 +540,13 @@ func (b *ChunkBuilder) chunkForComment(comment *ShortComment, token string) *Chu
 	}
 
 	// A block comment following a comma probably refers to the following item.
-	if chunk.endsWith(",") && comment.Type == CommentTypeInlineBlock {
+	if b.memory.endsWith(chunk, ",") && comment.Type == CommentTypeInlineBlock {
 		return nil
 	}
 
 	// If the text before the split is an open grouping character, it looks
 	// better to keep it with the elements than with the bracket itself.
-	if chunk.endsWith("(") || chunk.endsWith("[") || chunk.endsWith("{") && !chunk.endsWith("${") {
+	if b.memory.endsWith(chunk, "(") || b.memory.endsWith(chunk, "[") || b.memory.endsWith(chunk, "{") && !b.memory.endsWith(chunk, "${") {
 		return nil
 	}
 
@@ -537,7 +561,7 @@ func isGenericMethodComment(comment *ShortComment) bool {
 
 // needsSpaceBeforeComment is whether a space should be output between the end of the
 // current output and the subsequent comment which is about to be written.
-func needsSpaceBeforeComment(comment *ShortComment, chunk *Chunk) bool {
+func (b *ChunkBuilder) needsSpaceBeforeComment(comment *ShortComment, chunk *Chunk) bool {
 	// Not at the beginning of a line.
 	if chunk.isEmpty() {
 		return false
@@ -549,12 +573,12 @@ func needsSpaceBeforeComment(comment *ShortComment, chunk *Chunk) bool {
 	}
 
 	// Magic generic method comments like "Foo/*<T>*/" don't get spaces.
-	if isGenericMethodComment(comment) && chunk.endsWithIdentifierChar() {
+	if isGenericMethodComment(comment) && b.memory.endsWithIdentifierChar(chunk) {
 		return false
 	}
 
 	// Block comments do not get a space if following a grouping character.
-	return !chunk.endsWith("(") && !chunk.endsWith("[") && !chunk.endsWith("{")
+	return !b.memory.endsWith(chunk, "(") && !b.memory.endsWith(chunk, "[") && !b.memory.endsWith(chunk, "{")
 }
 
 // needsSpaceAfterComment is whether a space should be output after the last comment
@@ -596,7 +620,7 @@ func (b *ChunkBuilder) needsBlankLineBeforeComment(comment *ShortComment) bool {
 
 	// Don't allow blank lines at the beginning of a child block.
 	last := b.lastChunk()
-	return !last.endsWith("{") && !last.endsWith("[")
+	return !b.memory.endsWith(last, "{") && !b.memory.endsWith(last, "[")
 }
 
 // writeSplit starts a new chunk with the given split information and returns it.
@@ -610,7 +634,7 @@ func (b *ChunkBuilder) writeSplit(isHard, isDouble, nest, space, mergeEmptySplit
 		chunk = b.lastChunk()
 
 		// Don't allow a blank newline at the top of a block.
-		if isDouble && len(b.chunks) > 1 && b.chunks[len(b.chunks)-2].endsWith("{") {
+		if isDouble && len(b.chunks) > 1 && b.memory.endsWith(b.chunks[len(b.chunks)-2], "{") {
 			isDouble = false
 		}
 
@@ -627,7 +651,7 @@ func (b *ChunkBuilder) writeSplit(isHard, isDouble, nest, space, mergeEmptySplit
 		if nest {
 			nesting = b.nesting.nesting
 		} else {
-			nesting = &NestingLevel{}
+			nesting = b.memory.rootNesting
 		}
 		chunk = b.startChunk(nesting, isHard, isDouble, space)
 	}
@@ -645,39 +669,43 @@ func (b *ChunkBuilder) writeSplit(isHard, isDouble, nest, space, mergeEmptySplit
 func (b *ChunkBuilder) writeText(text string, chunk *Chunk) {
 	if chunk == nil {
 		if len(b.chunks) == 0 {
-			b.startChunk(&NestingLevel{}, true, false, false)
+			b.startChunk(b.memory.rootNesting, true, false, false)
 		}
 
 		chunk = b.lastChunk()
 	}
 
 	if b.pendingSpace && !chunk.isEmpty() {
-		chunk.appendText(" ")
+		b.memory.appendText(chunk, " ")
 	}
 	b.pendingSpace = false
 
-	chunk.appendText(text)
+	b.memory.appendText(chunk, text)
 }
 
 func (b *ChunkBuilder) startChunk(nesting *NestingLevel, isHard, isDouble, space bool) *Chunk {
 	var rule *Rule
 	if isHard {
-		rule = NewHardRule()
+		rule = b.memory.NewHardRule()
 	} else {
 		rule = b.rule()
 	}
 
-	chunk := &Chunk{
-		rule:             rule,
-		indent:           b.nesting.indentation(),
-		nesting:          nesting,
-		spaceWhenUnsplit: space,
-		flushLeft:        b.pendingFlushLeft,
-		isDouble:         isDouble,
-		canDivide:        true,
-		selectionStart:   -1,
-		selectionEnd:     -1,
-	}
+	chunk := b.newChunk(rule, nesting, space)
+	chunk.isDouble = isDouble
+	return chunk
+}
+
+// newChunk adds an empty chunk.
+func (b *ChunkBuilder) newChunk(rule *Rule, nesting *NestingLevel, space bool) *Chunk {
+	chunk := b.memory.chunks.next()
+	chunk.rule = rule
+	chunk.indent = int32(b.nesting.indentation())
+	chunk.nesting = nesting
+	chunk.spaceWhenUnsplit = space
+	chunk.flushLeft = b.pendingFlushLeft
+	chunk.canDivide = true
+	chunk.selectionStart, chunk.selectionEnd = -1, -1
 	b.chunks = append(b.chunks, chunk)
 
 	b.pendingFlushLeft = false
@@ -697,7 +725,7 @@ func (b *ChunkBuilder) divideChunks() {
 	for i, chunk := range b.chunks {
 		// Don't divide at the first chunk, before a soft rule, in the middle of expression
 		// nesting, or between the ending delimiter of a block and its beginning.
-		if i == 0 || !chunk.rule.isHardened || chunk.nesting.isNested() || chunk.isBlock {
+		if i == 0 || !chunk.rule.isHardened || chunk.nesting.isNested() || chunk.block != nil {
 			chunk.canDivide = false
 		}
 	}
@@ -718,8 +746,8 @@ func (b *ChunkBuilder) handleHardSplit() {
 
 	// Start with the innermost rule. This will traverse the other rules it
 	// constrains.
-	if rule.hardSplitIn != b {
-		rule.hardSplitIn = b
+	if rule.hardSplitIn != b.id {
+		rule.hardSplitIn = b.id
 		b.hardSplitRules = append(b.hardSplitRules, rule)
 	}
 }
