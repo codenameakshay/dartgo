@@ -386,6 +386,11 @@ func hashDirURI(h hash.Hash, u libgraph.DirURI) {
 		} else {
 			h.Write([]byte{0})
 		}
+		// A wrong target is not a dependency, but the diagnostic says what it is.
+		h.Write([]byte{byte(u.File.Kind)})
+		if u.File.Kind == libgraph.PartOfName {
+			writeHashString(h, u.File.Unlinked.PartOfName)
+		}
 	} else {
 		h.Write([]byte{0})
 	}

@@ -261,3 +261,32 @@ func TestAnalyzeEvaluatedPositionFromDisk(t *testing.T) {
 	p.replace("lib/half.dart", "class Half {", "// moved\nclass Half {")
 	p.check("comment above the constructor")
 }
+
+// A library reports on a file it names in a part directive also when that file is not its
+// part, and so not among its dependencies.
+func TestAnalyzeEditOfWronglyNamedPart(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newEditProject(t, root, sdk)
+	for _, rel := range []string{"pubspec.yaml", "pubspec.lock", ".dart_tool/package_config.json"} {
+		p.write(rel, editFixture[rel])
+	}
+	p.write("lib/whole.dart", "library whole;\npart 'piece.dart';\n")
+	for _, step := range []struct{ text, want string }{
+		{"part of 'other.dart';\n", "not 'package:a/piece.dart'"},
+		{"int piece = 1;\n", "part_of_non_part"},
+		{"part of one;\n", "not 'one'"},
+		{"part of two;\n", "not 'two'"},
+	} {
+		p.write("lib/piece.dart", step.text)
+		if _, out := p.check(step.text); !strings.Contains(out, step.want) {
+			t.Errorf("%q: want %q in\n%s", step.text, step.want, out)
+		}
+	}
+}
