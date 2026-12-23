@@ -96,6 +96,10 @@ type ContextSnapshot struct {
 	startTime      time.Time
 }
 
+// clockMargin is larger than the kernel's clock tick. File times are rounded down to it,
+// so a file written just after cutoff can have a time just before it.
+const clockMargin = 20 * time.Millisecond
+
 // modifiedAtOrAfter reports whether timestamp mt could have occurred at or
 // after cutoff. On filesystems with coarse 1-second timestamps (Nanosecond()==0),
 // the entire cutoff second is treated conservatively as potentially racy.
@@ -106,7 +110,7 @@ func modifiedAtOrAfter(mt, cutoff time.Time) bool {
 	if mt.Nanosecond() == 0 {
 		return !mt.Before(cutoff.Truncate(time.Second))
 	}
-	return !mt.Before(cutoff)
+	return !mt.Before(cutoff.Add(-clockMargin))
 }
 
 func anyModifiedAtOrAfter(paths []string, cutoff time.Time) bool {

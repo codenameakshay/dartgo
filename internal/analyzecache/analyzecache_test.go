@@ -416,3 +416,12 @@ func TestStorePruneEnforcesEntryAndByteCaps(t *testing.T) {
 		t.Fatalf("remaining bytes after byte-cap Prune = %d, want <= 80", remaining)
 	}
 }
+
+func TestModifiedAtOrAfterAllowsForTheClockTick(t *testing.T) {
+	cutoff := time.Unix(1000, 500_000_000)
+	for ago, want := range map[time.Duration]bool{0: true, 10 * time.Millisecond: true, 30 * time.Millisecond: false} {
+		if got := modifiedAtOrAfter(cutoff.Add(-ago), cutoff); got != want {
+			t.Errorf("a file time %v before the start of the run: %v, want %v", ago, got, want)
+		}
+	}
+}
