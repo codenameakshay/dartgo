@@ -815,11 +815,11 @@ func (this *resolutionVisitorObj) VisitRegularFormalParameter(node RegularFormal
 	var explicitFragmentType TypeImpl = this.self._setExplicitFormalParameterType(node)
 	if rtAsNil[FormalParameterFragmentImpl](fragment.PreviousFragment()) == nil {
 		if explicitFragmentType != nil {
-			element.SetType(explicitFragmentType)
+			setFormalParameterType(element, explicitFragmentType)
 		} else if rtAsNil[TypeAnnotationImpl](node.Type()) != nil {
-			element.SetType(this.f__typeProvider.DynamicType().(TypeImpl))
+			setFormalParameterType(element, this.f__typeProvider.DynamicType().(TypeImpl))
 		} else if rtIs[InvalidTypeImpl](element.Type()) {
-			element.SetType(this.f__typeProvider.DynamicType().(TypeImpl))
+			setFormalParameterType(element, this.f__typeProvider.DynamicType().(TypeImpl))
 		}
 	}
 }
@@ -947,7 +947,7 @@ func (this *resolutionVisitorObj) VisitTypeParameter(node TypeParameterImpl) {
 	if boundNode != nil {
 		boundNode.Accept(this.self)
 		if rtAsNil[TypeParameterFragmentImpl](fragment.PreviousFragment()) == nil {
-			fragment.Element().(TypeParameterElementImpl).SetBound(rtAsNil[TypeImpl](boundNode.Type()))
+			setTypeParameterBound(fragment.Element().(TypeParameterElementImpl), rtAsNil[TypeImpl](boundNode.Type()))
 		}
 	}
 }

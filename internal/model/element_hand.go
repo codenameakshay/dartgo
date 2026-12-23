@@ -216,7 +216,11 @@ func FormalParameterFragmentImpl__linkFragments[T FragmentImpl](fragments []T, g
 // the library's elements are complete.
 // Built with -tags dartgo_debug, a setter called on an element of a frozen library panics.
 func Freeze(library LibraryElementImpl) {
+	if library.(frozenFlagged).frozenFlag().Load() {
+		return
+	}
 	defer library.(frozenFlagged).frozenFlag().Store(true)
+	defer func() { library.(*libraryElementImplObj).frozenBelow = rtAddInt(&FragmentImpl__NEXT_ID, 0) }()
 	defer rtMarkFrozen(library)
 	_ = library.PublicNamespace()
 	_ = library.ExportNamespace()

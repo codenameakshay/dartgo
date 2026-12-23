@@ -4,25 +4,36 @@ package model
 
 import (
 	"fmt"
-	"sync"
+	"runtime"
+	"strings"
 )
 
-var rtFrozenLibraries sync.Map
+func rtMarkFrozen(LibraryElementImpl) {}
 
-func rtMarkFrozen(library LibraryElementImpl) { rtFrozenLibraries.Store(library, struct{}{}) }
-
+// rtAssertMutable panics when a setter writes to what the linker made after its library was
+// frozen. Other goroutines read it without a lock then. Constant values are stored atomically.
 func rtAssertMutable(o any) {
-	e, ok := o.(Element)
-	if !ok {
-		return
-	}
-	lib := libraryOrNil(e)
-	if lib == nil {
-		return
-	}
-	if _, frozen := rtFrozenLibraries.Load(lib); frozen {
+	var e ElementImpl
+	switch o := o.(type) {
+	case ElementImpl:
+		e = o
+	case FragmentImpl:
+		lib, _ := libraryOrNil(o.Element()).(*libraryElementImplObj)
+		if lib == nil || !lib.frozenF.Load() || o.Id() >= lib.frozenBelow {
+			return
+		}
 		panic(fmt.Sprintf("model: setter called on %T of the frozen library %v", o, lib.Uri()))
+	default:
+		return
 	}
+	if libraryOrNil(e) == nil || !IsLinked(e) {
+		return
+	}
+	pc, _, _, _ := runtime.Caller(1)
+	if name := runtime.FuncForPC(pc).Name(); strings.HasSuffix(name, ".SetEvaluationResult") || strings.HasSuffix(name, ".SetIsConstantEvaluated") {
+		return
+	}
+	panic(fmt.Sprintf("model: setter called on %T of the frozen library %v", o, e.Library().Uri()))
 }
 
 func libraryOrNil(e Element) (lib LibraryElement) {

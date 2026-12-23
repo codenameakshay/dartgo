@@ -139,6 +139,9 @@ type defaultParameterElement struct {
 	resets int
 }
 
+// Library is nil: the element was not linked.
+func (*defaultParameterElement) Library() LibraryElement { return nil }
+
 func (e *defaultParameterElement) Type() DartType            { return DynamicTypeImpl_instance }
 func (e *defaultParameterElement) ResetConstantInitializer() { e.resets++ }
 

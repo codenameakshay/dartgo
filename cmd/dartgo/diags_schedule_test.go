@@ -2,7 +2,7 @@ package main
 
 import (
 	"bytes"
-	"reflect"
+	"fmt"
 	"runtime"
 	"strings"
 	"sync/atomic"
@@ -12,12 +12,12 @@ import (
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 )
 
-func TestIndependentLibrariesUseMultipleWorkers(t *testing.T) {
+func TestLibrariesUseMultipleWorkers(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(4))
 	libs := []*libgraph.File{new(libgraph.File), new(libgraph.File), new(libgraph.File), new(libgraph.File)}
 	var started atomic.Int32
 	allStarted := make(chan struct{})
-	analyzeIndependentLibraries(libs, func(i int) {
+	analyzeLibraries(libs, func(i int) {
 		if started.Add(1) == int32(len(libs)) {
 			close(allStarted)
 		}
@@ -27,21 +27,6 @@ func TestIndependentLibrariesUseMultipleWorkers(t *testing.T) {
 			t.Errorf("library %d did not run alongside the other libraries", i)
 		}
 	})
-}
-
-func TestAnalysisEdgesKeepSerialOrderThroughImports(t *testing.T) {
-	a, b, c, z, excluded := new(libgraph.File), new(libgraph.File), new(libgraph.File), new(libgraph.File), new(libgraph.File)
-	directives := func(f *libgraph.File) []*libgraph.DirectiveState {
-		return []*libgraph.DirectiveState{{Selected: -1, Primary: libgraph.DirURI{Kind: libgraph.WithFile, File: f}}}
-	}
-	a.DocImports = directives(z)
-	z.Imports = directives(excluded)
-	excluded.Exports = directives(b)
-	b.Imports = directives(a)
-	want := [][]int{{1, 3}, {3}, nil, nil}
-	if got := analysisEdges([]*libgraph.File{a, b, c, z}); !reflect.DeepEqual(got, want) {
-		t.Fatalf("got %v, want %v; c must remain independent", got, want)
-	}
 }
 
 func TestParallelDiagsMatchSerial(t *testing.T) {
@@ -81,5 +66,70 @@ func TestParallelDiagsMatchSerial(t *testing.T) {
 	runtime.GOMAXPROCS(4)
 	if got := dump(); got != want {
 		t.Fatalf("parallel diagnostics differ:\n%s\nwant:\n%s", got, want)
+	}
+}
+
+// Libraries that import each other are analyzed at the same time. Each declares what
+// resolution visits a second time after linking: parameter types, bounds, default values and
+// redirections. Run with -race, this finds a write to a declaration that others read; with
+// -tags dartgo_debug it finds every such write.
+func TestParallelDiagsInAnImportCycle(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	files := map[string]string{}
+	const n = 12
+	for i := range n {
+		var b strings.Builder
+		for j := range n {
+			if j != i {
+				fmt.Fprintf(&b, "import 'l%d.dart';\n", j)
+			}
+		}
+		fmt.Fprintf(&b, `typedef F%[1]d<T extends num> = T Function(T value, {int by});
+abstract class A%[1]d<T extends Comparable<T>> {
+  const factory A%[1]d(T value, {List<int> more}) = B%[1]d<T>;
+  const A%[1]d.named({this.size = 1 + %[1]d}) ;
+  final int size;
+  T pick<S extends T>(S a, void callback(S s, [int count]), {F%[1]d<int>? f, int step = %[1]d * 2});
+}
+T g%[1]d<T extends num, L extends List<T>>(T value, [L? list]) => value;
+class B%[1]d<T extends Comparable<T>> extends A%[1]d<T> {
+  const B%[1]d(this.value, {this.more = const [%[1]d]}) : super.named();
+  B%[1]d.other(T value) : this(value);
+  final T value;
+  final List<int> more;
+  @override
+  T pick<S extends T>(S a, void callback(S s, [int count]), {F%[1]d<int>? f, int step = 0}) => a;
+}
+`, i)
+		for j := range n {
+			if j != i {
+				fmt.Fprintf(&b, "const a%d_%d = A%d<String>('x', more: [%d]);\nint u%d_%d = B%d<String>('x').pick<String>('y', (s, [count = 0]) {}, step: 'no');\nvar g%d_%d = g%d(1);\n", i, j, j, i, i, j, j, i, j, j)
+			}
+		}
+		files[fmt.Sprintf("l%d.dart", i)] = b.String()
+	}
+	dir := writeDiagsFixture(t, files)
+	dump := func() string {
+		t.Helper()
+		var out bytes.Buffer
+		if err := runDiags(&out, "dump", dir, sdk, nil, ""); err != nil {
+			t.Fatal(err)
+		}
+		return out.String()
+	}
+	procs := runtime.GOMAXPROCS(1)
+	defer runtime.GOMAXPROCS(procs)
+	want := dump()
+	if got := strings.Count(want, "\targument_type_not_assignable\t"); got != n*(n-1) {
+		t.Fatalf("the fixture reports %d wrong arguments, want %d:\n%s", got, n*(n-1), want)
+	}
+	for range 5 {
+		runtime.GOMAXPROCS(max(4, procs))
+		if got := dump(); got != want {
+			t.Fatalf("parallel diagnostics differ:\n%s\nwant:\n%s", got, want)
+		}
 	}
 }

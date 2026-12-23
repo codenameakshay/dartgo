@@ -232,18 +232,21 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			default:
 				res, err = s.links.LinkForResolution(g, link.ParseFunc(elementsParse(true)), linkRoots)
 			}
+			if err == nil {
+				res.Freeze()
+			}
 			linked()
 			if err != nil {
 				return err
 			}
 			defer diagsPhase(timing, "analysis", root)()
 			if s.cache == nil {
-				analyzeIndependentLibraries(libs, func(i int) {
+				analyzeLibraries(libs, func(i int) {
 					results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
 				})
 				return nil
 			}
-			analyzeIndependentLibraries(missLibs, func(mi int) {
+			analyzeLibraries(missLibs, func(mi int) {
 				i := missIdx[mi]
 				results[i].files, results[i].err = s.analyzeLibrary(g, res, libs[i], settings[i])
 			})

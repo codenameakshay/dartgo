@@ -7455,6 +7455,7 @@ type libraryElementImplObj struct {
 	lzd__publicNamespace             rtLazyDone
 	lzd__libraryDeclarations         rtLazyDone
 	frozenF                          atomic.Bool
+	frozenBelow                      int
 }
 
 func (this *libraryElementImplObj) is_LibraryElementImpl()    {}

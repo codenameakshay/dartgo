@@ -132,6 +132,13 @@ type frozenFlagged interface {
 
 func (this *libraryElementImplObj) frozenFlag() *atomic.Bool { return &this.frozenF }
 
+// IsLinked reports whether the linker made element. Analyzing a library makes more elements
+// for its local declarations, after Freeze and so with higher ids.
+func IsLinked(element ElementImpl) bool {
+	lib, ok := element.Library().(*libraryElementImplObj)
+	return ok && lib.frozenF.Load() && element.Id() < lib.frozenBelow
+}
+
 // Results derived from an element are cached on the type only once the element's library is frozen: before that the element may still change.
 func (this *interfaceTypeImplObj) elementFrozen() bool {
 	lib, ok := this.f_element.Library().(frozenFlagged)

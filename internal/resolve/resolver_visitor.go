@@ -4011,8 +4011,7 @@ func (this *resolverVisitorObj) _visitFormalParameter(node FormalParameterImpl) 
 			var defaultValue ASTExpressionImpl = defaultClause.Value().(ASTExpressionImpl)
 			this.self.AnalyzeExpression(defaultValue, NewSharedTypeSchemaView(fragment.Element().(FormalParameterElementImpl).Type().(TypeImpl)), false, false, false)
 			defaultValue = this.self.PopRewrite()
-			fragment.SetConstantInitializer(defaultValue)
-			fragment.Element().(FormalParameterElementImpl).ResetConstantInitializer()
+			setDefaultValue(fragment, defaultValue)
 		}
 	}
 }
