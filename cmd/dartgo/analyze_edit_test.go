@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 )
@@ -289,4 +290,150 @@ func TestAnalyzeEditOfWronglyNamedPart(t *testing.T) {
 			t.Errorf("%q: want %q in\n%s", step.text, step.want, out)
 		}
 	}
+}
+
+// TestAnalyzeWorkerReuse changes files between and during the requests of one worker in
+// ways that a stat, or a graph kept from the last request, could miss.
+func TestAnalyzeWorkerReuse(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newEditProject(t, filepath.Join(dir, "app"), sdk)
+	must := func(err error) {
+		t.Helper()
+		if err != nil {
+			t.Fatal(err)
+		}
+	}
+	for rel, text := range editFixture {
+		p.write(rel, text)
+	}
+	config := func(dep string) {
+		p.write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"a","rootUri":"..","packageUri":"lib/","languageVersion":"3.0"},{"name":"dep","rootUri":"../../`+dep+`","packageUri":"lib/","languageVersion":"3.0"}]}`)
+	}
+	config("dep1")
+	for dep, typ := range map[string]string{"dep1": "int", "dep2": "String"} {
+		p.write("../"+dep+"/pubspec.yaml", "name: dep\nenvironment:\n  sdk: ^3.0.0\n")
+		p.write("../"+dep+"/lib/dep.dart", "import 'more.dart';\n"+typ+" dep() => throw more;\n")
+		p.write("../"+dep+"/lib/more.dart", "const more = 1;\n")
+	}
+	p.write("lib/deps.dart", "import 'package:dep/dep.dart';\nint d = dep();\n")
+	p.write("../real/one.dart", "int linked() => 1;\n")
+	p.write("../real/two.dart", "bool linked() => true;\n")
+	link := filepath.Join(p.root, "lib/linked.dart")
+	must(os.Symlink("../../real/one.dart", link))
+	p.write("lib/uselink.dart", "import 'linked.dart';\nint l = linked();\n")
+	p.write("lib/a/x.dart", "int x() => 1;\n")
+	p.write("lib/b/x.dart", "String x() => '';\n")
+	p.write("lib/usex.dart", "import 'a/x.dart';\nint y = x();\n")
+	p.check("first run")
+
+	path := func(rel string) string { return filepath.Join(p.root, rel) }
+	_, last := p.check("settled")
+	for _, step := range []struct {
+		name string
+		edit func()
+		same bool // the output does not change
+	}{
+		{"file replaced by a rename", func() {
+			p.write("new.txt", "String x() => '';\n")
+			must(os.Rename(path("new.txt"), path("lib/a/x.dart")))
+		}, false},
+		{"folders swapped", func() {
+			p.write("lib/a/x.dart", "bool x() => true;\n")
+			p.check("before the swap")
+			must(os.Rename(path("lib/a"), path("lib/c")))
+			must(os.Rename(path("lib/b"), path("lib/a")))
+			must(os.Rename(path("lib/c"), path("lib/b")))
+		}, true},
+		{"folder swapped with old times", func() {
+			old := time.Now().Add(-time.Hour)
+			p.write("../spare/x.dart", "int x() => 1;\n")
+			must(os.Chtimes(path("../spare/x.dart"), old, old))
+			must(os.Rename(path("lib/a"), path("../away")))
+			must(os.Rename(path("../spare"), path("lib/a")))
+		}, false},
+		{"link to another file", func() {
+			must(os.Remove(link))
+			must(os.Symlink("../../real/two.dart", link))
+		}, false},
+		{"target of a link", func() { p.write("../real/two.dart", "int linked() => 2;\n") }, false},
+		{"path dependency", func() { p.write("../dep1/lib/dep.dart", "import 'more.dart';\nString dep() => throw more;\n") }, false},
+		{"path dependency back", func() { p.write("../dep1/lib/dep.dart", "import 'more.dart';\nint dep() => throw more;\n") }, false},
+		{"another package config", func() { config("dep2") }, false},
+		{"file of a path dependency gone", func() { must(os.Remove(path("../dep2/lib/dep.dart"))) }, false},
+		{"file of a path dependency back", func() { p.write("../dep2/lib/dep.dart", "int dep() => 1;\n") }, false},
+		{"import of a missing file", func() { p.write("lib/usex.dart", "import 'later.dart';\nint y = x();\n") }, false},
+		{"the file appears", func() { p.write("lib/later.dart", "import 'usex.dart';\nint x() => y;\n") }, false},
+		{"cycle through a new import", func() {
+			p.write("lib/a/x.dart", "import '../usex.dart';\nString z = y;\n")
+			p.write("lib/later.dart", "import 'a/x.dart';\nexport 'a/x.dart';\nint x() => z;\n")
+		}, false},
+		{"cycle gone", func() { p.write("lib/later.dart", "int x() => 1;\n") }, false},
+		{"new part", func() {
+			p.write("lib/later.dart", "part 'later_part.dart';\n")
+			p.write("lib/later_part.dart", "part of 'later.dart';\nint x() => '';\n")
+		}, false},
+		{"a panic in discovery", func() {
+			afterLocateDiagsHook = func() { panic("test") }
+			defer func() { afterLocateDiagsHook = nil }()
+			p.write("analysis_options.yaml", "linter:\n  rules:\n    - avoid_print\n    - prefer_single_quotes\n")
+			if out := analyzeLines(p.root, sdk, p.store, p.worker); !strings.Contains(out, "error: ") {
+				t.Errorf("no error from a request that panicked: %s", out)
+			}
+		}, false},
+	} {
+		step.edit()
+		_, out := p.check(step.name)
+		if (out == last) != step.same {
+			t.Errorf("%s: same output %v, want %v:\n%s", step.name, out == last, step.same, out)
+		}
+		last = out
+	}
+
+	// Two writes in one clock tick leave the same times.
+	for i := range 20 {
+		p.write("lib/later_part.dart", "part of 'later.dart';\nint x() => '';\n")
+		analyzeLines(p.root, sdk, p.store, p.worker)
+		p.write("lib/later_part.dart", fmt.Sprintf("part of 'later.dart';\nint x() => %d0;\n", i%10))
+		p.check("second write")
+	}
+
+	// Edits while requests run must not outlive them.
+	stop, done := make(chan struct{}), make(chan struct{})
+	go func() {
+		defer close(done)
+		for i := 0; ; i++ {
+			select {
+			case <-stop:
+				return
+			case <-time.After(time.Duration(i%7) * time.Millisecond):
+			}
+			os.WriteFile(path("lib/later_part.dart"), []byte([]string{"part of 'later.dart';\nint x() => '';\n", "part of 'later.dart';\nString x() => '';\n"}[i%2]), 0o644)
+			os.WriteFile(path("lib/extra.dart"), []byte("int extra = '';\n"), 0o644)
+			if i%3 == 0 {
+				os.Remove(path("lib/extra.dart"))
+			}
+		}
+	}()
+	for range 15 {
+		analyzeLines(p.root, sdk, p.store, p.worker)
+	}
+	close(stop)
+	<-done
+	p.check("after edits during requests")
+
+	// Another project in the same worker, and the first again.
+	other := &editProject{t: t, root: filepath.Join(dir, "dep1"), sdk: sdk, store: p.store, worker: p.worker}
+	other.check("second project")
+	other.write("lib/more.dart", "const String more = 1;\n")
+	other.check("edit in the second project")
+	config("dep1")
+	p.check("first project after the second")
+	other.check("second project again")
 }
