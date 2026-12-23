@@ -1,5 +1,6 @@
-// Package replay answers a repeated `dartgo analyze` or `dartgo format` run from the
-// record of an earlier one, when no input of that run changed (see package stamp).
+// Package replay answers a repeated `dartgo analyze` or `dartgo format` run, or a
+// `dartgo test` run with the result cache on, from the record of an earlier one, when no
+// input of that run changed (see package stamp).
 //
 // A record holds what the run printed and its exit code. Only runs without side effects
 // are recorded, so printing the same bytes again is all there is to do.
@@ -44,12 +45,12 @@ func runKey(args []string) (string, bool) {
 // Try prints the recorded output of the command args and returns its exit code. ok is
 // false, and nothing is printed, when there is no record that still holds.
 func Try(args []string) (code int, ok bool) {
-	if len(args) == 0 || args[0] != "analyze" && args[0] != "format" {
+	if len(args) == 0 || args[0] != "analyze" && args[0] != "format" && args[0] != "test" {
 		return 0, false
 	}
 	start := time.Now()
-	// On a terminal analyze shows progress and wraps lines to the window.
-	if args[0] == "analyze" && stamp.IsTerminal(os.Stdout) {
+	// On a terminal analyze and test show progress, and analyze wraps lines to the window.
+	if args[0] != "format" && stamp.IsTerminal(os.Stdout) {
 		return 0, false
 	}
 	dir := stamp.Dir()

@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -355,6 +356,19 @@ printf '{"success":true,"type":"done","time":2001}\n' >> "$events"
 		t.Fatalf("warm hit compiled again: %d vs %d", fx.compileCalls(t), compilesAfterCold)
 	}
 	verifyJSONReplayTimelineAndHeader(t, json2, "1.25.0-fake", 500)
+	// A caller that wants to remember the run gets everything it depends on.
+	if len(rep1.CachedInputs) != 0 {
+		t.Fatal("a run that started testers must not list cached inputs")
+	}
+	for _, p := range []string{
+		filepath.Join(fx.root, "test", "a_test.dart"), filepath.Join(fx.root, "test", "b_test.dart"),
+		helperPath, fixtureFile, filepath.Join(fx.root, "test"), filepath.Join(fx.root, "lib"),
+		filepath.Join(fx.root, "pubspec.yaml"), filepath.Join(fx.root, "dart_test.yaml"), env.Tester,
+	} {
+		if !slices.Contains(rep2.CachedInputs, p) {
+			t.Errorf("cached inputs lack %s", p)
+		}
+	}
 	if strings.Join(Normalize(rep1.Results), "\n") != strings.Join(Normalize(rep2.Results), "\n") {
 		t.Fatalf("normalized results differ:\ncold=%v\nwarm=%v", Normalize(rep1.Results), Normalize(rep2.Results))
 	}
@@ -385,6 +399,9 @@ printf '{"success":true,"type":"done","time":2001}\n' >> "$events"
 		t.Fatalf("partial hit should run 1 tester for dirty a_test.dart: ok=%v testers=%d assets=%d", repPartial.OK(), repPartial.Testers, assetsPartial)
 	}
 	verifyJSONStartHeaderAndCachedSuiteTime(t, jsonPartial, "1.25.0-fake", filepath.Join(fx.root, "test", "b_test.dart"), 500)
+	if len(repPartial.CachedInputs) != 0 {
+		t.Fatal("a partial hit must not list cached inputs")
+	}
 	if len(Normalize(repPartial.Results)) != len(Normalize(rep1.Results)) {
 		t.Fatalf("partial hit lost cached results: got %v, want %v", Normalize(repPartial.Results), Normalize(rep1.Results))
 	}

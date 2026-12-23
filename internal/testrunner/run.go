@@ -101,6 +101,9 @@ type Report struct {
 	Compile time.Duration
 	Run     time.Duration
 	Testers int
+	// CachedInputs lists every file and directory the results depend on when all of them
+	// came from the result cache and nothing ran. It is nil otherwise.
+	CachedInputs []string
 
 	unexpectedExits int
 }
@@ -407,6 +410,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			r.replayCachedFile(cf.path, cf.entry)
 		}
 		r.report.Run = time.Since(start)
+		r.report.CachedInputs = r.resCache.inputs()
 		r.addResults(missingResults)
 		if opts.ResultsFile != "" {
 			if err := WriteResults(opts.ResultsFile, r.report.Results); err != nil {

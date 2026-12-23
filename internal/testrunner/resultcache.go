@@ -394,6 +394,31 @@ func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
 	return h, ok
 }
 
+// inputs lists what the keys of this session were computed from.
+func (s *resultCacheSession) inputs() []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(files []watchedFile) {
+		for _, f := range files {
+			if !seen[f.path] {
+				seen[f.path] = true
+				out = append(out, f.path)
+			}
+		}
+	}
+	add(s.storeRunFiles)
+	for _, files := range s.storeFiles {
+		add(files)
+	}
+	for _, d := range s.storeRunDirs {
+		if !seen[d.path] {
+			seen[d.path] = true
+			out = append(out, d.path)
+		}
+	}
+	return out
+}
+
 func (s *resultCacheSession) store(path string, duration float64, startEvent []byte, events [][]byte) {
 	if s == nil || len(events) == 0 {
 		return

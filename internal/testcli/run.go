@@ -15,6 +15,8 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -73,6 +75,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if reason != "" {
 		return handOff(cfg, reason, stderr)
 	}
+	// Record the run, so that an unchanged repeat only prints it again. Only a run whose
+	// results all come from the opt-in result cache is saved. See package replay.
+	var rec *replay.Recorder
+	if f, ok := stdout.(*os.File); ok && !stamp.IsTerminal(f) {
+		rec = replay.Record(append([]string{"test"}, args...))
+	}
+	in := rec.Inputs()
 	pubspec, err := os.ReadFile("pubspec.yaml")
 	if err != nil {
 		return handOff(cfg, "no pubspec.yaml in the current directory", stderr)
@@ -104,6 +113,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+	in.AddLookup("flutter")
+	in.Add(flutter)
+	in.Add(filepath.Join(env.FlutterRoot, "bin", "cache", "flutter.version.json"))
+	if cfg.Pub {
+		AddPubInputs(in, root, env.FlutterRoot)
+	}
 	defaults, key := loadTestConfig(root)
 	if key != "" {
 		return handOff(cfg, key, stderr)
@@ -127,6 +142,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 			if cfg.Verbose { // stock flutter test prints no such line
 				fmt.Fprintln(stderr, "dartgo test: running flutter pub get")
 			}
+			in.Reject()
 			err := pubGet(ctx, flutter, root, stdout, stderr)
 			if ctx.Err() != nil {
 				return interrupted()
@@ -141,6 +157,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		}
 	}
 	config, err := testrunner.FindPackageConfig(root)
+	in.Add(config)
+	in.Add(filepath.Join(filepath.Dir(config), "package_graph.json"))
 	if err != nil || config == "" {
 		return handOff(cfg, "no .dart_tool/package_config.json", stderr)
 	}
@@ -234,7 +252,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	opts := testrunner.Options{
 		Root: root, AppName: appName, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
 		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: idleTimeout(cfg),
-		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: stdout, Err: stderr,
+		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: rec.Stdout(stdout), Err: rec.Stderr(stderr),
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
 		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
@@ -255,7 +273,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		opts.Jobs = testrunner.DefaultJobs()
 	}
 	if cfg.Reporter == "json" {
-		opts.JSON = append(opts.JSON, stdout)
+		opts.JSON = append(opts.JSON, opts.Out)
+	}
+	if cfg.FileReporter != "" || cfg.Results != "" {
+		in.Reject() // a replay does not write files
 	}
 	if cfg.FileReporter != "" {
 		path := cfg.FileReporter
@@ -285,7 +306,17 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo test:", err)
 		return 2
 	}
-	rep.WriteNotes(stderr, cfg.Verbose)
+	rep.WriteNotes(opts.Err, cfg.Verbose)
+	if rep.OK() && !rep.NoTests() && len(rep.CachedInputs) > 0 {
+		for _, p := range rep.CachedInputs {
+			in.Add(p)
+		}
+		for _, p := range closure {
+			in.Add(filepath.Join(p.RootURI, "hook", "build.dart"))
+			in.Add(filepath.Join(p.RootURI, "hook", "link.dart"))
+		}
+		rec.Save(0)
+	}
 	if rep.CrashedWithoutResults() {
 		return 79
 	}
