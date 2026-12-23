@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode/utf8"
 )
 
@@ -502,12 +503,14 @@ func dartIntTryParseHex(s string) (any, bool) {
 	return int(int64(v)), true
 }
 
-var dartDoubleRe = regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
+var dartDoubleRe = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^[+-]?(?:[0-9]+(?:\.[0-9]*)?|\.[0-9]+)(?:[eE][+-]?[0-9]+)?$`)
+})
 
 // dartDoubleTryParse is double.tryParse for the decimal forms the YAML resolver reaches.
 func dartDoubleTryParse(s string) (any, bool) {
 	s = dartTrim(s)
-	if !dartDoubleRe.MatchString(s) {
+	if !dartDoubleRe().MatchString(s) {
 		return nil, false
 	}
 	f, err := strconv.ParseFloat(s, 64)

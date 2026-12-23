@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"unicode"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -25,7 +26,9 @@ func NewTodoFinder(diagnosticReporter DiagnosticReporter) TodoFinder {
 // Dart RegExp uses ECMAScript's whitespace, not Go's ASCII-only \s.
 const todoREWhitespace = `[\t-\r \x{00a0}\x{1680}\x{2000}-\x{200a}\x{2028}\x{2029}\x{202f}\x{205f}\x{3000}\x{feff}]`
 
-var todoCommentNewlineAndMarker = regexp.MustCompile(todoREWhitespace + `*\n` + todoREWhitespace + `*\*` + todoREWhitespace + "*")
+var todoCommentNewlineAndMarker = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(todoREWhitespace + `*\n` + todoREWhitespace + `*\*` + todoREWhitespace + "*")
+})
 
 type lineCol struct{ line, column int }
 
@@ -77,7 +80,7 @@ func (f *todoFinder) scrape(comment *scanner.Token, li *ast.LineInfo) *scanner.T
 				todoText = trimRight(todoText[:len(todoText)-2])
 				end = offset + rtUTF16Length(todoText)
 			}
-			todoText = todoCommentNewlineAndMarker.ReplaceAllString(todoText, " ")
+			todoText = todoCommentNewlineAndMarker().ReplaceAllString(todoText, " ")
 		} else {
 			line := loc.line
 			for next != nil {

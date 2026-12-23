@@ -4,14 +4,15 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 var (
-	yamlIgnore     = regexp.MustCompile(`^(.*)#+[ ]*ignore:(.*)`)
-	yamlIgnoreFile = regexp.MustCompile(`#[ ]*ignore_for_file:(.*)`)
+	yamlIgnore     = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^(.*)#+[ ]*ignore:(.*)`) })
+	yamlIgnoreFile = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`#[ ]*ignore_for_file:(.*)`) })
 )
 
 func filterIgnores(content string, ds []*diag.Diagnostic) []*diag.Diagnostic {
@@ -28,10 +29,10 @@ func filterIgnores(content string, ds []*diag.Diagnostic) []*diag.Diagnostic {
 		return names
 	}
 	for i, line := range strings.Split(strings.ReplaceAll(strings.ReplaceAll(content, "\r\n", "\n"), "\r", "\n"), "\n") {
-		if m := yamlIgnoreFile.FindStringSubmatch(line); m != nil {
+		if m := yamlIgnoreFile().FindStringSubmatch(line); m != nil {
 			file = append(file, split(m[1])...)
 		}
-		if m := yamlIgnore.FindStringSubmatch(line); m != nil {
+		if m := yamlIgnore().FindStringSubmatch(line); m != nil {
 			if strings.TrimSpace(m[1]) == "" {
 				i++
 			}

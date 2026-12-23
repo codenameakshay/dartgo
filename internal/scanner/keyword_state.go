@@ -2,12 +2,18 @@
 
 package scanner
 
+import "sync"
+
 const keywordStateBlockSize = 59
 
 // KeywordState is an offset into the keyword trie table.
 type KeywordState int
 
-var keywordStateTable = createKeywordStateTable()
+// keywordStateTable is filled once, by the first scanner, not in init(): building it cost 48 KB
+// before main in every dartgo command. Scanners read it without a lock after that.
+var keywordStateTable []uint16
+
+var ensureKeywordStateTable = sync.OnceFunc(func() { keywordStateTable = createKeywordStateTable() })
 
 func (s KeywordState) IsNull() bool { return s == 0 }
 

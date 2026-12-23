@@ -5,6 +5,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -167,14 +168,14 @@ func FragmentImplExtension_contextMessageAt(f FragmentImpl, message string) *Dia
 	return &DiagnosticMessage{FilePath: lf.Source().FullName(), Message: message, Offset: *offset, Length: *length}
 }
 
-var formatListPlaceholder = regexp.MustCompile(`\{[0-9]+\}`)
+var formatListPlaceholder = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`\{[0-9]+\}`) })
 
 // FormatList is format_list from _fe_analyzer_shared: {0} placeholders filled from the list.
 func FormatList(pattern string, arguments []any) string {
 	if len(arguments) == 0 {
 		return pattern
 	}
-	return formatListPlaceholder.ReplaceAllStringFunc(pattern, func(placeholder string) string {
+	return formatListPlaceholder().ReplaceAllStringFunc(pattern, func(placeholder string) string {
 		if n, err := strconv.Atoi(placeholder[1 : len(placeholder)-1]); err == nil && n < len(arguments) {
 			return rtStr(arguments[n])
 		}

@@ -55,6 +55,7 @@ type AbstractScanner struct {
 }
 
 func newAbstractScanner(config *ScannerConfiguration, includeComments bool, languageVersionChanged LanguageVersionChanged, numberOfBytesHint int, allowLazyStrings bool) AbstractScanner {
+	ensureKeywordStateTable()
 	eof := NewEOFToken(-1, nil)
 	s := AbstractScanner{
 		includeComments:                    includeComments,

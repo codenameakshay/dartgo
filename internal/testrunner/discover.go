@@ -10,6 +10,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 	"unicode/utf8"
 )
 
@@ -322,13 +323,17 @@ func FindConfig(testFile string) string {
 const dartTrivia = `(?:\s|//[^\r\n]*|(?s:/\*.*?\*/))*`
 
 var (
-	fontRE      = regexp.MustCompile(`\b(?:FontLoader` + dartTrivia + `\(|loadFontFromList\b)`)
-	directiveRE = regexp.MustCompile(`(?m)(?:^|;)` + dartTrivia + `(?:import|export|part)\b((?:'[^']*'|"[^"]*"|[^;'"])*)`)
-	uriRE       = regexp.MustCompile(`['"]([^'"]+)['"]`)
+	fontRE = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`\b(?:FontLoader` + dartTrivia + `\(|loadFontFromList\b)`)
+	})
+	directiveRE = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`(?m)(?:^|;)` + dartTrivia + `(?:import|export|part)\b((?:'[^']*'|"[^"]*"|[^;'"])*)`)
+	})
+	uriRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`['"]([^'"]+)['"]`) })
 )
 
 // SourceRegistersFonts reports whether Dart source registers fonts.
-func SourceRegistersFonts(src string) bool { return fontRE.MatchString(src) }
+func SourceRegistersFonts(src string) bool { return fontRE().MatchString(src) }
 
 // UsesFonts reports whether a test file, its config, or a reachable
 // same-package source file registers fonts.
@@ -427,8 +432,8 @@ func usesFonts(path, testDir string, packageImports map[string]*url.URL, cache m
 		src := string(b)
 		fs.fonts = SourceRegistersFonts(src)
 		fs.estimatedWeight = estimateColdWeight(src, int64(len(b)))
-		for _, directive := range directiveRE.FindAllStringSubmatch(src, -1) {
-			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
+		for _, directive := range directiveRE().FindAllStringSubmatch(src, -1) {
+			for _, match := range uriRE().FindAllStringSubmatch(directive[1], -1) {
 				dep := fontImportPath(p, match[1], packageImports)
 				if dep == "" {
 					continue

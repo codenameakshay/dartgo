@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 // runnerRoots are the packages root.dart imports. root.dill holds their
@@ -131,7 +132,7 @@ type importScan struct {
 	deps []string
 }
 
-var packageNameRE = regexp.MustCompile(`^package:([^/]+)/`)
+var packageNameRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^package:([^/]+)/`) })
 
 func reachesPackage(path, testDir string, packages map[string]*url.URL, conflicts, reaching map[string]bool, cache map[string]*importScan) bool {
 	packageRoot := filepath.Dir(testDir)
@@ -150,10 +151,10 @@ func reachesPackage(path, testDir string, packages map[string]*url.URL, conflict
 			s.hit = !inside(p)
 			return s
 		}
-		for _, directive := range directiveRE.FindAllStringSubmatch(string(b), -1) {
-			for _, match := range uriRE.FindAllStringSubmatch(directive[1], -1) {
+		for _, directive := range directiveRE().FindAllStringSubmatch(string(b), -1) {
+			for _, match := range uriRE().FindAllStringSubmatch(directive[1], -1) {
 				dep := fontImportPath(p, match[1], packages)
-				if m := packageNameRE.FindStringSubmatch(match[1]); m != nil {
+				if m := packageNameRE().FindStringSubmatch(match[1]); m != nil {
 					if conflicts[m[1]] {
 						s.hit = true
 						continue
@@ -198,9 +199,9 @@ func reachesPackage(path, testDir string, packages map[string]*url.URL, conflict
 
 // conflictAbortRE matches the VM abort when a chunk references a class that
 // root.dill's copy of a library does not declare.
-var conflictAbortRE = regexp.MustCompile(`Unable to use class .* which is not loaded yet`)
+var conflictAbortRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`Unable to use class .* which is not loaded yet`) })
 
 func conflictAbort(logPath string) bool {
 	b, err := os.ReadFile(logPath)
-	return err == nil && conflictAbortRE.Match(b)
+	return err == nil && conflictAbortRE().Match(b)
 }

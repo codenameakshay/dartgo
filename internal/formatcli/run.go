@@ -186,7 +186,7 @@ type options struct {
 	experiments  []string
 }
 
-var languageVersionPattern = regexp.MustCompile(`^([0-9]+)\.([0-9]+)$`)
+var languageVersionPattern = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^([0-9]+)\.([0-9]+)$`) })
 
 // parseDartInt accepts decimal and 0x-prefixed integers, including the
 // unsigned hexadecimal spellings of negative machine integers.
@@ -356,7 +356,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		v := p.opt("language-version", "")
 		if v == "latest" {
 			o.langVersion = &latestVersion
-		} else if m := languageVersionPattern.FindStringSubmatch(v); m != nil {
+		} else if m := languageVersionPattern().FindStringSubmatch(v); m != nil {
 			if len(m[1]) > 18 || len(m[2]) > 18 {
 				return r.handoffRun("language version too large", stdin)
 			}

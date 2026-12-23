@@ -13,6 +13,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -25,7 +26,7 @@ const (
 	assetsManifest = "AssetManifest.bin"
 )
 
-var variantRE = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) // asset.dart _assetVariantDirectoryRegExp (unanchored)
+var variantRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) }) // asset.dart _assetVariantDirectoryRegExp (unanchored)
 
 // assetsBuilderVersion is bumped when the native builder's output changes, so
 // bundles written by an older builder are rebuilt.
@@ -120,7 +121,7 @@ func shaderIncludesChanged(root, srcPath string, t time.Time) bool {
 		if err != nil {
 			return true
 		}
-		for _, m := range shaderIncludeRE.FindAllSubmatch(b, -1) {
+		for _, m := range shaderIncludeRE().FindAllSubmatch(b, -1) {
 			delim := string(m[1])
 			inc := string(m[2])
 			if delim == "<" && strings.HasPrefix(inc, "flutter/") {
@@ -319,7 +320,7 @@ func assetChanged(path string, t time.Time) bool {
 			return true
 		}
 		for _, ent := range entries {
-			if variantRE.MatchString(ent.Name()) {
+			if variantRE().MatchString(ent.Name()) {
 				variant := filepath.Join(filepath.Dir(path), ent.Name())
 				if newerThan(variant, t) || newerThan(filepath.Join(variant, filepath.Base(path)), t) {
 					return true

@@ -9,23 +9,28 @@ import (
 	"regexp"
 	"runtime"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 var (
-	appVersionRE  = regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
-	packageNameRE = regexp.MustCompile(`^[a-z_][a-z_0-9]*$`)
+	appVersionRE = sync.OnceValue(func() *regexp.Regexp {
+		return regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
+	})
+	packageNameRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z_][a-z_0-9]*$`) })
 )
 
 // supportedReporters lists reporters dartgo test reproduces natively.
-var supportedReporters = map[string]bool{
-	"compact":  true,
-	"expanded": true,
-	"github":   true,
-	"json":     true,
-	"silent":   true,
-}
+var supportedReporters = sync.OnceValue(func() map[string]bool {
+	return map[string]bool{
+		"compact":  true,
+		"expanded": true,
+		"github":   true,
+		"json":     true,
+		"silent":   true,
+	}
+})
 
 func manifestSettings(pubspec string, defines []string) (name string, implicit []string, err error) {
 	node, parseErr := project.ParseYAMLNode(pubspec)
@@ -63,7 +68,7 @@ func manifestSettings(pubspec string, defines []string) (name string, implicit [
 	if n := node.ValueAt("name"); n != nil {
 		name, _ = n.String()
 	}
-	if !packageNameRE.MatchString(name) {
+	if !packageNameRE().MatchString(name) {
 		return "", nil, fmt.Errorf("unsupported pubspec.yaml name")
 	}
 	if v := node.ValueAt("version"); v != nil && !v.IsNullScalar() {
@@ -73,7 +78,7 @@ func manifestSettings(pubspec string, defines []string) (name string, implicit [
 		} else {
 			value = fmt.Sprint(v.Value)
 		}
-		if !appVersionRE.MatchString(value) {
+		if !appVersionRE().MatchString(value) {
 			return "", nil, fmt.Errorf("unsupported pubspec.yaml version")
 		}
 		version, build, hasBuild := strings.Cut(value, "+")
@@ -110,22 +115,24 @@ func (d *testConfigDefaults) merge(other testConfigDefaults) {
 	d.TimeoutSet = d.TimeoutSet || other.TimeoutSet
 }
 
-var globalDisallowedTestConfigKeys = map[string]bool{
-	"skip":                       true,
-	"retry":                      true,
-	"test_on":                    true,
-	"add_tags":                   true,
-	"tags":                       true,
-	"allow_test_randomization":   true,
-	"allow_duplicate_test_names": true,
-	"names":                      true,
-	"plain_names":                true,
-	"paths":                      true,
-	"filename":                   true,
-	"include_tags":               true,
-	"exclude_tags":               true,
-	"define_platforms":           true,
-}
+var globalDisallowedTestConfigKeys = sync.OnceValue(func() map[string]bool {
+	return map[string]bool{
+		"skip":                       true,
+		"retry":                      true,
+		"test_on":                    true,
+		"add_tags":                   true,
+		"tags":                       true,
+		"allow_test_randomization":   true,
+		"allow_duplicate_test_names": true,
+		"names":                      true,
+		"plain_names":                true,
+		"paths":                      true,
+		"filename":                   true,
+		"include_tags":               true,
+		"exclude_tags":               true,
+		"define_platforms":           true,
+	}
+})
 
 // unsupportedTestConfig names the first test configuration feature whose effect
 // the runner does not reproduce, or empty if all settings are supported.
@@ -165,7 +172,7 @@ func loadTestConfig(root string) (testConfigDefaults, string) {
 	}
 
 	if envReporter, set := os.LookupEnv("DART_TEST_REPORTER"); set {
-		if !supportedReporters[envReporter] {
+		if !supportedReporters()[envReporter] {
 			return defaults, "DART_TEST_REPORTER environment configuration"
 		}
 		defaults.Reporter = envReporter
@@ -214,7 +221,7 @@ func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited
 		if !ok {
 			return defaults, "invalid dart_test.yaml"
 		}
-		if global && globalDisallowedTestConfigKeys[ks] {
+		if global && globalDisallowedTestConfigKeys()[ks] {
 			return defaults, "global test configuration sets " + ks
 		}
 	}
@@ -255,7 +262,7 @@ func parseTestConfigMap(node *project.Node, baseDir string, global bool, visited
 			// Handled above.
 		case "reporter":
 			s, ok := val.String()
-			if !ok || !supportedReporters[s] {
+			if !ok || !supportedReporters()[s] {
 				return defaults, "dart_test.yaml sets reporter"
 			}
 			defaults.Reporter = s
@@ -412,7 +419,7 @@ func validateSuiteConfigMap(node *project.Node, global bool) string {
 		if !ok {
 			return "invalid dart_test.yaml"
 		}
-		if global && globalDisallowedTestConfigKeys[key] {
+		if global && globalDisallowedTestConfigKeys()[key] {
 			return "global test configuration sets " + key
 		}
 		val := node.Vals[i]

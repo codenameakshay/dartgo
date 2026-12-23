@@ -4,6 +4,7 @@ import (
 	"regexp"
 	"strconv"
 	"strings"
+	"sync"
 	"sync/atomic"
 )
 
@@ -16,7 +17,7 @@ func (this *elementImplObj) SinceSdkVersion() Version {
 	return this.since
 }
 
-var sinceAsLanguageVersion = regexp.MustCompile(`^\d+\.\d+$`)
+var sinceAsLanguageVersion = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^\d+\.\d+$`) })
 
 func sinceSdkVersionCompute(element Element) Version {
 	lib := element.Library()
@@ -34,7 +35,7 @@ func sinceSdkVersionCompute(element Element) Version {
 }
 
 func sinceParseVersion(text string) Version {
-	if sinceAsLanguageVersion.MatchString(text) {
+	if sinceAsLanguageVersion().MatchString(text) {
 		text += ".0"
 	}
 	parts := strings.SplitN(strings.SplitN(text, "-", 2)[0], ".", 4)
