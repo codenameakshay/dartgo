@@ -98,7 +98,9 @@ has two levels:
   declarations: names, types, constants, initializers, annotations and doc comments. A
   comment or a function body can change without analyzing the importers again. (The
   exceptions are the bodies of mixins, and a method that starts or stops calling the
-  method it overrides through `super`.) SDK, Flutter and hosted packages count in full.
+  method it overrides through `super`.) Hosted packages count in full. The SDK and the
+  packages of the Flutter SDK count by its version files only: after you edit those
+  packages, run with `DARTGO_NO_CACHE=1`.
 
 **Unchanged repeats.** When a run is answered from the whole-run cache, dartgo also
 records what it printed, its exit code, and the metadata (device, inode, size, mode, owner,
