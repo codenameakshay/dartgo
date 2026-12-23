@@ -87,14 +87,18 @@ func resolveConstantInitializers(linker *linkerObj) {
 			return
 		}
 		opts := analysisOptionsOf(builder)
-		const chunkSize = 128
-		if len(vars) >= chunkSize*2 && linker.parallel != nil {
-			chunks := (len(vars) + chunkSize - 1) / chunkSize
-			linker.parallelIndex(chunks, func(ci int) {
-				start := ci * chunkSize
-				end := min(start+chunkSize, len(vars))
+		ends := initializerChunks(len(vars), func(i int) int {
+			fragment := vars[i].ConstantInitializerData().Fragment().(FragmentImpl)
+			return linker.GetLinkingNode(fragment).(*ast.VariableDeclaration).Initializer().Length()
+		})
+		if len(ends) > 1 && linker.parallel != nil {
+			linker.parallelIndex(len(ends), func(ci int) {
+				start := 0
+				if ci > 0 {
+					start = ends[ci-1]
+				}
 				resolvers := astResolvers{linker: linker.self, options: opts}
-				for _, v := range vars[start:end] {
+				for _, v := range vars[start:ends[ci]] {
 					resolveConstantVariable(linker, &resolvers, v)
 				}
 			})
@@ -106,6 +110,26 @@ func resolveConstantInitializers(linker *linkerObj) {
 		}
 	}
 	linker.forEachLibrary(resolveBuilder)
+}
+
+// initializerChunks splits n initializers for parallel resolution, by source size: most
+// are a few tokens, but a table can be one constant of 100 KB. It returns the end of each
+// chunk.
+func initializerChunks(n int, size func(i int) int) []int {
+	const maxVars, maxBytes = 128, 8 << 10
+	var ends []int
+	start, bytes := 0, 0
+	for i := range n {
+		bytes += size(i)
+		if i+1-start >= maxVars || bytes >= maxBytes {
+			ends = append(ends, i+1)
+			start, bytes = i+1, 0
+		}
+	}
+	if start < n {
+		ends = append(ends, n)
+	}
+	return ends
 }
 
 // astResolvers reuses one AstResolver per unit and scope for expressions with no
