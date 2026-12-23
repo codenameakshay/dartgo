@@ -139,6 +139,9 @@ const clockMargin = 20 * time.Millisecond
 // that is written during the run that follows.
 func WaitClockTick() { time.Sleep(clockMargin + 5*time.Millisecond) }
 
+// localtimePath holds the system's time zone. Tests change it.
+var localtimePath = "/etc/localtime"
+
 func modifiedAtOrAfter(mod, start time.Time) bool {
 	if mod.IsZero() {
 		return false
@@ -452,6 +455,7 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		}
 	}
 
+	now := time.Now()
 	// Open once, stat the open FD, read its bytes, and reject the read if the
 	// file changed on disk between open and post-read stat.
 	f, err := os.Open(path)
@@ -495,7 +499,9 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		}
 		ent.Directives = extractDirectiveURIs(src)
 	}
-	if idx != nil {
+	// A file written within the last clock tick can change again and keep its times, so its
+	// hash must not be found by them later.
+	if idx != nil && !modifiedAtOrAfter(time.Unix(0, fmtime), now) && !modifiedAtOrAfter(time.Unix(0, fctime), now) {
 		idx.mu.Lock()
 		idx.entries[path] = ent
 		idx.dirty = true
@@ -947,7 +953,7 @@ func binaryFingerprint() string {
 }
 
 // hashDartTestConfigTree hashes a dart_test.yaml file and all transitive
-// `include:` directives (top-level and inside `on_os` blocks). Relative
+// `include:` directives (top-level and inside `on_os` and `presets` blocks). Relative
 // includes are resolved against the lexical path of the including file
 // (matching package:test_core and internal/testcli/checks.go), while an active
 // recursion stack of canonical paths prevents include cycles without
@@ -1004,9 +1010,11 @@ func hashDartTestConfigTree(h io.Writer, idx *fileIndex, filePath string, active
 					}
 				}
 			}
-			if onOS := m.ValueAt("on_os"); onOS != nil && onOS.Kind == project.MapNode {
-				for _, sub := range onOS.Vals {
-					followIncludes(sub)
+			for _, key := range []string{"on_os", "presets"} {
+				if nested := m.ValueAt(key); nested != nil && nested.Kind == project.MapNode {
+					for _, sub := range nested.Vals {
+						followIncludes(sub)
+					}
 				}
 			}
 		}
@@ -1054,6 +1062,11 @@ func collectNonDartFilesAndDirs(roots []string, ignoreFiles map[string]bool) ([]
 			}
 			if strings.HasSuffix(name, ".dart") {
 				return nil
+			}
+			if d.Type()&fs.ModeSymlink != 0 && shouldSkipFixtureDir(name) {
+				if st, err := os.Stat(p); err == nil && st.IsDir() {
+					return nil // build/ can be a link to another disk
+				}
 			}
 			cleanP := filepath.Clean(p)
 			if ignoreFiles[cleanP] {
@@ -1500,6 +1513,9 @@ func computeRunBaseHash(
 	if env.FlutterRoot != "" {
 		toolsConfig = filepath.Join(env.FlutterRoot, "packages", "flutter_tools", ".dart_tool", "package_config.json")
 		metaPaths = append(metaPaths, toolsConfig)
+	}
+	if _, set := os.LookupEnv("TZ"); !set {
+		metaPaths = append(metaPaths, localtimePath) // the time zone when TZ does not name one
 	}
 	for _, mp := range metaPaths {
 		if mp == "" {

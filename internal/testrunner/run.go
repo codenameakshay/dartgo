@@ -433,6 +433,11 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		return &r.report, nil
 	}
 
+	outputDirs := []string{r.dir}
+	if !opts.NoAssets {
+		outputDirs = append(outputDirs, filepath.Join(opts.Root, "build"))
+	}
+	r.resCache.createOutputDirs(outputDirs...)
 	if !opts.NoAssets {
 		if opts.EnsureAssets != nil {
 			if err := opts.EnsureAssets(ctx); err != nil {

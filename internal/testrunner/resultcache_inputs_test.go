@@ -1,0 +1,145 @@
+package testrunner
+
+import (
+	"context"
+	"crypto/sha256"
+	"os"
+	"path/filepath"
+	"testing"
+	"time"
+)
+
+func TestFileIndexSkipsAFileThatCanStillChangeUnnoticed(t *testing.T) {
+	f := filepath.Join(t.TempDir(), "a.txt")
+	if err := os.WriteFile(f, []byte("one"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	idx := loadFileIndex("")
+	if _, ok := idx.statOrHash(f, false); !ok || len(idx.entries) != 0 {
+		t.Fatalf("ok %v, %d entries for a file of the current clock tick", ok, len(idx.entries))
+	}
+	settle()
+	if _, ok := idx.statOrHash(f, false); !ok || len(idx.entries) != 1 {
+		t.Fatalf("ok %v, %d entries for a settled file", ok, len(idx.entries))
+	}
+}
+
+func TestDartTestConfigTreeFollowsPresetIncludes(t *testing.T) {
+	dir := t.TempDir()
+	local, shared := filepath.Join(dir, "app", "dart_test.yaml"), filepath.Join(dir, "shared.yaml")
+	os.Mkdir(filepath.Dir(local), 0o755)
+	for p, text := range map[string]string{local: "presets:\n  ci:\n    include: ../shared.yaml\n", shared: "timeout: 2x\n"} {
+		if err := os.WriteFile(p, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	wc := newWatchedCollector()
+	if !hashDartTestConfigTree(sha256.New(), loadFileIndex(""), local, map[string]bool{}, wc) || !wc.seenFile[shared] {
+		t.Errorf("watched %v lack %s", wc.files, shared)
+	}
+}
+
+// resultCacheTesters runs the package and returns how many testers it started.
+func resultCacheTesters(t *testing.T, root string, change func(*Options)) int {
+	t.Helper()
+	settle()
+	opts := Options{Root: root, Jobs: 1, ChunkSize: 10, ResultCache: true, Reporter: "expanded"}
+	if change != nil {
+		change(&opts)
+	}
+	rep, err := Run(context.Background(), opts)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return rep.Testers
+}
+
+func TestResultCacheFollowsTheSystemTimeZone(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("TZ", "")
+	os.Unsetenv("TZ")
+	old := localtimePath
+	defer func() { localtimePath = old }()
+	localtimePath = filepath.Join(t.TempDir(), "localtime")
+	for i, zone := range []string{"UTC", "UTC", "IST", "IST"} {
+		if b, _ := os.ReadFile(localtimePath); string(b) != zone {
+			if err := os.WriteFile(localtimePath, []byte(zone), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if got, want := resultCacheTesters(t, fx.root, nil), 1-i%2; got != want {
+			t.Errorf("run %d in %s started %d testers, want %d", i+1, zone, got, want)
+		}
+	}
+}
+
+func TestResultCacheStoresWhenBuildIsALink(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	build, disk := filepath.Join(fx.root, "build"), filepath.Join(t.TempDir(), "build")
+	if err := os.Rename(build, disk); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(disk, build); err != nil {
+		t.Fatal(err)
+	}
+	for i, want := range []int{1, 0} {
+		if got := resultCacheTesters(t, fx.root, nil); got != want {
+			t.Errorf("run %d started %d testers, want %d", i+1, got, want)
+		}
+	}
+}
+
+// The first run in a checkout creates build/ and .dart_tool/ in the package folder, which is
+// an input itself when an asset lies directly in it.
+func TestResultCacheStoresTheFirstRunWithAnAssetInTheRoot(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	parent := filepath.Dir(fx.root)
+	if err := os.Rename(filepath.Join(fx.root, ".dart_tool"), filepath.Join(parent, ".dart_tool")); err != nil {
+		t.Fatal(err)
+	}
+	config := `{"configVersion":2,"packages":[{"name":"app","rootUri":"../app","packageUri":"lib/","languageVersion":"3.0"}]}`
+	if err := os.WriteFile(filepath.Join(parent, ".dart_tool", "package_config.json"), []byte(config), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(fx.root, "build")); err != nil {
+		t.Fatal(err)
+	}
+	asset := filepath.Join(fx.root, ".env")
+	if err := os.WriteFile(asset, []byte("A=1"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	edit := false
+	withAsset := func(o *Options) {
+		o.ResolveAssetInputs = func() ([]string, []string, bool) { return []string{asset}, []string{fx.root}, true }
+		o.EnsureAssets = func(context.Context) error {
+			if edit {
+				time.Sleep(time.Millisecond)
+				if err := os.WriteFile(asset, []byte("A=2"), 0o644); err != nil {
+					return err
+				}
+			}
+			return os.MkdirAll(filepath.Join(fx.root, "build", "unit_test_assets"), 0o755)
+		}
+	}
+	for i, want := range []int{1, 0} {
+		if got := resultCacheTesters(t, fx.root, withAsset); got != want {
+			t.Errorf("run %d started %d testers, want %d", i+1, got, want)
+		}
+	}
+	// An asset edited while the bundle is built must still keep the result from being stored.
+	if err := os.WriteFile(asset, []byte("A=3"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.RemoveAll(filepath.Join(fx.root, "build")); err != nil {
+		t.Fatal(err)
+	}
+	edit = true
+	resultCacheTesters(t, fx.root, withAsset)
+	edit = false
+	if got := resultCacheTesters(t, fx.root, withAsset); got != 1 {
+		t.Errorf("the run an asset was edited in was stored: %d testers", got)
+	}
+}

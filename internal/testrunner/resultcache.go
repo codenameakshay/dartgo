@@ -260,6 +260,35 @@ func openResultCache(
 	return sess
 }
 
+// createOutputDirs creates the folders dartgo writes to in the package before anything is
+// built. A new one changes the package folder, which is an asset input when an asset lies
+// directly in it: no result of the first run in a checkout was stored.
+func (s *resultCacheSession) createOutputDirs(dirs ...string) {
+	if s == nil {
+		return
+	}
+	created := false
+	for _, dir := range dirs {
+		if _, err := os.Stat(dir); os.IsNotExist(err) {
+			// When an input changed already, leave the times as they are: refreshStoreSnapshot sees it.
+			if !created && !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) {
+				return
+			}
+			created = os.MkdirAll(dir, 0o755) == nil || created
+		}
+	}
+	if !created {
+		return
+	}
+	WaitClockTick()
+	s.preAssetStart = time.Now()
+	wc := newWatchedCollector()
+	for _, d := range s.preAssetDirs {
+		wc.addDir(d.path)
+	}
+	s.preAssetDirs = wc.dirs // a file added meanwhile changes preAssetHash
+}
+
 // refreshStoreSnapshot takes a fresh pre-compile snapshot of dirty test inputs
 // after EnsureAssets completes. It first verifies that asset sources did not
 // change during EnsureAssets (preventing a build/snapshot mismatch) and also
