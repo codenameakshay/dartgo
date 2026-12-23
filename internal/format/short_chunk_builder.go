@@ -487,11 +487,16 @@ func (b *ChunkBuilder) end(lineEnding string) *SourceCode {
 		// If we haven't hit the beginning and/or end of the selection yet, they
 		// must be at the very end of the code.
 		selectionStart, selectionEnd := writer.selectionStart, writer.selectionEnd
-		if selectionStart < 0 {
-			selectionStart = Length16(text)
+		length := Length16(text)
+		if selectionStart == noSelection {
+			selectionStart = length
 		}
-		if selectionEnd < 0 {
-			selectionEnd = Length16(text)
+		if selectionEnd == noSelection {
+			selectionEnd = length
+		}
+		// The constructor of the Dart class checks this. Moved comments can swap the ends.
+		if selectionStart < 0 || selectionEnd < selectionStart || selectionEnd > length {
+			panic("Invalid argument(s): the selection must be within text")
 		}
 		output.WithSelection(selectionStart, selectionEnd-selectionStart)
 	}
@@ -707,7 +712,7 @@ func (b *ChunkBuilder) newChunk(rule *Rule, nesting *NestingLevel, space bool) *
 	chunk.spaceWhenUnsplit = space
 	chunk.flushLeft = b.pendingFlushLeft
 	chunk.canDivide = true
-	chunk.selectionStart, chunk.selectionEnd = -1, -1
+	chunk.selectionStart, chunk.selectionEnd = noSelection, noSelection
 	b.chunks = append(b.chunks, chunk)
 
 	b.pendingFlushLeft = false

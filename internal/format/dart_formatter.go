@@ -173,7 +173,7 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 	// the lines start.
 	inferredLineEnding := opts.LineEnding
 	if inferredLineEnding == "" {
-		inferredLineEnding = inferLineEnding(text)
+		inferredLineEnding = inferLineEnding(lineInfo, text)
 	}
 
 	// Throw if there are syntactic errors.
@@ -215,8 +215,8 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 
 	// If the code has an `@dart=` comment, use that to determine the style.
 	sourceLanguageVersion := languageVersion
-	if override := parseResult.Unit.LanguageVersion().Override; override != nil {
-		sourceLanguageVersion = Version{override.Major, override.Minor}
+	if token := languageVersionToken(parseResult.Unit); token != nil {
+		sourceLanguageVersion = Version{token.Major(), token.Minor()}
 	}
 
 	pageWidth := opts.PageWidth
@@ -271,12 +271,39 @@ func checkOutput(source, output *SourceCode) (*SourceCode, error) {
 	return output, nil
 }
 
+// languageVersionToken is CompilationUnit.languageVersionToken: the first `// @dart=`
+// comment before the code. Its version decides the style even when it is newer than any
+// supported version, which the parser ignores.
+func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
+	token := unit.BeginToken()
+	if token.Type == scanner.TokenTypeScriptTag {
+		token = token.Next
+	}
+	for comment := token.PrecedingComments(); comment != nil; comment = comment.Next {
+		if comment.IsLanguageVersionToken() {
+			return comment
+		}
+	}
+	return nil
+}
+
 // inferLineEnding infers the line endings in source from the ending of the first
 // newline.
-func inferLineEnding(source string) string {
-	// If the first newline is "\r\n", use that. Otherwise, use "\n".
-	if i := strings.IndexAny(source, "\r\n"); i >= 0 && strings.HasPrefix(source[i:], "\r\n") {
-		return "\r\n"
+func inferLineEnding(lineInfo *LineInfo, source string) string {
+	// If the first newline is "\r\n", use that. Otherwise, use "\n". The scanner decides
+	// what a newline is: a "\r" before a "\r\n" is not one.
+	if lineStarts := lineInfo.LineStarts; len(lineStarts) > 1 {
+		// Only the first line is searched for the offset, which is in UTF-16 code units.
+		offset := 0
+		for _, c := range source {
+			if offset == lineStarts[1]-2 {
+				if c == '\r' {
+					return "\r\n"
+				}
+				break
+			}
+			offset += utf16.RuneLen(c)
+		}
 	}
 
 	return "\n"

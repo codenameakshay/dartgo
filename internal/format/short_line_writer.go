@@ -20,7 +20,7 @@ type LineWriter struct {
 	pageWidth int
 
 	// selectionStart and selectionEnd are the offsets where the selection starts and ends
-	// in the formatted code, or -1.
+	// in the formatted code, or noSelection.
 	selectionStart, selectionEnd int
 
 	// splitters are the line splitters that are not in use.
@@ -31,7 +31,7 @@ type LineWriter struct {
 func NewLineWriter(memory *shortMemory, pageWidth int, lineEnding string) *LineWriter {
 	return &LineWriter{
 		memory: memory, lineEnding: lineEnding, pageWidth: pageWidth,
-		selectionStart: -1, selectionEnd: -1,
+		selectionStart: noSelection, selectionEnd: noSelection,
 	}
 }
 
@@ -176,10 +176,10 @@ func (w *LineWriter) writeChunksUnsplit(block *BlockChunk) {
 // writeChunk writes chunk to the output and updates the selection if the chunk contains
 // a selection marker.
 func (w *LineWriter) writeChunk(chunk *Chunk) {
-	if chunk.selectionStart >= 0 {
+	if chunk.selectionStart != noSelection {
 		w.selectionStart = int(w.length() + chunk.selectionStart)
 	}
-	if chunk.selectionEnd >= 0 {
+	if chunk.selectionEnd != noSelection {
 		w.selectionEnd = int(w.length() + chunk.selectionEnd)
 	}
 

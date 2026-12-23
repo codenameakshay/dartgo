@@ -1,6 +1,8 @@
 // Port of short/chunk.dart, selection.dart, marking_scheme.dart and nesting_level.dart.
 package format
 
+import "math"
+
 // Chunk is a run of non-breaking output text that may begin on a newline. Chunks are
 // created by ChunkBuilder and fed into LineSplitter.
 //
@@ -31,7 +33,8 @@ type Chunk struct {
 	indent int32
 
 	// selectionStart and selectionEnd are the offsets in the text at which the selection
-	// starts and ends, or -1.
+	// starts and ends, or noSelection. The start of a selection in a comment that was moved
+	// to the previous chunk is negative: it is relative to the empty chunk after it.
 	selectionStart, selectionEnd int32
 
 	// combinator is what this chunk is to a combinator rule; see chunkIsCombinator.
@@ -69,9 +72,12 @@ type BlockChunk struct {
 	formatted []blockResult
 }
 
+// noSelection means that a selection does not start or end in a chunk or in the output.
+const noSelection = math.MinInt32
+
 // dummyChunk is Chunk.dummy, returned when there is no useful chunk to yield. It must
 // not be modified.
-var dummyChunk = &Chunk{rule: dummyRule, nesting: &NestingLevel{}, selectionStart: -1, selectionEnd: -1}
+var dummyChunk = &Chunk{rule: dummyRule, nesting: &NestingLevel{}, selectionStart: noSelection, selectionEnd: noSelection}
 
 // length is the number of characters in this chunk when unsplit.
 func (c *Chunk) length() int {
