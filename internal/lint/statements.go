@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerStatements() {
 	define(codeControlFlowInFinally.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.BreakStatement) { controlInFinally(c, n, n.Target(), "break") })
 		on(r, func(c *context, n *ast.ContinueStatement) { controlInFinally(c, n, n.Target(), "continue") })

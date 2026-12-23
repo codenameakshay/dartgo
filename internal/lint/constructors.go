@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerConstructors() {
 	define(codeUnnecessaryConstructorName.Name, func(r *registry) {
 		check := func(c *context, name *scanner.Token) {
 			if name != nil && name.Lexeme() == "new" {

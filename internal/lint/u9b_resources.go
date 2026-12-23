@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bResources() {
 	for _, code := range []*diagnostic.Code{codeCancelSubscriptions, codeCloseSinks} {
 		define(code.Name, func(r *registry) {
 			check := func(c *context, n ast.Node, e model.VariableElement, root ast.Node, field bool) {

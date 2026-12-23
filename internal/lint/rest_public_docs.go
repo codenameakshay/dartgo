@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerRestPublicDocs() {
 	define(codePublicMemberApiDocs.Name, func(r *registry) {
 		onPublicDocs(r, func(c *context, n *ast.ClassDeclaration) {
 			if declarationElement(n.DeclaredFragment()) != nil {

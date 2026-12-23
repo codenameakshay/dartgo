@@ -3,16 +3,19 @@ package lint
 import (
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-var lowerCamel = regexp.MustCompile(`^_*[?$a-z][a-z\d?$]*(?:(?:[A-Z]|_\d)[a-z\d?$]*)*_?$`)
+var lowerCamel = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^_*[?$a-z][a-z\d?$]*(?:(?:[A-Z]|_\d)[a-z\d?$]*)*_?$`)
+})
 
 func lowerCamelCase(name string) bool {
-	return name == "_" || len(name) == 1 && name[0] >= '@' && name[0] <= 'Z' || lowerCamel.MatchString(name)
+	return name == "_" || len(name) == 1 && name[0] >= '@' && name[0] <= 'Z' || lowerCamel().MatchString(name)
 }
 
 func augmented(n ast.Node) bool {
@@ -31,28 +34,28 @@ func fieldNameShortcut(n ast.Node) bool {
 	return ok && p.Name() != nil && p.Name().Name() == nil
 }
 
-func init() {
+func registerNames() {
 	define(codeCamelCaseTypes.Name, func(r *registry) {
 		namePart := func(c *context, node ast.Node, p ast.ClassNamePart) {
 			if p != nil && !augmented(node) {
-				checkName(c, codeCamelCaseTypes, p.TypeName(), camelCase.MatchString)
+				checkName(c, codeCamelCaseTypes, p.TypeName(), camelCase().MatchString)
 			}
 		}
 		on(r, func(c *context, n *ast.ClassDeclaration) { namePart(c, n, n.NamePart()) })
 		on(r, func(c *context, n *ast.EnumDeclaration) { namePart(c, n, n.NamePart()) })
 		on(r, func(c *context, n *ast.ExtensionTypeDeclaration) { namePart(c, n, n.NamePart()) })
 		on(r, func(c *context, n *ast.ClassTypeAlias) {
-			checkName(c, codeCamelCaseTypes, n.Name(), camelCase.MatchString)
+			checkName(c, codeCamelCaseTypes, n.Name(), camelCase().MatchString)
 		})
 		on(r, func(c *context, n *ast.FunctionTypeAlias) {
-			checkName(c, codeCamelCaseTypes, n.Name(), camelCase.MatchString)
+			checkName(c, codeCamelCaseTypes, n.Name(), camelCase().MatchString)
 		})
 		on(r, func(c *context, n *ast.GenericTypeAlias) {
-			checkName(c, codeCamelCaseTypes, n.Name(), camelCase.MatchString)
+			checkName(c, codeCamelCaseTypes, n.Name(), camelCase().MatchString)
 		})
 		on(r, func(c *context, n *ast.MixinDeclaration) {
 			if !augmented(n) {
-				checkName(c, codeCamelCaseTypes, n.Name(), camelCase.MatchString)
+				checkName(c, codeCamelCaseTypes, n.Name(), camelCase().MatchString)
 			}
 		})
 	})

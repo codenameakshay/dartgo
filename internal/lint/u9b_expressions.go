@@ -22,7 +22,7 @@ func interfaceCheckType(t model.DartType) model.DartType {
 	return t.ExtensionTypeErasure()
 }
 
-func init() {
+func registerU9bExpressions() {
 	defineNode(codeAvoidBoolLiteralsInConditionalExpressions, func(c *context, n *ast.ConditionalExpression) {
 		a, b := n.ThenExpression().UnParenthesized(), n.ElseExpression().UnParenthesized()
 		if nonNullableBool(c, a.StaticType()) && nonNullableBool(c, b.StaticType()) {

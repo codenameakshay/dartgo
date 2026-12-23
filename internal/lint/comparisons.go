@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerComparisons() {
 	defineNode(codePreferContainsUseContains, func(c *context, n *ast.BinaryExpression) {
 		value, op, ok := comparisonValue(n, true, isIndexOf)
 		if !ok || value > 0 {

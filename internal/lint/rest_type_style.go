@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerRestTypeStyle() {
 	defineNode(codeAvoidTypesOnClosureParameters, func(c *context, n *ast.FunctionExpression) {
 		if _, ok := contextType(n).(model.FunctionType); !ok || n.Parameters() == nil {
 			return

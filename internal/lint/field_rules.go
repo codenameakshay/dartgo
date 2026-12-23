@@ -10,7 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerFieldRules() {
 	defineNode(codeAvoidRenamingMethodParameters, func(c *context, n *ast.MethodDeclaration) {
 		s := c.library.Files[0].State
 		if s == nil || s.Package == nil || !project.Within(s.Package.Root+"/lib", s.Path) ||

@@ -3,6 +3,7 @@ package lint
 import (
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -12,10 +13,10 @@ import (
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
-var camelCase = regexp.MustCompile(`^_*(?:\$+_+)*[$?A-Z][$?a-zA-Z\d]*$`)
-var libraryPrefix = regexp.MustCompile(`^\$?_*[a-z][_a-z\d]*$`)
+var camelCase = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^_*(?:\$+_+)*[$?A-Z][$?a-zA-Z\d]*$`) })
+var libraryPrefix = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^\$?_*[a-z][_a-z\d]*$`) })
 
-func init() {
+func registerDeclarations() {
 	define(codeAvoidReturnTypesOnSetters.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.FunctionDeclaration) { setterType(c, n.IsSetter(), n.ReturnType()) })
 		on(r, func(c *context, n *ast.MethodDeclaration) { setterType(c, n.IsSetter(), n.ReturnType()) })
@@ -74,11 +75,11 @@ func init() {
 	})
 	defineNode(codeCamelCaseExtensions, func(c *context, n *ast.ExtensionDeclaration) {
 		if name := n.Name(); n.AugmentKeyword() == nil && name != nil {
-			checkName(c, codeCamelCaseExtensions, name, camelCase.MatchString)
+			checkName(c, codeCamelCaseExtensions, name, camelCase().MatchString)
 		}
 	})
 	defineNode(codeLibraryPrefixes, func(c *context, n *ast.ImportDirective) {
-		if p := n.Prefix(); p != nil && !wildcardPrefix(c, p) && !libraryPrefix.MatchString(p.Name()) {
+		if p := n.Prefix(); p != nil && !wildcardPrefix(c, p) && !libraryPrefix().MatchString(p.Name()) {
 			c.report(codeLibraryPrefixes, p, p.Name())
 		}
 	})

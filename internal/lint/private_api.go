@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerPrivateApi() {
 	defineNode(codeLibraryPrivateTypesInPublicApi, func(c *context, n *ast.CompilationUnit) {
 		if f := n.DeclaredFragment(); f != nil && !privateAPIElement(f.Element()) {
 			for _, d := range n.Declarations().Slice() {

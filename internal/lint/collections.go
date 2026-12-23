@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerCollections() {
 	defineNode(codePreferIsNotEmpty, func(c *context, n *ast.PrefixExpression) {
 		if n.Operator().Type != scanner.TokenTypeBang {
 			return

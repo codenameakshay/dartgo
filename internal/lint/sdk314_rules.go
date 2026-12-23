@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerSdk314Rules() {
 	define(codeFutureSyncValue.Name, func(r *registry) {
 		check := func(c *context, name *scanner.Token, instance model.DartType, args *ast.ArgumentList) {
 			if c.library.Element == nil || !c.library.Element.LanguageVersion().Effective().OpGe(model.NewVersion(3, 10, 0)) || name == nil || name.Lexeme() != "value" || instance == nil || !instance.IsDartAsyncFuture() || args.Arguments().IsEmpty() {

@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerMembers() {
 	define(codeAnnotateOverrides.Name, func(r *registry) {
 		check := func(c *context, e model.Element, at *scanner.Token) {
 			if e == nil || e.Metadata().HasOverride() {

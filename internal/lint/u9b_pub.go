@@ -3,6 +3,7 @@ package lint
 import (
 	"regexp"
 	"strconv"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -28,9 +29,11 @@ func checkPubDependencyOrder(root *project.Node, report *diagnostic.Reporter) {
 	}
 }
 
-var breakingVersion = regexp.MustCompile(`^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
+var breakingVersion = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^(\d+)\.(\d+)\.(\d+)(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
+})
 
-func init() {
+func registerU9bPub() {
 	defineNode(codeRemoveDeprecationsInBreakingVersions, func(c *context, n *ast.Annotation) {
 		a := n.ElementAnnotation()
 		f := c.library.Files[0].State
@@ -41,7 +44,7 @@ func init() {
 		if !ok {
 			return
 		}
-		if m := breakingVersion.FindStringSubmatch(version); m != nil {
+		if m := breakingVersion().FindStringSubmatch(version); m != nil {
 			major, e1 := strconv.ParseInt(m[1], 10, 64)
 			minor, e2 := strconv.ParseInt(m[2], 10, 64)
 			patch, e3 := strconv.ParseInt(m[3], 10, 64)

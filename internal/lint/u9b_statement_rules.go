@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerU9bStatementRules() {
 	defineNode(codeJoinReturnWithAssignment, func(c *context, n *ast.Block) {
 		statements := n.Statements().Slice()
 		i := len(statements) - 1

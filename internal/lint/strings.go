@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerStrings() {
 	defineNode(codeUnnecessaryBraceInStringInterps, func(c *context, n *ast.InterpolationExpression) {
 		bracket := n.RightBracket()
 		if bracket == nil || tokenStartsIdentifier(bracket.Next) {

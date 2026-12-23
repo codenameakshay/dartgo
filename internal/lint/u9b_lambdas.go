@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bLambdas() {
 	defineNode(codeUnnecessaryLambdas, func(c *context, n *ast.FunctionExpression) {
 		if n.DeclaredFragment() == nil || n.Parameters() == nil || n.Body().Keyword() != nil || c.library.Element == nil {
 			return

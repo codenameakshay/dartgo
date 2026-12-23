@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bReachability() {
 	define(codeUnreachableFromMain.Name, func(r *registry) {
 		r.after = append(r.after, checkReachabilityFromMain)
 	})

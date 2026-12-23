@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerInitializingFormals() {
 	define(codePreferInitializingFormals.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			if n.FactoryKeyword() == nil {

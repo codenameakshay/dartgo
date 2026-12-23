@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerOverrides() {
 	defineNode(codeUnnecessaryOverrides, func(c *context, n *ast.MethodDeclaration) {
 		if n.IsStatic() || n.DocumentationComment() != nil || n.Name().Lexeme() == "noSuchMethod" || n.DeclaredFragment() == nil {
 			return

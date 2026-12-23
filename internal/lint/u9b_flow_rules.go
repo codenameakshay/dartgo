@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerU9bFlowRules() {
 	defineNode(codeAvoidCatchesWithoutOnClauses, func(c *context, n *ast.CatchClause) {
 		p := n.ExceptionParameter()
 		if n.OnKeyword() != nil || n.CatchKeyword() == nil || p == nil || p.DeclaredFragment() == nil {

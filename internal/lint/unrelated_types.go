@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerUnrelatedTypes() {
 	define(codeCollectionMethodsUnrelatedType.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.IndexExpression) {
 			checkCollectionArgument(c, targetType(n, n.RealTarget()), n.Index(), "[]")

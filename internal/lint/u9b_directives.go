@@ -4,6 +4,7 @@ import (
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -13,9 +14,9 @@ import (
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
-var dottedLibraryName = regexp.MustCompile(`^_?[_a-z\d]*(?:\.[a-z][_a-z\d]*)*$`)
+var dottedLibraryName = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^_?[_a-z\d]*(?:\.[a-z][_a-z\d]*)*$`) })
 
-func init() {
+func registerU9bDirectives() {
 	defineNode(codeAlwaysUsePackageImports, func(c *context, n *ast.ImportDirective) {
 		if _, ok := resolvedLintLibPackage(c); !ok {
 			return
@@ -58,7 +59,7 @@ func init() {
 	defineNode(codeLibraryNames, func(c *context, n *ast.LibraryDirective) {
 		if name := n.Name(); name != nil {
 			text := tosource.ToSource(name)
-			if !dottedLibraryName.MatchString(text) {
+			if !dottedLibraryName().MatchString(text) {
 				c.report(codeLibraryNames, name, text)
 			}
 		}

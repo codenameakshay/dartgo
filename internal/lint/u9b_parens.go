@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bParens() {
 	defineNode(codeUnnecessaryParenthesis, func(c *context, n *ast.ParenthesizedExpression) {
 		if removableParens(c, n) {
 			c.report(codeUnnecessaryParenthesis, n)

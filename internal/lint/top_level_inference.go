@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerTopLevelInference() {
 	define(codeStrictTopLevelInferenceAddType.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			checkInferenceParameters(c, n.Parameters(), nil)

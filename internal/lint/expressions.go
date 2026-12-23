@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerExpressions() {
 	defineNode(codeImplicitCallTearoffs, func(c *context, n *ast.ImplicitCallReference) {
 		c.report(codeImplicitCallTearoffs, n)
 	})

@@ -6,6 +6,7 @@ import (
 	"regexp"
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -32,7 +33,7 @@ func Pubspec(root *project.Node, enabled []string, report *diagnostic.Reporter) 
 	}
 }
 
-var packageName = regexp.MustCompile(`^_*[a-z](?:_?[a-z\d])*$`)
+var packageName = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^_*[a-z](?:_?[a-z\d])*$`) })
 
 func pubText(n *project.Node) (string, bool) {
 	if n == nil || n.Kind != project.ScalarNode || n.IsNullScalar() {
@@ -45,7 +46,7 @@ func checkPackageName(root *project.Node, report *diagnostic.Reporter) {
 	node := root.ValueAt("name")
 	if name, ok := pubText(node); ok {
 		k := scanner.Keywords[name]
-		if !packageName.MatchString(name) || k != nil && k.KeywordStyle == scanner.KeywordStyleReserved {
+		if !packageName().MatchString(name) || k != nil && k.KeywordStyle == scanner.KeywordStyleReserved {
 			report.AtEntity(node, codePackageNames, []any{name}, nil)
 		}
 	}
@@ -143,7 +144,7 @@ func flutterAvoidsWeb(f *libgraph.File) bool {
 	return false
 }
 
-func init() {
+func registerPubspec() {
 	define(codeDependOnReferencedPackages.Name, func(r *registry) {
 		check := func(c *context, node ast.StringLiteral) {
 			state := c.library.Files[0].State

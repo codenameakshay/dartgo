@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
-func init() {
+func registerNulls() {
 	define(codeNullCheckOnNullableTypeParameter.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.NullAssertPattern) {
 			if c.library.Element == nil {

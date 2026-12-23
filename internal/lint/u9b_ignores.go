@@ -3,6 +3,7 @@ package lint
 import (
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -10,7 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-var knownIgnoreNames = func() map[string]bool {
+var knownIgnoreNames = sync.OnceValue(func() map[string]bool {
 	names := make(map[string]bool, len(diagnostic.Codes)+len(project.LintRuleNames))
 	for _, code := range diagnostic.Codes {
 		names[code.Name] = true
@@ -19,9 +20,9 @@ var knownIgnoreNames = func() map[string]bool {
 		names[name] = true
 	}
 	return names
-}()
+})
 
-func init() {
+func registerU9bIgnores() {
 	// This rule uses diagnostics from every verifier, including ignore validation.
 	define(codeUnnecessaryIgnore.Name, func(*registry) {})
 	libanalyzer.Register(libanalyzer.Step{
@@ -91,7 +92,7 @@ func reportUnnecessaryIgnores(c *context) {
 				}
 				continue
 			}
-			if !knownIgnoreNames[e.Name] {
+			if !knownIgnoreNames()[e.Name] {
 				continue
 			}
 			code := codeUnnecessaryIgnore

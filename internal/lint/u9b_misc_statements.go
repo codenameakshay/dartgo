@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bMiscStatements() {
 	defineNode(codeUseTestThrowsMatchers, func(c *context, n *ast.TryStatement) {
 		if n.CatchClauses().Len() != 1 || n.FinallyBlock() != nil || n.Body().Statements().IsEmpty() {
 			return

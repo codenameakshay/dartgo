@@ -8,7 +8,7 @@ import (
 
 const jsInteropURI = "dart:js_interop"
 
-func init() {
+func registerJsInterop() {
 	define(codeInvalidRuntimeCheckWithJsInteropTypesDartIsJs.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.IsExpression) {
 			checkInterop(c, n, n.Expression().StaticType(), n.Type().Type(), true)

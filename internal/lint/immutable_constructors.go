@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerImmutableConstructors() {
 	define(codePreferConstConstructorsInImmutables.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			if _, empty := n.Body().(*ast.EmptyFunctionBody); empty &&

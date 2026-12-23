@@ -11,7 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-func init() {
+func registerDirectives() {
 	defineNode(codeUnnecessaryLibraryName, func(c *context, n *ast.LibraryDirective) {
 		if c.feature(features.FeatureUnnamedLibraries) && n.Name() != nil {
 			c.report(codeUnnecessaryLibraryName, n.Name())

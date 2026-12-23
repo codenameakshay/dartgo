@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bParameterAssignments() {
 	define(codeParameterAssignments.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.FunctionExpression) { checkParameterAssignments(c, n.Parameters(), n.Body()) })
 		on(r, func(c *context, n *ast.MethodDeclaration) { checkParameterAssignments(c, n.Parameters(), n.Body()) })

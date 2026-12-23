@@ -12,7 +12,7 @@ type knownConstant interface {
 	Equal(any) bool
 }
 
-func init() {
+func registerSwitches() {
 	defineNode(codeExhaustiveCases, checkExhaustiveCases)
 	defineNode(codeNoDuplicateCaseValues, func(c *context, n *ast.SwitchStatement) {
 		if verify.ComputeConstantValue == nil {

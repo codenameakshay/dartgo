@@ -12,7 +12,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bFlutter() {
 	defineNode(codeDiagnosticDescribeAllProperties, func(c *context, n *ast.ClassDeclaration) {
 		if n.DeclaredFragment() == nil {
 			return

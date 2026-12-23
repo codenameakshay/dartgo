@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bTypeRules() {
 	defineNode(codeNoRawTypes, func(c *context, n *ast.NamedType) {
 		t, e := n.Type(), n.Element()
 		if n.TypeArguments() != nil || t == nil || e == nil || e.Metadata().HasOptionalTypeArgs() {

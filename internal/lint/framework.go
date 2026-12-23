@@ -3,6 +3,7 @@ package lint
 
 import (
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -14,6 +15,82 @@ type rule func(*registry)
 
 var rules = map[string]rule{}
 
+// ensureRules registers every rule on first use. The registrations used to run in init(),
+// which cost about 1,000 allocations before main and in every dartgo command, even ones that
+// never lint. sync.OnceFunc keeps it race-free for the goroutines that analyze libraries.
+var ensureRules = sync.OnceFunc(func() {
+	registerAnalyzerToBeDeprecatedUse()
+	registerAvoidEmptyElse()
+	registerBuildContext()
+	registerCollections()
+	registerComments()
+	registerComparisons()
+	registerConstants()
+	registerConstructors()
+	registerDeclarations()
+	registerDirectives()
+	registerDocHtml()
+	registerExpressions()
+	registerFieldRules()
+	registerFlutter()
+	registerImmutableConstructors()
+	registerInitializingFormals()
+	registerJsInterop()
+	registerMembers()
+	registerNames()
+	registerNullClosures()
+	registerNulls()
+	registerOverrides()
+	registerPrivateApi()
+	registerPubspec()
+	registerReferences()
+	registerRegexp()
+	registerRestDeclarations()
+	registerRestFinal()
+	registerRestNulls()
+	registerRestPublicDocs()
+	registerRestTypeStyle()
+	registerScopes()
+	registerSdk314Rules()
+	registerStatements()
+	registerStringEscapes()
+	registerStrings()
+	registerSuperParameters()
+	registerSwitches()
+	registerTopLevelInference()
+	registerU9bAsync()
+	registerU9bCascades()
+	registerU9bCommentRefs()
+	registerU9bConstructorRules()
+	registerU9bDeprecation()
+	registerU9bDirectives()
+	registerU9bDynamicCasts()
+	registerU9bEnumLate()
+	registerU9bExpressions()
+	registerU9bFlowRules()
+	registerU9bFlutter()
+	registerU9bIgnores()
+	registerU9bLambdas()
+	registerU9bLocals()
+	registerU9bMembers()
+	registerU9bMethodRules()
+	registerU9bMiscStatements()
+	registerU9bParameterAssignments()
+	registerU9bParens()
+	registerU9bPub()
+	registerU9bReachability()
+	registerU9bResources()
+	registerU9bStatementRules()
+	registerU9bSyntax()
+	registerU9bText()
+	registerU9bTypeRules()
+	registerU9bTypeStyle()
+	registerU9bValues()
+	registerU9bVariance()
+	registerUnrelatedTypes()
+	registerVoid()
+})
+
 func define(name string, register rule) {
 	if rules[name] != nil {
 		panic("duplicate lint rule: " + name)
@@ -24,6 +101,7 @@ func define(name string, register rule) {
 // Ported reports whether the Go analyzer implements name. Like the analyzer's registry, it
 // ignores case, so prefer_iterable_whereType finds the rule whose code is lowercase.
 func Ported(name string) bool {
+	ensureRules()
 	name = strings.ToLower(name)
 	if _, _, removed := project.RemovedLintDetails(name); removed {
 		return true // a removed rule only gets its removed_lint warning in the options file
@@ -75,6 +153,7 @@ func run(lib *libanalyzer.Library) {
 	if !ok || len(o.EnabledLints()) == 0 {
 		return
 	}
+	ensureRules()
 	r := &registry{}
 	for _, name := range o.EnabledLints() {
 		if register := rules[strings.ToLower(name)]; register != nil {

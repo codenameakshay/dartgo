@@ -10,7 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bMembers() {
 	defineNode(codeAnnotateRedeclares, func(c *context, n *ast.MethodDeclaration) {
 		if n.IsStatic() || ancestor[*ast.ExtensionTypeDeclaration](n) == nil || n.DeclaredFragment() == nil {
 			return

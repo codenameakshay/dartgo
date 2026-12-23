@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bDynamicCasts() {
 	define(codeNoDynamicCasts.Name, func(r *registry) {
 		check := func(c *context, e ast.Expression, t model.DartType) {
 			if e == nil || t == nil || !dynamicType(e.StaticType()) || dynamicType(t) {

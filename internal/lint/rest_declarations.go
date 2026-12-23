@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerRestDeclarations() {
 	define(codeAvoidPrivateTypedefFunctions.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.FunctionTypeAlias) { checkPrivateTypedef(c, n.Name()) })
 		on(r, func(c *context, n *ast.GenericTypeAlias) {
