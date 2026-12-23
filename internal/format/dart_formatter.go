@@ -96,53 +96,6 @@ func (e *FormatterException) Message() string {
 	return b.String()
 }
 
-// spanMessage is SourceSpan.message for the part of the span on its first line.
-func spanMessage(source []uint16, uri string, start, end int, message string) string {
-	var starts, ends []int
-	from := 0
-	for i := 0; i < len(source); i++ {
-		if c := source[i]; c == '\n' || c == '\r' {
-			starts, ends = append(starts, from), append(ends, i)
-			if c == '\r' && i+1 < len(source) && source[i+1] == '\n' {
-				i++
-			}
-			from = i + 1
-		}
-	}
-	starts, ends = append(starts, from), append(ends, len(source))
-	line := 0
-	for line+1 < len(starts) && starts[line+1] <= start {
-		line++
-	}
-	lineStart, lineEnd := starts[line], ends[line]
-
-	column := start - lineStart
-	var b strings.Builder
-	fmt.Fprintf(&b, "line %d, column %d", line+1, column+1)
-	if uri != "" {
-		fmt.Fprintf(&b, " of %s", uri)
-	}
-	fmt.Fprintf(&b, ": %s", message)
-
-	text := string(utf16.Decode(source[lineStart:lineEnd]))
-	if end > lineEnd {
-		end = lineEnd
-	}
-	carets := end - start
-	if carets < 1 {
-		carets = 1
-	}
-	number := strconv.Itoa(line + 1)
-	gutter := len(number) + 1
-	pad := strings.Repeat(" ", gutter)
-	b.WriteString("\n")
-	b.WriteString(pad + "╷\n")
-	b.WriteString(number + strings.Repeat(" ", gutter-len(number)) + "│ " + text + "\n")
-	b.WriteString(pad + "│ " + strings.Repeat(" ", column) + strings.Repeat("^", carets) + "\n")
-	b.WriteString(pad + "╵")
-	return b.String()
-}
-
 // UnexpectedOutputException is returned when the output differs from the input by
 // more than whitespace.
 type UnexpectedOutputException struct {
