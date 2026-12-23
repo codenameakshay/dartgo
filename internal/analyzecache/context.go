@@ -49,6 +49,16 @@ func (s *Store) contextKey(targetItems []string, usePlugins bool) [32]byte {
 // Returns (items, true) ONLY when the entry is intact and every watched
 // directory listing, file content hash, and filesystem probe matches.
 func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalItem, bool) {
+	entry, ok := s.VerifiedContext(targetItems, usePlugins)
+	if !ok {
+		return nil, false
+	}
+	return entry.Items, true
+}
+
+// VerifiedContext is LookupContext with the whole entry: the result and the inputs that
+// were just checked.
+func (s *Store) VerifiedContext(targetItems []string, usePlugins bool) (*ContextEntry, bool) {
 	if s == nil {
 		return nil, false
 	}
@@ -68,7 +78,7 @@ func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalIte
 		return nil, false
 	}
 	s.Stats.ContextHits.Add(1)
-	return entry.Items, true
+	return entry, true
 }
 
 // ContextSnapshot captures the pre-analysis filesystem state of watched roots,

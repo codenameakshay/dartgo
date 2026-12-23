@@ -36,6 +36,7 @@ func quietManifest(path string, active map[string]bool) bool {
 }
 
 func readQuietManifest(path string) (*project.Node, bool) {
+	manifestInputs.Add(path)
 	b, err := os.ReadFile(path)
 	if err != nil || !utf8.Valid(b) {
 		return nil, false
@@ -67,6 +68,7 @@ func quietWorkspace(root string, ws *project.Node, active map[string]bool) bool 
 		}
 		for _, member := range members {
 			manifest := filepath.Join(member, "pubspec.yaml")
+			manifestInputs.Add(manifest)
 			if !project.IsFile(manifest) {
 				continue
 			}
@@ -74,6 +76,7 @@ func quietWorkspace(root string, ws *project.Node, active map[string]bool) bool 
 				return false
 			}
 			example := filepath.Join(member, "example", "pubspec.yaml")
+			manifestInputs.Add(example)
 			if project.IsFile(example) {
 				if _, ok := readQuietManifest(example); !ok {
 					return false
@@ -122,6 +125,7 @@ func resolveWorkspacePattern(root, pattern string) ([]string, bool) {
 		}
 		var next []string
 		for _, dir := range current {
+			manifestInputs.Add(dir)
 			entries, err := os.ReadDir(dir)
 			if err != nil {
 				continue
@@ -143,6 +147,7 @@ func resolveWorkspacePattern(root, pattern string) ([]string, bool) {
 }
 
 func collectWorkspaceSubdirs(dir string, results *[]string, visited map[string]bool) {
+	manifestInputs.Add(dir)
 	entries, err := os.ReadDir(dir)
 	if err != nil {
 		return

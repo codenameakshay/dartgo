@@ -96,6 +96,20 @@ has two levels:
 - **Each library.** When some files changed, dartgo analyzes only the libraries whose
   inputs changed and reuses the rest.
 
+**Unchanged repeats.** When a run is answered from the whole-run cache, dartgo also
+records what it printed, its exit code, and the metadata (device, inode, size, mode, owner,
+modification and change time) of every input. The next run with the same arguments,
+directory and environment only compares that metadata and prints the record, before the
+rest of dartgo is initialized. If anything differs, the run continues with the cache
+above, which compares content. Runs on a terminal, runs with `--write`, inputs changed
+within 20 ms of the run, and projects on network, FUSE or overlay filesystems are not
+recorded. The records are in `stamp-v1` under the same cache directory, at most 256 of them.
+
+**Pub check.** Without `--no-pub`, Flutter starts Dart to ask pub whether the resolution is
+current. That check compares the timestamps of a few files (the pubspecs, their
+overrides, the lock file and the package config). dartgo runs it once and does not repeat
+it while none of those files has changed. `dartgo test` does the same.
+
 The cache keeps at most 128 runs, 4,096 libraries and 128 MiB, and removes the oldest
 entries first. Runs that hand off to `flutter analyze` are not cached; edits to
 `analysis_options.yaml`, flags, or targets miss the cache so hand-off checks still run.
@@ -112,7 +126,7 @@ next run starts a new worker.
 
 | Environment variable | Effect |
 | --- | --- |
-| `DARTGO_NO_CACHE=1` (or `true`) | Does not read or write the cache, and does not use or start the worker. |
+| `DARTGO_NO_CACHE=1` (or `true`) | Does not read or write the cache or the records, and does not use or start the worker. |
 | `DARTGO_NO_DAEMON=1` (or `true`) | Does not use or start the worker; the cache is still used. |
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `60s`, minimum `100ms`). |
 | `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |

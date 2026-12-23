@@ -13,6 +13,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/stamp"
 )
 
 // configCache mirrors dart_style's ConfigCache: the default language version and the
@@ -35,6 +36,7 @@ type configCache struct {
 	dirAnalysisFile map[string]string               // dir -> nearest analysis_options.yaml path ("" = none)
 	parsedAnalysis  map[string]*parsedAnalysisEntry // analysis_options.yaml path -> clean parsed formatter options
 	failedReads     map[string]bool
+	inputs          *stamp.Set // every config file looked for; nil when not recording
 	// handoff is set to a reason when the config holds something dart format fails on
 	// in a way dartgo cannot reproduce byte for byte (a crash with a stack trace).
 	handoff string
@@ -91,6 +93,7 @@ func (c *configCache) findPackageConfig(dir string, forVersion bool, display str
 		}
 		visited = append(visited, d)
 		p := filepath.Join(d, ".dart_tool", "package_config.json")
+		c.inputs.Add(p)
 		if _, err := os.Stat(p); err == nil {
 			var ok bool
 			if cfg, ok = c.configs[p]; !ok {
@@ -145,6 +148,7 @@ func (c *configCache) findNearestAnalysisOptionsFile(dir string) string {
 		}
 		visited = append(visited, d)
 		p := filepath.Join(d, "analysis_options.yaml")
+		c.inputs.Add(p)
 		if st, err := os.Stat(p); err == nil && !st.IsDir() {
 			found = p
 			break
@@ -269,6 +273,7 @@ func dartJoin(dir, p string) string {
 }
 
 func (c *configCache) readAnalysisOptions(path string, resolve func(string) string, active map[string]bool) (*project.Node, error) {
+	c.inputs.Add(path)
 	key, err := resolvedPath(path)
 	if err != nil {
 		key = filepath.Clean(path)

@@ -5,6 +5,7 @@ import (
 	"fmt"
 	"os"
 
+	_ "github.com/codenameakshay/dartgo/cmd/dartgo/early"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 )
 

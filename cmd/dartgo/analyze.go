@@ -22,6 +22,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -156,6 +157,16 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		return analyzeHandOff(args, reason, stderr)
 	}
 	term := analyzeTerm(stdout)
+	// Record the run, so that an unchanged repeat only prints it again (package early).
+	// Terminal output depends on the window, and --write has an effect to repeat.
+	var rec *replay.Recorder
+	rawOut, rawErr := stdout, stderr // pub get writes to the real streams
+	if term == nil && !cfg.hasWrite {
+		rec = replay.Record(append([]string{"analyze"}, args...))
+		stdout, stderr = rec.Stdout(stdout), rec.Stderr(stderr)
+	}
+	manifestInputs = rec.Inputs()
+	defer func() { manifestInputs = nil }()
 	cwd, err := os.Getwd()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -185,6 +196,8 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
+	recordEnv(rec.Inputs(), env)
+	recordTargets(rec.Inputs(), cwd, targetItems, cfg.pub && cfg.currentPackage, env)
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
 	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
 		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
@@ -200,7 +213,8 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if testcli.PubGetNeeded(cwd, version) {
 			flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
-			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, stdout, stderr); err != nil {
+			rec.Inputs().Reject()
+			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, rawOut, rawErr); err != nil {
 				var failure *exec.ExitError
 				if errors.As(err, &failure) && failure.ExitCode() > 0 {
 					return failure.ExitCode()
@@ -221,7 +235,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		// A hand-off after this leaves a stray progress line, which is fine on a terminal.
 		cancelProgress = term.startProgress(stdout, message)
 	}
-	items, err := collectAnalyze(targetItems, sdk, cfg.plugins)
+	items, entry, err := collectAnalyzeEntry(targetItems, sdk, cfg.plugins)
 	cancelProgress()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -249,11 +263,17 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		b.WriteString(term.diagnostic(e))
 	}
 	io.WriteString(stdout, b.String())
+	done := func(code int) int {
+		recordAnalysis(rec.Inputs(), entry)
+		rec.Save(code)
+		return code
+	}
 	if len(items) == 0 {
 		if cfg.congratulate {
 			io.WriteString(stdout, term.status("No issues found! (ran in "+seconds+"s)"))
+			rec.Elapsed("(ran in ", seconds, 1)
 		}
-		return 0
+		return done(0)
 	}
 	noun := "issues"
 	if len(items) == 1 {
@@ -261,12 +281,13 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout)
 	io.WriteString(stderr, term.errorLine(fmt.Sprintf("%d %s found. (ran in %ss)", len(items), noun, seconds)))
+	rec.Elapsed("(ran in ", seconds, 1)
 	for _, e := range items {
 		if severityLevel(e.severity) == 0 || (severityLevel(e.severity) == 1 && cfg.fatalWarnings) || (severityLevel(e.severity) == 2 && cfg.fatalInfos) {
-			return 1
+			return done(1)
 		}
 	}
-	return 0
+	return done(0)
 }
 
 // writeAnalyzeFile mirrors AnalyzeBase.dumpErrors + WrittenError.toString.
@@ -291,6 +312,7 @@ func writeAnalyzeFile(path string, items []finalItem) error {
 func unsupportedFlutterManifest(cwd string) string {
 	for _, dir := range project.Ancestors(cwd) {
 		path := filepath.Join(dir, "pubspec.yaml")
+		manifestInputs.Add(path)
 		if !project.IsFile(path) {
 			continue
 		}
@@ -300,6 +322,7 @@ func unsupportedFlutterManifest(cwd string) string {
 		break
 	}
 	example := filepath.Join(cwd, "example", "pubspec.yaml")
+	manifestInputs.Add(example)
 	if project.IsFile(example) {
 		if _, ok := readQuietManifest(example); !ok {
 			return example
@@ -309,14 +332,21 @@ func unsupportedFlutterManifest(cwd string) string {
 }
 
 func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
+	items, _, err = collectAnalyzeEntry(targetItems, sdk, usePlugins)
+	return items, err
+}
+
+// collectAnalyzeEntry is collectAnalyze that also returns the whole-run cache entry the
+// result came from. It is nil when something was analyzed.
+func collectAnalyzeEntry(targetItems []string, sdk string, usePlugins bool) ([]finalItem, *analyzecache.ContextEntry, error) {
 	sdk = analyzecache.CanonicalPath(sdk)
 	var store *analyzecache.Store
 	if usingDefaultAnalyzeContext() {
 		store = openAnalyzeCache(sdk)
 	}
 	if store != nil {
-		if cached, ok := store.LookupContext(targetItems, usePlugins); ok {
-			return fromCachedFinalItems(cached), nil
+		if entry, ok := store.VerifiedContext(targetItems, usePlugins); ok {
+			return fromCachedFinalItems(entry.Items), entry, nil
 		}
 	}
 	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
@@ -330,12 +360,13 @@ func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []
 		}
 		if cached, aerr, ok := analyzecache.CallDaemon(sockPath, req, true); ok {
 			if aerr != nil {
-				return nil, aerr
+				return nil, nil, aerr
 			}
-			return fromCachedFinalItems(cached), nil
+			return fromCachedFinalItems(cached), nil, nil
 		}
 	}
-	return collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
+	items, err := collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
+	return items, nil, err
 }
 
 func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, sharedLinks *link.Shared) (items []finalItem, err error) {
