@@ -287,6 +287,10 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 			if !s.shareResolvable {
 				s.links = link.NewShared()
 			}
+			// The collector runs rarely during analysis (setAnalysisMemoryLimit). Without
+			// this, the elements of both runs are in memory at the end.
+			res = nil
+			runtime.GC()
 			for k, t := range again {
 				again[k] = todo[t]
 			}
