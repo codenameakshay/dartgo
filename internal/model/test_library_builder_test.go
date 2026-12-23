@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/flow"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 func BuildLibrariesFromSpec(analysisContext AnalysisContext, analysisSession AnalysisSessionImpl, externalLibraries *rtOrderedMap[string, LibraryElementImpl], rootReference RootReference, specs *rtOrderedMap[string, LibrarySpec]) *rtOrderedMap[string, LibraryElementImpl] {
@@ -2686,7 +2687,9 @@ func new_TokenStream_(tokens []string) _TokenStream {
 	return o
 }
 
-var _TokenStream__tokenizer *regexp.Regexp = regexp.MustCompile("[$a-zA-Z_][$\\w]*|<|>|\\+|-|\\*|/|%|~|&|\\||\\^|,|\\?|\\(|\\)|\\{|\\}|\\[|\\]|=|;")
+var _TokenStream__tokenizer = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile("[$a-zA-Z_][$\\w]*|<|>|\\+|-|\\*|/|%|~|&|\\||\\^|,|\\?|\\(|\\)|\\{|\\}|\\[|\\]|=|;")
+})
 
 func (this *_tokenStreamObj) IsAtEnd() bool {
 	return this.f__index >= len(this.f__tokens)

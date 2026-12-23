@@ -86,6 +86,7 @@ void runProject(List<String> args) {
         "// Code generated from the analyzer's lint rule registry "
         '(oracle/bin/project.dart rules); DO NOT EDIT.\n\n'
         'package project\n\n'
+        'import "sync"\n\n'
         '// LintRuleNames is the sorted list of registered lint rule names.\n'
         'var LintRuleNames = []string{\n',
       );
@@ -93,7 +94,11 @@ void runProject(List<String> args) {
         out.writeln('\t${q(name)},');
       }
       out.writeln('}');
-      out.writeln('\nvar lintDiagnostics = map[string]lintDiagnostic{');
+      // The maps are built on first use: package-level maps cost every dartgo command at startup.
+      out.writeln(
+        '\nvar lintDiagnostics = sync.OnceValue(func() map[string]lintDiagnostic {\n'
+        'return map[string]lintDiagnostic{',
+      );
       for (final rule in rules) {
         final state = rule.state;
         final incompatible = rule.incompatibleRules;
@@ -114,14 +119,17 @@ void runProject(List<String> args) {
         }
         out.writeln('},');
       }
-      out.writeln('}');
-      out.writeln('\nvar expiredExperiments = map[string]bool{');
+      out.writeln('}\n})');
+      out.writeln(
+        '\nvar expiredExperiments = sync.OnceValue(func() map[string]bool {\n'
+        'return map[string]bool{',
+      );
       for (final f in ExperimentStatus.knownFeatures.values) {
         if (f.isExpired) {
           out.writeln('\t${q(f.enableString)}: ${f.isEnabledByDefault},');
         }
       }
-      out.writeln('}');
+      out.writeln('}\n})');
       io.File(args[1]).writeAsStringSync(out.toString());
     } else {
       stderr.writeln('usage: project.dart rules-go <output>');
