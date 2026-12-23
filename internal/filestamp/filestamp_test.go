@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/stamp"
 )
 
 func TestMemo(t *testing.T) {
@@ -15,7 +17,7 @@ func TestMemo(t *testing.T) {
 		}
 	}
 	write("one")
-	if _, ok := statPath(path); !ok {
+	if _, ok := stamp.Current(path); !ok {
 		t.Skip("no trusted stat here")
 	}
 	var m Memo[string]
@@ -34,7 +36,7 @@ func TestMemo(t *testing.T) {
 	if get(); reads != 2 {
 		t.Fatal("a file changed just before the read was kept")
 	}
-	settle := func() { time.Sleep(time.Duration(racyMargin) + 15*time.Millisecond) }
+	settle := func() { time.Sleep(35 * time.Millisecond) }
 	settle()
 	get()
 	n := reads
