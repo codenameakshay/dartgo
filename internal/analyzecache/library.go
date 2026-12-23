@@ -473,13 +473,16 @@ func (s *Store) LookupLib(key [32]byte) ([]CachedLibFile, bool) {
 }
 
 // LookupAPILib is LookupLib by an API key, or by the full key that exact returns when
-// SaveAPILib saved the result there.
-func (s *Store) LookupAPILib(key [32]byte, exact func() [32]byte) ([]CachedLibFile, bool) {
-	files, ok := s.readLib(key)
+// SaveAPILib saved the result there. byExact says that it did: the result is then not
+// good for every library with this API key.
+func (s *Store) LookupAPILib(key [32]byte, exact func() [32]byte) (files []CachedLibFile, byExact, ok bool) {
+	files, ok = s.readLib(key)
 	if ok && len(files) == 0 {
+		byExact = true
 		files, ok = s.readLib(exact())
 	}
-	return s.countLib(files, ok && len(files) > 0)
+	files, ok = s.countLib(files, ok && len(files) > 0)
+	return files, byExact, ok
 }
 
 func (s *Store) readLib(key [32]byte) ([]CachedLibFile, bool) {

@@ -232,3 +232,32 @@ func messages(out string) string {
 	slices.Sort(lines)
 	return strings.Join(lines, "\n")
 }
+
+// An evaluated position can point into the library that declares the constant. The worker
+// must not keep it past an edit there, also when the result came from the disk.
+func TestAnalyzeEvaluatedPositionFromDisk(t *testing.T) {
+	sdk := dartSDK("")
+	if sdk == "" {
+		t.Skip("no Dart SDK")
+	}
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newEditProject(t, root, sdk)
+	for rel, text := range editFixture {
+		p.write(rel, text)
+	}
+	p.write("lib/half.dart", "// The error is reported at the argument below.\nclass Half {\n  const Half(dynamic n) : this.of(n ~/ 2);\n  const Half.of(int n);\n}\n")
+	p.write("lib/user.dart", "import 'half.dart';\n\nconst bad = Half('x');\n")
+	if _, out := p.check("first worker"); !strings.Contains(out, "user.dart:4:") {
+		t.Fatalf("no diagnostic of user.dart at an offset past its end:\n%s", out)
+	}
+	p.worker = newWorkerState()
+	p.store.UseHashes(p.worker.hashes)
+	if n, _ := p.check("second worker"); n != 0 {
+		t.Fatalf("the second worker analyzed %d libraries, want all from the disk", n)
+	}
+	p.replace("lib/half.dart", "class Half {", "// moved\nclass Half {")
+	p.check("comment above the constructor")
+}

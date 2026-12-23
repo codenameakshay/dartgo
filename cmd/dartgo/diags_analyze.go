@@ -164,8 +164,8 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 				s.cache.Stats.LibHits.Add(1)
 				return files, true
 			}
-			cached, ok := s.cache.LookupAPILib(libKeys[i], func() [32]byte { return exactKeys()[i] })
-			return unpackCachedLibFiles(g, cached), ok
+			cached, evaluated, ok := s.cache.LookupAPILib(libKeys[i], func() [32]byte { return exactKeys()[i] })
+			return unpackCachedLibFiles(g, cached, evaluated), ok
 		}
 		hits := make([]bool, len(libs))
 		workers := min(runtime.GOMAXPROCS(0), len(libs))
@@ -349,7 +349,7 @@ func diagsResolve(res *link.Result, files []*libgraph.File, lib *libanalyzer.Lib
 		resolve.NewAnalysisOptions(o.StrictCasts(), o.StrictInference(), o.StrictRawTypes()), listeners)
 }
 
-func unpackCachedLibFiles(g *libgraph.Graph, cached []analyzecache.CachedLibFile) []*diagsFile {
+func unpackCachedLibFiles(g *libgraph.Graph, cached []analyzecache.CachedLibFile, evaluated bool) []*diagsFile {
 	out := make([]*diagsFile, len(cached))
 	for i, cf := range cached {
 		out[i] = &diagsFile{
@@ -357,6 +357,7 @@ func unpackCachedLibFiles(g *libgraph.Graph, cached []analyzecache.CachedLibFile
 			diagnostics: analyzecache.UnpackDiagnostics(cf.Diagnostics),
 			lineStarts:  cf.LineStarts,
 			options:     g.Ctx.OptionsFor(cf.Path),
+			evaluated:   evaluated,
 		}
 	}
 	return out
