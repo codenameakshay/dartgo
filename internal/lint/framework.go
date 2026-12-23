@@ -183,6 +183,13 @@ func run(lib *libanalyzer.Library) {
 	}
 }
 
-func init() {
+func init() { libanalyzer.RegisterProvider(registerSteps) }
+
+// registerSteps registers the lint steps. It is separate from ensureRules, which can first run
+// inside the lints step: a step added there would miss the library being analyzed, because
+// libanalyzer has already copied the step list.
+func registerSteps() {
 	libanalyzer.Register(libanalyzer.Step{Name: "lints", Order: libanalyzer.OrderComputeLints, Library: run})
+	// unnecessary_ignore uses diagnostics from every verifier, including ignore validation.
+	libanalyzer.Register(libanalyzer.Step{Name: "unnecessaryIgnore", Order: libanalyzer.OrderIgnoreValidator + 1, File: checkUnnecessaryIgnores})
 }

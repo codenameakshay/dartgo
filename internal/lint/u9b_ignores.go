@@ -23,18 +23,8 @@ var knownIgnoreNames = sync.OnceValue(func() map[string]bool {
 })
 
 func registerU9bIgnores() {
-	// This rule uses diagnostics from every verifier, including ignore validation.
+	// The rule is known here, but it runs as its own step (registerSteps).
 	define(codeUnnecessaryIgnore.Name, func(*registry) {})
-	libanalyzer.Register(libanalyzer.Step{
-		Name: "unnecessaryIgnore", Order: libanalyzer.OrderIgnoreValidator + 1,
-		File: func(lib *libanalyzer.Library, f *libanalyzer.File) {
-			o, ok := lib.Options.(options)
-			if !ok || f.Generated || !f.Ignore.HasIgnores() || !slices.Contains(o.EnabledLints(), codeUnnecessaryIgnore.Name) {
-				return
-			}
-			reportUnnecessaryIgnores(&context{library: lib, file: f})
-		},
-	})
 	defineNode(codeDocumentIgnores, func(c *context, n *ast.CompilationUnit) {
 		lines := strings.Split(strings.ReplaceAll(c.file.Content, "\r\n", "\n"), "\n")
 		for _, comment := range libanalyzer.IgnoreComments(n) {
@@ -49,6 +39,14 @@ func registerU9bIgnores() {
 			c.report(codeDocumentIgnores, comment)
 		}
 	})
+}
+
+func checkUnnecessaryIgnores(lib *libanalyzer.Library, f *libanalyzer.File) {
+	o, ok := lib.Options.(options)
+	if !ok || f.Generated || !f.Ignore.HasIgnores() || !slices.Contains(o.EnabledLints(), codeUnnecessaryIgnore.Name) {
+		return
+	}
+	reportUnnecessaryIgnores(&context{library: lib, file: f})
 }
 
 func reportUnnecessaryIgnores(c *context) {
