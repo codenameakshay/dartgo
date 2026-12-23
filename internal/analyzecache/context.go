@@ -226,6 +226,18 @@ func (s *Store) SaveContextWithSnapshot(targetItems []string, usePlugins bool, s
 	if !s.hashes.verifyAll(snap.dirs, snap.files, snap.probes) {
 		return
 	}
+	// One that changed and changed back passes that, but the run may have read the other
+	// content.
+	paths := make([]string, 0, len(snap.dirs)+len(snap.files))
+	for _, d := range snap.dirs {
+		paths = append(paths, d.Path)
+	}
+	for _, f := range snap.files {
+		paths = append(paths, f.Path)
+	}
+	if anyModifiedAtOrAfter(paths, snap.startTime) {
+		return
+	}
 
 	extraDirSet := map[string]bool{}
 	extraFiles := map[string]*libgraph.File{}
