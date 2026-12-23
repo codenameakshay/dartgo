@@ -413,7 +413,7 @@ func TestShortBenchmarks(t *testing.T) {
 				opts.PageWidth = strings.Index(first, "|")
 				text = rest
 			}
-			got, err := FormatSourceAnyStyle(NewSourceCode(text, isUnit), opts)
+			got, err := FormatSource(NewSourceCode(text, isUnit), opts)
 			if err != nil {
 				t.Fatal(err)
 			}
@@ -541,7 +541,7 @@ func runFixtureCase(t *testing.T, f *fxFile, ft fxTest) bool {
 			if sel != nil {
 				src.WithSelection(sel[0], sel[1])
 			}
-			return FormatSourceAnyStyle(src, opts)
+			return FormatSource(src, opts)
 		}
 		selOf := func(s *SourceCode) *[2]int {
 			if !s.HasSelection {

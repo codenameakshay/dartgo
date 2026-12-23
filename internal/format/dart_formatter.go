@@ -1,8 +1,7 @@
-// Port of dart_formatter.dart and exceptions.dart (tall style only).
+// Port of dart_formatter.dart and exceptions.dart.
 package format
 
 import (
-	"errors"
 	"fmt"
 	"runtime/debug"
 	"strconv"
@@ -26,19 +25,17 @@ var LatestLanguageVersion = Version{3, 13}
 // latestShortStyleLanguageVersion is DartFormatter.latestShortStyleLanguageVersion.
 var latestShortStyleLanguageVersion = Version{3, 6}
 
-// ErrShortStyle is returned for code whose language version is below 3.7: that
-// code is formatted with the older short style, which is not part of this port.
-var ErrShortStyle = errors.New("format: language version is below 3.7 (short style)")
-
-// ShortStyle reports whether code at language version v uses the short style, which is
-// not ported. A `// @dart=` comment in a file can still change its version.
+// ShortStyle reports whether code at language version v uses the older short style. A `// @dart=` comment in a file can still change its version.
 func ShortStyle(v Version) bool { return v.Compare(latestShortStyleLanguageVersion) <= 0 }
 
 // Options are the DartFormatter settings.
 type Options struct {
 	// LanguageVersion is the language version code is parsed as; a `// @dart=`
-	// comment in the code overrides it. The zero value means LatestLanguageVersion.
+	// comment in the code overrides it. The zero value means LatestLanguageVersion
+	// unless LanguageVersionSet.
 	LanguageVersion Version
+	// LanguageVersionSet distinguishes a configured version 0.0 from an omitted one.
+	LanguageVersionSet bool
 	// PageWidth is the line length to fit in; zero means 80 unless PageWidthSet.
 	PageWidth int
 	// PageWidthSet distinguishes a configured zero from an omitted width.
@@ -138,15 +135,6 @@ func FormatStatement(source string, opts Options) (string, error) {
 // FormatSource formats source and returns the result with its selection, if source
 // has one.
 func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err error) {
-	return formatSource(source, opts, false)
-}
-
-// FormatSourceAnyStyle is FormatSource that also formats short style code.
-func FormatSourceAnyStyle(source *SourceCode, opts Options) (*SourceCode, error) {
-	return formatSource(source, opts, true)
-}
-
-func formatSource(source *SourceCode, opts Options, shortStyle bool) (result *SourceCode, err error) {
 	defer func() {
 		if r := recover(); r != nil {
 			result, err = nil, &InternalError{Value: r, Stack: debug.Stack()}
@@ -154,7 +142,7 @@ func formatSource(source *SourceCode, opts Options, shortStyle bool) (result *So
 	}()
 
 	languageVersion := opts.LanguageVersion
-	if languageVersion == (Version{}) {
+	if languageVersion == (Version{}) && !opts.LanguageVersionSet {
 		languageVersion = LatestLanguageVersion
 	}
 
@@ -238,11 +226,6 @@ func formatSource(source *SourceCode, opts Options, shortStyle bool) (result *So
 
 	// Use language version to determine what formatting style to apply.
 	if ShortStyle(sourceLanguageVersion) {
-		if !shortStyle {
-			return nil, ErrShortStyle
-		}
-
-		// Use the old style.
 		visitor := NewSourceVisitor(pageWidth, opts.Indent, lineInfo, unitSourceCode)
 		return checkOutput(source, visitor.Run(node, inferredLineEnding))
 	}

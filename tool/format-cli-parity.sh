@@ -246,7 +246,7 @@ t encodings_show base_enc 'fmt -o show bom.dart crlf.dart cr.dart nonl.dart empt
 t encoding_latin1 base_enc 'fmt latin1.dart' stack
 t encoding_latin1_none base_enc 'fmt -o none latin1.dart ok.dart' stack
 t width_comment_and_off base_width_comment 'fmt w.dart off.dart'
-t short_style_files base_width_comment 'fmt short.dart short_old.dart' handoff
+t short_style_files base_width_comment 'fmt short.dart short_old.dart'
 t short_style_dir base_shortdir 'fmt .'
 t experiments_unknown base_exp 'fmt --enable-experiment=nonexistent-feature r.dart'
 t experiments_list base_exp 'fmt --enable-experiment=records,patterns r.dart'
@@ -305,9 +305,9 @@ t set_exit_value base 'fmt --set-exit-if-changed=1 a.dart'
 t langver_latest base 'fmt --language-version=latest -o show a.dart'
 t langver_314 base 'fmt --language-version=3.14 -o show a.dart'
 t langver_37 base 'fmt --language-version=3.7 -o show a.dart'
-t langver_36 base 'fmt --language-version=3.6 -o show a.dart' handoff
-t langver_212 base 'fmt --language-version=2.12 -o show a.dart' handoff
-t langver_old base 'fmt --language-version=1.0 -o show a.dart' handoff
+t langver_36 base 'fmt --language-version=3.6 -o show a.dart'
+t langver_212 base 'fmt --language-version=2.12 -o show a.dart'
+t langver_old base 'fmt --language-version=1.0 -o show a.dart'
 t langver_future base 'fmt --language-version=3.99 -o show a.dart'
 t langver_future_major base 'fmt --language-version=4.0 -o show a.dart'
 t langver_leading_zero base 'fmt --language-version=03.014 -o show a.dart'
@@ -318,7 +318,7 @@ t langver_bad_three base 'fmt --language-version=3.2.1 a.dart'
 t langver_bad_plus base 'fmt --language-version=3.+2 a.dart'
 t langver_bad_space base 'fmt "--language-version= 3.2" a.dart'
 t langver_empty base 'fmt --language-version= a.dart'
-t langver_file_overrides_dir base_pkgcfg_ver 'fmt -o show lib short_new.dart' handoff
+t langver_file_overrides_dir base_pkgcfg_ver 'fmt -o show lib short_new.dart'
 t langver_cli_over_pkg base_pkgcfg_ver 'fmt --language-version=3.14 -o show lib'
 t langver_pkg_new base_pkgcfg_new 'fmt -o show lib'
 t langver_override_new base_override_new 'fmt -o show a.dart'
@@ -422,9 +422,9 @@ t stdin_name_config base_opts 'fmt --stdin-name=c.dart < "$IN/comma.dart"'
 t stdin_name_config_cli base_opts 'fmt --stdin-name=c.dart --page-width=100 < "$IN/comma.dart"'
 t stdin_name_pkgcfg base_pkgcfg_ver 'fmt --stdin-name=lib/x.dart < "$IN/short.dart"'
 t stdin_langver base 'fmt --language-version=3.6 < "$U"'
-t stdin_langver_json base 'fmt --language-version=3.6 -o json < "$U"' handoff
+t stdin_langver_json base 'fmt --language-version=3.6 -o json < "$U"'
 t stdin_short_dart_comment base 'fmt < "$IN/short.dart"'
-t stdin_short_dart_comment_json base 'fmt -o json < "$IN/short.dart"' handoff
+t stdin_short_dart_comment_json base 'fmt -o json < "$IN/short.dart"'
 t stdin_experiments base_exp 'fmt --enable-experiment=records,patterns < r.dart'
 t stdin_page_width base 'fmt --page-width=20 < "$IN/comma.dart"'
 t stdin_set_exit_json base 'fmt --set-exit-if-changed -o json < "$U"'
@@ -462,8 +462,8 @@ t selection_negative_length base 'fmt --selection=3:-1 < "$U"' handoff stack
 t selection_past_end base 'fmt --selection=100:3 < "$U"' handoff stack
 t selection_length_past_end base 'fmt --selection=5:100 < "$U"' handoff stack
 t selection_syntax_error base 'fmt --selection=1:2 < "$IN/bad.dart"'
-t selection_short_style base 'fmt --selection=15:2 -o json < "$IN/short.dart"' handoff
-t selection_short_with_config_warning base_opts_bad 'fmt --stdin-name=c.dart --selection=15:2 -o json < "$IN/short.dart"' handoff
+t selection_short_style base 'fmt --selection=15:2 -o json < "$IN/short.dart"'
+t selection_short_with_config_warning base_opts_bad 'fmt --stdin-name=c.dart --selection=15:2 -o json < "$IN/short.dart"'
 # help, version and usage errors
 t help base 'fmt --help'
 t help_short base 'fmt -h'

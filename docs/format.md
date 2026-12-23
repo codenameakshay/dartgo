@@ -37,7 +37,7 @@ messages. `dartgo format --help` and `--help --verbose` print the text of `dart 
 | `--show=all\|changed\|none` | Which file names to print. |
 | `--summary=line\|profile\|none` | `profile` is handed off (see below). `json` output has no summary and rejects `--summary=line`. |
 | `--set-exit-if-changed` | Exit code 1 when any file changes. |
-| `--language-version=<major.minor>\|latest` | Default: the package config around each file. Code below 3.7 uses the short style, which is formatted by the real `dart format`. |
+| `--language-version=<major.minor>\|latest` | Default: the package config around each file. Code below 3.7 uses the older short style. |
 | `--enable-experiment=<name>[,<name>]` | May be repeated. |
 | `--page-width=<n>`, `-l, --line-length=<n>` | Default: `formatter: page_width` in the nearest `analysis_options.yaml`, else 80. |
 | `--trailing-commas=automate\|preserve` | Default: `formatter: trailing_commas`, else `automate`. |
@@ -81,18 +81,11 @@ The run is handed off when:
   `.dart_tool/package_config.json` that cannot be read.
 - An analysis options file has a YAML directive that `dart format` warns about.
 - stdin is not valid UTF-8, or `--selection` lies outside the text.
-- stdin holds short-style code (language version below 3.7) and the run asks for JSON
-  output or a selection.
 - A `--language-version` number is too large for a 64-bit integer.
 
-- Every file in the run uses the short style (language version below 3.7, from package
-  configuration, `--language-version`, or `// @dart=` overrides): the short style is not
-  ported, so one `dart format` invocation formats the whole run.
-
-In mixed runs that contain both tall-style (>= 3.7) and short-style (< 3.7) files —
-whether from per-file `// @dart=` comments or mixed subpackages (such as a `<3.7`
-`example/` inside a `>=3.7` repository) — dartgo formats all tall-style files natively in
-parallel and delegates only the short-style files to batched `dart format` invocations.
+Both styles of dart_style are ported: the tall style, and the short style for code below
+language version 3.7. If the port of the short style crashes on a file, `dart format` formats
+that file, or the whole run when it reads stdin.
 
 ## Known differences
 
@@ -110,15 +103,15 @@ parallel and delegates only the short-style files to batched `dart format` invoc
 
 ## Cache
 
-`dartgo format` maintains a persistent content-addressed cache of native tall-style
-formatting outcomes (`clean` / `dirty`), keyed by the file's source bytes, resolved
+`dartgo format` maintains a persistent content-addressed cache of formatting outcomes
+(`clean` / `dirty`), keyed by the file's source bytes, resolved
 formatting options, pinned SDK/dart_style versions, and `dartgo` binary fingerprint.
 When using the default cache directory (and the directory and index file are caller-owned
 and not group/world-writable), it is paired with a racy-git-guarded stat index
 (`format-stat-v1.bin`) that skips reading and hashing unchanged files on local POSIX
 filesystems for `--output=none` and clean `--output=write` after validating read access.
-The stat index is disabled when `DARTGO_FORMAT_CACHE` is set. Delegated short-style
-runs and syntax/I/O errors are never cached.
+The stat index is disabled when `DARTGO_FORMAT_CACHE` is set. Syntax and I/O errors are
+never cached.
 
 A run that changed nothing on disk (`--output=none`, or `--output=write` with every file
 already formatted) is also recorded whole: its output, its exit code, and the metadata of
@@ -137,10 +130,11 @@ compared and when a run is not recorded. Setting `DARTGO_FORMAT_CACHE` turns rec
 | Command | What it checks |
 | --- | --- |
 | `tool/conformance.sh format <root>...`, `format120` | Output of the Go formatter against dart_style on every file (page width 80 and 120). |
+| `tool/format-short-conformance.sh <root>...` | The short style against `dart format` on every file at language versions 2.12, 3.0 and 3.6: bytes, error messages and exit status. |
 | `tool/format-e2e.sh <package>...` | `dart format .` and `dartgo format .` on damaged copies: exit code, stdout, tree. |
 | `tool/format-idem.sh <root>...` | A second pass changes the same files in both. |
 | `tool/format-cli-parity.sh` | A table of invocations (every option, stdin, errors, links, read-only files, JSON, selection, config files, hand-offs) run against both tools: stdout, stderr, exit code and resulting files byte for byte. |
-| `go test ./internal/format` | The 3,177 dart_style fixtures, 45 with selection markers compared in full. |
+| `go test ./internal/format` | The dart_style fixtures: 3,177 for the tall style and 2,233 for the short style, 72 with selection markers compared in full. |
 | `tool/yaml-conformance.sh` | The YAML reader against `package:yaml`. |
 
 ## Speed

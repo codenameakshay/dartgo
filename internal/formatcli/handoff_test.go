@@ -8,6 +8,8 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/format"
 )
 
 func TestMain(m *testing.M) {
@@ -262,8 +264,6 @@ func TestHandoffReplaysStdin(t *testing.T) {
 		"start past end":  {[]string{"--selection=100:2"}, "void  f() {}\n", "selection is outside the text"},
 		"length past end": {[]string{"--selection=3:100"}, "void  f() {}\n", "selection is outside the text"},
 		"negative length": {[]string{"--selection=3:-1"}, "void  f() {}\n", "selection is outside the text"},
-		"short json":      {[]string{"-o", "json"}, "// @dart=3.6\nvoid  f() {}\n", "short style"},
-		"short selection": {[]string{"--selection=1:2"}, "// @dart=3.6\nvoid  f() {}\n", "short style"},
 	} {
 		t.Run(name, func(t *testing.T) {
 			write(t, input, tc.src)
@@ -372,47 +372,100 @@ func TestSelectionFlagErrors(t *testing.T) {
 	}
 }
 
-// A short-style package hands the whole run to one dart format, before anything is written,
-// instead of starting dart format once per file.
-func TestShortStylePackageHandsOffOnce(t *testing.T) {
+// withoutDartFormat sets DARTGO_DART to an SDK whose dart fails the test when it runs.
+func withoutDartFormat(t *testing.T) {
+	t.Helper()
 	dir := t.TempDir()
 	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `echo "$*" >> `+log+"\nexit 0"))
-	pkg := filepath.Join(dir, "pkg")
+	t.Setenv("DARTGO_DART", sdkAt(t, dir, DartSDKVersion, `echo "$*" >> `+log+"\nexit 99"))
+	t.Cleanup(func() {
+		if calls, err := os.ReadFile(log); err == nil {
+			t.Errorf("dart ran:\n%s", calls)
+		}
+	})
+}
+
+func TestShortStylePackageStaysNative(t *testing.T) {
+	withoutDartFormat(t)
+	pkg := t.TempDir()
 	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
 		`{"configVersion":2,"packages":[{"name":"p","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
-	for _, f := range []string{"a.dart", "b.dart", "c.dart"} {
-		write(t, filepath.Join(pkg, "lib", f), "void  main( ) {}\n")
+	// The short style keeps the trailing comma of the last file, the tall style removes it.
+	for name, src := range map[string]string{"a.dart": "void  a( ) {}\n", "b.dart": "var b = f(a, b,);\n"} {
+		write(t, filepath.Join(pkg, "lib", name), src)
 	}
 	var stdout, stderr bytes.Buffer
-	if code := Run([]string{"--output=none", filepath.Join(pkg, "lib")}, nil, &stdout, &stderr); code != 0 {
-		t.Fatalf("exit %d: %s", code, stderr.String())
+	code := Run([]string{filepath.Join(pkg, "lib")}, nil, &stdout, &stderr)
+	if code != 0 || stderr.Len() != 0 || !strings.Contains(stdout.String(), "Formatted 2 files (2 changed) in ") {
+		t.Fatalf("exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
 	}
-	if !strings.Contains(stderr.String(), "short style") {
-		t.Fatalf("no short-style hand-off: %q", stderr.String())
-	}
-	b, _ := os.ReadFile(log)
-	if calls := strings.Count(string(b), "format"); calls != 1 {
-		t.Fatalf("dart format ran %d times, want 1:\n%s", calls, b)
-	}
-	if src, _ := os.ReadFile(filepath.Join(pkg, "lib", "a.dart")); string(src) != "void  main( ) {}\n" {
-		t.Fatal("a file was written before the hand-off")
+	for name, want := range map[string]string{"a.dart": "void a() {}\n", "b.dart": "var b = f(\n  a,\n  b,\n);\n"} {
+		if got, _ := os.ReadFile(filepath.Join(pkg, "lib", name)); string(got) != want {
+			t.Errorf("%s = %q, want %q", name, got, want)
+		}
 	}
 }
 
-func TestShortStyleOverrideHandsOffBeforeAnyOutput(t *testing.T) {
-	dir := t.TempDir()
-	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, "echo delegated"))
-	a, b := filepath.Join(dir, "a.dart"), filepath.Join(dir, "b.dart")
-	write(t, a, "// @dart=3.6\nvoid  f( ) {}\n")
-	write(t, b, "// @dart=2.9\nvoid  g( ) {}\n")
-	var out, err bytes.Buffer
-	if code := Run([]string{filepath.Join(dir, "missing"), a, b}, nil, &out, &err); code != 0 ||
-		out.String() != "delegated\n" || strings.Contains(err.String(), "No file or directory") {
-		t.Fatalf("exit %d, stdout %q, stderr %q", code, &out, &err)
+// A crash of the short style formatter is left to dart, one of the tall style is not.
+func TestShortStyleCrashRunsDart(t *testing.T) {
+	original := formatSource
+	t.Cleanup(func() { formatSource = original })
+	formatSource = func(*format.SourceCode, format.Options) (*format.SourceCode, error) {
+		return nil, &format.InternalError{Value: "crash"}
 	}
-	if got, _ := os.ReadFile(a); string(got) != "// @dart=3.6\nvoid  f( ) {}\n" {
-		t.Fatalf("wrote before hand-off: %q", got)
+	dir := t.TempDir()
+	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, "echo '// @dart=3.6'"))
+	short, tall := filepath.Join(dir, "short.dart"), filepath.Join(dir, "tall.dart")
+	write(t, short, "// @dart=3.6")
+	write(t, tall, "// @dart=3.7")
+
+	for _, tc := range []struct {
+		path string
+		code int
+		want string
+	}{{short, 0, "// @dart=3.6\n"}, {tall, 65, "// @dart=3.7"}} {
+		var stdout, stderr bytes.Buffer
+		if code := Run([]string{tc.path}, nil, &stdout, &stderr); code != tc.code {
+			t.Errorf("%s: exit %d, want %d, stderr %q", tc.path, code, tc.code, &stderr)
+		}
+		if got, _ := os.ReadFile(tc.path); string(got) != tc.want {
+			t.Errorf("%s = %q, want %q", tc.path, got, tc.want)
+		}
+	}
+
+	stdin, err := os.Open(short)
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer stdin.Close()
+	var stdout, stderr bytes.Buffer
+	if code := Run(nil, stdin, &stdout, &stderr); code != 0 || stdout.String() != "// @dart=3.6\n" ||
+		!strings.Contains(stderr.String(), "handing off to dart format: the short style formatter failed") {
+		t.Errorf("stdin: exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
+	}
+}
+
+func TestShortStyleStdinStaysNative(t *testing.T) {
+	withoutDartFormat(t)
+	input := filepath.Join(t.TempDir(), "in.dart")
+	write(t, input, "// @dart=3.6\nvoid  f() {}\n")
+	for _, tc := range []struct {
+		args []string
+		want string
+	}{
+		{nil, "// @dart=3.6\nvoid f() {}\n"},
+		{[]string{"-o", "json"}, `{"path":"stdin","source":"// @dart=3.6\nvoid f() {}\n","selection":{"offset":0,"length":0}}` + "\n"},
+		{[]string{"-o", "json", "--selection=19:1"}, `{"path":"stdin","source":"// @dart=3.6\nvoid f() {}\n","selection":{"offset":18,"length":1}}` + "\n"},
+	} {
+		stdin, err := os.Open(input)
+		if err != nil {
+			t.Fatal(err)
+		}
+		var stdout, stderr bytes.Buffer
+		if code := Run(tc.args, stdin, &stdout, &stderr); code != 0 || stderr.Len() != 0 || stdout.String() != tc.want {
+			t.Errorf("%q: exit %d, stdout %q, stderr %q, want %q", tc.args, code, &stdout, &stderr, tc.want)
+		}
+		stdin.Close()
 	}
 }
 
@@ -426,61 +479,9 @@ func TestTallStyleOverrideInShortPackageStaysNative(t *testing.T) {
 	}
 }
 
-// mockShortDart builds a fake dart script that logs every `format` call to logPath
-// and formats simple `void  name( ) {}` / `var x = f(a, b,);` fixtures in both
-// batch (`--output=json -- <paths...>`) and stdin (`--output=show`) modes.
-func mockShortDart(t *testing.T, dir, logPath string) string {
-	t.Helper()
-	script := `echo "$*" >> ` + logPath + `
-mode=stdin
-paths=""
-in_paths=0
-for arg in "$@"; do
-  if [ "$in_paths" = 1 ]; then
-    paths="$paths
-$arg"
-    continue
-  fi
-  case "$arg" in
-    --output=json) mode=json ;;
-    --) in_paths=1 ;;
-  esac
-done
-format_text() {
-  sed 's/void  \([a-zA-Z0-9_]*\)( ) {}/void \1() {}/g; s/var x = f(a, b,);/var x = f(\n  a,\n  b,\n);/g'
-}
-if [ "$mode" = json ]; then
-  rc=0
-  printf '%s\n' "$paths" | while IFS= read -r p; do
-    [ -z "$p" ] && continue
-    if grep -q 'SYNTAX_ERROR' "$p"; then
-      rc=65
-      echo "syntax" > "` + logPath + `.err"
-      continue
-    fi
-    src=$(format_text < "$p" | awk '{gsub(/\\/,"\\\\"); gsub(/"/,"\\\""); printf "%s\\n", $0}')
-    printf '{"path":"%s","source":"%s","selection":{"offset":-1,"length":-1}}\n' "$p" "$src"
-  done
-  if [ -f "` + logPath + `.err" ]; then
-    rm -f "` + logPath + `.err"
-    exit 65
-  fi
-  exit 0
-fi
-input=$(cat)
-if printf '%s' "$input" | grep -q 'SYNTAX_ERROR'; then
-  printf 'Could not format because the source could not be parsed:\n\nline 2, column 1 of broken.dart: Expected something.\n' >&2
-  exit 65
-fi
-printf '%s\n' "$input" | format_text
-`
-	return sdkAt(t, dir, DartSDKVersion, script)
-}
-
-func TestMixedTallAndShortOverrideFormatsTallNatively(t *testing.T) {
+func TestMixedTallAndShortOverrideStaysNative(t *testing.T) {
+	withoutDartFormat(t)
 	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", mockShortDart(t, filepath.Join(dir, "sdk"), log))
 
 	a, b, c := filepath.Join(dir, "a.dart"), filepath.Join(dir, "b.dart"), filepath.Join(dir, "c.dart")
 	write(t, a, "void  a( ) {}\n")
@@ -511,21 +512,11 @@ func TestMixedTallAndShortOverrideFormatsTallNatively(t *testing.T) {
 			t.Errorf("%s = %q, want %q", path, got, want)
 		}
 	}
-	callsLog, _ := os.ReadFile(log)
-	if calls := strings.Count(string(callsLog), "format"); calls != 1 {
-		t.Fatalf("dart format ran %d times, want 1 (only for b.dart):\n%s", calls, callsLog)
-	}
-	if strings.Contains(string(callsLog), a) || strings.Contains(string(callsLog), c) {
-		t.Fatalf("tall files were sent to dart format:\n%s", callsLog)
-	}
 }
 
-func TestMixedTallAndShortSubpackageBatchesShortFiles(t *testing.T) {
-	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", mockShortDart(t, filepath.Join(dir, "sdk"), log))
-
-	pkg := filepath.Join(dir, "pkg")
+func TestMixedTallAndShortSubpackageStaysNative(t *testing.T) {
+	withoutDartFormat(t)
+	pkg := t.TempDir()
 	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
 		`{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.9"}]}`)
 	write(t, filepath.Join(pkg, "example", ".dart_tool", "package_config.json"),
@@ -540,16 +531,6 @@ func TestMixedTallAndShortSubpackageBatchesShortFiles(t *testing.T) {
 	code := Run([]string{"--set-exit-if-changed", pkg}, nil, &stdout, &stderr)
 	if code != 1 || stderr.Len() != 0 {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
-	}
-	callsLog, _ := os.ReadFile(log)
-	if calls := strings.Count(string(callsLog), "format"); calls != 1 {
-		t.Fatalf("dart format ran %d times, want 1 batched call:\n%s", calls, callsLog)
-	}
-	if !strings.Contains(string(callsLog), "--output=json") {
-		t.Fatalf("expected batched --output=json call, got:\n%s", callsLog)
-	}
-	if strings.Contains(string(callsLog), "lib/a.dart") || strings.Contains(string(callsLog), "lib/b.dart") {
-		t.Fatalf("tall files were sent to dart format:\n%s", callsLog)
 	}
 	if !strings.Contains(stdout.String(), "Formatted 5 files (5 changed) in ") {
 		t.Fatalf("unexpected summary: %q", stdout.String())
@@ -567,96 +548,27 @@ func TestMixedTallAndShortSubpackageBatchesShortFiles(t *testing.T) {
 	}
 }
 
-func TestMixedShortFirstThenTallBatchesShortFiles(t *testing.T) {
-	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", mockShortDart(t, filepath.Join(dir, "sdk"), log))
-
-	work := filepath.Join(dir, "work")
+func TestMixedShortSyntaxErrorStaysNative(t *testing.T) {
+	withoutDartFormat(t)
+	work := t.TempDir()
 	write(t, filepath.Join(work, "a.dart"), "// @dart=3.6\nvoid  a( ) {}\n")
 	write(t, filepath.Join(work, "b.dart"), "void  b( ) {}\n")
-	write(t, filepath.Join(work, "c.dart"), "// @dart=3.6\nvoid  c( ) {}\n")
 	write(t, filepath.Join(work, "d.dart"), "// @dart=3.6\nSYNTAX_ERROR\n")
 
 	var stdout, stderr bytes.Buffer
 	code := Run([]string{work}, nil, &stdout, &stderr)
-	if code != 65 {
+	if code != 65 || !strings.HasPrefix(stderr.String(), "Could not format because the source could not be parsed:") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
 	}
-	if strings.Contains(stderr.String(), "handing off") {
-		t.Fatalf("unexpected whole-run handoff: %q", stderr.String())
-	}
-	if !strings.Contains(stderr.String(), "Could not format because the source could not be parsed:") {
-		t.Fatalf("missing syntax error in stderr: %q", stderr.String())
-	}
-	wantPrefix := "Formatted " + filepath.Join(work, "a.dart") + "\nFormatted " + filepath.Join(work, "b.dart") + "\nFormatted " + filepath.Join(work, "c.dart") + "\nFormatted 3 files (3 changed) in "
+	wantPrefix := "Formatted " + filepath.Join(work, "a.dart") + "\nFormatted " + filepath.Join(work, "b.dart") + "\nFormatted 2 files (2 changed) in "
 	if !strings.HasPrefix(stdout.String(), wantPrefix) {
 		t.Fatalf("stdout %q, want prefix %q", &stdout, wantPrefix)
-	}
-	callsLog, _ := os.ReadFile(log)
-	// 1 batched --output=json call for {a, c, d} + 1 fallback call for broken d.dart.
-	if calls := strings.Count(string(callsLog), "format"); calls != 2 {
-		t.Fatalf("dart format ran %d times, want 2 (1 batch + 1 broken fallback):\n%s", calls, callsLog)
-	}
-}
-
-func TestMixedShortPackageWithTallOverrideStaysMixed(t *testing.T) {
-	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", mockShortDart(t, filepath.Join(dir, "sdk"), log))
-
-	pkg := filepath.Join(dir, "pkg")
-	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
-		`{"configVersion":2,"packages":[{"name":"p","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
-	write(t, filepath.Join(pkg, "lib", "a.dart"), "// @dart=3.9\nvoid  a( ) {}\n")
-	write(t, filepath.Join(pkg, "lib", "b.dart"), "void  b( ) {}\n")
-	write(t, filepath.Join(pkg, "lib", "c.dart"), "void  c( ) {}\n")
-
-	var stdout, stderr bytes.Buffer
-	code := Run([]string{filepath.Join(pkg, "lib")}, nil, &stdout, &stderr)
-	if code != 0 || stderr.Len() != 0 {
-		t.Fatalf("exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
-	}
-	callsLog, _ := os.ReadFile(log)
-	if calls := strings.Count(string(callsLog), "format"); calls != 1 {
-		t.Fatalf("dart format ran %d times, want 1:\n%s", calls, callsLog)
-	}
-	if strings.Contains(string(callsLog), "a.dart") {
-		t.Fatalf("tall override a.dart was sent to dart format:\n%s", callsLog)
-	}
-}
-
-func TestMixedSubpackageAllOverridesShortHandsOffOnce(t *testing.T) {
-	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `echo "$*" >> `+log+"\nexit 0"))
-
-	pkg := filepath.Join(dir, "pkg")
-	write(t, filepath.Join(pkg, ".dart_tool", "package_config.json"),
-		`{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.9"}]}`)
-	write(t, filepath.Join(pkg, "example", ".dart_tool", "package_config.json"),
-		`{"configVersion":2,"packages":[{"name":"example","rootUri":"../","packageUri":"lib/","languageVersion":"3.6"}]}`)
-	write(t, filepath.Join(pkg, "lib", "a.dart"), "// @dart=3.6\nvoid  a( ) {}\n")
-	write(t, filepath.Join(pkg, "example", "lib", "b.dart"), "void  b( ) {}\n")
-
-	var stdout, stderr bytes.Buffer
-	code := Run([]string{pkg}, nil, &stdout, &stderr)
-	if code != 0 || !strings.Contains(stderr.String(), "handing off to dart format:") {
-		t.Fatalf("exit %d, stdout %q, stderr %q", code, &stdout, &stderr)
-	}
-	callsLog, _ := os.ReadFile(log)
-	if calls := strings.Count(string(callsLog), "format"); calls != 1 {
-		t.Fatalf("dart format ran %d times, want 1:\n%s", calls, callsLog)
-	}
-	if got, _ := os.ReadFile(filepath.Join(pkg, "lib", "a.dart")); string(got) != "// @dart=3.6\nvoid  a( ) {}\n" {
-		t.Fatalf("wrote before hand-off: %q", got)
 	}
 }
 
 func TestMixedDuplicateAliasShortFileWriteOrder(t *testing.T) {
+	withoutDartFormat(t)
 	dir := t.TempDir()
-	log := filepath.Join(dir, "calls.log")
-	t.Setenv("DARTGO_DART", mockShortDart(t, filepath.Join(dir, "sdk"), log))
 
 	shortFile := filepath.Join(dir, "s.dart")
 	tallFile := filepath.Join(dir, "t.dart")
@@ -806,26 +718,20 @@ func TestMixedTallAndShortRealDartParity(t *testing.T) {
 	}
 }
 
-func TestMixedShortStyleWithoutDartHandsOffBeforeWriting(t *testing.T) {
+func TestShortStyleWithoutDart(t *testing.T) {
 	dir := t.TempDir()
 	t.Setenv("DARTGO_DART", "")
 	t.Setenv("FLUTTER_ROOT", "")
 	t.Setenv("PATH", t.TempDir())
 	t.Setenv("HOME", t.TempDir())
-	a, b := filepath.Join(dir, "a.dart"), filepath.Join(dir, "b.dart")
-	write(t, a, "void  a( ) {}\n")
-	write(t, b, "// @dart=3.6\nvoid  b( ) {}\n")
+	path := filepath.Join(dir, "a.dart")
+	write(t, path, "// @dart=3.6\nvoid  a( ) {}\n")
 	var stdout, stderr bytes.Buffer
-	if code := Run([]string{a, b}, nil, &stdout, &stderr); code == 0 || code == 65 {
-		t.Fatalf("exit %d, want a hand-off failure; stderr %q", code, &stderr)
+	if code := Run([]string{path}, nil, &stdout, &stderr); code != 0 || stderr.Len() != 0 {
+		t.Fatalf("exit %d, stderr %q", code, &stderr)
 	}
-	if !strings.Contains(stderr.String(), "handing off") || strings.Contains(stderr.String(), "bug") {
-		t.Fatalf("stderr %q", &stderr)
-	}
-	for path, want := range map[string]string{a: "void  a( ) {}\n", b: "// @dart=3.6\nvoid  b( ) {}\n"} {
-		if got, _ := os.ReadFile(path); string(got) != want {
-			t.Errorf("%s was written: %q", path, got)
-		}
+	if got, _ := os.ReadFile(path); string(got) != "// @dart=3.6\nvoid a() {}\n" {
+		t.Errorf("got %q", got)
 	}
 }
 

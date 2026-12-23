@@ -25,7 +25,7 @@ func fmtrefOptions(width int) format.Options {
 }
 
 // fmtrefFormat is oracle/bin/format.dart's format(): the formatted text, or the
-// error line when formatting fails. Short-style files go to the real dart.
+// error line when formatting fails.
 func fmtrefFormat(data []byte, width int) string {
 	out, err := formatcli.Format(astbuilder.Decode(data), fmtrefOptions(width))
 	if err != nil {
@@ -100,7 +100,7 @@ func fmtrefRewrite(rootArg, version, width string) int {
 		}
 		source := format.NewSourceCode(astbuilder.Decode(data), true)
 		source.URI = files[i][len(root)+1:]
-		out, err := format.FormatSourceAnyStyle(source, o)
+		out, err := format.FormatSource(source, o)
 		var syntax *format.FormatterException
 		switch {
 		case errors.As(err, &syntax):
@@ -180,7 +180,7 @@ func fmtrefHash(w io.Writer, rootArg string, width int) error {
 }
 
 // fmtrefIdem formats every file, formats the result again and reports files whose second
-// pass differs. Files that fail or use the short style are skipped. It returns 1 if any
+// pass differs. Files that fail are skipped. It returns 1 if any
 // file is not idempotent. With list it prints `path<TAB>idem|bad` for every file it
 // counts instead, the shape of `oracle/bin/format.dart idem`.
 func fmtrefIdem(w io.Writer, rootArg string, width int, list bool) (int, error) {

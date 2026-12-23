@@ -22,18 +22,15 @@ func (f writerFunc) Write(p []byte) (int, error) { return f(p) }
 func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 	defer runtime.GOMAXPROCS(runtime.GOMAXPROCS(1))
 	dir := t.TempDir()
-	dart := sdkAt(t, dir, DartSDKVersion, `for arg in "$@"; do
-  case "$arg" in --stdin-name=*) : > "${arg#--stdin-name=}.seen";; esac
-done
-cat
-`)
-	t.Setenv("DARTGO_DART", dart)
 	const window = 8
 	paths := make([]string, window+1)
 	for i := range paths {
 		paths[i] = filepath.Join(dir, fmt.Sprintf("%d.dart", i))
-		// Exercise the bounded worker stage directly; path preflight delegates short style.
-		write(t, paths[i], "// @dart=3.6\nvoid f() {}\n")
+		write(t, paths[i], "void f() {}\n")
+	}
+	var jobs []*job
+	for _, path := range paths {
+		jobs = append(jobs, &job{path: path, display: path, grp: &group{}, result: make(chan jobResult, 1), emitted: make(chan struct{})})
 	}
 
 	release := make(chan struct{})
@@ -51,17 +48,14 @@ cat
 	go func() {
 		r := &runner{o: options{output: "none"}, out: bufio.NewWriter(io.Discard), stdout: io.Discard, errw: blocked}
 		steps := []step{{msg: "blocked"}}
-		var jobs []*job
-		for _, path := range paths {
-			j := &job{path: path, display: path, grp: &group{}, result: make(chan jobResult, 1), emitted: make(chan struct{})}
-			jobs = append(jobs, j)
+		for _, j := range jobs {
 			steps = append(steps, step{j: j})
 		}
 		r.formatJobs(steps, jobs)
 		done <- r.exit
 	}()
 	for deadline := time.Now().Add(5 * time.Second); ; {
-		if _, err := os.Stat(paths[window-1] + ".seen"); err == nil {
+		if len(jobs[window-1].result) == 1 {
 			break
 		}
 		if time.Now().After(deadline) {
@@ -70,7 +64,7 @@ cat
 		time.Sleep(time.Millisecond)
 	}
 	for deadline := time.Now().Add(200 * time.Millisecond); time.Now().Before(deadline); {
-		if _, err := os.Stat(paths[window] + ".seen"); err == nil {
+		if len(jobs[window].result) == 1 {
 			t.Fatal("worker started another file after filling the look-ahead window")
 		}
 		time.Sleep(time.Millisecond)
@@ -107,12 +101,13 @@ func TestWriteReplacesCompleteFile(t *testing.T) {
 func TestWriteRejectsSourceEditedDuringFormatting(t *testing.T) {
 	dir := t.TempDir()
 	path := filepath.Join(dir, "input.dart")
-	write(t, path, "// @dart=3.6\nvoid  f() {}\n")
-	dart := sdkAt(t, filepath.Join(dir, "sdk"), DartSDKVersion, `printf '// @dart=3.6\nvoid  g() {}\n' > "$INPUT"
-printf '// @dart=3.6\nvoid f() {}\n'
-`)
-	t.Setenv("DARTGO_DART", dart)
-	t.Setenv("INPUT", path)
+	write(t, path, "void  f() {}\n")
+	original := formatSource
+	t.Cleanup(func() { formatSource = original })
+	formatSource = func(src *format.SourceCode, o format.Options) (*format.SourceCode, error) {
+		write(t, path, "void  g() {}\n")
+		return original(src, o)
+	}
 	var stdout, stderr bytes.Buffer
 	r := &runner{o: options{output: "write"}, out: bufio.NewWriter(&stdout), stdout: &stdout, errw: &stderr}
 	j := &job{path: path, display: path, fo: format.Options{}, grp: &group{}, emitted: make(chan struct{}), result: make(chan jobResult, 1)}
@@ -120,10 +115,10 @@ printf '// @dart=3.6\nvoid f() {}\n'
 	if rc := r.exit; rc != 65 || !strings.Contains(stderr.String(), "file changed while formatting") {
 		t.Errorf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
-	if got, err := os.ReadFile(path); err != nil || string(got) != "// @dart=3.6\nvoid  g() {}\n" {
+	if got, err := os.ReadFile(path); err != nil || string(got) != "void  g() {}\n" {
 		t.Fatalf("on-disk edit lost: %q (%v)", got, err)
 	}
-	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 2 {
+	if entries, err := os.ReadDir(dir); err != nil || len(entries) != 1 {
 		t.Fatalf("temporary file left behind: %v (%v)", entries, err)
 	}
 }

@@ -51,9 +51,8 @@ unchanged project, on a developer machine or in CI with the action's `cache: tru
   without it, dartgo needs 1.1 to 3.6 GiB. After an edit, dartgo analyzes only the
   libraries whose inputs changed ([docs/analyze.md](docs/analyze.md#cache)).
 - **Format:** 3.4x to 4.7x faster on code in the current style with no cache (samples:
-  0.10 s against 0.01 s), and 10 ms or less on an unchanged project with the cache. Code
-  in the pre-3.7 short style is handed to `dart format`, which adds under 0.02 s on the
-  small packages.
+  0.10 s against 0.01 s), and 10 ms or less on an unchanged project with the cache.
+  These numbers are from before code in the pre-3.7 short style was formatted natively.
 - Cold `flutter analyze` and each first test run are one run per project.
 - \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
   Both tools report the same compile errors and exit 1. In this run, stock also attached

@@ -6,8 +6,7 @@
 # (oracle/bin/format.dart idem). A file whose second pass changes it is `bad`. The check
 # fails for every file where dartgo and dart_style disagree about that, so a file that is
 # not idempotent in both (testdata/errors/cr_only.dart) is a known property of dart_style
-# and not a failure. Files that fail to format or use the short style (// @dart= below
-# 3.7) are not compared.
+# and not a failure. Files that fail to format are not compared.
 # Prints `root (width): N files compared, K not idempotent (dart_style: J), D differ`
 # plus up to 5 paths per root. Exit 0 only when no file differs.
 set -eu

@@ -107,7 +107,7 @@ line 4, column 3 of a.dart: Positional arguments must occur before named argumen
 		t.Run(test.name, func(t *testing.T) {
 			source := NewSourceCode(test.source, true)
 			source.URI = "a.dart"
-			_, err := FormatSourceAnyStyle(source, Options{LanguageVersion: Version{2, 12}})
+			_, err := FormatSource(source, Options{LanguageVersion: Version{2, 12}})
 			var syntax *FormatterException
 			if !errors.As(err, &syntax) {
 				t.Fatalf("no syntax error: %v", err)

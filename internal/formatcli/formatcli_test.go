@@ -15,7 +15,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-func TestShortStyleHandoff(t *testing.T) {
+func TestFormatWithDart(t *testing.T) {
 	const source = "// @dart=3.6\nvoid  f() {}\n"
 	const formatted = "// @dart=3.6\n  void f() {}\n"
 	dir := t.TempDir()
@@ -41,8 +41,7 @@ func TestShortStyleHandoff(t *testing.T) {
 			}
 			t.Setenv("DARTGO_DART", dart)
 			t.Setenv("INPUT", file)
-			// Test the per-source adapter still used by stdin, not the whole-run delegate.
-			out, formatErr := FormatNamed(source, file, format.Options{
+			out, formatErr := formatWithDart(source, file, format.Options{
 				LanguageVersion: format.Version{Major: 3, Minor: 9}, PageWidth: 40, Indent: 2,
 				TrailingCommas: format.TrailingCommasPreserve, ExperimentFlags: []string{"records", "patterns"},
 			})
