@@ -41,8 +41,23 @@ func (this *libraryElementImplObj) exportIndexOf(factory LinkedElementFactory) *
 
 // MarkLinked records that the library's cycle has linked: its elements no longer
 // change, and the metadata flags of its exports are cached, so reading them later
-// gives what reading them now would.
+// gives what reading them now would. It computes what the first reader would store in the
+// elements, because the cycles and libraries that read them run at the same time.
 func MarkLinked(library LibraryElementImpl) {
+	for _, c := range library.Children() {
+		if i, ok := c.(InterfaceElementImpl); ok {
+			_ = i.Constructors()
+		}
+		// A variable that got no type stores the invalid type when asked for it.
+		if i, ok := c.(InstanceElementImpl); ok {
+			for _, f := range i.Fields() {
+				_ = f.Type()
+			}
+		}
+	}
+	for _, v := range library.TopLevelVariables() {
+		_ = v.Type()
+	}
 	library.(*libraryElementImplObj).linked.Store(true)
 }
 

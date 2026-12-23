@@ -244,8 +244,11 @@ func (this *linkerObj) buildOutlines() {
 				export.Metadata().(MetadataImpl).HasDeprecated()
 			}
 		}
-		MarkLinked(element)
 	})
+	// Not at the same time: it can read the constructors of another library of the cycle.
+	for _, builder := range this.f_builderList {
+		MarkLinked(builder.Element())
+	}
 }
 
 func (this *linkerObj) buildExportScopes() {

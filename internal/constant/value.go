@@ -353,7 +353,11 @@ func init_DartObjectImpl_(this *dartObjectImplObj, self CDartObjectImpl, typeSys
 		_ = _s140
 		if rtIs[GenericState](_s140) {
 			var state GenericState = _s140.(GenericState)
-			state.set_object(this.self)
+			// Only the object's type is read, and all objects that share a state have the
+			// same. A state that has one can be in a constant that other libraries read.
+			if state._object() == nil {
+				state.set_object(this.self)
+			}
 		}
 	}
 }

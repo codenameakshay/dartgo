@@ -105,6 +105,9 @@ func (this *classElementImplObj) _buildMixinAppConstructors() {
 	if !this.self.IsMixinApplication() {
 		return
 	}
+	if this.self.Library().(*libraryElementImplObj).linked.Load() {
+		return // MarkLinked asked for them: there are none
+	}
 	superType := this.self.Supertype()
 	if superType == nil {
 		this.f__constructors = []ConstructorElementImpl{}

@@ -92,7 +92,7 @@ func CanDeclareConst(n ast.Node) bool {
 	if cls, ok := e.EnclosingElement().(ClassElement); ok && cls.HasNonFinalField() {
 		return false
 	}
-	TemporaryConstConstructorElements.Set(e, true)
+	TemporaryConstConstructorElements.Set(e, GoroutineID())
 	setKeyword(scanner.NewKeywordToken(scanner.KeywordConst, n.Offset(), nil))
 	defer func() {
 		TemporaryConstConstructorElements.m.Delete(e)
