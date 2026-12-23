@@ -222,8 +222,7 @@ dartgo analyze
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, new-style analyzer
-plugins, code in the pre-3.7 formatting style, or a Dart SDK other than 3.14.0 to
-3.14.4.
+plugins, or a Dart SDK other than 3.14.0 to 3.14.4.
 You see one line on stderr, such as:
 
 ```
