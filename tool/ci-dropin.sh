@@ -96,8 +96,8 @@ check_result_cache() {
   cp test/widget_test.dart "$work/widget_test.dart"
   sed -i.bak "s/find.text('1'), findsNothing/find.text('1'), findsOneWidget/" test/widget_test.dart && rm test/widget_test.dart.bak
   cached_test
-  if [ $code != 1 ]; then echo "FAIL result-cache: an edited test did not run again (exit $code)"; fail=1; return; fi
   cp "$work/widget_test.dart" test/widget_test.dart
+  if [ $code != 1 ]; then echo "FAIL result-cache: an edited test did not run again (exit $code)"; fail=1; return; fi
   cached_test
   if [ $code != 0 ]; then echo "FAIL result-cache: exit $code after undoing the edit"; fail=1; return; fi
   echo "ok   result-cache"

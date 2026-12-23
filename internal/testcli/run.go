@@ -67,6 +67,12 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo test:", err)
 		return 2
 	}
+	// Record the run, so that an unchanged repeat only prints it again. Only a run whose
+	// results all come from the opt-in result cache is saved. See package replay.
+	var rec *replay.Recorder
+	if f, ok := stdout.(*os.File); ok && !stamp.IsTerminal(f) {
+		rec = replay.Record(append([]string{"test"}, args...)) // before Parse, which reads files
+	}
 	cfg, reason := Parse(args, root)
 	if cfg.ParseErr != "" {
 		fmt.Fprintln(stderr, "dartgo test:", cfg.ParseErr)
@@ -75,13 +81,19 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if reason != "" {
 		return handOff(cfg, reason, stderr)
 	}
-	// Record the run, so that an unchanged repeat only prints it again. Only a run whose
-	// results all come from the opt-in result cache is saved. See package replay.
-	var rec *replay.Recorder
-	if f, ok := stdout.(*os.File); ok && !stamp.IsTerminal(f) {
-		rec = replay.Record(append([]string{"test"}, args...))
+	resultCacheOn := cfg.ResultCache
+	if !resultCacheOn {
+		v := strings.TrimSpace(strings.ToLower(os.Getenv("DARTGO_RESULT_CACHE")))
+		resultCacheOn = v == "1" || v == "true"
+	}
+	if !resultCacheOn {
+		rec = nil
 	}
 	in := rec.Inputs()
+	addDefineInputs(in, root, cfg)
+	in.Add(filepath.Join(root, "pubspec.yaml"))
+	addSelectionInputs(in, root, cfg.Paths)
+	addTestConfigInputs(in, root)
 	pubspec, err := os.ReadFile("pubspec.yaml")
 	if err != nil {
 		return handOff(cfg, "no pubspec.yaml in the current directory", stderr)
@@ -154,10 +166,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 				}
 				return handOff(cfg, "flutter pub get failed", stderr)
 			}
+			if resultCacheOn {
+				waitClockTick() // or the files it wrote keep the results from being stored
+			}
 		}
 	}
+	addPackageConfigInputs(in, root)
 	config, err := testrunner.FindPackageConfig(root)
-	in.Add(config)
 	in.Add(filepath.Join(filepath.Dir(config), "package_graph.json"))
 	if err != nil || config == "" {
 		return handOff(cfg, "no .dart_tool/package_config.json", stderr)
@@ -175,11 +190,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if nativeHook != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
-	resultCacheOn := cfg.ResultCache
-	if !resultCacheOn {
-		v := strings.TrimSpace(strings.ToLower(os.Getenv("DARTGO_RESULT_CACHE")))
-		resultCacheOn = v == "1" || v == "true"
-	}
 	var ensureAssets func(context.Context) error
 	var resolveAssetInputs func() ([]string, []string, bool)
 	var expectedBundleDigest func() string
@@ -189,6 +199,13 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if pubCache == "" {
 			home, _ := os.UserHomeDir()
 			pubCache = filepath.Join(home, ".pub-cache")
+		}
+		for _, p := range pkgs {
+			// The bundle holds the license of every package. The keys only hold those that exist.
+			if !isUnder(pubCache, p.RootURI) && !isUnder(env.FlutterRoot, p.RootURI) {
+				in.Add(filepath.Join(p.RootURI, "NOTICES"))
+				in.Add(filepath.Join(p.RootURI, "LICENSE"))
+			}
 		}
 		assetDigestPath := filepath.Join(root, "build", ".dartgo_asset_inputs.sha256")
 		bundleDir := filepath.Join(root, "build", assetsDirName)
@@ -256,7 +273,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	opts := testrunner.Options{
 		Root: root, AppName: appName, Paths: cfg.Paths, Jobs: cfg.Jobs, Names: cfg.Names, PlainNames: cfg.PlainNames,
 		Concurrency: cfg.TesterThreads, UpdateGoldens: cfg.UpdateGoldens, IdleTimeout: idleTimeout(cfg),
-		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: rec.Stdout(stdout), Err: rec.Stderr(stderr),
+		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: rec.Stdout(stdout), Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
 		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
@@ -299,7 +316,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if resultCacheOn && statErr != nil {
 			// The new file changed its folder, which can be a test input. Results would
 			// not be stored, and in a fresh checkout that is every run.
-			testrunner.WaitClockTick()
+			waitClockTick()
 		}
 		opts.JSON = append(opts.JSON, f)
 		opts.IgnoreOutputPaths = append(opts.IgnoreOutputPaths, path)
@@ -316,7 +333,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo test:", err)
 		return 2
 	}
-	rep.WriteNotes(opts.Err, cfg.Verbose)
+	// The runner got stderr itself, because it shows progress when that is a terminal. It
+	// writes nothing there when every result comes from the cache.
+	rep.WriteNotes(rec.Stderr(stderr), cfg.Verbose)
 	if rep.OK() && !rep.NoTests() && len(rep.CachedInputs) > 0 {
 		for _, p := range rep.CachedInputs {
 			in.Add(p)

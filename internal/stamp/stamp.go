@@ -187,8 +187,13 @@ func Environ() string {
 	for _, kv := range os.Environ() {
 		name, _, _ := strings.Cut(kv, "=")
 		switch name {
-		case "PATH", "HOME", "NO_COLOR", "CLICOLOR", "GITHUB_ACTIONS", "TZ", "LANG", "GOGC", "GOMEMLIMIT", "GOMAXPROCS":
+		case "PATH", "HOME", "NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "GITHUB_ACTIONS", "TZ", "LANG", "GOGC", "GOMEMLIMIT", "GOMAXPROCS":
 			kept = append(kept, kv)
+			continue
+		case "TERM":
+			if kv == "TERM=dumb" { // the only value that changes output that is not on a terminal
+				kept = append(kept, kv)
+			}
 			continue
 		}
 		for _, prefix := range []string{"DARTGO_", "DART_", "FLUTTER_", "_DART_", "PUB_", "XDG_", "GIT_", "LC_"} {

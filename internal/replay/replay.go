@@ -39,7 +39,17 @@ func runKey(args []string) (string, bool) {
 	if err != nil {
 		return "", false
 	}
-	return stamp.Key(cwd, stamp.Environ(), stamp.Key(args...)), true
+	// Commands resolve paths such as ../x against $PWD, which can go through a link.
+	logical, err := os.Getwd()
+	if err != nil {
+		return "", false
+	}
+	// test picks its reporter by whether stdout is a device, which /dev/null also is.
+	stdout := "file"
+	if st, err := os.Stdout.Stat(); err == nil && st.Mode()&os.ModeCharDevice != 0 {
+		stdout = "device"
+	}
+	return stamp.Key(cwd, logical, stdout, stamp.Environ(), stamp.Key(args...)), true
 }
 
 // Try prints the recorded output of the command args and returns its exit code. ok is

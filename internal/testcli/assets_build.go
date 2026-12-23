@@ -969,7 +969,8 @@ func planNativeAssets(
 			scannedVariantParents[mainDir] = true
 			if entries, err := os.ReadDir(mainDir); err == nil {
 				for _, ent := range entries {
-					if ent.IsDir() && assetVariantDirRE.MatchString(ent.Name()) {
+					// A link can lead to a folder outside the package, or get a target later.
+					if (ent.IsDir() || ent.Type()&os.ModeSymlink != 0) && assetVariantDirRE.MatchString(ent.Name()) {
 						addDir(filepath.Join(mainDir, ent.Name()))
 					}
 				}
