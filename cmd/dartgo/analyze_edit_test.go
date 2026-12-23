@@ -31,7 +31,8 @@ func newEditProject(t *testing.T, root, sdk string) *editProject {
 func analyzeLines(root, sdk string, store *analyzecache.Store, worker *workerState) string {
 	items, err := collectAnalyzeLocal([]string{root}, sdk, true, store, worker)
 	if err != nil {
-		return "error: " + err.Error()
+		first, _, _ := strings.Cut(err.Error(), "\n") // the rest can be a stack trace
+		return "error: " + first
 	}
 	sortFinal(items)
 	var b strings.Builder
