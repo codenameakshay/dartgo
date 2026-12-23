@@ -16,12 +16,12 @@ import (
 // while it records a run.
 var manifestInputs *stamp.Set
 
-// recordEnv adds what testrunner.FindEnv and the SDK version check read.
+// recordEnv adds what testrunner.FindEnv and the SDK version check read in the SDK.
 func recordEnv(in *stamp.Set, env testrunner.Env) {
-	in.AddLookup("flutter")
 	cache := filepath.Join(env.FlutterRoot, "bin", "cache")
 	sdk := filepath.Join(cache, "dart-sdk")
 	for _, p := range []string{
+		filepath.Join(env.FlutterRoot, "bin", "flutter"),
 		env.DartAOT, env.Frontend, env.PlatformDir, env.Tester,
 		filepath.Join(cache, "flutter.version.json"),
 		filepath.Join(env.FlutterRoot, "bin", "internal", "engine.version"),
@@ -33,14 +33,11 @@ func recordEnv(in *stamp.Set, env testrunner.Env) {
 	}
 }
 
-// recordAnalysis adds the inputs of a whole-run cache entry whose content was just
-// verified: each file, directory listing and probe in it.
+// recordAnalysis adds the inputs of a whole-run cache entry: each file, directory listing
+// and probe in it. Call it before their content is verified. If it came after, a folder
+// renamed into place in between would be recorded with the old result.
 func recordAnalysis(in *stamp.Set, entry *analyzecache.ContextEntry) {
 	if in.Rejected() {
-		return
-	}
-	if entry == nil {
-		in.Reject()
 		return
 	}
 	for _, f := range entry.WatchedFiles {
@@ -50,20 +47,7 @@ func recordAnalysis(in *stamp.Set, entry *analyzecache.ContextEntry) {
 		}
 	}
 	for _, d := range entry.WatchedDirs {
-		in.Add(d.Path)
-		entries, err := os.ReadDir(d.Path)
-		if err != nil {
-			in.Reject()
-			return
-		}
-		for _, e := range entries {
-			// The listing also covers what a link points to, which can change without the
-			// directory changing. A filesystem that gives no types looks the same here.
-			if t := e.Type(); t&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
-				in.Reject()
-				return
-			}
-		}
+		recordListing(in, d.Path)
 	}
 	for _, p := range entry.WatchedProbes {
 		in.Add(p.Path)
@@ -72,11 +56,33 @@ func recordAnalysis(in *stamp.Set, entry *analyzecache.ContextEntry) {
 		}
 		// An asset can also exist as a variant, in a folder next to it.
 		dir, name := filepath.Split(p.Path)
-		in.Add(filepath.Clean(dir))
+		if dir = filepath.Clean(dir); project.IsDir(dir) {
+			recordListing(in, dir)
+		} else {
+			in.Add(dir)
+		}
 		folders, _, _ := project.Children(dir)
 		for _, folder := range folders {
 			in.Add(folder)
 			in.Add(filepath.Join(folder, name))
+		}
+	}
+}
+
+// recordListing adds the listing of dir.
+func recordListing(in *stamp.Set, dir string) {
+	in.Add(dir)
+	entries, err := os.ReadDir(dir)
+	if err != nil {
+		in.Reject()
+		return
+	}
+	for _, e := range entries {
+		// The result also depends on what a link points to, which can change without the
+		// directory changing. A filesystem that gives no types looks the same here.
+		if t := e.Type(); t&(fs.ModeSymlink|fs.ModeIrregular) != 0 {
+			in.Reject()
+			return
 		}
 	}
 }

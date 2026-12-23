@@ -25,6 +25,12 @@ func statPath(path string) (state, bool) {
 	}
 }
 
+// executable reports whether the caller may run path. The mode alone does not tell.
+func executable(path string) bool {
+	const xOK = 1
+	return syscall.Access(path, xOK) == nil
+}
+
 func fromStat(st *syscall.Stat_t) state {
 	mtime, ctime := times(st)
 	return state{

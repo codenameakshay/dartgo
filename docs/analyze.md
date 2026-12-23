@@ -102,13 +102,16 @@ modification and change time) of every input. The next run with the same argumen
 directory and environment only compares that metadata and prints the record, before the
 rest of dartgo is initialized. If anything differs, the run continues with the cache
 above, which compares content. Runs on a terminal, runs with `--write`, inputs changed
-within 20 ms of the run, and projects on network, FUSE or overlay filesystems are not
-recorded. The records are in `stamp-v1` under the same cache directory, at most 256 of them.
+within 20 ms of the run, projects with a symbolic link in an analyzed folder, and projects
+on network, FUSE or overlay filesystems are not recorded. The records are in `stamp-v1`
+under the same cache directory, at most 256 of them.
 
 **Pub check.** Without `--no-pub`, Flutter starts Dart to ask pub whether the resolution is
 current. That check compares the timestamps of a few files (the pubspecs, their
 overrides, the lock file and the package config). dartgo runs it once and does not repeat
-it while none of those files has changed. `dartgo test` does the same.
+it while none of those files has changed. `dartgo test` does the same. In a workspace that
+lists its members with a glob, a new folder can change the answer, so there dartgo asks pub
+every time and records only runs with `--no-pub`.
 
 The cache keeps at most 128 runs, 4,096 libraries and 128 MiB, and removes the oldest
 entries first. Runs that hand off to `flutter analyze` are not cached; edits to

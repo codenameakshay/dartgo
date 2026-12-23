@@ -9,4 +9,5 @@ func statPath(string) (state, bool)     { return state{}, false }
 func unchanged(*reader, int) bool       { return false }
 func readTrusted(string) ([]byte, bool) { return nil, false }
 func reliableFS(string) bool            { return false }
+func executable(string) bool            { return false }
 func IsTerminal(f *os.File) bool        { return true }

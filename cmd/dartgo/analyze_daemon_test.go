@@ -36,8 +36,13 @@ func TestMain(m *testing.M) {
 		}
 		os.Exit(2)
 	}
-	os.Exit(m.Run())
+	code := m.Run()
+	os.RemoveAll(builtDir)
+	os.Exit(code)
 }
+
+// builtDir is a folder tests share a built command in ("" when none was built).
+var builtDir string
 
 func parseDaemonTestMeta(t *testing.T, path string) (pid, pgid int, wd string) {
 	t.Helper()

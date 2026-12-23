@@ -49,7 +49,7 @@ func (s *Store) contextKey(targetItems []string, usePlugins bool) [32]byte {
 // Returns (items, true) ONLY when the entry is intact and every watched
 // directory listing, file content hash, and filesystem probe matches.
 func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalItem, bool) {
-	entry, ok := s.VerifiedContext(targetItems, usePlugins)
+	entry, ok := s.VerifiedContext(targetItems, usePlugins, nil)
 	if !ok {
 		return nil, false
 	}
@@ -57,8 +57,9 @@ func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalIte
 }
 
 // VerifiedContext is LookupContext with the whole entry: the result and the inputs that
-// were just checked.
-func (s *Store) VerifiedContext(targetItems []string, usePlugins bool) (*ContextEntry, bool) {
+// were just checked. When before is not nil it is called with the entry before the check,
+// so that it can take the metadata of the inputs that the check then reads.
+func (s *Store) VerifiedContext(targetItems []string, usePlugins bool, before func(*ContextEntry)) (*ContextEntry, bool) {
 	if s == nil {
 		return nil, false
 	}
@@ -72,6 +73,9 @@ func (s *Store) VerifiedContext(targetItems []string, usePlugins bool) (*Context
 	if err != nil {
 		s.Stats.ContextMisses.Add(1)
 		return nil, false
+	}
+	if before != nil {
+		before(entry)
 	}
 	if !verifyAll(entry.WatchedDirs, entry.WatchedFiles, entry.WatchedProbes) {
 		s.Stats.ContextMisses.Add(1)

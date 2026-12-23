@@ -6,20 +6,35 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"regexp"
 	"strings"
+	"sync"
 	"testing"
 	"time"
 )
 
+// builtDartgo builds the command once for all tests.
+var builtDartgo = sync.OnceValues(func() (string, error) {
+	var err error
+	if builtDir, err = os.MkdirTemp("", "dartgo-replay-test-*"); err != nil {
+		return "", err
+	}
+	bin := filepath.Join(builtDir, "dartgo")
+	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
+		return "", fmt.Errorf("%v\n%s", err, out)
+	}
+	return bin, nil
+})
+
 func buildDartgo(t *testing.T) string {
 	t.Helper()
-	bin := filepath.Join(t.TempDir(), "dartgo")
-	if out, err := exec.Command("go", "build", "-o", bin, ".").CombinedOutput(); err != nil {
-		t.Fatalf("%v\n%s", err, out)
+	bin, err := builtDartgo()
+	if err != nil {
+		t.Fatal(err)
 	}
 	return bin
 }
@@ -157,8 +172,8 @@ func TestFormatReplayFollowsEveryChange(t *testing.T) {
 }
 
 func TestAnalyzeReplayFollowsEveryChange(t *testing.T) {
+	bin := buildDartgo(t)  // before the next line, which also moves the cache of go build
 	setupRealAnalyzeEnv(t) // skips without an SDK
-	bin := buildDartgo(t)
 	ws, cache := t.TempDir(), t.TempDir()
 	root := filepath.Join(ws, "app")
 	for _, w := range []func(string) error{
@@ -194,4 +209,226 @@ func TestAnalyzeReplayFollowsEveryChange(t *testing.T) {
 		{"asset variant appears", writeText("assets/2x/a.png", "x")},
 		{"asset appears", writeText("assets/a.png", "x")},
 	})
+}
+
+// runBlocked runs the command with a slow reader: it calls change after the first output,
+// while the command waits for the reader, and then reads the rest.
+func (p *replayProject) runBlocked(change func() error) {
+	p.t.Helper()
+	cmd := exec.Command(p.bin, p.args...)
+	cmd.Dir = p.root
+	cmd.Env = append(os.Environ(), p.env...)
+	out, err := cmd.StdoutPipe()
+	if err != nil {
+		p.t.Fatal(err)
+	}
+	if err := cmd.Start(); err != nil {
+		p.t.Fatal(err)
+	}
+	if _, err := io.ReadFull(out, make([]byte, 100)); err != nil {
+		p.t.Fatal(err)
+	}
+	if err := change(); err != nil {
+		p.t.Fatal(err)
+	}
+	if n, _ := io.Copy(io.Discard, out); n < 128<<10 {
+		p.t.Fatalf("only %d bytes of output: the run did not wait for the change", n)
+	}
+	cmd.Wait() // exits with 1 when there are issues
+}
+
+// same fails when a run differs from one without caches.
+func (p *replayProject) same(what string) {
+	p.t.Helper()
+	if got, want := p.run(), p.run("DARTGO_NO_CACHE=1"); got != want {
+		p.t.Errorf("%s:\n%.600s\nwithout caches:\n%.600s", what, got, want)
+	}
+}
+
+func TestFormatReplayIgnoresARunItsInputsChangedIn(t *testing.T) {
+	bin := buildDartgo(t)
+	for name, change := range map[string]func(root string) error{
+		"file removed": func(root string) error { return os.Remove(filepath.Join(root, "one.dart")) },
+		"link changed": func(root string) error {
+			os.Remove(filepath.Join(root, "link"))
+			return os.Symlink("new", filepath.Join(root, "link"))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			ws := t.TempDir()
+			root := filepath.Join(ws, "app")
+			for rel, text := range map[string]string{
+				"one.dart": "int  a=1;\n", "old/a.dart": "int  a=1;\n", "new/a.dart": "int a = 1;\n",
+			} {
+				if err := writeText(rel, text)(root); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.Symlink("old", filepath.Join(root, "link")); err != nil {
+				t.Fatal(err)
+			}
+			for i := range 2500 { // more output than a pipe and the output buffer hold
+				if err := writeText(fmt.Sprintf("many/%s%d.dart", strings.Repeat("x", 100), i), "int  a=1;\n")(root); err != nil {
+					t.Fatal(err)
+				}
+			}
+			time.Sleep(60 * time.Millisecond)
+			p := &replayProject{
+				t: t, bin: bin, root: root,
+				env:  []string{"XDG_CACHE_HOME=" + filepath.Join(ws, "cache"), "PATH=/nonexistent", "HOME=" + ws, "FLUTTER_ROOT=", "DARTGO_DART="},
+				args: []string{"format", "--output=none", "one.dart", "link", "many"},
+			}
+			p.runBlocked(func() error { return change(root) })
+			p.same(name)
+		})
+	}
+}
+
+func TestReplayIgnoresARunDartgoWasReplacedIn(t *testing.T) {
+	data, err := os.ReadFile(buildDartgo(t))
+	if err != nil {
+		t.Fatal(err)
+	}
+	ws := t.TempDir()
+	root, bin, next := filepath.Join(ws, "app"), filepath.Join(ws, "dartgo"), filepath.Join(ws, "next/dartgo")
+	os.Mkdir(filepath.Dir(next), 0o755)
+	for _, f := range []string{bin, next} {
+		if err := os.WriteFile(f, data, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for i := range 2500 {
+		if err := writeText(fmt.Sprintf("%s%d.dart", strings.Repeat("x", 100), i), "int  a=1;\n")(root); err != nil {
+			t.Fatal(err)
+		}
+	}
+	time.Sleep(60 * time.Millisecond)
+	cache := filepath.Join(ws, "cache")
+	p := &replayProject{
+		t: t, bin: bin, root: root,
+		env:  []string{"XDG_CACHE_HOME=" + cache, "PATH=/nonexistent", "HOME=" + ws, "FLUTTER_ROOT=", "DARTGO_DART="},
+		args: []string{"format", "--output=none", "."},
+	}
+	p.runBlocked(func() error { return os.Rename(next, bin) })
+	if p.records(cache) != "" {
+		t.Error("the output of the old dartgo was recorded for the new one")
+	}
+}
+
+func TestFormatReplayFollowsTheLinkToTheSDK(t *testing.T) {
+	bin := buildDartgo(t)
+	ws := t.TempDir()
+	root := filepath.Join(ws, "app")
+	// Only the version differs: a package store can hard-link the equal files of two SDKs.
+	for rel, text := range map[string]string{
+		"app/a.dart": "int a = 1;\n", "sdk1/version": "3.14.0\n", "sdk2/version": "3.99.0\n", "sdk1/bin/dart": "\x7fELF",
+	} {
+		if err := writeText(rel, text)(ws); err != nil {
+			t.Fatal(err)
+		}
+	}
+	dart := filepath.Join(ws, "sdk1/bin/dart")
+	os.Chmod(dart, 0o755)
+	os.Mkdir(filepath.Join(ws, "sdk2/bin"), 0o755)
+	if err := os.Link(dart, filepath.Join(ws, "sdk2/bin/dart")); err != nil {
+		t.Skip(err)
+	}
+	link := filepath.Join(ws, "current")
+	for _, env := range []string{"DARTGO_DART=" + link + "/bin/dart", "PATH=" + link + "/bin"} {
+		os.Remove(link)
+		if err := os.Symlink("sdk1", link); err != nil {
+			t.Fatal(err)
+		}
+		time.Sleep(60 * time.Millisecond)
+		p := &replayProject{
+			t: t, bin: bin, root: root,
+			env:  []string{"XDG_CACHE_HOME=" + filepath.Join(ws, "cache"), "PATH=/nonexistent", "HOME=" + ws, "FLUTTER_ROOT=", "DARTGO_DART=", env},
+			args: []string{"format", "--output=none", "a.dart"},
+		}
+		p.same("before")
+		if p.records(filepath.Join(ws, "cache")) == "" {
+			t.Fatal("the run was not recorded")
+		}
+		os.Remove(link)
+		if err := os.Symlink("sdk2", link); err != nil {
+			t.Fatal(err)
+		}
+		p.same(env)
+	}
+}
+
+func TestAnalyzeReplayIgnoresARunItsInputsChangedIn(t *testing.T) {
+	bin := buildDartgo(t)
+	setupRealAnalyzeEnv(t) // skips without an SDK
+	ws := t.TempDir()
+	root := filepath.Join(ws, "app")
+	var main strings.Builder
+	main.WriteString("import 'package:dep/dep.dart';\nint run() => dep();\n")
+	for i := range 2000 {
+		fmt.Fprintf(&main, "int x%d = 'a';\n", i)
+	}
+	for rel, text := range map[string]string{
+		"pubspec.yaml": "name: app\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
+		"pubspec.lock": "# lock\n",
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[` +
+			`{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"},` +
+			`{"name":"dep","rootUri":"../../dep","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"lib/main.dart":       main.String(),
+		"../dep/pubspec.yaml": "name: dep\n",
+		"../dep/lib/dep.dart": "int dep() => 1;\n",
+		"../dep/new/dep.dart": "String dep() => '';\n",
+	} {
+		if err := writeText(rel, text)(root); err != nil {
+			t.Fatal(err)
+		}
+	}
+	time.Sleep(60 * time.Millisecond)
+	p := &replayProject{
+		t: t, bin: bin, root: root,
+		env:  []string{"XDG_CACHE_HOME=" + filepath.Join(ws, "cache"), "DARTGO_NO_DAEMON=1"},
+		args: []string{"analyze", "--no-pub"},
+	}
+	p.run() // the next run is answered from the whole-run cache
+	p.runBlocked(func() error {
+		// Renaming a folder leaves the times of the files in it as they are.
+		if err := os.Rename(filepath.Join(ws, "dep/lib"), filepath.Join(ws, "dep/old")); err != nil {
+			return err
+		}
+		return os.Rename(filepath.Join(ws, "dep/new"), filepath.Join(ws, "dep/lib"))
+	})
+	p.same("dependency replaced during the run")
+}
+
+func TestAnalyzeReplayFollowsLinksToAssetVariants(t *testing.T) {
+	bin := buildDartgo(t)
+	setupRealAnalyzeEnv(t) // skips without an SDK
+	ws := t.TempDir()
+	root := filepath.Join(ws, "app")
+	for rel, text := range map[string]string{
+		"pubspec.yaml": "name: app\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\nflutter:\n  assets:\n    - ../shared/a.png\n",
+		"pubspec.lock": "# lock\n",
+		".dart_tool/package_config.json": `{"configVersion":2,"packages":[` +
+			`{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"}]}`,
+		"lib/main.dart":        "int a = 1;\n",
+		"../shared/readme.txt": "",
+	} {
+		if err := writeText(rel, text)(root); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink("../later", filepath.Join(ws, "shared/2x")); err != nil {
+		t.Fatal(err)
+	}
+	time.Sleep(60 * time.Millisecond)
+	p := &replayProject{
+		t: t, bin: bin, root: root,
+		env:  []string{"XDG_CACHE_HOME=" + filepath.Join(ws, "cache"), "DARTGO_NO_DAEMON=1"},
+		args: []string{"analyze", "--no-pub"},
+	}
+	p.run()
+	p.same("the link is broken")
+	if err := writeText("later/a.png", "x")(ws); err != nil {
+		t.Fatal(err)
+	}
+	p.same("the link has a target")
 }

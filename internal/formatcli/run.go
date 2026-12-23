@@ -309,6 +309,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return 1
 	}
 	rec := replay.Record(append([]string{"format"}, args...))
+	recordLookup(rec.Inputs())
 	r := &runner{
 		out: bufio.NewWriterSize(rec.Stdout(stdout), 1<<16), stdout: stdout, errw: rec.Stderr(stderr), rawErrw: stderr,
 		args: args, dart: locateDart(), rec: rec,
@@ -461,6 +462,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if r.fcache != nil {
 		defer r.fcache.save()
 	}
+	recordPaths(rec.Inputs(), p.rest)
 	r.formatPaths(p.rest)
 	if r.handoff != "" {
 		return r.handoffRun(r.handoff, stdin)
@@ -481,7 +483,6 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	r.out.Flush()
 	// A run that wrote files or failed is not repeated by printing its output.
 	if (r.exit == 0 || r.exit == 1) && (o.output == "none" || r.chgd == 0) {
-		recordPaths(rec.Inputs(), p.rest)
 		rec.Save(r.exit)
 	}
 	return r.exit

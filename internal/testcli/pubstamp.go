@@ -1,11 +1,14 @@
 package testcli
 
 import (
+	"bytes"
 	"encoding/json"
 	"net/url"
 	"os"
 	"path/filepath"
+	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 )
 
@@ -29,23 +32,32 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 	for dir := root; ; dir = filepath.Dir(dir) {
 		p := filepath.Join(dir, ".dart_tool", "package_config.json")
 		ref := filepath.Join(dir, ".dart_tool", "pub", "workspace_ref.json")
+		pubspec := filepath.Join(dir, "pubspec.yaml")
 		in.Add(p)
 		in.Add(ref)
-		in.Add(filepath.Join(dir, "pubspec.yaml"))
+		in.Add(pubspec)
+		refConfig := ""
+		if b, err := os.ReadFile(ref); err == nil {
+			var r struct{ WorkspaceRoot *string }
+			if json.Unmarshal(b, &r) == nil && r.WorkspaceRoot != nil {
+				ws := *r.WorkspaceRoot
+				if !filepath.IsAbs(ws) {
+					ws = filepath.Join(filepath.Dir(ref), ws)
+				}
+				// pubGetNeeded reads these two even when dir has a config of its own.
+				refConfig = filepath.Join(ws, ".dart_tool", "package_config.json")
+				in.Add(refConfig)
+				in.Add(filepath.Join(ws, ".dart_tool", "version"))
+			}
+		}
 		if in.Exists(p) {
 			config = p
-		} else if b, err := os.ReadFile(ref); err == nil {
-			var r struct{ WorkspaceRoot *string }
-			if json.Unmarshal(b, &r) != nil || r.WorkspaceRoot == nil {
+		} else if in.Exists(ref) && in.Exists(pubspec) {
+			if refConfig == "" {
 				in.Reject()
 				return
 			}
-			ws := *r.WorkspaceRoot
-			if !filepath.IsAbs(ws) {
-				ws = filepath.Join(filepath.Dir(ref), ws)
-			}
-			config = filepath.Join(ws, ".dart_tool", "package_config.json")
-			in.Add(config)
+			config = refConfig
 		}
 		if config != "" || filepath.Dir(dir) == dir {
 			break
@@ -60,6 +72,7 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 	for _, name := range []string{"pubspec.yaml", "pubspec.lock", "pubspec_overrides.yaml", filepath.Join(".dart_tool", "version")} {
 		in.Add(filepath.Join(workspace, name))
 	}
+	rejectGlobs(in, workspace)
 	var c struct {
 		PubCache string
 		Packages []struct{ RootURI string }
@@ -88,13 +101,40 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 		}
 		in.Add(filepath.Join(dir, "pubspec.yaml"))
 		in.Add(filepath.Join(dir, "pubspec_overrides.yaml"))
+		rejectGlobs(in, dir)
 		// pub looks for the overrides at the undecoded URI path, relative to the
 		// directory it runs in. That is a different file when the URI is relative.
-		quirk := filepath.Join(u.EscapedPath(), "pubspec_overrides.yaml")
+		quirk := u.EscapedPath() + "/pubspec_overrides.yaml"
 		if !filepath.IsAbs(quirk) {
-			quirk = filepath.Join(root, quirk)
+			quirk = root + "/" + quirk // not cleaned: root can be a link, and pub runs behind it
 		}
 		in.Add(quirk)
+	}
+}
+
+// rejectGlobs rejects in when the package in dir finds workspace members with a glob. pub
+// loads every member and fails on a bad one, and a new folder can match at any time.
+func rejectGlobs(in *stamp.Set, dir string) {
+	for _, name := range []string{"pubspec.yaml", "pubspec_overrides.yaml"} {
+		b, err := os.ReadFile(filepath.Join(dir, name))
+		if err != nil || !bytes.Contains(b, []byte("workspace")) {
+			continue
+		}
+		n, err := project.ParseYAMLNode(string(b))
+		if err != nil {
+			in.Reject()
+			return
+		}
+		ws := n.ValueAt("workspace")
+		if ws == nil || ws.Kind != project.ListNode {
+			continue
+		}
+		for _, e := range ws.List {
+			if s, ok := e.String(); !ok || strings.ContainsAny(s, `*?[{\`) {
+				in.Reject()
+				return
+			}
+		}
 	}
 }
 

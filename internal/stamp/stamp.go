@@ -62,14 +62,20 @@ const stateSize = 5*8 + 3*4
 // Set collects the paths a result depends on. A nil *Set ignores every call, so callers
 // need no check for "not recording".
 type Set struct {
-	start  time.Time
-	states map[string]state
-	bad    bool
+	start    time.Time
+	exe      string // the running binary, which can be replaced before Save
+	exeState state
+	states   map[string]state
+	bad      bool
 }
 
 // NewSet starts recording. Call it before reading any input.
 func NewSet() *Set {
-	return &Set{start: time.Now(), states: map[string]state{}}
+	s := &Set{start: time.Now(), states: map[string]state{}}
+	var ok bool
+	s.exe, s.exeState, ok = self()
+	s.bad = !ok
+	return s
 }
 
 // Add records path as it is now, or that it does not exist. Links are followed. Call it
@@ -115,9 +121,42 @@ func (s *Set) AddLookup(name string) {
 		}
 		p := filepath.Join(dir, name)
 		s.Add(p)
-		if st, err := os.Stat(p); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 {
+		if st, err := os.Stat(p); err == nil && !st.IsDir() && st.Mode()&0o111 != 0 && executable(p) {
+			s.AddLinks(p)
 			return
 		}
+	}
+}
+
+// AddLinks records the folder of each symbolic link on the way to path, for a result that
+// depends on where path leads and not only on what it holds. Add does not see a link that
+// is changed to lead to a hard link of the same file, as package stores make them.
+func (s *Set) AddLinks(path string) {
+	if s.Rejected() {
+		return
+	}
+	if !filepath.IsAbs(path) {
+		s.bad = true
+		return
+	}
+	real, rest := "/", strings.Split(path, "/")
+	for links := 0; len(rest) > 0; {
+		p := filepath.Join(real, rest[0]) // also handles "", "." and ".."
+		rest = rest[1:]
+		target, err := os.Readlink(p)
+		if err != nil {
+			real = p
+			continue
+		}
+		if links++; links > 255 {
+			s.bad = true
+			return
+		}
+		s.Add(real)
+		if filepath.IsAbs(target) {
+			real = "/"
+		}
+		rest = append(strings.Split(target, "/"), rest...)
 	}
 }
 
@@ -256,10 +295,10 @@ func Save(dir, kind, key string, s *Set, payload []byte) bool {
 		return false
 	}
 	exe, exeState, ok := self()
-	if !ok {
+	start := s.start.UnixNano()
+	if !ok || exe != s.exe || exeState != s.exeState || racy(exeState.ctime, start) {
 		return false
 	}
-	start := s.start.UnixNano()
 	paths := make([]string, 0, len(s.states))
 	devs := map[uint64]bool{}
 	for p, was := range s.states {

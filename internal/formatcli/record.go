@@ -9,26 +9,29 @@ import (
 	"github.com/codenameakshay/dartgo/internal/stamp"
 )
 
-// recordDart adds what locateDart and versionGuard read for dart: the lookups in PATH and
-// the files versionFromFiles proves the version with. When the version needed a process,
-// the run cannot be recorded.
-func recordDart(in *stamp.Set, dart string) {
-	if in.Rejected() {
+// recordLookup adds the paths locateDart looks at. Call it before locateDart.
+func recordLookup(in *stamp.Set) {
+	if in.Rejected() || os.Getenv("DARTGO_DART") != "" {
 		return
 	}
-	if os.Getenv("DARTGO_DART") == "" {
-		if root := os.Getenv("FLUTTER_ROOT"); root != "" {
-			in.Add(filepath.Join(root, "bin", "cache", "dart-sdk", "bin", "dart"))
-		}
-		in.AddLookup("dart")
-		if home, err := os.UserHomeDir(); err == nil {
-			in.Add(filepath.Join(home, "fvm", "default", "bin", "dart"))
-		}
+	if root := os.Getenv("FLUTTER_ROOT"); root != "" {
+		in.Add(filepath.Join(root, "bin", "cache", "dart-sdk", "bin", "dart"))
 	}
-	if dart == "" {
+	in.AddLookup("dart")
+	if home, err := os.UserHomeDir(); err == nil {
+		in.Add(filepath.Join(home, "fvm", "default", "bin", "dart"))
+	}
+}
+
+// recordDart adds what versionGuard reads for dart: the files versionFromFiles proves the
+// version with. Call it before versionGuard. When the version needs a process, the run
+// cannot be recorded.
+func recordDart(in *stamp.Set, dart string) {
+	if in.Rejected() || dart == "" {
 		return
 	}
 	in.Add(dart)
+	in.AddLinks(dart)
 	real, err := filepath.EvalSymlinks(dart)
 	if err != nil || versionFromFiles(dart) == "" {
 		in.Reject()
@@ -57,7 +60,8 @@ func recordDart(in *stamp.Set, dart string) {
 }
 
 // recordPaths adds the files that formatting paths reads and, because a new file must be
-// noticed, every directory that listDartFiles looks into.
+// noticed, every directory that listDartFiles looks into. Call it before formatting: the
+// record must not hold the metadata of a file that replaced the one that was read.
 func recordPaths(in *stamp.Set, paths []string) {
 	var walk func(dir string)
 	walk = func(dir string) {

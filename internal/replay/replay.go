@@ -145,7 +145,11 @@ func (t *tee) Write(p []byte) (int, error) {
 			r.segments = append(r.segments, segment{fd: t.fd, text: bytes.Clone(p)})
 		}
 	}
-	return t.w.Write(p)
+	n, err := t.w.Write(p)
+	if err != nil {
+		r.Reject() // a buffered writer above this one drops the rest of the output
+	}
+	return n, err
 }
 
 // Elapsed says that seconds, in the last place the output has before+seconds, is the time

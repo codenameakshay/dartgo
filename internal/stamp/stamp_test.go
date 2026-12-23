@@ -199,3 +199,51 @@ func TestPruneKeepsTheNewest(t *testing.T) {
 		t.Error("the newest entry was removed")
 	}
 }
+
+func TestAddLookupRecordsWhatDecidesTheLookup(t *testing.T) {
+	if os.Geteuid() == 0 {
+		t.Skip("root may run every file that has an execute bit")
+	}
+	for name, change := range map[string]func(root string) error{
+		// The caller cannot run a/tool, so the lookup goes on to b and c.
+		"tool appears earlier on PATH": func(root string) error {
+			return os.WriteFile(filepath.Join(root, "b", "tool"), nil, 0o755)
+		},
+		"link on the way to a hard link": func(root string) error {
+			os.Remove(filepath.Join(root, "current"))
+			return os.Symlink("sdk2", filepath.Join(root, "current"))
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root, dir := t.TempDir(), t.TempDir()
+			writeFile(t, filepath.Join(root, "a", "tool"), "")
+			os.Chmod(filepath.Join(root, "a", "tool"), 0o645)
+			writeFile(t, filepath.Join(root, "sdk1", "tool"), "")
+			os.Chmod(filepath.Join(root, "sdk1", "tool"), 0o755)
+			for _, d := range []string{"b", "c", "sdk2"} {
+				os.Mkdir(filepath.Join(root, d), 0o755)
+			}
+			if err := os.Link(filepath.Join(root, "sdk1", "tool"), filepath.Join(root, "sdk2", "tool")); err != nil {
+				t.Skip(err)
+			}
+			os.Symlink("sdk1", filepath.Join(root, "current"))
+			os.Symlink("../current/tool", filepath.Join(root, "c", "tool"))
+			t.Setenv("PATH", strings.Join([]string{filepath.Join(root, "a"), filepath.Join(root, "b"), filepath.Join(root, "c")}, ":"))
+			settle()
+			in := NewSet()
+			in.AddLookup("tool")
+			if !Save(dir, "k", "key", in, nil) {
+				t.Fatal("not saved")
+			}
+			if _, ok := Load(dir, "k", "key"); !ok {
+				t.Fatal("no hit before the change")
+			}
+			if err := change(root); err != nil {
+				t.Fatal(err)
+			}
+			if _, ok := Load(dir, "k", "key"); ok {
+				t.Fatal("hit after the change")
+			}
+		})
+	}
+}

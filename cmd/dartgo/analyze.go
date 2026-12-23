@@ -23,6 +23,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -192,6 +193,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if len(targetItems) == 0 && cfg.currentPackage {
 		targetItems = []string{cwd}
 	}
+	rec.Inputs().AddLookup("flutter") // before FindEnv looks it up
 	env, err := testrunner.FindEnv()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -235,7 +237,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		// A hand-off after this leaves a stray progress line, which is fine on a terminal.
 		cancelProgress = term.startProgress(stdout, message)
 	}
-	items, entry, err := collectAnalyzeEntry(targetItems, sdk, cfg.plugins)
+	items, err := collectAnalyzeRecorded(targetItems, sdk, cfg.plugins, rec.Inputs())
 	cancelProgress()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -264,7 +266,6 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	io.WriteString(stdout, b.String())
 	done := func(code int) int {
-		recordAnalysis(rec.Inputs(), entry)
 		rec.Save(code)
 		return code
 	}
@@ -332,23 +333,24 @@ func unsupportedFlutterManifest(cwd string) string {
 }
 
 func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
-	items, _, err = collectAnalyzeEntry(targetItems, sdk, usePlugins)
-	return items, err
+	return collectAnalyzeRecorded(targetItems, sdk, usePlugins, nil)
 }
 
-// collectAnalyzeEntry is collectAnalyze that also returns the whole-run cache entry the
-// result came from. It is nil when something was analyzed.
-func collectAnalyzeEntry(targetItems []string, sdk string, usePlugins bool) ([]finalItem, *analyzecache.ContextEntry, error) {
+// collectAnalyzeRecorded is collectAnalyze that also adds the inputs of the result to in.
+// It rejects in unless the result came from the whole-run cache.
+func collectAnalyzeRecorded(targetItems []string, sdk string, usePlugins bool, in *stamp.Set) (items []finalItem, err error) {
 	sdk = analyzecache.CanonicalPath(sdk)
 	var store *analyzecache.Store
 	if usingDefaultAnalyzeContext() {
 		store = openAnalyzeCache(sdk)
 	}
 	if store != nil {
-		if entry, ok := store.VerifiedContext(targetItems, usePlugins); ok {
-			return fromCachedFinalItems(entry.Items), entry, nil
+		record := func(entry *analyzecache.ContextEntry) { recordAnalysis(in, entry) }
+		if entry, ok := store.VerifiedContext(targetItems, usePlugins, record); ok {
+			return fromCachedFinalItems(entry.Items), nil
 		}
 	}
+	in.Reject()
 	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
 		canonCache := analyzecache.CanonicalPath(store.Dir())
 		sockPath := analyzecache.DaemonSocketPath(version, sdk, canonCache)
@@ -360,13 +362,12 @@ func collectAnalyzeEntry(targetItems []string, sdk string, usePlugins bool) ([]f
 		}
 		if cached, aerr, ok := analyzecache.CallDaemon(sockPath, req, true); ok {
 			if aerr != nil {
-				return nil, nil, aerr
+				return nil, aerr
 			}
-			return fromCachedFinalItems(cached), nil, nil
+			return fromCachedFinalItems(cached), nil
 		}
 	}
-	items, err := collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
-	return items, nil, err
+	return collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
 }
 
 func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, sharedLinks *link.Shared) (items []finalItem, err error) {

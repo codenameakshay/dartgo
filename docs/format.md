@@ -123,7 +123,8 @@ runs and syntax/I/O errors are never cached.
 A run that changed nothing on disk (`--output=none`, or `--output=write` with every file
 already formatted) is also recorded whole: its output, its exit code, and the metadata of
 every file, directory and configuration file it depends on. An unchanged repeat only
-compares that metadata and prints the record. [analyze.md](analyze.md#cache) says what is
+compares that metadata and prints the record. This includes runs in which dart format
+formatted some of the files, but not runs that were handed off whole. [analyze.md](analyze.md#cache) says what is
 compared and when a run is not recorded. Setting `DARTGO_FORMAT_CACHE` turns records off.
 
 | Environment variable | Effect |
