@@ -189,7 +189,7 @@ func buildVisit(t reflect.Type, visitor any, kind NodeKind, inStmt bool) visitFn
 			meth = lookupVisit(t, name)
 		}
 		for meth == nil && name != "Node" && name != "" {
-			name = generalizingParent[name]
+			name = generalizingParent()[name]
 			meth = lookupVisit(t, name)
 		}
 	}

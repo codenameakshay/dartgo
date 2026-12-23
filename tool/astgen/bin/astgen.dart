@@ -560,6 +560,8 @@ class Gen {
 package ast
 
 import (
+	"sync"
+
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
@@ -860,11 +862,11 @@ import (
     parents['FunctionDeclaration'] = 'CompilationUnitMember';
     final keys = parents.keys.toList()..sort();
     out.write('// generalizingParent is the method GeneralizingAstVisitor.visit<key> calls.\n');
-    out.write('var generalizingParent = map[string]string{\n');
+    out.write('var generalizingParent = sync.OnceValue(func() map[string]string {\n\treturn map[string]string{\n');
     for (final k in keys) {
-      out.write('\t"$k": "${parents[k]}",\n');
+      out.write('\t\t"$k": "${parents[k]}",\n');
     }
-    out.write('}\n');
+    out.write('\t}\n})\n');
   }
 
   // ---------------------------------------------------------------- test
