@@ -281,6 +281,19 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 		s.storeMu.Unlock()
 		return
 	}
+	// dartgo may have just built the asset bundle, which is an input, and created build/ for
+	// it, which changes the package folder. Neither is an edit made during the run.
+	for _, dir := range []string{opts.Root, filepath.Join(opts.Root, "build"), filepath.Join(opts.Root, "build", "unit_test_assets")} {
+		st, err := os.Stat(dir)
+		if err != nil {
+			continue
+		}
+		now := time.Now()
+		if modifiedAtOrAfter(st.ModTime(), now) || modifiedAtOrAfter(time.Unix(0, ctimeNs(st)), now) {
+			WaitClockTick()
+			break
+		}
+	}
 	start := time.Now()
 	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
 	if err != nil {
@@ -392,6 +405,19 @@ func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
 	}
 	h, ok := s.hits[path]
 	return h, ok
+}
+
+// current reports whether no input changed since the keys were computed.
+func (s *resultCacheSession) current() bool {
+	if !verifyWatchedUnchanged(s.storeStart, s.storeRunFiles, s.storeRunDirs) {
+		return false
+	}
+	for _, files := range s.storeFiles {
+		if !verifyWatchedUnchanged(s.storeStart, files, nil) {
+			return false
+		}
+	}
+	return true
 }
 
 // inputs lists what the keys of this session were computed from.

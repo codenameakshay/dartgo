@@ -104,6 +104,10 @@ type Report struct {
 	// CachedInputs lists every file and directory the results depend on when all of them
 	// came from the result cache and nothing ran. It is nil otherwise.
 	CachedInputs []string
+	// CachedInputsCurrent reports whether every input still has the metadata it had when
+	// the results were looked up. Record the metadata first and call this after, so that a
+	// file replaced in between is noticed.
+	CachedInputsCurrent func() bool
 
 	unexpectedExits int
 }
@@ -411,6 +415,7 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 		}
 		r.report.Run = time.Since(start)
 		r.report.CachedInputs = r.resCache.inputs()
+		r.report.CachedInputsCurrent = r.resCache.current
 		r.addResults(missingResults)
 		if opts.ResultsFile != "" {
 			if err := WriteResults(opts.ResultsFile, r.report.Results); err != nil {

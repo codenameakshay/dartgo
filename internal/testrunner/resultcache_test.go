@@ -13,6 +13,10 @@ import (
 	"time"
 )
 
+// settle waits until files written before it are too old to have been written during the
+// run that follows.
+func settle() { time.Sleep(2 * clockMargin) }
+
 func TestSourceIsNonHermetic(t *testing.T) {
 	hermetic := []string{
 		`void main() { test('ok', () {}); }`,
@@ -302,6 +306,7 @@ printf '{"success":true,"type":"done","time":2001}\n' >> "$events"
 
 	run := func(modify func(*Options)) (*Report, string, string, int) {
 		t.Helper()
+		settle()
 		var out, errOut, jsonW bytes.Buffer
 		assetsCalled := 0
 		opts := Options{
@@ -368,6 +373,20 @@ printf '{"success":true,"type":"done","time":2001}\n' >> "$events"
 		if !slices.Contains(rep2.CachedInputs, p) {
 			t.Errorf("cached inputs lack %s", p)
 		}
+	}
+	if !rep2.CachedInputsCurrent() {
+		t.Error("unchanged inputs are reported as changed")
+	}
+	// Replace a folder by one with older files, which no file time after the run gives away.
+	old := helperPath[:len(helperPath)-len("/helper.dart")]
+	if err := os.Rename(old, old+"2"); err != nil {
+		t.Fatal(err)
+	}
+	if rep2.CachedInputsCurrent() {
+		t.Error("a removed folder is not noticed")
+	}
+	if err := os.Rename(old+"2", old); err != nil {
+		t.Fatal(err)
 	}
 	if strings.Join(Normalize(rep1.Results), "\n") != strings.Join(Normalize(rep2.Results), "\n") {
 		t.Fatalf("normalized results differ:\ncold=%v\nwarm=%v", Normalize(rep1.Results), Normalize(rep2.Results))
@@ -495,6 +514,7 @@ func TestResultCacheDetectsMidRunABAEdit(t *testing.T) {
 	if !ok {
 		t.Fatal("statOrHash failed")
 	}
+	settle()
 	storeStart := time.Now()
 	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs}}
 	if !verifyWatchedUnchanged(storeStart, wf, nil) {
@@ -563,6 +583,7 @@ func TestResultCacheInvalidatesOnHostedPubCacheEditAndNonExecutableTester(t *tes
 
 	run := func() *Report {
 		t.Helper()
+		settle()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:        fx.root,
@@ -733,6 +754,7 @@ func TestResultCacheHostedDirAndAnnotatedImportInvalidation(t *testing.T) {
 
 	run := func() *Report {
 		t.Helper()
+		settle()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:        fx.root,
@@ -763,6 +785,49 @@ func TestResultCacheHostedDirAndAnnotatedImportInvalidation(t *testing.T) {
 	}
 	if rep := run(); !rep.OK() || rep.Testers == 0 {
 		t.Fatalf("edit to @deprecated-imported lib/hosted/client.dart must invalidate cache, got testers=%d", rep.Testers)
+	}
+}
+
+func TestTestrunnerModifiedAtOrAfterAllowsForTheClockTick(t *testing.T) {
+	start := time.Unix(1000, 500_000_000)
+	if !modifiedAtOrAfter(start.Add(-4*time.Millisecond), start) {
+		t.Error("a file time one clock tick before the start must count as after it")
+	}
+	if modifiedAtOrAfter(start.Add(-time.Second+time.Millisecond), start) {
+		t.Error("a file written well before the start must not count")
+	}
+}
+
+// In CI every run is the first one in its checkout: it creates build/ and must still store.
+func TestResultCacheStoresWhenAssetsAreBuiltInAFreshCheckout(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	settle()
+	for i, wantTesters := range []int{1, 0} {
+		rep, err := Run(context.Background(), Options{
+			Root: fx.root, Jobs: 1, ChunkSize: 10, ResultCache: true, Reporter: "expanded",
+			EnsureAssets: func(context.Context) error {
+				bundle := filepath.Join(fx.root, "build", "unit_test_assets")
+				if wantTesters == 0 {
+					return nil
+				}
+				if err := os.RemoveAll(filepath.Join(fx.root, "build")); err != nil {
+					return err
+				}
+				if err := os.MkdirAll(bundle, 0o755); err != nil {
+					return err
+				}
+				return os.WriteFile(filepath.Join(bundle, "AssetManifest.bin"), []byte("x"), 0o644)
+			},
+		})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rep.Testers != wantTesters {
+			t.Fatalf("run %d started %d testers, want %d", i+1, rep.Testers, wantTesters)
+		}
 	}
 }
 
@@ -1025,6 +1090,7 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 			t.Fatal(err)
 		}
 		defer f.Close()
+		WaitClockTick() // as testcli.Run does
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:              fx.root,
@@ -1076,6 +1142,7 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 	}
 	runWithAssetRace := func(mutateDuringEnsure bool) *Report {
 		t.Helper()
+		settle()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:        fx.root,
@@ -1125,6 +1192,7 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 	includeVariant := false
 	runVariantRace := func(addDuringEnsure bool) *Report {
 		t.Helper()
+		settle()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:        fx.root,
@@ -1164,6 +1232,7 @@ func TestResultCacheHashesRunnerHarnessAndHandlesInProjectJSONFileReporter(t *te
 	// verification and refreshStoreSnapshot) must disable storing.
 	runBundleMismatch := func(wantDigest string) *Report {
 		t.Helper()
+		settle()
 		var out, errOut bytes.Buffer
 		rep, err := Run(context.Background(), Options{
 			Root:                 fx.root,

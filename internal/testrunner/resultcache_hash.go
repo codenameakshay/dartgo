@@ -131,6 +131,14 @@ func (wc *watchedCollector) addDir(path string) {
 	})
 }
 
+// clockMargin is larger than the kernel's clock tick. File times are rounded down to it,
+// so a file written just after start can have a time just before it.
+const clockMargin = 20 * time.Millisecond
+
+// WaitClockTick waits until a file the caller has just written no longer looks like one
+// that is written during the run that follows.
+func WaitClockTick() { time.Sleep(clockMargin + 5*time.Millisecond) }
+
 func modifiedAtOrAfter(mod, start time.Time) bool {
 	if mod.IsZero() {
 		return false
@@ -139,7 +147,7 @@ func modifiedAtOrAfter(mod, start time.Time) bool {
 	if mod.Nanosecond() == 0 {
 		return !mod.Before(wall.Truncate(time.Second))
 	}
-	return !mod.Before(wall)
+	return !mod.Before(wall.Add(-clockMargin))
 }
 
 // FileStamp captures a file's (size, mtime, ctime) identity for TOCTOU checks.

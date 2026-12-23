@@ -105,6 +105,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo test: interrupted")
 		return 0 // Flutter exits successfully after handling SIGINT.
 	}
+	in.AddLookup("flutter") // before FindEnv looks it up
 	env, err := testrunner.FindEnv()
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
@@ -113,7 +114,6 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
-	in.AddLookup("flutter")
 	in.Add(flutter)
 	in.Add(filepath.Join(env.FlutterRoot, "bin", "cache", "flutter.version.json"))
 	if cfg.Pub {
@@ -167,6 +167,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "package configuration does not contain test_api", stderr)
 	}
 	closure, _ := transitivePackages(root, appName, config, pkgs)
+	for _, p := range closure {
+		in.Add(filepath.Join(p.RootURI, "hook", "build.dart"))
+		in.Add(filepath.Join(p.RootURI, "hook", "link.dart"))
+	}
 	nativeHook := nativeAssetHook(closure)
 	if nativeHook != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
@@ -286,11 +290,17 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
 			return handOff(cfg, err.Error(), stderr)
 		}
+		_, statErr := os.Lstat(path)
 		f, err := os.Create(path)
 		if err != nil {
 			return handOff(cfg, err.Error(), stderr)
 		}
 		defer f.Close()
+		if resultCacheOn && statErr != nil {
+			// The new file changed its folder, which can be a test input. Results would
+			// not be stored, and in a fresh checkout that is every run.
+			testrunner.WaitClockTick()
+		}
 		opts.JSON = append(opts.JSON, f)
 		opts.IgnoreOutputPaths = append(opts.IgnoreOutputPaths, path)
 	}
@@ -311,11 +321,9 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		for _, p := range rep.CachedInputs {
 			in.Add(p)
 		}
-		for _, p := range closure {
-			in.Add(filepath.Join(p.RootURI, "hook", "build.dart"))
-			in.Add(filepath.Join(p.RootURI, "hook", "link.dart"))
+		if rep.CachedInputsCurrent() {
+			rec.Save(0)
 		}
-		rec.Save(0)
 	}
 	if rep.CrashedWithoutResults() {
 		return 79
