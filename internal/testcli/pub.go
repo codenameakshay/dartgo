@@ -78,9 +78,11 @@ var resolutionUpToDate = func(root string) bool {
 		return false
 	}
 	sdk := filepath.Dir(filepath.Dir(bin))
-	cmd := exec.Command(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart"),
-		"pub", "--suppress-analytics", "--directory", root, "check-resolution-up-to-date")
-	cmd.Dir = root
-	cmd.Env = append(os.Environ(), "FLUTTER_ROOT="+sdk)
-	return cmd.Run() == nil
+	return stampedResolution(root, sdk, func() bool {
+		cmd := exec.Command(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart"),
+			"pub", "--suppress-analytics", "--directory", root, "check-resolution-up-to-date")
+		cmd.Dir = root
+		cmd.Env = append(os.Environ(), "FLUTTER_ROOT="+sdk)
+		return cmd.Run() == nil
+	})
 }

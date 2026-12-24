@@ -49,6 +49,17 @@ func (s *Store) contextKey(targetItems []string, usePlugins bool) [32]byte {
 // Returns (items, true) ONLY when the entry is intact and every watched
 // directory listing, file content hash, and filesystem probe matches.
 func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalItem, bool) {
+	entry, ok := s.VerifiedContext(targetItems, usePlugins, nil)
+	if !ok {
+		return nil, false
+	}
+	return entry.Items, true
+}
+
+// VerifiedContext is LookupContext with the whole entry: the result and the inputs that
+// were just checked. When before is not nil it is called with the entry before the check,
+// so that it can take the metadata of the inputs that the check then reads.
+func (s *Store) VerifiedContext(targetItems []string, usePlugins bool, before func(*ContextEntry)) (*ContextEntry, bool) {
 	if s == nil {
 		return nil, false
 	}
@@ -63,12 +74,15 @@ func (s *Store) LookupContext(targetItems []string, usePlugins bool) ([]FinalIte
 		s.Stats.ContextMisses.Add(1)
 		return nil, false
 	}
+	if before != nil {
+		before(entry)
+	}
 	if !verifyAll(entry.WatchedDirs, entry.WatchedFiles, entry.WatchedProbes) {
 		s.Stats.ContextMisses.Add(1)
 		return nil, false
 	}
 	s.Stats.ContextHits.Add(1)
-	return entry.Items, true
+	return entry, true
 }
 
 // ContextSnapshot captures the pre-analysis filesystem state of watched roots,
@@ -86,6 +100,10 @@ type ContextSnapshot struct {
 	startTime      time.Time
 }
 
+// clockMargin is larger than the kernel's clock tick. File times are rounded down to it,
+// so a file written just after cutoff can have a time just before it.
+const clockMargin = 20 * time.Millisecond
+
 // modifiedAtOrAfter reports whether timestamp mt could have occurred at or
 // after cutoff. On filesystems with coarse 1-second timestamps (Nanosecond()==0),
 // the entire cutoff second is treated conservatively as potentially racy.
@@ -96,7 +114,7 @@ func modifiedAtOrAfter(mt, cutoff time.Time) bool {
 	if mt.Nanosecond() == 0 {
 		return !mt.Before(cutoff.Truncate(time.Second))
 	}
-	return !mt.Before(cutoff)
+	return !mt.Before(cutoff.Add(-clockMargin))
 }
 
 func anyModifiedAtOrAfter(paths []string, cutoff time.Time) bool {

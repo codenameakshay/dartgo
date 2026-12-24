@@ -22,6 +22,8 @@ import (
 	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -156,6 +158,16 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		return analyzeHandOff(args, reason, stderr)
 	}
 	term := analyzeTerm(stdout)
+	// Record the run, so that an unchanged repeat only prints it again (package early).
+	// Terminal output depends on the window, and --write has an effect to repeat.
+	var rec *replay.Recorder
+	rawOut, rawErr := stdout, stderr // pub get writes to the real streams
+	if term == nil && !cfg.hasWrite {
+		rec = replay.Record(append([]string{"analyze"}, args...))
+		stdout, stderr = rec.Stdout(stdout), rec.Stderr(stderr)
+	}
+	manifestInputs = rec.Inputs()
+	defer func() { manifestInputs = nil }()
 	cwd, err := os.Getwd()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -181,10 +193,13 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if len(targetItems) == 0 && cfg.currentPackage {
 		targetItems = []string{cwd}
 	}
+	rec.Inputs().AddLookup("flutter") // before FindEnv looks it up
 	env, err := testrunner.FindEnv()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
 	}
+	recordEnv(rec.Inputs(), env)
+	recordTargets(rec.Inputs(), cwd, targetItems, cfg.pub && cfg.currentPackage, env)
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
 	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
 		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
@@ -200,7 +215,8 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if testcli.PubGetNeeded(cwd, version) {
 			flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
-			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, stdout, stderr); err != nil {
+			rec.Inputs().Reject()
+			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, rawOut, rawErr); err != nil {
 				var failure *exec.ExitError
 				if errors.As(err, &failure) && failure.ExitCode() > 0 {
 					return failure.ExitCode()
@@ -221,7 +237,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		// A hand-off after this leaves a stray progress line, which is fine on a terminal.
 		cancelProgress = term.startProgress(stdout, message)
 	}
-	items, err := collectAnalyze(targetItems, sdk, cfg.plugins)
+	items, err := collectAnalyzeRecorded(targetItems, sdk, cfg.plugins, rec.Inputs())
 	cancelProgress()
 	if err != nil {
 		return analyzeHandOff(args, err.Error(), stderr)
@@ -249,11 +265,16 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 		b.WriteString(term.diagnostic(e))
 	}
 	io.WriteString(stdout, b.String())
+	done := func(code int) int {
+		rec.Save(code)
+		return code
+	}
 	if len(items) == 0 {
 		if cfg.congratulate {
 			io.WriteString(stdout, term.status("No issues found! (ran in "+seconds+"s)"))
+			rec.Elapsed("(ran in ", seconds, 1)
 		}
-		return 0
+		return done(0)
 	}
 	noun := "issues"
 	if len(items) == 1 {
@@ -261,12 +282,13 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	fmt.Fprintln(stdout)
 	io.WriteString(stderr, term.errorLine(fmt.Sprintf("%d %s found. (ran in %ss)", len(items), noun, seconds)))
+	rec.Elapsed("(ran in ", seconds, 1)
 	for _, e := range items {
 		if severityLevel(e.severity) == 0 || (severityLevel(e.severity) == 1 && cfg.fatalWarnings) || (severityLevel(e.severity) == 2 && cfg.fatalInfos) {
-			return 1
+			return done(1)
 		}
 	}
-	return 0
+	return done(0)
 }
 
 // writeAnalyzeFile mirrors AnalyzeBase.dumpErrors + WrittenError.toString.
@@ -291,6 +313,7 @@ func writeAnalyzeFile(path string, items []finalItem) error {
 func unsupportedFlutterManifest(cwd string) string {
 	for _, dir := range project.Ancestors(cwd) {
 		path := filepath.Join(dir, "pubspec.yaml")
+		manifestInputs.Add(path)
 		if !project.IsFile(path) {
 			continue
 		}
@@ -300,6 +323,7 @@ func unsupportedFlutterManifest(cwd string) string {
 		break
 	}
 	example := filepath.Join(cwd, "example", "pubspec.yaml")
+	manifestInputs.Add(example)
 	if project.IsFile(example) {
 		if _, ok := readQuietManifest(example); !ok {
 			return example
@@ -309,16 +333,24 @@ func unsupportedFlutterManifest(cwd string) string {
 }
 
 func collectAnalyze(targetItems []string, sdk string, usePlugins bool) (items []finalItem, err error) {
+	return collectAnalyzeRecorded(targetItems, sdk, usePlugins, nil)
+}
+
+// collectAnalyzeRecorded is collectAnalyze that also adds the inputs of the result to in.
+// It rejects in unless the result came from the whole-run cache.
+func collectAnalyzeRecorded(targetItems []string, sdk string, usePlugins bool, in *stamp.Set) (items []finalItem, err error) {
 	sdk = analyzecache.CanonicalPath(sdk)
 	var store *analyzecache.Store
 	if usingDefaultAnalyzeContext() {
 		store = openAnalyzeCache(sdk)
 	}
 	if store != nil {
-		if cached, ok := store.LookupContext(targetItems, usePlugins); ok {
-			return fromCachedFinalItems(cached), nil
+		record := func(entry *analyzecache.ContextEntry) { recordAnalysis(in, entry) }
+		if entry, ok := store.VerifiedContext(targetItems, usePlugins, record); ok {
+			return fromCachedFinalItems(entry.Items), nil
 		}
 	}
+	in.Reject()
 	if usingDefaultAnalyzeContext() && store != nil && !analyzecache.DaemonDisabled() && daemonAutoSpawn {
 		canonCache := analyzecache.CanonicalPath(store.Dir())
 		sockPath := analyzecache.DaemonSocketPath(version, sdk, canonCache)

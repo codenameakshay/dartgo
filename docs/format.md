@@ -120,9 +120,16 @@ filesystems for `--output=none` and clean `--output=write` after validating read
 The stat index is disabled when `DARTGO_FORMAT_CACHE` is set. Delegated short-style
 runs and syntax/I/O errors are never cached.
 
+A run that changed nothing on disk (`--output=none`, or `--output=write` with every file
+already formatted) is also recorded whole: its output, its exit code, and the metadata of
+every file, directory and configuration file it depends on. An unchanged repeat only
+compares that metadata and prints the record. This includes runs in which dart format
+formatted some of the files, but not runs that were handed off whole. [analyze.md](analyze.md#cache) says what is
+compared and when a run is not recorded. Setting `DARTGO_FORMAT_CACHE` turns records off.
+
 | Environment variable | Effect |
 | --- | --- |
-| `DARTGO_NO_CACHE=1` (or `true`) | Disables reading and writing the format cache. |
+| `DARTGO_NO_CACHE=1` (or `true`) | Disables reading and writing the format cache and the records. |
 | `DARTGO_FORMAT_CACHE=<path>` | Overrides the cache file path (default: `$XDG_CACHE_HOME/dartgo/format-v1.bin` or `~/.cache/dartgo/format-v1.bin`). Existing non-cache files, symlinks, and non-regular files (such as FIFOs) are left untouched. |
 
 ## Checks

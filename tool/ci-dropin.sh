@@ -43,6 +43,12 @@ same() {
 check() {
   same "$1-analyze" flutter analyze --no-pub -- dartgo analyze --no-pub
   same "$1-format" dart format --output=none --set-exit-if-changed . -- dartgo format --output=none --set-exit-if-changed .
+  # Unchanged repeats are answered from dartgo's caches: first the whole-run cache, then the
+  # record of the run.
+  for i in 2 3; do
+    same "$1-analyze-repeat$i" flutter analyze --no-pub -- dartgo analyze --no-pub
+    same "$1-format-repeat$i" dart format --output=none --set-exit-if-changed . -- dartgo format --output=none --set-exit-if-changed .
+  done
   if [ -d test ]; then
     # The reporters print timings and ordering that differ run to run; compare results.
     flutter test --no-pub -j 2 -r expanded --file-reporter "json:$work/stock.json" >/dev/null 2>&1; local sc=$?

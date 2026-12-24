@@ -8,6 +8,7 @@ import (
 	"regexp"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
@@ -53,6 +54,7 @@ func setupRealAnalyzeEnv(t *testing.T) (string, *analyzecache.Store) {
 func runAnalyzeCapture(t *testing.T, dir string, args ...string) (int, string, string) {
 	t.Helper()
 	t.Chdir(dir)
+	time.Sleep(25 * time.Millisecond) // a run does not cache files written just before it
 	var stdout, stderr bytes.Buffer
 	code := runAnalyze(args, &stdout, &stderr)
 	return code, stdout.String(), stderr.String()

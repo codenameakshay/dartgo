@@ -23,6 +23,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
@@ -269,6 +270,10 @@ type runner struct {
 	chgd      int
 	// handoff is why the run goes to the real dart format ("" for no hand-off).
 	handoff string
+	// rec records the run so that an unchanged repeat is only printed again.
+	rec *replay.Recorder
+	// rawErrw is errw without recording: a hand-off gives the real stream to dart.
+	rawErrw io.Writer
 }
 
 func (r *runner) optionsHash(fo format.Options) [32]byte {
@@ -292,7 +297,7 @@ func (r *runner) errf(f string, a ...any) {
 // handoffRun hands the whole run to dart format. stdin is what dart reads.
 func (r *runner) handoffRun(reason string, stdin io.Reader) int {
 	r.out.Flush()
-	return handoff(r.dart, reason, r.args, stdin, r.stdout, r.errw)
+	return handoff(r.dart, reason, r.args, stdin, r.stdout, r.rawErrw)
 }
 
 // Run is `dartgo format`: it behaves like `dart format` (dart_style, see
@@ -303,8 +308,14 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		fmt.Fprintln(stderr, "dartgo: dart invoked dartgo format recursively")
 		return 1
 	}
-	r := &runner{out: bufio.NewWriterSize(stdout, 1<<16), stdout: stdout, errw: stderr, args: args, dart: locateDart()}
+	rec := replay.Record(append([]string{"format"}, args...))
+	recordLookup(rec.Inputs())
+	r := &runner{
+		out: bufio.NewWriterSize(rec.Stdout(stdout), 1<<16), stdout: stdout, errw: rec.Stderr(stderr), rawErrw: stderr,
+		args: args, dart: locateDart(), rec: rec,
+	}
 	defer r.out.Flush()
+	recordDart(rec.Inputs(), r.dart)
 	if reason := versionGuard(r.dart); reason != "" {
 		return r.handoffRun(reason, stdin)
 	}
@@ -434,7 +445,11 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if p.was("stdin-name") && len(p.rest) > 0 {
 		return usageErr("Cannot pass --stdin-name when not reading from stdin.")
 	}
+	if len(p.rest) == 0 || o.output != "none" && o.output != "write" || o.followLinks {
+		rec.Inputs().Reject()
+	}
 	r.cache = newConfigCache(r.errf)
+	r.cache.inputs = rec.Inputs()
 	start := time.Now()
 	if len(p.rest) == 0 {
 		r.formatStdin(stdin, p.opt("stdin-name", ""), p.was("stdin-name"), selection)
@@ -447,6 +462,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if r.fcache != nil {
 		defer r.fcache.save()
 	}
+	recordPaths(rec.Inputs(), p.rest)
 	r.formatPaths(p.rest)
 	if r.handoff != "" {
 		return r.handoffRun(r.handoff, stdin)
@@ -461,6 +477,13 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		default:
 			fmt.Fprintf(r.out, "Formatted %d files (%d changed) in %s seconds.\n", r.files, r.chgd, secs)
 		}
+		r.out.Flush()
+		rec.Elapsed(" in ", secs, 2)
+	}
+	r.out.Flush()
+	// A run that wrote files or failed is not repeated by printing its output.
+	if (r.exit == 0 || r.exit == 1) && (o.output == "none" || r.chgd == 0) {
+		rec.Save(r.exit)
 	}
 	return r.exit
 }
