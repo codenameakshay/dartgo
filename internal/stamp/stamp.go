@@ -187,11 +187,16 @@ func Environ() string {
 	for _, kv := range os.Environ() {
 		name, _, _ := strings.Cut(kv, "=")
 		switch name {
-		case "PATH", "HOME", "NO_COLOR", "GOGC", "GOMEMLIMIT", "GOMAXPROCS":
+		case "PATH", "HOME", "NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "GITHUB_ACTIONS", "TZ", "LANG", "GOGC", "GOMEMLIMIT", "GOMAXPROCS":
 			kept = append(kept, kv)
 			continue
+		case "TERM":
+			if kv == "TERM=dumb" { // the only value that changes output that is not on a terminal
+				kept = append(kept, kv)
+			}
+			continue
 		}
-		for _, prefix := range []string{"DARTGO_", "DART_", "FLUTTER_", "PUB_", "XDG_", "GIT_"} {
+		for _, prefix := range []string{"DARTGO_", "DART_", "FLUTTER_", "_DART_", "PUB_", "XDG_", "GIT_", "LC_"} {
 			if strings.HasPrefix(name, prefix) {
 				kept = append(kept, kv)
 				break
@@ -203,7 +208,7 @@ func Environ() string {
 }
 
 // allowedEnv lists the DARTGO_ variables that do not turn stamps off.
-var allowedEnv = []string{"DARTGO_NO_DAEMON", "DARTGO_DAEMON_IDLE", "DARTGO_DAEMON_TIMEOUT", "DARTGO_DART", "DARTGO_SDK"}
+var allowedEnv = []string{"DARTGO_NO_DAEMON", "DARTGO_DAEMON_IDLE", "DARTGO_DAEMON_TIMEOUT", "DARTGO_DART", "DARTGO_SDK", "DARTGO_RESULT_CACHE"}
 
 // Dir returns the directory entries are kept in, or "" when they are off. Any DARTGO_
 // variable that is not known to be harmless (DARTGO_NO_CACHE, a cache path, a profile or a

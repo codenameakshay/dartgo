@@ -41,6 +41,7 @@ type Config struct {
 	Reporter       string
 	FileReporter   string
 	Defines        []string
+	DefineFiles    []string // --dart-define-from-file, already part of Defines
 	Pub            bool
 	TestAssets     bool
 	Verbose        bool
@@ -386,6 +387,7 @@ func Parse(args []string, cwd string) (cfg Config, handoff string) {
 		return cfg, why
 	}
 	cfg.Defines = defines
+	cfg.DefineFiles = values["dart-define-from-file"]
 	return cfg, ""
 }
 

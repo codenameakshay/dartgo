@@ -260,6 +260,35 @@ func openResultCache(
 	return sess
 }
 
+// createOutputDirs creates the folders dartgo writes to in the package before anything is
+// built. A new one changes the package folder, which is an asset input when an asset lies
+// directly in it: no result of the first run in a checkout was stored.
+func (s *resultCacheSession) createOutputDirs(dirs ...string) {
+	if s == nil {
+		return
+	}
+	created := false
+	for _, dir := range dirs {
+		if _, err := os.Stat(dir); os.IsNotExist(err) {
+			// When an input changed already, leave the times as they are: refreshStoreSnapshot sees it.
+			if !created && !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) {
+				return
+			}
+			created = os.MkdirAll(dir, 0o755) == nil || created
+		}
+	}
+	if !created {
+		return
+	}
+	WaitClockTick()
+	s.preAssetStart = time.Now()
+	wc := newWatchedCollector()
+	for _, d := range s.preAssetDirs {
+		wc.addDir(d.path)
+	}
+	s.preAssetDirs = wc.dirs // a file added meanwhile changes preAssetHash
+}
+
 // refreshStoreSnapshot takes a fresh pre-compile snapshot of dirty test inputs
 // after EnsureAssets completes. It first verifies that asset sources did not
 // change during EnsureAssets (preventing a build/snapshot mismatch) and also
@@ -280,6 +309,19 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 		s.storeDisabled = true
 		s.storeMu.Unlock()
 		return
+	}
+	// dartgo may have just built the asset bundle, which is an input, and created build/ for
+	// it, which changes the package folder. Neither is an edit made during the run.
+	for _, dir := range []string{opts.Root, filepath.Join(opts.Root, "build"), filepath.Join(opts.Root, "build", "unit_test_assets")} {
+		st, err := os.Stat(dir)
+		if err != nil {
+			continue
+		}
+		now := time.Now()
+		if modifiedAtOrAfter(st.ModTime(), now) || modifiedAtOrAfter(time.Unix(0, ctimeNs(st)), now) {
+			WaitClockTick()
+			break
+		}
 	}
 	start := time.Now()
 	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
@@ -392,6 +434,44 @@ func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
 	}
 	h, ok := s.hits[path]
 	return h, ok
+}
+
+// current reports whether no input changed since the keys were computed.
+func (s *resultCacheSession) current() bool {
+	if !verifyWatchedUnchanged(s.storeStart, s.storeRunFiles, s.storeRunDirs) {
+		return false
+	}
+	for _, files := range s.storeFiles {
+		if !verifyWatchedUnchanged(s.storeStart, files, nil) {
+			return false
+		}
+	}
+	return true
+}
+
+// inputs lists what the keys of this session were computed from.
+func (s *resultCacheSession) inputs() []string {
+	var out []string
+	seen := map[string]bool{}
+	add := func(files []watchedFile) {
+		for _, f := range files {
+			if !seen[f.path] {
+				seen[f.path] = true
+				out = append(out, f.path)
+			}
+		}
+	}
+	add(s.storeRunFiles)
+	for _, files := range s.storeFiles {
+		add(files)
+	}
+	for _, d := range s.storeRunDirs {
+		if !seen[d.path] {
+			seen[d.path] = true
+			out = append(out, d.path)
+		}
+	}
+	return out
 }
 
 func (s *resultCacheSession) store(path string, duration float64, startEvent []byte, events [][]byte) {

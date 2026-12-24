@@ -78,8 +78,34 @@ check() {
   fi
 }
 
+# The opt-in result cache: run the tests, answer from the cache, then from the record of the
+# run. An edited test must run again and fail, and pass again when the edit is undone.
+check_result_cache() {
+  local i code
+  cached_test() {
+    dartgo test --no-pub --dartgo-result-cache -r json >"$work/cached.json" 2>"$work/cached.err"; code=$?
+    dartgo test-normalize "$work/cached.json" >"$work/cached.results"
+  }
+  for i in 1 2 3 4; do
+    sleep 0.1 # a file changed just before a run is not trusted yet
+    cached_test
+    if [ $code != 0 ] || ! diff "$work/stock.results" "$work/cached.results"; then
+      echo "FAIL result-cache run $i: exit $code, or results differ from stock"; fail=1; return
+    fi
+  done
+  cp test/widget_test.dart "$work/widget_test.dart"
+  sed -i.bak "s/find.text('1'), findsNothing/find.text('1'), findsOneWidget/" test/widget_test.dart && rm test/widget_test.dart.bak
+  cached_test
+  cp "$work/widget_test.dart" test/widget_test.dart
+  if [ $code != 1 ]; then echo "FAIL result-cache: an edited test did not run again (exit $code)"; fail=1; return; fi
+  cached_test
+  if [ $code != 0 ]; then echo "FAIL result-cache: exit $code after undoing the edit"; fail=1; return; fi
+  echo "ok   result-cache"
+}
+
 check clean
 if [ $# -eq 0 ]; then
+  check_result_cache
   # CI often checks formatting after the tests: dartgo test must leave nothing behind
   # that dart format or flutter analyze would see.
   if dart format --output=none --set-exit-if-changed . >"$work/after-test.out" 2>&1; then
