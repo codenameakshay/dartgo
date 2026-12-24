@@ -161,6 +161,10 @@ func TestSourceFlagsFindsFileAccess(t *testing.T) {
 		`final f = File(r'$a.txt');`:                   fixed,
 		`final d = Directory('lib/$name');`:            fixed,
 		`final d = Directory.current;`:                 fixed,
+		`final b = FileStat.statSync('tool/a.dart');`:  fixed,
+		`final f = File.new /* c */ ('tool/a.dart');`:  fixed,
+		`Directory.systemTemp.createTempSync('a');`:    opens,
+		`final l = DynamicLibrary.open('build/a.so');`: opens,
 		`File? f; List<File> all = [];`:                0,
 		`final f = MyFile('a.txt'); // File('a.txt')`:  0,
 		`final s = "File('a.txt')";`:                   0,
@@ -222,5 +226,57 @@ func TestResultCacheRunsTestsThatCanReadUntrackedFiles(t *testing.T) {
 		if want := slices.Contains(rerun, name); first == 0 || (second != 0) != want {
 			t.Errorf("%s: testers %d, then %d; want it to run again: %v", name, first, second, want)
 		}
+	}
+}
+
+// Where a file lies decides which rule it gets, also when packages are laid out unusually.
+func TestFileAccessRuleFollowsThePackageLayout(t *testing.T) {
+	const opens, fixed = "import 'dart:io';\n", "import 'dart:io';\nfinal f = File('tool/a.dart');\n"
+	for name, tc := range map[string]struct {
+		packages string
+		files    map[string]string
+		test     string
+		want     bool
+	}{
+		"app library": {`{"name":"app","rootUri":"../","packageUri":"lib/"}`,
+			map[string]string{"app/test/a_test.dart": "import 'package:app/a.dart';\n", "app/lib/a.dart": opens}, "app/test/a_test.dart", true},
+		"test in lib": {`{"name":"app","rootUri":"../","packageUri":"lib/"}`,
+			map[string]string{"app/lib/a_test.dart": opens}, "app/lib/a_test.dart", false},
+		"empty packageUri": {`{"name":"app","rootUri":"../","packageUri":""}`,
+			map[string]string{"app/test/a_test.dart": "import 'helper.dart';\n", "app/test/helper.dart": opens}, "app/test/a_test.dart", false},
+		"package in the lib of another": {`{"name":"app","rootUri":"../","packageUri":"lib/"},{"name":"outer","rootUri":"../../","packageUri":"./"}`,
+			map[string]string{"app/test/a_test.dart": "import 'helper.dart';\n", "app/test/helper.dart": opens}, "app/test/a_test.dart", false},
+		"dependency behind a link": {`{"name":"app","rootUri":"../","packageUri":"lib/"},{"name":"dep","rootUri":"../../link","packageUri":"lib/"}`,
+			map[string]string{"app/test/a_test.dart": "import 'package:dep/a.dart';\n", "dep/lib/a.dart": fixed}, "app/test/a_test.dart", false},
+	} {
+		t.Run(name, func(t *testing.T) {
+			dir, err := filepath.EvalSymlinks(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			root := filepath.Join(dir, "app")
+			config := filepath.Join(root, ".dart_tool", "package_config.json")
+			tc.files["app/.dart_tool/package_config.json"] = `{"configVersion":2,"packages":[` + tc.packages + `]}`
+			for path, text := range tc.files {
+				path = filepath.Join(dir, path)
+				if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			if err := os.Symlink("dep", filepath.Join(dir, "link")); err != nil {
+				t.Fatal(err)
+			}
+			imports, err := mergedPackageImportMap(root, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			d := newDartClosureHasher(loadFileIndex(""), imports, root, localPathDepRoots(config, root, ""))
+			if _, _, ok := d.testFileKey([32]byte{}, TestFile{Path: filepath.Join(dir, tc.test)}); ok != tc.want {
+				t.Errorf("cached: %v, want %v", ok, tc.want)
+			}
+		})
 	}
 }

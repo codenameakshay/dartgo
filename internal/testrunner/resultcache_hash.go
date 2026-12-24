@@ -871,16 +871,22 @@ func sourceFlags(src string) uint8 {
 			if nonHermeticMemberClasses[ident] && after < n && src[after] == '.' {
 				return true, next
 			}
-			if fileClasses[ident] && after < n && (src[after] == '(' || src[after] == '.') {
+			if after < n && (src[after] == '(' || src[after] == '.') && fileClasses[ident] {
 				flags |= fileFlagOpensFiles
-				arg := skipTrivia(after + 1)
-				if src[after] == '.' {
-					if member, _ := readIdent(arg); ident == "Directory" && member == "current" {
+				call := after
+				if src[after] == '.' { // File.new('a.txt'), FileStat.statSync('a.txt')
+					member, mEnd := readIdent(skipTrivia(after + 1))
+					if ident == "Directory" && member == "current" {
 						flags |= fileFlagFixedPath
 					}
-				} else if startsWithFixedText(src[arg:]) {
+					call = skipTrivia(mEnd)
+				}
+				if call < n && src[call] == '(' && startsWithFixedText(src[skipTrivia(call+1):]) {
 					flags |= fileFlagFixedPath
 				}
+			}
+			if ident == "DynamicLibrary" && after < n && src[after] == '.' {
+				flags |= fileFlagOpensFiles // a native library is often in build/
 			}
 			if ident == "Platform" && after < n && src[after] == '.' {
 				mStart := skipTrivia(after + 1)
@@ -1738,12 +1744,15 @@ func newDartClosureHasher(idx *fileIndex, pkgImports map[string]*url.URL, projec
 }
 
 func (d *dartClosureHasher) isLocalCode(p string) bool {
-	for _, root := range d.localRoots {
-		if isUnderDir(p, root) {
-			return true
-		}
+	isLocal := func(p string) bool {
+		return slices.ContainsFunc(d.localRoots, func(root string) bool { return isUnderDir(p, root) })
 	}
-	return false
+	if isLocal(p) {
+		return true
+	}
+	// The package config can name a package through a link. The roots have none.
+	resolved, err := filepath.EvalSymlinks(p)
+	return err == nil && isLocal(resolved)
 }
 
 // canSeeUntracked reports whether the library at path can depend on something the key does
@@ -1755,13 +1764,18 @@ func (d *dartClosureHasher) isLocalCode(p string) bool {
 // reached from every test, so there only a path written in the code counts.
 func (d *dartClosureHasher) canSeeUntracked(path string, flags uint8) bool {
 	if d.inPackageLib(path) {
-		return d.isLocalCode(path) && flags&(fileFlagNonHermetic|fileFlagFixedPath) != 0
+		return flags&(fileFlagNonHermetic|fileFlagFixedPath) != 0 && d.isLocalCode(path)
 	}
 	return flags&(fileFlagNonHermetic|fileFlagOpensFiles) != 0
 }
 
 func (d *dartClosureHasher) inPackageLib(path string) bool {
 	for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
+		// A package can lie in the lib/ of another one, or be its own library folder when its
+		// packageUri is empty. Its tests are not library code.
+		if slices.Contains(d.localRoots, dir) {
+			return false
+		}
 		if d.libDirs[dir] {
 			return true
 		}
@@ -1836,6 +1850,12 @@ func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (stri
 		}
 	}
 
+	// A test file can lie in lib/, where canSeeUntracked allows more.
+	for _, p := range []string{tf.Path, tf.Config} {
+		if p != "" && d.node(p).ent.Flags&(fileFlagNonHermetic|fileFlagOpensFiles) != 0 {
+			return "", nil, false
+		}
+	}
 	walk(tf.Path)
 	if tf.Config != "" && !nonHermetic && !missingAny {
 		walk(tf.Config)
