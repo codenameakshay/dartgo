@@ -10,6 +10,7 @@ import (
 	"sync"
 	"sync/atomic"
 
+	"github.com/codenameakshay/dartgo/internal/filestamp"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -81,10 +82,18 @@ type WatchedProbe struct {
 // capturing entry names, types, and symlink resolution targets. Returns false
 // if dir cannot be read.
 func hashDir(dir string) ([32]byte, bool) {
+	sum, _, ok := hashDirEntries(dir)
+	return sum, ok
+}
+
+// hashDirEntries is hashDir. self is false when the sum also covers the targets of
+// symlinks, which can change while the directory does not.
+func hashDirEntries(dir string) (sum [32]byte, self, ok bool) {
 	entries, err := os.ReadDir(dir)
 	if err != nil {
-		return [32]byte{}, false
+		return [32]byte{}, false, false
 	}
+	self = true
 	h := sha256.New()
 	var lb [4]byte
 	for _, e := range entries {
@@ -93,9 +102,11 @@ func hashDir(dir string) ([32]byte, bool) {
 		var kind byte
 		var target string
 		switch {
-		case typ == 0 || typ&fs.ModeSymlink != 0:
-			// Symlink or filesystem without d_type: resolve target so changing
-			// what a symlink points to invalidates the directory digest.
+		case typ&fs.ModeSymlink != 0:
+			// Resolve the target so changing what a symlink points to invalidates
+			// the directory digest. ReadDir has the type of every entry: it stats
+			// those a file system lists without one.
+			self = false
 			full := filepath.Join(dir, name)
 			st, err := os.Stat(full)
 			if err != nil {
@@ -127,9 +138,8 @@ func hashDir(dir string) ([32]byte, bool) {
 			h.Write([]byte(target))
 		}
 	}
-	var sum [32]byte
 	copy(sum[:], h.Sum(nil))
-	return sum, true
+	return sum, self, true
 }
 
 func assetExists(path string) bool {
@@ -171,6 +181,62 @@ func verifyProbe(p WatchedProbe) bool {
 	}
 }
 
+// Hashes keeps the content hashes of files and directories across the runs of a process,
+// each for as long as a stat shows it did not change. A nil *Hashes always reads.
+type Hashes struct {
+	files filestamp.Memo[fileHash]
+	dirs  filestamp.Memo[[32]byte]
+	// graphFiles are files the library graph read, with the hash it uses.
+	graphFiles filestamp.Memo[loadedHash]
+}
+
+// loadedHash of an unreadable file is zero, which matches no file: MD5 is never zero.
+type loadedHash struct {
+	size int64
+	md5  [16]byte
+	sum  [32]byte
+}
+
+type fileHash struct {
+	size   int64
+	sum    [32]byte
+	exists bool
+	err    error
+}
+
+func (m *Hashes) file(path string) (size int64, sum [32]byte, exists bool, err error) {
+	if m == nil {
+		return hashFile(path)
+	}
+	h := m.files.Get(path, func() (fileHash, bool) {
+		var h fileHash
+		h.size, h.sum, h.exists, h.err = hashFile(path)
+		return h, h.exists && h.err == nil
+	})
+	return h.size, h.sum, h.exists, h.err
+}
+
+func (m *Hashes) dir(path string) ([32]byte, bool) {
+	if m == nil {
+		sum, _, ok := hashDirEntries(path)
+		return sum, ok
+	}
+	ok := true
+	sum := m.dirs.Get(path, func() (sum [32]byte, keep bool) {
+		sum, keep, ok = hashDirEntries(path)
+		return sum, keep && ok
+	})
+	return sum, ok
+}
+
+func (m *Hashes) verify(f WatchedFile) bool {
+	if m == nil || !f.Exists {
+		return verifyFile(f.Path, f.Exists, f.Size, f.ContentHash)
+	}
+	size, sum, exists, err := m.file(f.Path)
+	return err == nil && exists && size == f.Size && sum == f.ContentHash
+}
+
 func hashWorkers(n int) int {
 	w := runtime.GOMAXPROCS(0)
 	if w > maxHashWorkers {
@@ -187,7 +253,7 @@ func hashWorkers(n int) int {
 
 // verifyAll verifies all watched probes, directories, and files concurrently,
 // aborting early as soon as any mismatch is detected.
-func verifyAll(dirs []WatchedDir, files []WatchedFile, probes []WatchedProbe) bool {
+func (m *Hashes) verifyAll(dirs []WatchedDir, files []WatchedFile, probes []WatchedProbe) bool {
 	total := len(probes) + len(dirs) + len(files)
 	if total == 0 {
 		return true
@@ -200,13 +266,13 @@ func verifyAll(dirs []WatchedDir, files []WatchedFile, probes []WatchedProbe) bo
 			}
 		}
 		for _, d := range dirs {
-			sum, ok := hashDir(d.Path)
+			sum, ok := m.dir(d.Path)
 			if !ok || sum != d.EntriesHash {
 				return false
 			}
 		}
 		for _, f := range files {
-			if !verifyFile(f.Path, f.Exists, f.Size, f.ContentHash) {
+			if !m.verify(f) {
 				return false
 			}
 		}
@@ -237,14 +303,14 @@ func verifyAll(dirs []WatchedDir, files []WatchedFile, probes []WatchedProbe) bo
 					}
 				case idx < nProbes+nDirs:
 					d := dirs[idx-nProbes]
-					sum, ok := hashDir(d.Path)
+					sum, ok := m.dir(d.Path)
 					if !ok || sum != d.EntriesHash {
 						failed.Store(true)
 						return
 					}
 				default:
 					f := files[idx-nProbes-nDirs]
-					if !verifyFile(f.Path, f.Exists, f.Size, f.ContentHash) {
+					if !m.verify(f) {
 						failed.Store(true)
 						return
 					}

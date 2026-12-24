@@ -131,14 +131,14 @@ func ParseStringWith(source string, version features.Version, flags []string) Re
 }
 
 func parseSource(source string, fs *features.FeatureSet) Result {
-	return parseWith(source, fs, fs, features.CurrentVersion, false)
+	return parseWith(source, fs, fs, features.CurrentVersion, false, nil)
 }
 
 // ParseFile parses source text like the analyzer's FileState.parseCode: forOverriding is
 // the feature set of the file, fs the same restricted to the package language version
 // pkg, and a `// @dart` comment restricts forOverriding to its version.
 func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
-	return parseWith(source, forOverriding, fs, pkg, false)
+	return parseWith(source, forOverriding, fs, pkg, false, nil)
 }
 
 // ParseLink is ParseFile for linking: declaration-level block function bodies outside
@@ -146,10 +146,10 @@ func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg featur
 // Methods with super references and files with scanner errors are parsed in full.
 // Doc comments keep only their tokens, and their doc imports when they have any.
 func ParseLink(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
-	return parseWith(source, forOverriding, fs, pkg, true)
+	return parseWith(source, forOverriding, fs, pkg, true, nil)
 }
 
-func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version, link bool) (res Result) {
+func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version, link bool, api *apiTokens) (res Result) {
 	res.Source = source
 	reporter := diagnostic.NewReporter()
 	defer func() {
@@ -187,6 +187,13 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 	builder.SetParser(p)
 	builder.SetAllowNativeClause(true)
 	builder.linkDocComments = link
+	if api != nil {
+		if result.HasErrors {
+			return res // no signature
+		}
+		api.record(result.Tokens)
+		p.OnDeclarationBody(api.body)
+	}
 	p.ParseUnit(result.Tokens)
 	res.Unit = cast[*ast.CompilationUnit](builder.Pop(nil))
 	return res

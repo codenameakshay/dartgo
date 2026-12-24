@@ -867,7 +867,6 @@ func (this *_classVerifierObj) _reportInheritedAbstractMembers(elements []Intern
 	if elements == nil {
 		return
 	}
-	_missingOverrides.Set(this.f_node, elements)
 	var descriptions []string = []string{}
 	for _, element := range elements {
 		var prefix string = func() string {
@@ -977,7 +976,6 @@ func (this *_classVerifierObj) _verifyMustBeOverridden() {
 	if len(notOverridden) == 0 {
 		return
 	}
-	_missingMustBeOverridden.Set(this.f_node, rtCopy(notOverridden))
 	var namesForError []string = rtCopy(rtOrderedSetOf[string](rtMapSeq(notOverridden, func(e ExecutableElement) string {
 		var name string = (*e.Name())
 		if strings.HasSuffix(name, "=") {

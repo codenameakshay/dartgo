@@ -23,27 +23,34 @@ import (
 // panics, or depends on one that failed, adds an error and leaves the others linking;
 // the result holds the libraries of the cycles that linked.
 func LinkProject(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
-	return linkProject(nil, g, parse, nil)
+	return linkProject(nil, g, parse, nil, false)
 }
 
 // Link is LinkProject that reuses the cycles of earlier contexts and leaves its own for
 // later ones.
 func (s *Shared) Link(g *libgraph.Graph, parse ParseFunc) (*Result, error) {
-	return linkProject(s, g, parse, nil)
+	return linkProject(s, g, parse, nil, false)
 }
 
 // LinkForResolution links the graph before resolving the bodies of libraries in roots.
 func (s *Shared) LinkForResolution(g *libgraph.Graph, parse ParseFunc, roots []*libgraph.File) (*Result, error) {
-	return linkProject(s, g, parse, resolutionCycles(g, roots))
+	return linkProject(s, g, parse, resolutionCycles(g, roots), false)
 }
 
-func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*libgraph.Cycle]bool) (*Result, error) {
+// LinkForResolutionExact is LinkForResolution that reuses only cycles linked from the
+// same source, for results that depend on the offsets of what they import.
+func (s *Shared) LinkForResolutionExact(g *libgraph.Graph, parse ParseFunc, roots []*libgraph.File) (*Result, error) {
+	return linkProject(s, g, parse, resolutionCycles(g, roots), true)
+}
+
+func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*libgraph.Cycle]bool, exact bool) (*Result, error) {
 	var factory *Factory
 	var keys map[*libgraph.Cycle]string
 	if shared != nil {
+		shared.stale = false
 		keys = cycleKeys(g)
 		var ok bool
-		if factory, local, ok = shared.factoryFor(g, keys, local); !ok {
+		if factory, local, ok = shared.factoryFor(g, keys, local, exact); !ok {
 			shared, keys = nil, nil
 		}
 	} else {
@@ -82,8 +89,9 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 	for _, c := range g.Cycles {
 		o := &outcome{done: make(chan struct{})}
 		if shared != nil && !local[c] {
-			if libs, ok := shared.cycles[keys[c]]; ok {
-				o.libs = libs
+			if stored, ok := shared.cycles[keys[c]]; ok {
+				o.libs = stored.libs
+				shared.stale = shared.stale || stored.source != cycleSource(c)
 				close(o.done)
 				o.reused = true
 				shared.reused++
@@ -187,7 +195,7 @@ func linkProject(shared *Shared, g *libgraph.Graph, parse ParseFunc, local map[*
 				result.Libraries[library.Uri()] = library
 			}
 			if shared != nil && !local[c] && !o.reused {
-				shared.cycles[keys[c]] = o.libs
+				shared.cycles[keys[c]] = sharedCycle{o.libs, cycleSource(c)}
 				for _, lib := range c.Libraries {
 					shared.uriKey[lib.URIString()] = keys[c]
 				}

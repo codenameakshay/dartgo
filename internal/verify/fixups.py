@@ -79,6 +79,10 @@ FIXES = [
     # node.toString() is toSource
     ('best_practices_verifier.go', 'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, rtStr(node))',
      'this.self._checkStrictInferenceReturnType(node.ReturnType(), node, tosource.ToSource(node))'),
+    # only an editor's fixes read these, and a Go map does not hold its keys weakly: each
+    # entry kept a whole analysis alive in the resident worker
+    ('inheritance_override.go', '\t_missingOverrides.Set(this.f_node, elements)\n', ''),
+    ('inheritance_override.go', '\t_missingMustBeOverridden.Set(this.f_node, rtCopy(notOverridden))\n', ''),
 ]
 
 # (file, method): methods dropped with their interface lines; analysis-options

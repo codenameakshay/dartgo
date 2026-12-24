@@ -7,8 +7,6 @@ import (
 	"runtime"
 	"strings"
 	"testing"
-
-	"github.com/codenameakshay/dartgo/internal/link"
 )
 
 // The resident worker runs one full analysis after another in one process, so
@@ -21,7 +19,8 @@ import (
 // be kept in a process-global map with its whole library graph, and many
 // classes that extend an SDK class, whose cached interface kept the request's
 // inheritance manager (and through it every class it saw) on the shared SDK
-// element.
+// element. It also has a class with missing overrides, which a process-global map
+// for an editor's fixes used to keep.
 
 const memoryTestRuns = 4
 
@@ -46,6 +45,7 @@ func writeMemoryTestPackage(t *testing.T) string {
 	for i := range 2000 {
 		fmt.Fprintf(&b, "abstract class C%d extends ListBase<int> {}\n", i)
 	}
+	b.WriteString("\nclass Missing implements List<int> {}\n")
 	write("lib/leak.dart", b.String())
 	return root
 }
@@ -61,8 +61,8 @@ func liveHeap() uint64 {
 
 // analyzeForMemory runs the package through collectAnalyzeLocal with no cache
 // store, the way the worker does, and returns the live heap above base after
-// each run. next returns the link store for each run.
-func analyzeForMemory(t *testing.T, next func() *link.Shared) []int64 {
+// each run. next returns the worker state for each run.
+func analyzeForMemory(t *testing.T, next func() *workerState) []int64 {
 	t.Helper()
 	if testing.Short() {
 		t.Skip("runs four full analyses")
@@ -98,7 +98,7 @@ func mib(bs []int64) []int64 {
 // worker reset does. Nothing from a finished run may stay live: before the fix
 // the live heap grew by about 129 MiB per run (over 500 MiB after four runs).
 func TestAnalyzeRepeatedFreesEachRun(t *testing.T) {
-	grown := analyzeForMemory(t, link.NewShared)
+	grown := analyzeForMemory(t, newWorkerState)
 	const limit = 16 << 20
 	for i, g := range grown {
 		if g > limit {
@@ -113,15 +113,15 @@ func TestAnalyzeRepeatedFreesEachRun(t *testing.T) {
 // SDK's ListBase kept a request's inheritance manager and every class it saw
 // (about 129 MiB here, flat from run to run, so only a limit catches it).
 func TestAnalyzeRepeatedSharedStoreStaysSmall(t *testing.T) {
-	shared := link.NewShared()
-	grown := analyzeForMemory(t, func() *link.Shared { return shared })
+	shared := newWorkerState()
+	grown := analyzeForMemory(t, func() *workerState { return shared })
 	const limit = 100 << 20
 	for i, g := range grown {
 		if g > limit {
 			t.Errorf("run %d left %d MiB live with the store kept, want under %d MiB (all runs: %v MiB)", i+1, g>>20, limit>>20, mib(grown))
 		}
 	}
-	if shared.Reused() == 0 {
+	if shared.links.Reused() == 0 {
 		t.Error("later runs reused no linked cycle from the shared store")
 	}
 }

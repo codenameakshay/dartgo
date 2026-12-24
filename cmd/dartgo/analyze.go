@@ -17,9 +17,9 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/filestamp"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
-	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
@@ -370,14 +370,46 @@ func collectAnalyzeRecorded(targetItems []string, sdk string, usePlugins bool, i
 	return collectAnalyzeLocal(targetItems, sdk, usePlugins, store, nil)
 }
 
-func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, sharedLinks *link.Shared) (items []finalItem, err error) {
+func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store, worker *workerState) (items []finalItem, err error) {
 	// Discovery can also reject an unsupported workspace by panicking.
 	defer func() {
 		if r := recover(); r != nil {
 			err = fmt.Errorf("dartgo failed: %v", r)
 		}
 	}()
-	discoveryStart := time.Now()
+	// The worker keeps what it discovers, while the store watches what that depends on.
+	key, kept := "", worker != nil && store != nil
+	if kept {
+		key = discoveryKey(targetItems, sdk, usePlugins, store)
+	}
+	var found *discovery
+	if kept {
+		found = worker.takeDiscovery(key, store)
+	}
+	if found == nil {
+		if found, err = discover(targetItems, sdk, usePlugins, store); err != nil {
+			return nil, err
+		}
+	}
+	items, loadedFiles, err := analyzeRootsWithCache(found, store, worker)
+	if err != nil {
+		return nil, fmt.Errorf("dartgo failed: %w", err)
+	}
+	if store != nil && found.snap != nil {
+		store.SaveContextWithSnapshot(targetItems, usePlugins, found.snap, loadedFiles, toCachedFinalItems(items))
+		if kept {
+			worker.keepDiscovery(key, found)
+		}
+	}
+	return items, nil
+}
+
+// discover finds the context roots of targetItems and what they depend on.
+func discover(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store) (*discovery, error) {
+	var discoveryStart time.Time
+	if store != nil {
+		discoveryStart = filestamp.Tick()
+	}
 	var allRoots []diagsRoot
 	for _, item := range targetItems {
 		root, isFile, err := elementsRoot(item)
@@ -413,7 +445,7 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 	if afterLocateDiagsHook != nil {
 		afterLocateDiagsHook()
 	}
-	var snap *analyzecache.ContextSnapshot
+	found := &discovery{roots: allRoots, graphs: map[*libgraph.Context]*contextGraph{}}
 	if store != nil {
 		rootInputs := make([]analyzecache.ContextRootInput, len(allRoots))
 		for i, dr := range allRoots {
@@ -425,18 +457,10 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 				FixData:  dr.fixData,
 			}
 		}
-		snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
+		found.snap = store.SnapshotContext(targetItems, rootInputs, discoveryStart)
+		found.pubspecs = store.NewPubspecs()
 	}
-	var loadedFiles []*libgraph.File
-	items, loadedFiles, err = analyzeRootsWithCache(allRoots, store, sharedLinks)
-	if err != nil {
-		err = fmt.Errorf("dartgo failed: %w", err)
-		return nil, err
-	}
-	if store != nil && snap != nil {
-		store.SaveContextWithSnapshot(targetItems, usePlugins, snap, loadedFiles, toCachedFinalItems(items))
-	}
-	return items, nil
+	return found, nil
 }
 
 // afterLocateDiagsHook runs in collectAnalyze between discovery and snapshotting. Tests only.
@@ -556,19 +580,23 @@ func appendUniqueStrings(dst, src []string) []string {
 // context root before analysis so `part of <name>;` discovery stays intact, and
 // emitted diagnostics are deduplicated per file.
 func analyzeRoots(roots []diagsRoot) ([]finalItem, error) {
-	items, _, err := analyzeRootsWithCache(roots, nil, nil)
+	items, _, err := analyzeRootsWithCache(&discovery{roots: roots}, nil, nil)
 	return items, err
 }
 
-func analyzeRootsWithCache(roots []diagsRoot, cache *analyzecache.Store, sharedLinks *link.Shared) ([]finalItem, []*libgraph.File, error) {
-	merged := mergeDiagsRoots(roots)
+func analyzeRootsWithCache(found *discovery, cache *analyzecache.Store, worker *workerState) ([]finalItem, []*libgraph.File, error) {
+	merged := mergeDiagsRoots(found.roots)
 	var items []finalItem
 	session := newDiagsSession()
-	if sharedLinks != nil {
-		session.links = sharedLinks
+	if worker != nil {
+		session.links = worker.links
+		session.sources.Memo = worker.sources
+		if cache != nil {
+			session.discovery = found
+		}
 		session.shareResolvable = true
 	}
-	session.cache = cache
+	session.cache, session.pubspecs = cache, found.pubspecs
 	seenYAML := map[string]bool{}
 	seenFixData := map[string]bool{}
 	seenDart := map[string]bool{}

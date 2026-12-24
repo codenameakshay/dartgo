@@ -17,7 +17,6 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
-	"github.com/codenameakshay/dartgo/internal/link"
 )
 
 func TestMain(m *testing.M) {
@@ -83,7 +82,7 @@ func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 	t.Cleanup(func() { _ = os.RemoveAll(sockDir) })
 	sock := filepath.Join(sockDir, "worker.sock")
 
-	shared := link.NewShared()
+	shared := newWorkerState()
 	done := make(chan error, 1)
 	go func() {
 		done <- analyzecache.ServeDaemon(sock, 5*time.Second, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
@@ -161,7 +160,7 @@ func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 	if items := callAndCompare(pkg1); len(items) != 0 {
 		t.Fatalf("expected 0 issues on clean pkg1, got %+v", items)
 	}
-	reusedAfterCold := shared.Reused()
+	reusedAfterCold := shared.links.Reused()
 
 	// 2. Single-file edit on c.dart introduces type error; SDK cycles are reused!
 	_ = os.WriteFile(filepath.Join(pkg1, "lib", "c.dart"), []byte("import 'b.dart';\nString c() => b();\n"), 0644)
@@ -169,22 +168,22 @@ func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 	if len(items) != 1 || items[0].Code != "return_of_invalid_type" {
 		t.Fatalf("expected return_of_invalid_type after c.dart edit, got %+v", items)
 	}
-	if shared.Reused() <= reusedAfterCold {
-		t.Fatalf("expected shared SDK cycles to be reused on edit (reused=%d, before=%d)", shared.Reused(), reusedAfterCold)
+	if shared.links.Reused() <= reusedAfterCold {
+		t.Fatalf("expected shared SDK cycles to be reused on edit (reused=%d, before=%d)", shared.links.Reused(), reusedAfterCold)
 	}
 
 	// 3. Edit b.dart (imported by c.dart) -> c.dart must see updated return type!
-	reusedBeforeDepEdit := shared.Reused()
+	reusedBeforeDepEdit := shared.links.Reused()
 	_ = os.WriteFile(filepath.Join(pkg1, "lib", "b.dart"), []byte("String b() => 'fixed';\n"), 0644)
 	if items := callAndCompare(pkg1); len(items) != 0 {
 		t.Fatalf("expected 0 issues after b.dart returns String, got %+v", items)
 	}
-	if shared.Reused() <= reusedBeforeDepEdit {
+	if shared.links.Reused() <= reusedBeforeDepEdit {
 		t.Fatalf("expected shared SDK cycles reused on dep edit")
 	}
 
 	// 4. Separate package (monorepo jump) reuses hot SDK cycles!
-	reusedBeforePkg2 := shared.Reused()
+	reusedBeforePkg2 := shared.links.Reused()
 	pkg2 := makePkg("pkg_two", map[string]string{
 		"pubspec.yaml":  "name: pkg_two\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\n",
 		"lib/main.dart": "import 'dart:async';\nvoid run() {}\n",
@@ -193,8 +192,8 @@ func TestAnalyzeDaemonReusesSharedLinksAcrossEditsAndPackages(t *testing.T) {
 	if len(items2) != 1 || !strings.Contains(items2[0].Code, "unused_import") {
 		t.Fatalf("expected unused_import on pkg2, got %+v", items2)
 	}
-	if shared.Reused() <= reusedBeforePkg2 {
-		t.Fatalf("expected monorepo pkg2 to reuse hot SDK cycles (reused=%d, before=%d)", shared.Reused(), reusedBeforePkg2)
+	if shared.links.Reused() <= reusedBeforePkg2 {
+		t.Fatalf("expected monorepo pkg2 to reuse hot SDK cycles (reused=%d, before=%d)", shared.links.Reused(), reusedBeforePkg2)
 	}
 }
 

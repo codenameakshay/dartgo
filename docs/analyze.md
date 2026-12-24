@@ -94,7 +94,13 @@ has two levels:
   `--plugins`, the content of every analyzed file, the analysis options and their includes,
   the pubspec, the lock file, the package config and the files of path dependencies.
 - **Each library.** When some files changed, dartgo analyzes only the libraries whose
-  inputs changed and reuses the rest.
+  inputs changed and reuses the rest. What a library sees of the files it imports is their
+  declarations: names, types, constants, initializers, annotations and doc comments. A
+  comment or a function body can change without analyzing the importers again. (The
+  exceptions are the bodies of mixins, and a method that starts or stops calling the
+  method it overrides through `super`.) Hosted packages count in full. The SDK and the
+  packages of the Flutter SDK count by its version files only: after you edit those
+  packages, run with `DARTGO_NO_CACHE=1`.
 
 **Unchanged repeats.** When a run is answered from the whole-run cache, dartgo also
 records what it printed, its exit code, and the metadata (device, inode, size, mode, owner,
@@ -121,7 +127,10 @@ entries first. Runs that hand off to `flutter analyze` are not cached; edits to
 worker (`dartgo _analyze-daemon`) that runs the analysis and keeps the linked SDK, the
 Flutter framework and unchanged packages in memory. The next run after an edit, or a run
 in another package of the same monorepo, asks the worker instead of starting from
-nothing. The worker serves only processes of the same user, and it exits after 60 seconds
+nothing. The worker also keeps the files it read and the library graph, and checks with a
+`stat` of each file and directory what changed since the last request. It reads a file
+again when its size, inode, modification time or change time differ, or when it was
+changed less than 20 ms before it was read, and always on a network file system. The worker serves only processes of the same user, and it exits after 60 seconds
 without a request. When a run leaves its heap using more than 2,800 MiB, it collects
 garbage; if more than 1,800 MiB stays live, it drops what it keeps and collects again; if
 more than 1,800 MiB is still live, it answers the runs already waiting and exits, and the

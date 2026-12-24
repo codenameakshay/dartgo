@@ -471,7 +471,7 @@ func (this *constantVisitorObj) EvaluateAndReportInvalidConstant(node ASTAstNode
 		_s7 := result
 		_ = _s7
 		if rtIs[CInvalidConstant](_s7) && _s7.(CInvalidConstant).AvoidReporting() == false {
-			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, result.(CInvalidConstant).LocatableDiagnostic().AtOffset(result.(CInvalidConstant).Length(), result.(CInvalidConstant).Offset()))
+			reportInvalid(this.f__diagnosticReporter, result.(CInvalidConstant))
 		}
 	}
 	return result
@@ -1662,7 +1662,7 @@ func (this *constantVisitorObj) _valueOf(expression ASTExpression, defaultType T
 		switch {
 		case rtIs[CInvalidConstant](_s51) && _s51.(CInvalidConstant).IsUnresolved() == true:
 			if !expressionValue.(CInvalidConstant).AvoidReporting() {
-				LiterateDiagnosticReporter_report(this.f__diagnosticReporter, expressionValue.(CInvalidConstant).LocatableDiagnostic().AtOffset(expressionValue.(CInvalidConstant).Length(), expressionValue.(CInvalidConstant).Offset()))
+				reportInvalid(this.f__diagnosticReporter, expressionValue.(CInvalidConstant))
 			}
 			return ConstantEvaluationEngine__unresolvedObject(this.f__library, defaultType)
 		case true:
