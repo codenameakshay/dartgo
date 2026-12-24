@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 
@@ -19,6 +20,9 @@ const (
 	// daemonResetLiveBytes resets the worker state only if live HeapAlloc
 	// STILL exceeds this limit after GC.
 	daemonResetLiveBytes = 1800 << 20
+	// daemonTrimDelay is how long the worker is without a request before it returns the
+	// memory it does not use to the system.
+	daemonTrimDelay = 30 * time.Second
 )
 
 // daemonAutoSpawn controls whether collectAnalyze spawns a detached resident
@@ -65,7 +69,9 @@ func analyzeDaemonMain(args []string) int {
 	if sdk != "" {
 		store = openAnalyzeCache(sdk)
 	}
+	busy, quiet := whenQuiet(daemonTrimDelay, debug.FreeOSMemory)
 	err := analyzecache.ServeDaemon(sockPath, idle, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
+		busy()
 		reqStore := store
 		if reqStore == nil || (req.CacheDir != "" && reqStore.Dir() != req.CacheDir) {
 			if req.CacheDir != "" {
@@ -80,11 +86,22 @@ func analyzeDaemonMain(args []string) int {
 			return nil, err
 		}
 		return toCachedFinalItems(items), nil
-	}, func() bool { return daemonHousekeeping(&state) })
+	}, func() bool {
+		defer quiet()
+		return daemonHousekeeping(&state)
+	})
 	if err != nil {
 		return 1
 	}
 	return 0
+}
+
+// whenQuiet returns two functions: f runs once when delay has passed after a call to quiet
+// without a call to busy.
+func whenQuiet(delay time.Duration, f func()) (busy, quiet func()) {
+	timer := time.AfterFunc(time.Hour, f)
+	timer.Stop()
+	return func() { timer.Stop() }, func() { timer.Reset(delay) }
 }
 
 // daemonReadMemStats and daemonGC are the runtime calls daemonHousekeeping

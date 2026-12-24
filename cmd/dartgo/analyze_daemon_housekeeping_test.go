@@ -3,6 +3,7 @@ package main
 import (
 	"runtime"
 	"testing"
+	"time"
 )
 
 // TestDaemonHousekeeping drives the worker's after-request housekeeping with
@@ -62,4 +63,24 @@ func TestDaemonHousekeeping(t *testing.T) {
 			}
 		})
 	}
+}
+
+func TestWhenQuietRunsOnceAndOnlyWithoutRequests(t *testing.T) {
+	const delay = 60 * time.Millisecond
+	ran := make(chan struct{}, 10)
+	busy, quiet := whenQuiet(delay, func() { ran <- struct{}{} })
+	expect := func(want int, when string) {
+		t.Helper()
+		time.Sleep(4 * delay)
+		if got := len(ran); got != want {
+			t.Fatalf("%s: ran %d times in total, want %d", when, got, want)
+		}
+	}
+	expect(0, "before the first request")
+	busy()
+	quiet()
+	busy()
+	expect(0, "during a request")
+	quiet()
+	expect(1, "after the request")
 }

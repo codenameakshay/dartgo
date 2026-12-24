@@ -21,7 +21,7 @@ import (
 )
 
 const (
-	defaultDaemonIdle = 60 * time.Second
+	defaultDaemonIdle = 10 * time.Minute
 	maxDaemonMsgBytes = 64 << 20
 	daemonDialTimeout = 250 * time.Millisecond
 )

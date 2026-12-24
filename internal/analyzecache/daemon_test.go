@@ -36,6 +36,10 @@ func TestDaemonConfigAndSocketPath(t *testing.T) {
 		t.Setenv(envVar, "")
 	}
 
+	t.Setenv("DARTGO_DAEMON_IDLE", "")
+	if got := DaemonIdleTimeout(); got != 10*time.Minute {
+		t.Fatalf("DaemonIdleTimeout() by default = %v, want 10m", got)
+	}
 	t.Setenv("DARTGO_DAEMON_IDLE", "250ms")
 	if got := DaemonIdleTimeout(); got != 250*time.Millisecond {
 		t.Fatalf("DaemonIdleTimeout() = %v, want 250ms", got)
