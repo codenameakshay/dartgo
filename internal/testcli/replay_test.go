@@ -221,18 +221,20 @@ func TestRunsThatAreNeverReplayed(t *testing.T) {
 	for name, tc := range map[string]struct {
 		args []string
 		yaml string
+		test string
 	}{
-		"without the result cache": {nil, ""},
-		"file reporter":            {[]string{opt, "--file-reporter=json:../events.json"}, ""},
-		"file reporter in yaml":    {[]string{opt}, "file_reporters:\n  json: ../events.json\n"},
-		"results file":             {[]string{opt, "--dartgo-results=../results.tsv"}, ""},
-		"update goldens":           {[]string{opt, "--update-goldens"}, ""},
-		"random seed":              {[]string{opt, "--test-randomize-ordering-seed=random"}, ""},
-		"fail fast":                {[]string{opt, "--fail-fast"}, ""},
+		"test that can open files": {[]string{opt}, "", "import 'dart:io';\n"},
+		"without the result cache": {},
+		"file reporter":            {[]string{opt, "--file-reporter=json:../events.json"}, "", ""},
+		"file reporter in yaml":    {[]string{opt}, "file_reporters:\n  json: ../events.json\n", ""},
+		"results file":             {[]string{opt, "--dartgo-results=../results.tsv"}, "", ""},
+		"update goldens":           {[]string{opt, "--update-goldens"}, "", ""},
+		"random seed":              {[]string{opt, "--test-randomize-ordering-seed=random"}, "", ""},
+		"fail fast":                {[]string{opt, "--fail-fast"}, "", ""},
 	} {
 		t.Run(name, func(t *testing.T) {
 			ws := newReplayPackage(t)
-			writeFiles(t, ws, map[string]string{"app/dart_test.yaml": tc.yaml})
+			writeFiles(t, ws, map[string]string{"app/dart_test.yaml": tc.yaml, "app/test/a_test.dart": tc.test + "void main() {}\n"})
 			if record(t, filepath.Join(ws, "out"), append([]string{"--no-pub"}, tc.args...)...) {
 				t.Error("replayed")
 			}
