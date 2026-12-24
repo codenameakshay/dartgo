@@ -26,7 +26,7 @@ export interface ReleasesSectionProps {
   repoUrl: string;
 }
 
-type SdkFilter = 'all' | '3.50.1' | '3.47';
+type SdkFilter = 'all' | '3.50' | '3.47';
 
 function formatDate(iso: string): string {
   const date = new Date(iso);
@@ -644,7 +644,7 @@ function ReleaseCard({
 export function ReleasesSection({
   releases,
   updates,
-  latestTag = 'v0.5.0',
+  latestTag = 'v0.6.0',
   repoUrl,
 }: ReleasesSectionProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -653,7 +653,7 @@ export function ReleasesSection({
   const counts = useMemo(() => {
     return {
       all: releases.length,
-      v3501: releases.filter((r) => r.sdkTarget.flutter.includes('3.50.1'))
+      v350: releases.filter((r) => r.sdkTarget.flutter.startsWith('3.50'))
         .length,
       v347: releases.filter((r) => r.sdkTarget.flutter.startsWith('3.47'))
         .length,
@@ -662,14 +662,14 @@ export function ReleasesSection({
 
   const sdkOptions: readonly SegmentedOption<SdkFilter>[] = [
     { value: 'all', label: 'All', badge: counts.all },
-    { value: '3.50.1', label: 'Flutter 3.50.1', badge: counts.v3501 },
+    { value: '3.50', label: 'Flutter 3.50', badge: counts.v350 },
     { value: '3.47', label: 'Flutter 3.47', badge: counts.v347 },
   ];
 
   const filteredReleases = useMemo(() => {
     const query = searchQuery.trim().toLowerCase();
     return releases.filter((release) => {
-      if (sdkFilter === '3.50.1' && !release.sdkTarget.flutter.includes('3.50.1')) {
+      if (sdkFilter === '3.50' && !release.sdkTarget.flutter.startsWith('3.50')) {
         return false;
       }
       if (sdkFilter === '3.47' && !release.sdkTarget.flutter.startsWith('3.47')) {

@@ -31,7 +31,7 @@ interface ResolvedMeasurement {
   stockSeconds: number;
   dartgoSeconds: number;
   speedup: number;
-  dartgoPeakMb: number;
+  dartgoPeakMb: number | null;
   paritySummary: string;
   handoffStderr?: string;
   notRunNote?: string;
@@ -551,7 +551,7 @@ export function ChronometerReplay({
               />
               <span>{measurement.paritySummary}</span>
             </span>
-            {measurement.status === 'measured' && (
+            {measurement.status === 'measured' && measurement.dartgoPeakMb !== null && (
               <span className="dg-chrono__rss">
                 peak {measurement.dartgoPeakMb.toFixed(1)} MiB
               </span>

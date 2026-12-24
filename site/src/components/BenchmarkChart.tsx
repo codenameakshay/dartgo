@@ -16,7 +16,7 @@ import {
   TerminalIcon,
 } from './Icons';
 
-export type AnalyzeMode = 'cold' | 'warm' | 'cached';
+export type AnalyzeMode = 'cold' | 'warm' | 'cached' | 'edited';
 export type TestMode = 'run1' | 'warm';
 export type FormatFilter = 'all' | 'native' | 'cached';
 export type SortOption = 'speedup-desc' | 'project-asc' | 'stock-desc' | 'rss-desc';
@@ -37,6 +37,8 @@ interface NormalizedChartRow {
   dartgo: MetricStats | null;
   speedup: number | null;
   isLowerBound?: boolean;
+  editedFile?: string;
+  editedLines?: string;
   note?: string;
   coldNote?: string;
   coldStockSingle?: MetricStats;
@@ -44,9 +46,16 @@ interface NormalizedChartRow {
   allRunsSummary?: TestPhaseComparison | null;
 }
 
+// Below 10 ms, times measured to a tenth of a millisecond show it.
+function formatMs(...seconds: number[]): string {
+  const ms = seconds.map((sec) => Math.round(sec * 10000) / 10);
+  const digits = ms.some((v) => v < 10 && !Number.isInteger(v)) ? 1 : 0;
+  return ms.map((v) => v.toFixed(digits)).join('–');
+}
+
 function formatSeconds(sec: number, forceSeconds = false): string {
   if (!forceSeconds && sec >= 0 && Math.round(sec * 1000) < 100) {
-    return `${Math.round(sec * 1000)} ms`;
+    return `${formatMs(sec)} ms`;
   }
   return `${sec.toFixed(2)}s`;
 }
@@ -56,19 +65,21 @@ function formatRange(stats: MetricStats): string {
     return '(1 run)';
   }
   if (stats.min >= 0 && Math.round(stats.max * 1000) < 100) {
-    return `[${Math.round(stats.min * 1000)}–${Math.round(stats.max * 1000)} ms]`;
+    return `[${formatMs(stats.min, stats.max)} ms]`;
   }
   return `[${stats.min.toFixed(2)}–${stats.max.toFixed(2)}s]`;
 }
 
-function formatRss(mb: number): string {
+function formatRss(mb: number | null): string {
+  if (mb === null) return 'not measured';
   if (mb >= 1024) {
     return `${(mb / 1024).toFixed(2)} GiB (${Math.round(mb).toLocaleString('en-US')} MiB)`;
   }
   return `${mb.toFixed(1)} MiB`;
 }
 
-function formatRssCompact(mb: number): string {
+function formatRssCompact(mb: number | null): string {
+  if (mb === null) return 'not measured';
   if (mb >= 1000) {
     return `${Math.round(mb).toLocaleString('en-US')} MiB`;
   }
@@ -114,7 +125,7 @@ function getSpeedupBadge(row: NormalizedChartRow): {
     return { label: 'not run', className: 'badge badge--neutral' };
   }
   const isLower = Boolean(row.isLowerBound) && row.speedup >= 1;
-  const ratio = isLower ? `≥${Math.floor(row.speedup)}×` : `${row.speedup.toFixed(2)}×`;
+  const ratio = isLower ? `≥${Math.floor(row.speedup)}×` : `${row.speedup.toFixed(row.speedup >= 100 ? 0 : 2)}×`;
   if (row.path === 'hand-off') {
     return { label: `hand-off · ${ratio}`, className: 'badge badge--handoff' };
   }
@@ -153,6 +164,8 @@ export function BenchmarkChart({
     return map;
   }, [dataset.projects]);
 
+  const hasHandoffs = [...dataset.format, ...dataset.analyze, ...dataset.test].some((r) => r.path === 'hand-off');
+
   const rows = useMemo<NormalizedChartRow[]>(() => {
     let list: NormalizedChartRow[] = [];
 
@@ -167,11 +180,24 @@ export function BenchmarkChart({
           stock: r.stock,
           dartgo: cached ? (r.dartgoCached ?? null) : r.dartgo,
           speedup: cached ? (r.cachedSpeedup ?? null) : r.speedup,
-          isLowerBound: cached && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
+          isLowerBound: cached && !r.cachedInMs && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
         }));
     } else if (command === 'analyze') {
       const cached = analyzeMode === 'cached';
-      list = dataset.analyze.filter((r) => !cached || r.dartgoCached).map((r) => {
+      list = dataset.analyze.filter((r) => !cached || r.dartgoCached).flatMap<NormalizedChartRow>((r) => {
+        if (analyzeMode === 'edited') {
+          if (!r.edited) return [];
+          const { stock, dartgo, speedup, file, lines } = r.edited;
+          return {
+            project: r.project,
+            path: r.path,
+            stock,
+            dartgo,
+            speedup,
+            editedFile: file,
+            editedLines: `${lines.toLocaleString('en-US')} lines`,
+          };
+        }
         const isCold = analyzeMode === 'cold';
         return {
           project: r.project,
@@ -179,7 +205,7 @@ export function BenchmarkChart({
           stock: isCold ? r.coldStock : r.warmStock,
           dartgo: cached ? (r.dartgoCached ?? null) : r.dartgo,
           speedup: cached ? (r.vsWarmCachedSpeedup ?? null) : isCold ? r.vsColdSpeedup : r.vsWarmSpeedup,
-          isLowerBound: cached && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
+          isLowerBound: cached && !r.cachedInMs && r.path !== 'hand-off' && (r.dartgoCached?.median ?? 1) <= 0.01,
           coldNote: isCold ? r.coldNote : undefined,
           coldStockSingle: isCold ? r.coldStockSingle : undefined,
           vsColdSingleSpeedup: isCold ? r.vsColdSingleSpeedup : undefined,
@@ -308,10 +334,12 @@ export function BenchmarkChart({
             <span className="bm-swatch bm-swatch--dartgo" aria-hidden="true" />
             <span>dartgo (native)</span>
           </span>
-          <span className="bm-legend__item">
-            <span className="bm-swatch bm-swatch--handoff" aria-hidden="true" />
-            <span>dartgo (hand-off)</span>
-          </span>
+          {hasHandoffs && (
+            <span className="bm-legend__item">
+              <span className="bm-swatch bm-swatch--handoff" aria-hidden="true" />
+              <span>dartgo (hand-off)</span>
+            </span>
+          )}
           <span className="bm-legend__item">
             <span className="bm-swatch bm-swatch--whisker" aria-hidden="true" />
             <span>Min–max range</span>
@@ -411,7 +439,9 @@ export function BenchmarkChart({
                       <span className={pathTag.className}>{pathTag.label}</span>
                     </div>
                     <span className="bm-row__sub">
-                      {row.dartgo
+                      {row.editedFile
+                        ? `${row.editedFile.split('/').pop()} · ${row.editedLines}`
+                        : row.dartgo
                         ? `Peak RSS: ${formatRssCompact(row.dartgo.peakMb)}`
                         : 'Skipped by harness'}
                     </span>
@@ -500,7 +530,7 @@ export function BenchmarkChart({
 
                 <div className="bm-row__outcome">
                   <span className={badge.className}>{badge.label}</span>
-                  {row.stock && row.dartgo && (
+                  {row.stock && row.dartgo && row.stock.peakMb !== null && (
                     <span className="bm-row__rss-delta">
                       stock {formatRssCompact(row.stock.peakMb)}
                     </span>
@@ -546,7 +576,12 @@ export function BenchmarkChart({
                           test: {meta.dartFilesTest} files
                         </span>
                       )}
-                      {row.dartgo && row.stock && (
+                      {row.editedFile && (
+                        <span className="bm-detail-chip">
+                          edited: {row.editedFile} · {row.editedLines}
+                        </span>
+                      )}
+                      {row.dartgo && row.stock && row.stock.peakMb !== null && (
                         <span className="bm-detail-chip">
                           Peak RSS: dartgo {formatRss(row.dartgo.peakMb)} vs stock{' '}
                           {formatRss(row.stock.peakMb)}
@@ -642,8 +677,8 @@ export function BenchmarkChart({
                                   {dSample ? formatSeconds(dSample.seconds, dartgoForceSeconds) : '—'}
                                 </td>
                                 <td className="bm-table__num">
-                                  {sSample ? sSample.peakMb.toFixed(1) : '—'} /{' '}
-                                  {dSample ? dSample.peakMb.toFixed(1) : '—'}
+                                  {sSample?.peakMb?.toFixed(1) ?? '—'} /{' '}
+                                  {dSample?.peakMb?.toFixed(1) ?? '—'}
                                 </td>
                                 <td className="bm-table__num">
                                   {sSample ? sSample.exit : '—'} /{' '}

@@ -98,7 +98,7 @@
     "knownDifferences": [
       "Elapsed duration text in (ran in Xs) reflects native timing.",
       "Ctrl-C interrupt exit code can differ from Flutter.",
-      "Keeps the whole program in memory while analyzing (1.1–3.6 GiB with cache off, ~20 MiB cached on v0.5.0 benchmarked repos); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
+      "Keeps the whole program in memory while analyzing (1.1–3.7 GiB with cache off and 16–26 MiB cached on the projects benchmarked with v0.6.0); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
     ],
     "verificationChecks": [
       { "label": "Diagnostic fixtures", "command": "tool/diags-sweep.sh", "detail": "9,379 of 9,382 Dart 3.14.0 analyzer diagnostic fixtures verified (remaining 3: 2 ++/-- fixed post-sweep, 1 experiment hand-off)." },
@@ -119,7 +119,7 @@
     "replaces": "dart format",
     "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact byte parity in the tall and short styles.",
     "docPath": "docs/format.md",
-    "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (3.4× to 4.7× faster with cache off on tall-style projects; ≤10 ms cached with the content-addressed format cache, disable with DARTGO_NO_CACHE=1).",
+    "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (about 3.3× faster or more with cache off on the benchmarked projects; 4 to 5 ms on an unchanged project with its cache, disable with DARTGO_NO_CACHE=1).",
     "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
     "examples": [
       "dartgo format .",

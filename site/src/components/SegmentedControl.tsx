@@ -68,7 +68,18 @@ export function SegmentedControl<T extends string>({
     const animate = hasAnimatedMount.current;
     syncIndicator(animate);
     hasAnimatedMount.current = true;
-  }, [syncIndicator, options]);
+
+    // On phones the track scrolls: keep the selected option in view.
+    const track = trackRef.current;
+    const button = buttonRefs.current.get(value);
+    if (!track || !button) return;
+    const end = button.offsetLeft + button.offsetWidth;
+    if (button.offsetLeft < track.scrollLeft) {
+      track.scrollLeft = button.offsetLeft - 4;
+    } else if (end > track.scrollLeft + track.clientWidth) {
+      track.scrollLeft = end + 4 - track.clientWidth;
+    }
+  }, [syncIndicator, options, value]);
 
   useEffect(() => {
     const track = trackRef.current;
