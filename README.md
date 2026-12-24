@@ -70,7 +70,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.5.3`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.6.0`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -96,7 +96,7 @@ steps:
   - uses: subosito/flutter-action@v2
     with:
       flutter-version: 3.50.4
-  - uses: codenameakshay/dartgo@v0.5.3
+  - uses: codenameakshay/dartgo@v0.6.0
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -115,7 +115,7 @@ self-hosted runners first.
 **Caching dartgo.** Set `cache: true` to persist dartgo's caches between CI runs:
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.5.3
+  - uses: codenameakshay/dartgo@v0.6.0
     with:
       cache: true
   - run: flutter pub get
@@ -163,7 +163,7 @@ cache and compile as before:
 | [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.5.3
+  - uses: codenameakshay/dartgo@v0.6.0
     with:
       cache-build-runner: true
   - run: flutter pub get
@@ -194,7 +194,7 @@ cache and compile as before:
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.5.3 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.6.0 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -251,7 +251,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.5.3  # release archives in dist/
+make dist VERSION=v0.6.0  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.

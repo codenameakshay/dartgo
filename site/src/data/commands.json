@@ -72,7 +72,7 @@
     "replaces": "flutter analyze",
     "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
     "docPath": "docs/analyze.md",
-    "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a short-lived resident worker for repeat runs (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
+    "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a resident worker that stays for 10 minutes after the last run (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
     "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4); hands off to flutter analyze on any other SDK.",
     "examples": [
       "dartgo analyze",
@@ -117,7 +117,7 @@
     "id": "format",
     "command": "dartgo format [args]",
     "replaces": "dart format",
-    "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact tall-style byte parity.",
+    "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact byte parity in the tall and short styles.",
     "docPath": "docs/format.md",
     "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (3.4× to 4.7× faster with cache off on tall-style projects; ≤10 ms cached with the content-addressed format cache, disable with DARTGO_NO_CACHE=1).",
     "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
@@ -131,7 +131,7 @@
       { "flag": "--show=all|changed|none", "notes": "Controls which file names are printed." },
       { "flag": "--summary=line|profile|none", "notes": "profile hands off to dart format; json output disallows --summary=line." },
       { "flag": "--set-exit-if-changed", "notes": "Returns exit code 1 when any file changes." },
-      { "flag": "--language-version=<major.minor>|latest", "notes": "Defaults to package_config; files below 3.7 use short style and hand off to dart format." },
+      { "flag": "--language-version=<major.minor>|latest", "notes": "Defaults to package_config; files below 3.7 use the older short style, formatted natively since v0.6.0." },
       { "flag": "--enable-experiment=<name>", "notes": "Repeatable experiment flag." },
       { "flag": "--page-width=<n>, -l, --line-length=<n>", "notes": "Defaults to formatter: page_width in nearest analysis_options.yaml, else 80." },
       { "flag": "--trailing-commas=automate|preserve", "notes": "Defaults to formatter: trailing_commas, else automate." },
@@ -140,14 +140,13 @@
       { "flag": "--stdin-name=<path>, --selection=<start>:<length>", "notes": "Stdin diagnostics path and UTF-16 selection tracking through formatting." },
       { "flag": "-v, --verbose, --version", "notes": "Prints pinned dart_style 3.1.14 version and language version info." }
     ],
-    "handoffExample": "dartgo: handing off to dart format: example/lib/main.dart uses the short style (language version 2.12, below 3.7), which is not ported",
+    "handoffExample": "dartgo: handing off to dart format: --summary=profile reports timings",
     "handoffTriggers": [
       "Dart SDK is not 3.14.0 to 3.14.4 (resolved via $DARTGO_DART, $FLUTTER_ROOT/bin/cache/dart-sdk, PATH, or ~/fvm/default/bin/dart).",
       "--summary=profile is passed with paths.",
       "Invalid YAML in analysis_options.yaml (or included file), YAML directive warning, or unreadable .dart_tool/package_config.json.",
-      "Stdin is invalid UTF-8, --selection is out of bounds, or stdin uses short style (<3.7) with JSON output or selection.",
-      "Overflows 64-bit integer in --language-version.",
-      "Short-style files (language version <3.7 via package config, --language-version, or // @dart=); mixed tall+short trees format tall files natively and batch short files to dart format (since v0.3.0)."
+      "Stdin is invalid UTF-8, or --selection is out of bounds.",
+      "Overflows 64-bit integer in --language-version."
     ],
     "knownDifferences": [
       "Invalid UTF-8 files print 'Hit a bug in the formatter when formatting <path>.' with exit 65 without the trailing Dart VM stack trace.",
@@ -155,13 +154,13 @@
       "Summary elapsed timing differs between runs; hand-offs incur ~0.02–0.4s dart format startup."
     ],
     "verificationChecks": [
-      { "label": "dart_style fixture suite", "command": "go test ./internal/format", "detail": "3,177 dart_style fixtures (45 with selection markers) pass in full." },
+      { "label": "dart_style fixture suite", "command": "go test ./internal/format", "detail": "3,177 tall-style and 2,233 short-style dart_style fixtures (72 with selection markers) pass in full." },
       { "label": "CLI parity table", "command": "tool/format-cli-parity.sh", "detail": "296 CLI parity cases (flags, stdin, JSON, selections, links, read-only files, hand-offs) pass byte-for-byte." },
       { "label": "Corpus & idempotency gates", "command": "tool/conformance.sh && tool/format-idem.sh", "detail": "Byte-for-byte parity at widths 80 & 120 and identical second-pass idempotency." }
     ],
     "highlights": [
       { "label": "Pinned formatter", "value": "dart_style 3.1.14 (5a9534fa)" },
-      { "label": "Fixture suite", "value": "3,177 / 3,177 fixtures pass" },
+      { "label": "Fixture suite", "value": "5,410 / 5,410 fixtures pass" },
       { "label": "CLI parity cases", "value": "296 / 296 byte-identical" },
       { "label": "File writes", "value": "Atomic replace (in-place fallback)" }
     ]

@@ -97,7 +97,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
   },
   format: {
     title: 'dartgo format vs stock dart format pipeline',
-    desc: 'Comparison showing stock dart format inside the Dart VM versus dartgo format running an all-core Go port of dart_style 3.1.14 for tall-style files with atomic replacement and batched delegation for pre-3.7 short-style files.',
+    desc: 'Comparison showing stock dart format inside the Dart VM versus dartgo format running an all-core Go port of dart_style 3.1.14, tall and short style, with atomic replacement.',
     stockLabel: 'STOCK DART FORMAT',
     stockNote: 'Dart VM startup + single-process parse',
     stockNodes: [
@@ -107,15 +107,15 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Write / summary', sub: 'stdout + exit code' },
     ],
     dartgoLabel: 'DARTGO FORMAT (NATIVE PATH)',
-    dartgoNote: 'All-core tall-style Go port (3.4–4.7× faster)',
+    dartgoNote: 'All-core Go port (tall style 3.4–4.7× faster)',
     dartgoNodes: [
       { title: 'SDK & config scan', sub: 'page_width & @dart' },
-      { title: 'All-core Go workers', sub: 'dart_style 3.1.14 tall' },
+      { title: 'All-core Go workers', sub: 'dart_style 3.1.14' },
       { title: 'Atomic file replace', sub: 'UTF-16 selection parity' },
-      { title: 'Byte-identical', sub: '3,177 / 3,177 fixtures' },
+      { title: 'Byte-identical', sub: '5,410 / 5,410 fixtures' },
     ],
     handoffText:
-      'Hand-off: short-style (<3.7), --summary=profile, or an SDK outside 3.14.0–3.14.4 → dart format',
+      'Hand-off: --summary=profile, or an SDK outside 3.14.0–3.14.4 → dart format',
   },
 };
 
