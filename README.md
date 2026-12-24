@@ -17,43 +17,69 @@ known differences.
 
 ## Numbers
 
-Median wall-clock time on public Flutter projects, on a 4-core Linux arm64 machine, with
-Flutter 3.50.1 and dartgo v0.5.0. In every run, dartgo exited with the same code and
-printed the same diagnostics as the stock command. Test results matched on
+Wall-clock time on public Flutter projects, on a 4-core Linux arm64 machine, with
+Flutter 3.50.1 and dartgo v0.6.0. In all 222 runs that were compared, dartgo exited with the
+same code and printed the same diagnostics as the stock command. Test results matched on
 seven of the eight projects with tests; on gallery, stock added one timing-dependent
-error record (see the footnote).
+error record (see the footnote). `analyze` and `test` ran with `--no-pub`.
 
-"No cache" is a CI job without a restored dartgo cache. "Cached" is the next run on an
-unchanged project, on a developer machine or in CI with the action's `cache: true`.
+**On your machine.** The next run after adding a comment line to the largest file in `lib/`,
+and the next run when nothing changed:
 
-| Project | flutter test (first run) | dartgo test (first run) | flutter analyze (cold) | dartgo analyze (no cache) | dartgo analyze (cached) | dart format | dartgo format (no cache) |
-| --- | --- | --- | --- | --- | --- | --- | --- |
-| [provider](https://github.com/rrousselGit/provider) | 32.3 s | **23.0 s** | 16.2 s | **3.8 s** | **≤0.01 s** | 0.21 s | hands off |
-| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 48.6 s | **24.5 s** | 14.6 s | **3.4 s** | **≤0.01 s** | 0.20 s | hands off |
-| [flutter_bloc](https://github.com/felangel/bloc) | 11.4 s | **10.7 s** | 9.4 s | **2.2 s** | **≤0.01 s** | 0.12 s | hands off |
-| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 67.9 s | **39.2 s** | 16.2 s | **4.3 s** | **≤0.01 s** | 0.92 s | **0.27 s** |
-| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests |  | 19.2 s | **5.4 s** | **≤0.01 s** | 0.69 s | **0.16 s** |
-| [flutter/gallery](https://github.com/flutter/gallery) | **36.9 s*** | 42.7 s* | 27.9 s | **10.7 s** | **≤0.01 s** | 4.09 s | hands off |
-| [lottie](https://github.com/xvrh/lottie-flutter) | 102.2 s | **95.8 s** | 19.5 s | **5.3 s** | **≤0.01 s** | 0.59 s | **0.17 s** |
-| [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | 27.1 s | **24.8 s** | 10.3 s | **2.6 s** | **≤0.01 s** | 0.14 s | **0.03 s** |
-| [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | **21.8 s** | 22.1 s | 14.6 s | **3.6 s** | **≤0.01 s** | 0.10 s | **0.01 s** |
+| Project | flutter analyze after an edit | dartgo analyze after an edit | dartgo analyze, nothing changed | dartgo format, nothing changed |
+| --- | --- | --- | --- | --- |
+| provider | 2.4 s | **108 ms** | **7 ms** | **4 ms** |
+| flutter_hooks | 2.2 s | **58 ms** | **7 ms** | **4 ms** |
+| flutter_bloc | 1.8 s | **37 ms** | **7 ms** | **4 ms** |
+| go_router | 2.5 s | **107 ms** | **7 ms** | **4 ms** |
+| wonderous | 2.7 s | **66 ms** | **11 ms** | **5 ms** |
+| gallery | 5.9 s | **5.2 s** | **73 ms** | **5 ms** |
+| lottie | 2.7 s | **148 ms** | **7 ms** | **5 ms** |
+| flutter_svg | 2.1 s | **56 ms** | **7 ms** | **4 ms** |
+| samples | 2.4 s | **33 ms** | **6 ms** | **4 ms** |
 
-- **Test:** On the first run in a fresh checkout, which is what a CI job sees, dartgo is
-  faster than `flutter test` on six of the eight projects with tests (1.07x to 2.0x).
-  testing_app (0.99x) is even, and gallery (0.86x) is slower; each first run is one
-  sample per tool. On later runs, when dartgo's compiled test programs are cached, it is
-  faster on all eight (1.06x to 4.1x). It needs 0.4 to 1.1 GiB of memory on the first
-  run.
-- **Analyze:** with no cache, 2.6x to 4.3x faster than a cold `flutter analyze` on all
-  nine projects. Cold is what a CI job sees without a cached `~/.dartServer`. With no
-  cache, dartgo is slower than a warm `flutter analyze` (1.7 to 2.6 s here). Its own
-  cache answers an unchanged project in 10 ms or less, with about 20 MiB of memory;
-  without it, dartgo needs 1.1 to 3.6 GiB. After an edit, dartgo analyzes only the
-  libraries whose inputs changed ([docs/analyze.md](docs/analyze.md#cache)).
-- **Format:** 3.4x to 4.7x faster on code in the current style with no cache (samples:
-  0.10 s against 0.01 s), and 10 ms or less on an unchanged project with the cache.
-  These numbers are from before code in the pre-3.7 short style was formatted natively.
-- Cold `flutter analyze` and each first test run are one run per project.
+- **After an edit,** dartgo analyzes the edited file and what the edit can affect. A comment
+  or a function body does not affect the files that import it; a changed declaration does,
+  so such an edit takes longer ([docs/analyze.md](docs/analyze.md#cache)). In a small file,
+  an edit takes 24 to 77 ms on these projects. gallery's largest file is 50,527 lines of
+  generated code, so dartgo gains little there; an edit in a small file of gallery takes
+  75 ms, against 2.8 s.
+- **The worker:** the times after an edit need dartgo's background worker, which stays for 10
+  minutes after the last run. The first edit after that takes seconds again, because it has to
+  load the Dart SDK and Flutter.
+- **Nothing changed:** a warm `flutter analyze` takes 1.7 to 2.6 s on these projects. The
+  `dartgo analyze` times are for output on a terminal; on gallery, most of the time goes to
+  printing 687 diagnostics. When the output goes to a file or a pipe, it takes 4 to 7 ms on all
+  nine projects.
+
+**In CI, with nothing cached.** The first test run in a fresh checkout, and `analyze` and
+`format` without a cache:
+
+| Project | flutter test | dartgo test | flutter analyze (cold) | dartgo analyze | dart format | dartgo format |
+| --- | --- | --- | --- | --- | --- | --- |
+| [provider](https://github.com/rrousselGit/provider) | 32.0 s | **23.9 s** | 17.7 s | **3.4 s** | 0.20 s | **0.03 s** |
+| [flutter_hooks](https://github.com/rrousselGit/flutter_hooks) | 47.7 s | **24.6 s** | 14.6 s | **3.5 s** | 0.20 s | **0.03 s** |
+| [flutter_bloc](https://github.com/felangel/bloc) | 20.7 s | **15.0 s** | 9.2 s | **2.4 s** | 0.11 s | **0.01 s** |
+| [go_router](https://github.com/flutter/packages/tree/main/packages/go_router) | 66.8 s | **39.5 s** | 16.8 s | **3.9 s** | 0.89 s | **0.27 s** |
+| [wonderous](https://github.com/gskinnerTeam/flutter-wonderous-app) | no tests |  | 19.6 s | **4.3 s** | 0.62 s | **0.15 s** |
+| [flutter/gallery](https://github.com/flutter/gallery) | **36.7 s**\* | 45.9 s\* | 28.2 s | **10.1 s** | 4.10 s | **0.84 s** |
+| [lottie](https://github.com/xvrh/lottie-flutter) | 104.1 s | **95.3 s** | 19.6 s | **4.4 s** | 0.59 s | **0.17 s** |
+| [flutter_svg](https://github.com/flutter/packages/tree/main/third_party/packages/flutter_svg) | 26.1 s | **22.2 s** | 10.7 s | **2.3 s** | 0.14 s | **0.03 s** |
+| [flutter/samples](https://github.com/flutter/samples/tree/main/testing_app) testing_app | 21.7 s | **20.4 s** | 14.4 s | **3.1 s** | 0.10 s | **0.01 s** |
+
+- **Test:** dartgo is faster than `flutter test` on seven of the eight projects with tests
+  (1.06x to 1.9x), and slower on gallery (0.80x); each first run is one sample per tool. On
+  later runs, when dartgo's compiled test programs are cached, it is faster on all eight
+  (1.09x to 4.3x). It needs 0.7 to 1.1 GiB of memory on the first run.
+- **Analyze:** 2.8x to 5.3x faster than a cold `flutter analyze`, which is what a CI job
+  sees without a cached `~/.dartServer`; that is one run per project. Without its own cache,
+  dartgo is slower than a warm `flutter analyze`, and needs 1.1 to 3.7 GiB of memory. With
+  the action's [`cache: true`](#use-it-in-ci), an unchanged project is not analyzed again.
+  dartgo then compares file contents and, without `--no-pub`, starts Dart to ask pub
+  whether the packages are current. That was not timed in CI.
+- **Format:** about 3.3x faster or more on all nine projects. dartgo formats both of
+  dart_style's styles itself: the current one, and the older one for code below language
+  version 3.7.
 - \* gallery's tests do not compile on Flutter 3.50.1, with stock `flutter test` either.
   Both tools report the same compile errors and exit 1. In this run, stock also attached
   an extra "compiler exited" error to a test file that compiled and passed; it depends on
@@ -216,9 +242,14 @@ dartgo analyze
   process, with no analysis server to start.
 - `dartgo format` formats files on all cores.
 - `dartgo format` and `dartgo analyze` keep content-addressed caches on disk, so a file
-  or library whose inputs did not change is not formatted or analyzed again. Set
-  `DARTGO_NO_CACHE=1` to turn off dartgo's format, analyze (and its worker), test
-  compiler and test-result caches.
+  or library whose inputs did not change is not formatted or analyzed again. When nothing
+  at all changed, dartgo prints the last run's output again.
+- `dartgo analyze` leaves a background worker that keeps the Dart SDK, Flutter and your
+  packages loaded for the next run. It exits after 10 minutes without one, and held 1.2 to
+  1.6 GB while idle on three of these projects, measured on a 16-core x86-64 machine.
+  `DARTGO_NO_DAEMON=1` turns it off, for example in CI jobs that are short of memory.
+- `DARTGO_NO_CACHE=1` turns off the worker and the format, analyze, test compiler and
+  test-result caches. The caches of test assets, shaders and test timings stay on.
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, new-style analyzer
@@ -238,7 +269,8 @@ dartgo is a port, not a reimplementation. The scanner, parser, analyzer, linter 
 formatter follow the Dart SDK and dart_style sources, and every part is compared with the
 original:
 
-- the formatter, on the 3,177 dart_style test fixtures and on real projects, byte for byte;
+- the formatter, on the 5,410 dart_style test fixtures of both styles and on real projects,
+  byte for byte;
 - the analyzer, on more than 9,000 diagnostic fixtures and the resolution and element
   tests extracted from the SDK, plus every ported lint rule's tests;
 - the commands, by running them next to the stock commands on real Flutter projects:
