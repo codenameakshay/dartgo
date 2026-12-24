@@ -4,6 +4,7 @@ import (
 	"bufio"
 	"crypto/sha256"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"os"
@@ -24,7 +25,7 @@ func fmtrefOptions(width int) format.Options {
 }
 
 // fmtrefFormat is oracle/bin/format.dart's format(): the formatted text, or the
-// error line when formatting fails. Short-style files go to the real dart.
+// error line when formatting fails.
 func fmtrefFormat(data []byte, width int) string {
 	out, err := formatcli.Format(astbuilder.Decode(data), fmtrefOptions(width))
 	if err != nil {
@@ -35,6 +36,9 @@ func fmtrefFormat(data []byte, width int) string {
 
 func fmtrefMain(args []string) int {
 	formatcli.TuneRuntime()
+	if len(args) == 4 && args[0] == "rewrite" {
+		return fmtrefRewrite(args[1], args[2], args[3])
+	}
 	width := 80
 	if len(args) == 3 {
 		w, err := strconv.Atoi(args[2])
@@ -44,7 +48,7 @@ func fmtrefMain(args []string) int {
 		width = w
 	}
 	if len(args) < 2 || len(args) > 3 || (args[0] != "hash" && args[0] != "dump" && args[0] != "idem" && args[0] != "idemlist") {
-		fmt.Fprintln(os.Stderr, "usage: dartgo fmtref hash <root> [pageWidth] | dump <file> [pageWidth] | idem <root> [pageWidth] | idemlist <root> [pageWidth]")
+		fmt.Fprintln(os.Stderr, "usage: dartgo fmtref hash <root> [pageWidth] | dump <file> [pageWidth] | idem <root> [pageWidth] | idemlist <root> [pageWidth] | rewrite <root> <languageVersion> <pageWidth>")
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
@@ -69,6 +73,52 @@ func fmtrefMain(args []string) int {
 	if err != nil {
 		fmt.Fprintln(os.Stderr, "dartgo:", err)
 		return 1
+	}
+	return rc
+}
+
+// fmtrefRewrite formats every file below rootArg in place, always in this process, and reports errors like `dart format .` run in that directory. It
+// returns the exit code of that command.
+func fmtrefRewrite(rootArg, version, width string) int {
+	var o format.Options
+	if n, err := fmt.Sscanf(version+" "+width, "%d.%d %d", &o.LanguageVersion.Major, &o.LanguageVersion.Minor, &o.PageWidth); n != 3 || err != nil {
+		fmt.Fprintln(os.Stderr, "dartgo: bad language version or page width:", version, width)
+		return 64
+	}
+	root, files, err := sortedDartFiles(rootArg)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "dartgo:", err)
+		return 1
+	}
+	messages := make([]string, len(files))
+	codes := make([]int, len(files))
+	parallel(len(files), func(i int) {
+		data, err := os.ReadFile(files[i])
+		if err != nil {
+			messages[i], codes[i] = err.Error(), 1
+			return
+		}
+		source := format.NewSourceCode(astbuilder.Decode(data), true)
+		source.URI = files[i][len(root)+1:]
+		out, err := format.FormatSource(source, o)
+		var syntax *format.FormatterException
+		switch {
+		case errors.As(err, &syntax):
+			messages[i], codes[i] = syntax.Message(), 65
+		case err != nil:
+			messages[i], codes[i] = fmt.Sprintf("Hit a bug in the formatter when formatting %s.\n%v\nPlease report at github.com/dart-lang/dart_style/issues.", source.URI, err), 65
+		case out.Text != source.Text:
+			if err := os.WriteFile(files[i], []byte(out.Text), 0o644); err != nil {
+				messages[i], codes[i] = err.Error(), 1
+			}
+		}
+	})
+	rc := 0
+	for i, message := range messages {
+		if message != "" {
+			fmt.Fprintln(os.Stderr, message)
+		}
+		rc = max(rc, codes[i])
 	}
 	return rc
 }
@@ -130,7 +180,7 @@ func fmtrefHash(w io.Writer, rootArg string, width int) error {
 }
 
 // fmtrefIdem formats every file, formats the result again and reports files whose second
-// pass differs. Files that fail or use the short style are skipped. It returns 1 if any
+// pass differs. Files that fail are skipped. It returns 1 if any
 // file is not idempotent. With list it prints `path<TAB>idem|bad` for every file it
 // counts instead, the shape of `oracle/bin/format.dart idem`.
 func fmtrefIdem(w io.Writer, rootArg string, width int, list bool) (int, error) {

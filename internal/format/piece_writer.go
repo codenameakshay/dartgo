@@ -9,7 +9,7 @@ import (
 // PieceWriter builds TextPieces for Tokens and comments, attaching comments to
 // the tokens before and after them.
 type PieceWriter struct {
-	source *SourceCode
+	selectionMarkers
 
 	comments *CommentWriter
 
@@ -27,15 +27,10 @@ type PieceWriter struct {
 	pendingSpace bool
 
 	visitor *AstNodeVisitor
-
-	// passedSelectionStart and passedSelectionEnd record that the markers have been
-	// placed in some piece, even if they lie between two tokens in the input.
-	passedSelectionStart, passedSelectionEnd bool
-	selectionEnd                             int // end of the selection without trailing whitespace; -1 until needed
 }
 
 func NewPieceWriter(source *SourceCode, comments *CommentWriter) *PieceWriter {
-	return &PieceWriter{source: source, comments: comments, selectionEnd: -1}
+	return &PieceWriter{selectionMarkers: newSelectionMarkers(source), comments: comments}
 }
 
 // BindVisitor wires the PieceWriter to the AstNodeVisitor so it can visit nodes.
@@ -326,63 +321,8 @@ func (w *PieceWriter) write(piece *TextPiece, text string, offset int, multiline
 		piece.Append(text, multiline)
 		return
 	}
-	length := Length16(text)
-	piece.appendSelection(text, multiline, w.findSelectionStartWithin(offset, length), w.findSelectionEndWithin(offset, length))
-}
-
-func (w *PieceWriter) findSelectionStartWithin(position, length int) int {
-	if w.passedSelectionStart {
-		return -1
-	}
-	relativeStart := w.source.SelectionStart - position
-	// Push a start in the whitespace before this text to the beginning of the text.
-	relativeStart = max(relativeStart, 0)
-	// A start right at the end of the token belongs to the next token, which moves it
-	// past any whitespace in between.
-	if relativeStart >= length {
-		return -1
-	}
-	w.passedSelectionStart = true
-	return relativeStart
-}
-
-func (w *PieceWriter) findSelectionEndWithin(position, length int) int {
-	if w.passedSelectionEnd {
-		return -1
-	}
-	if w.selectionEnd < 0 {
-		w.selectionEnd = w.findSelectionEnd()
-	}
-	relativeEnd := max(w.selectionEnd-position, 0)
-	// Unlike the start, an end right at the end of this text is reached here, so it is
-	// pulled tight to the text instead of pushed past the whitespace.
-	if relativeEnd > length {
-		return -1
-	}
-	// A selection entirely in whitespace between two tokens would end before it
-	// starts: push the end to the next token where the start also goes.
-	if relativeEnd == length && w.selectionEnd == w.source.SelectionStart {
-		return -1
-	}
-	w.passedSelectionEnd = true
-	return relativeEnd
-}
-
-// findSelectionEnd is the end of the selection with trailing whitespace removed.
-func (w *PieceWriter) findSelectionEnd() int {
-	start := w.source.SelectionStart
-	end := start + w.source.SelectionLength
-	if end == Length16(w.source.Text) {
-		return end
-	}
-	for end > start {
-		c := w.source.Substring(end-1, end)
-		if c != " " && c != "\t" && c != "\n" && c != "\r" {
-			break
-		}
-		end--
-	}
-	return end
+	start, end := w.within(offset, Length16(text))
+	piece.appendSelection(text, multiline, start, end)
 }
 
 // Finish finishes writing and returns the final formatted output.

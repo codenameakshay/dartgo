@@ -1,8 +1,7 @@
-// Port of dart_formatter.dart and exceptions.dart (tall style only).
+// Port of dart_formatter.dart and exceptions.dart.
 package format
 
 import (
-	"errors"
 	"fmt"
 	"runtime/debug"
 	"strconv"
@@ -26,19 +25,17 @@ var LatestLanguageVersion = Version{3, 13}
 // latestShortStyleLanguageVersion is DartFormatter.latestShortStyleLanguageVersion.
 var latestShortStyleLanguageVersion = Version{3, 6}
 
-// ErrShortStyle is returned for code whose language version is below 3.7: that
-// code is formatted with the older short style, which is not part of this port.
-var ErrShortStyle = errors.New("format: language version is below 3.7 (short style)")
-
-// ShortStyle reports whether code at language version v uses the short style, which is
-// not ported. A `// @dart=` comment in a file can still change its version.
+// ShortStyle reports whether code at language version v uses the older short style. A `// @dart=` comment in a file can still change its version.
 func ShortStyle(v Version) bool { return v.Compare(latestShortStyleLanguageVersion) <= 0 }
 
 // Options are the DartFormatter settings.
 type Options struct {
 	// LanguageVersion is the language version code is parsed as; a `// @dart=`
-	// comment in the code overrides it. The zero value means LatestLanguageVersion.
+	// comment in the code overrides it. The zero value means LatestLanguageVersion
+	// unless LanguageVersionSet.
 	LanguageVersion Version
+	// LanguageVersionSet distinguishes a configured version 0.0 from an omitted one.
+	LanguageVersionSet bool
 	// PageWidth is the line length to fit in; zero means 80 unless PageWidthSet.
 	PageWidth int
 	// PageWidthSet distinguishes a configured zero from an omitted width.
@@ -96,53 +93,6 @@ func (e *FormatterException) Message() string {
 	return b.String()
 }
 
-// spanMessage is SourceSpan.message for the part of the span on its first line.
-func spanMessage(source []uint16, uri string, start, end int, message string) string {
-	var starts, ends []int
-	from := 0
-	for i := 0; i < len(source); i++ {
-		if c := source[i]; c == '\n' || c == '\r' {
-			starts, ends = append(starts, from), append(ends, i)
-			if c == '\r' && i+1 < len(source) && source[i+1] == '\n' {
-				i++
-			}
-			from = i + 1
-		}
-	}
-	starts, ends = append(starts, from), append(ends, len(source))
-	line := 0
-	for line+1 < len(starts) && starts[line+1] <= start {
-		line++
-	}
-	lineStart, lineEnd := starts[line], ends[line]
-
-	column := start - lineStart
-	var b strings.Builder
-	fmt.Fprintf(&b, "line %d, column %d", line+1, column+1)
-	if uri != "" {
-		fmt.Fprintf(&b, " of %s", uri)
-	}
-	fmt.Fprintf(&b, ": %s", message)
-
-	text := string(utf16.Decode(source[lineStart:lineEnd]))
-	if end > lineEnd {
-		end = lineEnd
-	}
-	carets := end - start
-	if carets < 1 {
-		carets = 1
-	}
-	number := strconv.Itoa(line + 1)
-	gutter := len(number) + 1
-	pad := strings.Repeat(" ", gutter)
-	b.WriteString("\n")
-	b.WriteString(pad + "╷\n")
-	b.WriteString(number + strings.Repeat(" ", gutter-len(number)) + "│ " + text + "\n")
-	b.WriteString(pad + "│ " + strings.Repeat(" ", column) + strings.Repeat("^", carets) + "\n")
-	b.WriteString(pad + "╵")
-	return b.String()
-}
-
 // UnexpectedOutputException is returned when the output differs from the input by
 // more than whitespace.
 type UnexpectedOutputException struct {
@@ -192,7 +142,7 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 	}()
 
 	languageVersion := opts.LanguageVersion
-	if languageVersion == (Version{}) {
+	if languageVersion == (Version{}) && !opts.LanguageVersionSet {
 		languageVersion = LatestLanguageVersion
 	}
 
@@ -223,7 +173,7 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 	// the lines start.
 	inferredLineEnding := opts.LineEnding
 	if inferredLineEnding == "" {
-		inferredLineEnding = inferLineEnding(lineInfo, unitSourceCode)
+		inferredLineEnding = inferLineEnding(lineInfo, text)
 	}
 
 	// Throw if there are syntactic errors.
@@ -265,20 +215,22 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 
 	// If the code has an `@dart=` comment, use that to determine the style.
 	sourceLanguageVersion := languageVersion
-	if override := parseResult.Unit.LanguageVersion().Override; override != nil {
-		sourceLanguageVersion = Version{override.Major, override.Minor}
+	if token := languageVersionToken(parseResult.Unit); token != nil {
+		sourceLanguageVersion = Version{token.Major(), token.Minor()}
 	}
 
-	// Use language version to determine what formatting style to apply.
-	if sourceLanguageVersion.Compare(latestShortStyleLanguageVersion) <= 0 {
-		return nil, ErrShortStyle
-	}
-
-	// Look for a page width comment before the code.
 	pageWidth := opts.PageWidth
 	if pageWidth == 0 && !opts.PageWidthSet {
 		pageWidth = DefaultPageWidth
 	}
+
+	// Use language version to determine what formatting style to apply.
+	if ShortStyle(sourceLanguageVersion) {
+		visitor := NewSourceVisitor(pageWidth, opts.Indent, lineInfo, unitSourceCode)
+		return checkOutput(source, visitor.Run(node, inferredLineEnding))
+	}
+
+	// Look for a page width comment before the code.
 	for comment := node.BeginToken().PrecedingComments(); comment != nil; comment = comment.Next {
 		if rest, ok := strings.CutPrefix(comment.Lexeme(), "// dart format width="); ok && len(rest) > 0 {
 			digits := true
@@ -306,9 +258,12 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 		LeadingIndent:   opts.Indent,
 	}
 	visitor := NewAstNodeVisitor(style, lineInfo, unitSourceCode)
-	output := visitor.Run(unitSourceCode, node)
+	return checkOutput(source, visitor.Run(unitSourceCode, node))
+}
 
-	// Sanity check that only whitespace was changed if that's all we expect.
+// checkOutput is a sanity check that only whitespace was changed if that's all we
+// expect.
+func checkOutput(source, output *SourceCode) (*SourceCode, error) {
 	if !EqualIgnoringWhitespace(source.Text, output.Text) {
 		return nil, &UnexpectedOutputException{Input: source.Text, Output: output.Text}
 	}
@@ -316,13 +271,39 @@ func FormatSource(source *SourceCode, opts Options) (result *SourceCode, err err
 	return output, nil
 }
 
+// languageVersionToken is CompilationUnit.languageVersionToken: the first `// @dart=`
+// comment before the code. Its version decides the style even when it is newer than any
+// supported version, which the parser ignores.
+func languageVersionToken(unit *ast.CompilationUnit) *scanner.Token {
+	token := unit.BeginToken()
+	if token.Type == scanner.TokenTypeScriptTag {
+		token = token.Next
+	}
+	for comment := token.PrecedingComments(); comment != nil; comment = comment.Next {
+		if comment.IsLanguageVersionToken() {
+			return comment
+		}
+	}
+	return nil
+}
+
 // inferLineEnding infers the line endings in source from the ending of the first
 // newline.
-func inferLineEnding(lineInfo *LineInfo, source *SourceCode) string {
-	// If the first newline is "\r\n", use that. Otherwise, use "\n".
-	lineStarts := lineInfo.LineStarts
-	if len(lineStarts) > 1 && lineStarts[1] >= 2 && source.Substring(lineStarts[1]-2, lineStarts[1]-1) == "\r" {
-		return "\r\n"
+func inferLineEnding(lineInfo *LineInfo, source string) string {
+	// If the first newline is "\r\n", use that. Otherwise, use "\n". The scanner decides
+	// what a newline is: a "\r" before a "\r\n" is not one.
+	if lineStarts := lineInfo.LineStarts; len(lineStarts) > 1 {
+		// Only the first line is searched for the offset, which is in UTF-16 code units.
+		offset := 0
+		for _, c := range source {
+			if offset == lineStarts[1]-2 {
+				if c == '\r' {
+					return "\r\n"
+				}
+				break
+			}
+			offset += utf16.RuneLen(c)
+		}
 	}
 
 	return "\n"
