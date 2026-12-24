@@ -5,7 +5,8 @@ export type ExecutionPath = 'native' | 'hand-off' | 'not run';
 export interface SamplePoint {
   run: string;
   seconds: number;
-  peakMb: number;
+  /** null when memory was not measured */
+  peakMb: number | null;
   exit: number;
 }
 
@@ -14,7 +15,8 @@ export interface MetricStats {
   min: number;
   max: number;
   count: number;
-  peakMb: number;
+  /** null when memory was not measured */
+  peakMb: number | null;
   exitCodes: number[];
   samples: SamplePoint[];
 }
@@ -41,6 +43,8 @@ export interface FormatBenchmarkRow {
   dartgoCached?: MetricStats;
   /** stock.median / dartgoCached.median */
   cachedSpeedup?: number;
+  /** dartgoCached was timed in milliseconds, so cachedSpeedup is not just a lower bound */
+  cachedInMs?: boolean;
 }
 
 export interface AnalyzeBenchmarkRow {
@@ -63,6 +67,10 @@ export interface AnalyzeBenchmarkRow {
   dartgoCached?: MetricStats;
   /** warmStock.median / dartgoCached.median: both tools with their caches warm */
   vsWarmCachedSpeedup?: number;
+  /** dartgoCached was timed in milliseconds, so vsWarmCachedSpeedup is not just a lower bound */
+  cachedInMs?: boolean;
+  /** v0.6.0+: runs after a comment edit in the largest file of lib/, both tools warm */
+  edited?: TestPhaseComparison & { file: string; lines: number };
 }
 
 export interface TestPhaseComparison {
@@ -156,7 +164,7 @@ export interface BenchmarkMachineMeta {
 }
 
 export interface BenchmarkDataset {
-  id: 'v050' | 'v040' | 'v030' | 'v020rc1' | 'v010';
+  id: 'v060' | 'v050' | 'v040' | 'v030' | 'v020rc1' | 'v010';
   tag: string;
   label: string;
   sdkTarget: {
@@ -165,6 +173,8 @@ export interface BenchmarkDataset {
     dartStyle?: string;
   };
   sourceFile: string;
+  /** v0.6.0+: runs of tool/bench-edit.py */
+  editSourceFile?: string;
   recordCount: number;
   measuredPairCount: number;
   summaryBullets: string[];
@@ -281,6 +291,7 @@ export interface GeneratedSiteData {
   latestTag: string;
   supportedSdk: SupportedSdkInfo;
   benchmarks: {
+    v060: BenchmarkDataset;
     v050: BenchmarkDataset;
     v040: BenchmarkDataset;
     v030: BenchmarkDataset;

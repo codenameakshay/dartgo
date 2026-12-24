@@ -30,7 +30,7 @@ const COMMAND_ORDER: readonly CommandName[] = ['test', 'analyze', 'format'];
 const COMMAND_TAB_BADGES: Record<CommandName, string> = {
   test: '60-file chunks',
   analyze: '252/255 lints',
-  format: '3,177 fixtures',
+  format: '5,410 fixtures',
 };
 
 interface PipelineNode {
@@ -107,7 +107,7 @@ const PIPELINE_SPECS: Record<CommandName, PipelineSpec> = {
       { title: 'Write / summary', sub: 'stdout + exit code' },
     ],
     dartgoLabel: 'DARTGO FORMAT (NATIVE PATH)',
-    dartgoNote: 'All-core Go port (tall style 3.4–4.7× faster)',
+    dartgoNote: 'All-core Go port (about 3.3× faster or more)',
     dartgoNodes: [
       { title: 'SDK & config scan', sub: 'page_width & @dart' },
       { title: 'All-core Go workers', sub: 'dart_style 3.1.14' },
@@ -342,7 +342,7 @@ function ArchitectureDiagram({ commandId }: { commandId: CommandName }) {
 export function CommandsSection({
   commands,
   supportedSdk,
-  latestTag = 'v0.5.0',
+  latestTag = 'v0.6.0',
   repoUrl,
 }: CommandsSectionProps) {
   const [activeId, setActiveId] = useState<CommandName>('test');

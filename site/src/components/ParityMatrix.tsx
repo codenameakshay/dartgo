@@ -58,7 +58,7 @@ export function ParityMatrix({
             The {dataset.tag} archive dataset ({dataset.recordCount} JSONL timing
             records) predates the structured exit, diagnostic-line, and
             normalized test-record parity ledger. Switch to the{' '}
-            <strong>v0.5.0</strong> dataset to inspect every parity check and
+            <strong>v0.6.0</strong> dataset to inspect every parity check and
             the verbatim hand-off logs.
           </p>
           {onSwitchToCurrent && (
@@ -67,7 +67,7 @@ export function ParityMatrix({
               className="btn btn--primary btn--sm pressable"
               onClick={onSwitchToCurrent}
             >
-              Switch to v0.5.0 · Flutter 3.50.1
+              Switch to v0.6.0 · Flutter 3.50.1
             </button>
           )}
         </div>

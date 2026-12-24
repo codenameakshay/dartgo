@@ -25,6 +25,13 @@
   gap: var(--space-3);
 }
 
+.bm-toolbar__primary,
+.bm-toolbar__secondary,
+.bm-toolbar__context > * {
+  min-width: 0;
+  max-width: 100%;
+}
+
 .bm-toolbar__primary {
   display: flex;
   flex-wrap: wrap;
@@ -388,6 +395,7 @@
 }
 
 .bm-row__sub {
+  overflow-wrap: anywhere;
   font-family: var(--font-mono);
   font-size: 0.6875rem;
   color: var(--ink-tertiary);
@@ -1033,6 +1041,7 @@
   .bm-toolbar__primary,
   .bm-toolbar__secondary {
     flex-direction: column;
+    flex-wrap: nowrap; /* wrapping would size the column to its widest content */
     align-items: stretch;
   }
 

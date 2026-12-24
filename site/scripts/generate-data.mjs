@@ -75,6 +75,42 @@ function readJsonl(relPath) {
   });
 }
 
+// Records of tool/bench-edit.py: milliseconds, no memory.
+function readEditJsonl(relPath) {
+  const raw = fs.readFileSync(path.join(REPO_DIR, relPath), 'utf8').trim();
+  return raw.split('\n').map((line, index) => {
+    const rec = JSON.parse(line);
+    if (
+      typeof rec.project !== 'string' ||
+      typeof rec.tool !== 'string' ||
+      typeof rec.what !== 'string' ||
+      typeof rec.ms !== 'number' ||
+      typeof rec.exit !== 'number'
+    ) {
+      throw new Error(`Invalid JSONL record at ${relPath}:${index + 1}`);
+    }
+    return rec;
+  });
+}
+
+// Like buildMetricStats, to a tenth of a millisecond. peakMb comes from the GNU time runs, if any.
+function buildMsStats(records, peakMb = null) {
+  if (records.length === 0) {
+    throw new Error('Cannot build MetricStats from empty records');
+  }
+  const seconds = (ms) => Math.round(ms * 10) / 10000;
+  const ms = records.map((r) => r.ms);
+  return {
+    median: seconds(computeMedian(ms)),
+    min: seconds(Math.min(...ms)),
+    max: seconds(Math.max(...ms)),
+    count: records.length,
+    peakMb,
+    exitCodes: [...new Set(records.map((r) => r.exit))],
+    samples: records.map((r) => ({ run: String(r.run + 1), seconds: seconds(r.ms), peakMb: null, exit: r.exit })),
+  };
+}
+
 function sortNumericRuns(records) {
   return [...records].sort((a, b) => Number(a.run) - Number(b.run));
 }
@@ -475,65 +511,103 @@ function buildV040Dataset(v030) {
   };
 }
 
-// v0.5.0 reran the same projects with dartgo's new caches. dartgo's numeric runs are timed
-// with DARTGO_NO_CACHE=1; "fill" writes the cache and "cached-N" are unchanged repeats.
-function buildV050Dataset(v030) {
-  const sourceFile = 'docs/benchmarks/v0.5.0-linux.jsonl';
+// v0.5.0 and later reran the same projects with dartgo's caches. dartgo's numeric runs are timed
+// with DARTGO_NO_CACHE=1; "fill" writes the cache and "cached-N" are unchanged repeats. `facts`
+// has what the raw runs do not say. With an editSourceFile, cached runs come from there in
+// milliseconds, and analyze also has runs after an edit.
+function buildCachedDataset(v030, facts) {
+  const { sourceFile, editSourceFile } = facts;
   const all = readJsonl(sourceFile);
+  const edits = editSourceFile ? readEditJsonl(editSourceFile) : [];
+  const editRuns = (project, tool, what) =>
+    edits.filter((r) => r.project === project && r.tool === tool && r.what === what);
   const isCacheRun = (r) => r.tool === 'dartgo' && /^(fill|cached-)/.test(String(r.run));
   const records = all.filter((r) => !isCacheRun(r));
   const cachedRuns = (project, command) =>
     all.filter((r) => r.project === project && r.command === command && String(r.run).startsWith('cached-'));
   const projectOrder = v030.projects.map((p) => p.name);
-  const format = buildFormatRows(records, projectOrder, new Set(V050.formatHandoffs)).map((row) => {
+  const format = buildFormatRows(records, projectOrder, new Set(facts.formatHandoffs)).map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'format'));
+    if (editSourceFile) {
+      const exact = buildMsStats(editRuns(row.project, facts.tag, 'format unchanged'), dartgoCached.peakMb);
+      return { ...row, dartgoCached: exact, cachedSpeedup: round2(row.stock.median / exact.median), cachedInMs: true };
+    }
     return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / Math.max(0.01, dartgoCached.median)) };
   });
   const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '').map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'analyze'));
+    if (editSourceFile) {
+      const exact = buildMsStats(editRuns(row.project, facts.tag, 'analyze unchanged'), dartgoCached.peakMb);
+      const what = 'analyze after edit, largest file';
+      const dartgoEdit = editRuns(row.project, facts.tag, what);
+      const stock = buildMsStats(editRuns(row.project, 'flutter', what));
+      const dartgo = buildMsStats(dartgoEdit);
+      return {
+        ...row,
+        dartgoCached: exact,
+        vsWarmCachedSpeedup: round2(row.warmStock.median / exact.median),
+        cachedInMs: true,
+        edited: {
+          stock,
+          dartgo,
+          speedup: round2(stock.median / dartgo.median),
+          file: dartgoEdit[0].file,
+          lines: dartgoEdit[0].lines,
+        },
+      };
+    }
     return { ...row, dartgoCached, vsWarmCachedSpeedup: round2(row.warmStock.median / Math.max(0.01, dartgoCached.median)) };
   });
-  const test = buildTestRows(records, projectOrder, new Set(), V050.testNotes);
+  const test = buildTestRows(records, projectOrder, new Set(), facts.testNotes);
   const projects = v030.projects.map((p) =>
-    V050.projectNotes[p.name] ? { ...p, suiteNote: V050.projectNotes[p.name] } : p,
+    facts.projectNotes[p.name] ? { ...p, suiteNote: facts.projectNotes[p.name] } : p,
   );
-  const handoffs = v030.handoffs.map((h) => ({
+  const handoffs = facts.formatHandoffs.length === 0 ? [] : v030.handoffs.map((h) => ({
     ...h,
-    occurrences: V050.formatHandoffFiles.length,
-    files: [...V050.formatHandoffFiles],
+    occurrences: facts.formatHandoffFiles.length,
+    files: [...facts.formatHandoffFiles],
   }));
   return {
-    id: 'v050',
-    tag: 'v0.5.0',
-    label: 'v0.5.0 (Flutter 3.50.1 · Current)',
+    id: facts.id,
+    tag: facts.tag,
+    label: facts.label,
     sdkTarget: v030.sdkTarget,
     sourceFile,
-    recordCount: all.length,
-    measuredPairCount: V050.measuredPairCount,
-    summaryBullets: V050.summaryBullets,
-    machine: V050.machine,
+    editSourceFile,
+    recordCount: all.length + edits.length,
+    measuredPairCount: facts.measuredPairCount,
+    summaryBullets: facts.summaryBullets,
+    machine: facts.machine,
     methodology: {
       ...v030.methodology,
-      summary: V050.methodologySummary,
+      summary: facts.methodologySummary,
       formatProtocol:
         'One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.',
       analyzeProtocol:
-        'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats.',
+        'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats.' +
+        (facts.editProtocol ?? ''),
       reproduceSnippet:
-        'git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider',
-      caveats: V050.caveats,
+        'git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider' +
+        (editSourceFile
+          ? `\nRESULTS=edit.jsonl tool/bench-edit.py provider provider/packages/provider ${facts.tag}="$(command -v dartgo)"`
+          : ''),
+      caveats: facts.caveats,
     },
     projects,
     format,
     analyze,
     test,
-    parity: V050.parity,
+    parity: facts.parity,
     handoffs,
   };
 }
 
 // Run-specific facts for v0.5.0, filled in from the sweep report.
 const V050 = {
+  id: 'v050',
+  tag: 'v0.5.0',
+  label: 'v0.5.0 (Flutter 3.50.1 · Previous)',
+  sourceFile: 'docs/benchmarks/v0.5.0-linux.jsonl',
   formatHandoffs: ['provider', 'flutter_hooks', 'flutter_bloc', 'gallery'],
   formatHandoffFiles: [
     'format-dartgo-0.stderr',
@@ -602,6 +676,47 @@ const V050 = {
     { project: 'flutter_svg', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '95/95, 95/95, 95/95' },
     { project: 'samples', formatExits: '0/0', analyzeExits: '0/0', diagnosticLines: '0/0', testExits: '0/0', normalizedTestRecords: '9/9, 9/9, 9/9' },
   ],
+};
+
+// Run-specific facts for v0.6.0, on the host of the v0.5.0 run. See docs/benchmarks.md.
+const V060 = {
+  ...V050,
+  id: 'v060',
+  tag: 'v0.6.0',
+  label: 'v0.6.0 (Flutter 3.50.1 · Current)',
+  sourceFile: 'docs/benchmarks/v0.6.0-linux.jsonl',
+  editSourceFile: 'docs/benchmarks/v0.6.0-edit-linux.jsonl',
+  formatHandoffs: [],
+  formatHandoffFiles: [],
+  summaryBullets: [
+    'Analyze: after an edit in the largest file, 33 to 148 ms on 8 projects against 1.8 to 2.7 s for flutter analyze (gallery’s 50,527-line generated file: 5.2 s against 5.9 s). With no cache, 2.80× to 5.28× faster than a cold flutter analyze on all 9.',
+    'Test: first run in a fresh checkout 1.06× to 1.94× on 7 of 8 projects (gallery is slower, 0.80×); repeat runs 1.09× to 4.27×.',
+    'Format: about 3.3× faster or more on all 9 projects with its cache off, now including code in the pre-3.7 style; 4 to 5 ms on an unchanged project.',
+    'Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record).',
+  ],
+  machine: {
+    ...V050.machine,
+    dartgoVersionOutput: 'dartgo v0.6.0 (fast path for Dart SDK 3.14.0 to 3.14.4, dart_style 3.1.14)',
+    binarySha256: '2aa5c3220c29bbe4eb131acedaa047bf5725fa6d5417427c924312fa78adbd6c',
+  },
+  methodologySummary:
+    'Sequential single-project runs via tool/bench-public.sh on a 4-core Linux arm64 host with the published v0.6.0 linux-arm64 release binary and dartgo’s cache cleared before each project. dartgo’s paired runs use DARTGO_NO_CACHE=1; fill and cached runs time its caches. tool/bench-edit.py then times edits and unchanged repeats in milliseconds.',
+  editProtocol:
+    ' In a second session: 10 dartgo runs with its worker on and 5 flutter analyze runs, each after a new comment line at the end of the largest file in lib/, and 20 unchanged dartgo repeats without the worker. All runs use --no-pub.',
+  caveats: [
+    'Same host as the v0.5.0 run, 12 days later. Single samples differ most: stock’s first test run on flutter_bloc took 20.7 s here and 11.4 s then.',
+    'After an Edit times a comment, which the files that import the edited one cannot notice. An edit that changes a declaration analyzes those again and takes longer; that was not measured.',
+    'The edit times need dartgo’s background worker, which exits after 10 minutes without a run. The first edit after that takes seconds, because it loads the SDK and Flutter again.',
+    'Times for unchanged projects are for output that goes to a file. On a terminal, dartgo analyze takes 6 to 11 ms, and 73 ms on gallery, which prints 687 diagnostics.',
+    'The host is shared; each project of the main session started once the one-minute load was ≤1.5 (0.93–1.29).',
+    'Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.',
+    'RSS is maximum observed peak MiB across measured runs via GNU time (including child processes), not Go heap size. It was not measured for edits.',
+  ],
+  testNotes: {
+    ...V050.testNotes,
+    gallery:
+      '5 of 7 files fail to compile on Flutter 3.50.1 in both tools. Stock also attached a timing-dependent “compiler exited” error to l10n_test.dart’s loading test (8 vs 7 normalized records). Repeat runs gained little (1.09×).',
+  },
 };
 
 function buildV020Dataset() {
@@ -1145,14 +1260,15 @@ async function loadReleases() {
 async function main() {
   const v030 = buildV030Dataset();
   const v040 = buildV040Dataset(v030);
-  const v050 = buildV050Dataset(v030);
+  const v050 = buildCachedDataset(v030, V050);
+  const v060 = buildCachedDataset(v030, V060);
   const v020rc1 = buildV020Dataset();
   const v010 = buildV010Dataset();
   const commands = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'commands.json'), 'utf8'));
   const updates = JSON.parse(fs.readFileSync(path.join(DATA_DIR, 'updates.snapshot.json'), 'utf8'));
   const releases = await loadReleases();
 
-  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.5.0';
+  const latestTag = releases.find((r) => r.isLatest)?.tag || releases[0]?.tag || 'v0.6.0';
 
   const output = {
     generatedAt: new Date().toISOString(),
@@ -1171,6 +1287,7 @@ async function main() {
         'With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical.',
     },
     benchmarks: {
+      v060,
       v050,
       v040,
       v030,
@@ -1186,7 +1303,7 @@ async function main() {
   fs.writeFileSync(outPath, JSON.stringify(output, null, 2) + '\n', 'utf8');
 
   console.log(
-    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v050.recordCount} v0.5.0 records, ${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
+    `[generate-data] Wrote ${path.relative(REPO_DIR, outPath)} (${v060.recordCount} v0.6.0 records, ${v050.recordCount} v0.5.0 records, ${v040.recordCount} v0.4.0 records, ${v030.recordCount} v0.3.0 records, ${v020rc1.recordCount} v0.2.0-rc1 records, ${v010.recordCount} v0.1.0 records, ${releases.length} releases, ${updates.length} PR updates)`,
   );
 }
 

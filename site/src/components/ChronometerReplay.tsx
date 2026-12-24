@@ -92,7 +92,7 @@ function resolveMeasurement(
       stockSeconds: row.coldStock.median,
       dartgoSeconds: row.dartgo.median,
       speedup: row.vsColdSpeedup,
-      dartgoPeakMb: row.dartgo.peakMb,
+      dartgoPeakMb: row.dartgo.peakMb ?? 0,
       paritySummary: `${diag} diagnostics identical · exit ${exitCode}`,
       handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
     };
@@ -129,7 +129,7 @@ function resolveMeasurement(
       stockSeconds: row.stock.median,
       dartgoSeconds: row.dartgo.median,
       speedup: row.speedup,
-      dartgoPeakMb: row.dartgo.peakMb,
+      dartgoPeakMb: row.dartgo.peakMb ?? 0,
       paritySummary: `Output & exit code identical · exit ${exitCode}`,
       handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
     };
@@ -175,7 +175,7 @@ function resolveMeasurement(
     stockSeconds: phase.stock.median,
     dartgoSeconds: phase.dartgo.median,
     speedup: phase.speedup,
-    dartgoPeakMb: phase.dartgo.peakMb,
+    dartgoPeakMb: phase.dartgo.peakMb ?? 0,
     paritySummary: `${records} test records ${records.split('/')[0] === records.split('/')[1] ? 'identical' : 'stock/dartgo'} · exit ${exitCode}`,
     handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
   };
