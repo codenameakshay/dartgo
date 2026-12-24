@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerComments() {
 	defineNode(codeDanglingLibraryDocComments, func(c *context, n *ast.CompilationUnit) {
 		if first := n.Directives().FirstOrNull(); first != nil {
 			switch first.(type) {

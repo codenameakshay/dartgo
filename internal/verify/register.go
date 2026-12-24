@@ -115,7 +115,9 @@ var importWarningBlockers = []diagnostic.DiagnosticCode{
 	diagnostic.UndefinedPrefixedName, diagnostic.DeprecatedExportUse,
 }
 
-func init() {
+func init() { libanalyzer.RegisterProvider(registerSteps) }
+
+func registerSteps() {
 	fileStep("InheritanceOverrideVerifier", libanalyzer.OrderInheritanceOverrideVerifier, false, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		state(lib).inheritance.VerifyUnit(f.Unit, f.Reporter)
 	})

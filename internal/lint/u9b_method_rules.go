@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bMethodRules() {
 	defineNode(codeUseSettersToChangeProperties, func(c *context, n *ast.MethodDeclaration) {
 		if n.IsSetter() || n.IsGetter() || hasOverride(n) || n.Parameters() == nil || n.Parameters().Parameters().Len() != 1 ||
 			!isVoidType(annotationType(n.ReturnType())) {

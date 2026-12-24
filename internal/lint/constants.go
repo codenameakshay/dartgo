@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerConstants() {
 	define(codeUnnecessaryConst.Name, func(r *registry) {
 		check := func(c *context, n ast.Expression, k *scanner.Token) {
 			if k != nil && k.Keyword() == scanner.KeywordConst && n.InConstantContext() {

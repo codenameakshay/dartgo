@@ -5,6 +5,7 @@ package diagnostic
 import (
 	"regexp"
 	"strconv"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
@@ -208,14 +209,14 @@ type Diagnostic struct {
 	ContextMessages []DiagnosticMessage
 }
 
-var placeholder = regexp.MustCompile(`\{(\d+)\}`)
+var placeholder = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`\{(\d+)\}`) })
 
 // Format substitutes the arguments for the {n} placeholders of a message template (formatList).
 func Format(template string, args []any) string {
 	if len(args) == 0 {
 		return template
 	}
-	return placeholder.ReplaceAllStringFunc(template, func(m string) string {
+	return placeholder().ReplaceAllStringFunc(template, func(m string) string {
 		n, _ := strconv.Atoi(m[1 : len(m)-1])
 		if n >= len(args) {
 			return m

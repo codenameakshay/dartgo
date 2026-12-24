@@ -10,7 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bEnumLate() {
 	defineNode(codeUseEnums, checkEnumClass)
 	define(codeUseLateForPrivateFieldsAndVariables.Name, func(r *registry) {
 		r.after = append(r.after, checkPrivateNullableVariables)

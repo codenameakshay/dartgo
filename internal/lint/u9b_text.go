@@ -3,6 +3,7 @@ package lint
 import (
 	"regexp"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf16"
 
@@ -13,11 +14,13 @@ import (
 // Dart RegExp uses ECMAScript whitespace, not Go's ASCII-only \s.
 const dartRegexpSpace = `[\p{Zs}\t\n\v\f\r\x{2028}\x{2029}\x{FEFF}]`
 
-var todoComment = regexp.MustCompile(`(?i)^//+` + dartRegexpSpace + `*TODO\b`)
-var flutterTodoComment = regexp.MustCompile(`^//` + dartRegexpSpace + `*TODO\([a-zA-Z0-9][-a-zA-Z0-9.]*\): `)
-var lineBreak = regexp.MustCompile(`\r\n|\r|\n`)
+var todoComment = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?i)^//+` + dartRegexpSpace + `*TODO\b`) })
+var flutterTodoComment = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^//` + dartRegexpSpace + `*TODO\([a-zA-Z0-9][-a-zA-Z0-9.]*\): `)
+})
+var lineBreak = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`\r\n|\r|\n`) })
 
-func init() {
+func registerU9bText() {
 	defineNode(codeMissingCodeBlockLanguageInDocComment, func(c *context, n *ast.Comment) {
 		for _, b := range n.CodeBlocks() {
 			if b.Type == ast.CodeBlockFenced && b.InfoString == nil && len(b.Lines) > 0 {
@@ -48,7 +51,7 @@ func init() {
 	defineNode(codeFlutterStyleTodos, func(c *context, n *ast.CompilationUnit) {
 		for t := n.BeginToken(); t != nil; t = t.Next {
 			for p := t.PrecedingComments(); p != nil && p.IsCommentToken(); p = p.Next {
-				if s := p.Lexeme(); todoComment.MatchString(s) && !flutterTodoComment.MatchString(s) {
+				if s := p.Lexeme(); todoComment().MatchString(s) && !flutterTodoComment().MatchString(s) {
 					c.report(codeFlutterStyleTodos, p)
 				}
 			}
@@ -248,7 +251,7 @@ func checkLongLines(c *context, n *ast.CompilationUnit) {
 			case strings.HasPrefix(s, "//"):
 				allowed[line] = allowed[line] || pathLike(s[2:]) || strings.HasPrefix(strings.TrimSpace(s[2:]), "ignore:")
 			case strings.HasPrefix(s, "/*") && strings.HasSuffix(s, "*/"):
-				for i, part := range lineBreak.Split(s[2:len(s)-2], -1) {
+				for i, part := range lineBreak().Split(s[2:len(s)-2], -1) {
 					allowed[line+i] = allowed[line+i] || pathLike(part)
 				}
 			}

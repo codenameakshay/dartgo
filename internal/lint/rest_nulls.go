@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerRestNulls() {
 	defineNode(codeAvoidNullChecksInEqualityOperators, func(c *context, n *ast.MethodDeclaration) {
 		p := n.Parameters()
 		if n.Name().Type != scanner.TokenTypeEqEq || p == nil || p.Parameters().Len() != 1 {

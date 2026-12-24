@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerStringEscapes() {
 	define(codeUnnecessaryStringEscapes.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.SimpleStringLiteral) {
 			if !n.IsRaw() {

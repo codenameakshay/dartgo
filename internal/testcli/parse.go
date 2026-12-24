@@ -16,6 +16,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -138,15 +139,15 @@ func lookupAbbr(c byte) (option, bool) {
 
 var (
 	reporters  = map[string]bool{"compact": true, "expanded": true, "failures-only": true, "github": true, "json": true, "silent": true}
-	lineTarget = regexp.MustCompile(`:\d+(?::\d+)?$`)
+	lineTarget = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`:\d+(?::\d+)?$`) })
 
 	// DotEnvRegex mirrors flutter_tools/lib/src/runner/flutter_command.dart.
-	dotEnvMultiLineRE = regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*"""\s*(.*)$`)
-	dotEnvKeyValueRE  = regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*(.*)$`)
-	dotEnvDoubleQRE   = regexp.MustCompile(`^"(.*)"\s*(#\s*.*)?$`)
-	dotEnvSingleQRE   = regexp.MustCompile(`^'(.*)'\s*(#\s*.*)?$`)
-	dotEnvBackQRE     = regexp.MustCompile("^`(.*)`\\s*(#\\s*.*)?$")
-	dotEnvUnquotedRE  = regexp.MustCompile(`^([^#\n\s]*)\s*(?:\s*#\s*(.*))?$`)
+	dotEnvMultiLineRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*"""\s*(.*)$`) })
+	dotEnvKeyValueRE  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^\s*([a-zA-Z_]+[a-zA-Z0-9_]*)\s*=\s*(.*)$`) })
+	dotEnvDoubleQRE   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^"(.*)"\s*(#\s*.*)?$`) })
+	dotEnvSingleQRE   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^'(.*)'\s*(#\s*.*)?$`) })
+	dotEnvBackQRE     = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile("^`(.*)`\\s*(#\\s*.*)?$") })
+	dotEnvUnquotedRE  = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^([^#\n\s]*)\s*(?:\s*#\s*(.*))?$`) })
 )
 
 // Parse reads args the way flutter test's argument parser does. A non-empty
@@ -431,7 +432,7 @@ func applyPathQueries(cfg *Config) string {
 			return "test path with a query, glob or line selector"
 		}
 		filePart, queryPart, hasQuery := strings.Cut(p, "?")
-		if lineTarget.MatchString(filePart) {
+		if lineTarget().MatchString(filePart) {
 			return "test path with a query, glob or line selector"
 		}
 		if !hasQuery {
@@ -643,23 +644,23 @@ func parseEnvDefineFile(src string) ([][2]string, error) {
 		if line == "" || strings.HasPrefix(line, "#") {
 			continue
 		}
-		if dotEnvMultiLineRE.MatchString(line) {
+		if dotEnvMultiLineRE().MatchString(line) {
 			return nil, fmt.Errorf("unparsable --dart-define-from-file")
 		}
-		m := dotEnvKeyValueRE.FindStringSubmatch(line)
+		m := dotEnvKeyValueRE().FindStringSubmatch(line)
 		if m == nil {
 			return nil, fmt.Errorf("unparsable --dart-define-from-file")
 		}
 		key, val := m[1], m[2]
 		switch {
-		case dotEnvDoubleQRE.MatchString(val):
-			val = dotEnvDoubleQRE.FindStringSubmatch(val)[1]
-		case dotEnvSingleQRE.MatchString(val):
-			val = dotEnvSingleQRE.FindStringSubmatch(val)[1]
-		case dotEnvBackQRE.MatchString(val):
-			val = dotEnvBackQRE.FindStringSubmatch(val)[1]
-		case dotEnvUnquotedRE.MatchString(val):
-			val = dotEnvUnquotedRE.FindStringSubmatch(val)[1]
+		case dotEnvDoubleQRE().MatchString(val):
+			val = dotEnvDoubleQRE().FindStringSubmatch(val)[1]
+		case dotEnvSingleQRE().MatchString(val):
+			val = dotEnvSingleQRE().FindStringSubmatch(val)[1]
+		case dotEnvBackQRE().MatchString(val):
+			val = dotEnvBackQRE().FindStringSubmatch(val)[1]
+		case dotEnvUnquotedRE().MatchString(val):
+			val = dotEnvUnquotedRE().FindStringSubmatch(val)[1]
 		}
 		out = append(out, [2]string{key, val})
 	}

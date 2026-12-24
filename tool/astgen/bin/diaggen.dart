@@ -59,18 +59,22 @@ void genMapping(String path, String out) {
 
 package diag
 
+import "sync"
+
 type codeMapping struct {
 	shared *SharedCode
 	pseudo *PseudoSharedCode
 }
 
-var codeMappings = map[string]codeMapping{
+var codeMappings = sync.OnceValue(func() map[string]codeMapping {
+	return map[string]codeMapping{
 ${rows.join('\n')}
-}
+	}
+})
 
 // SharedCode is the analyzer code the message shares, if any.
 func (c *Code) SharedCode() (SharedCode, bool) {
-	if m := codeMappings[c.Name].shared; m != nil {
+	if m := codeMappings()[c.Name].shared; m != nil {
 		return *m, true
 	}
 	return 0, false
@@ -78,7 +82,7 @@ func (c *Code) SharedCode() (SharedCode, bool) {
 
 // PseudoSharedCode is the code manually maintained logic maps the message to, if any.
 func (c *Code) PseudoSharedCode() (PseudoSharedCode, bool) {
-	if m := codeMappings[c.Name].pseudo; m != nil {
+	if m := codeMappings()[c.Name].pseudo; m != nil {
 		return *m, true
 	}
 	return 0, false

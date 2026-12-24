@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bCascades() {
 	define(codeCascadeInvocations.Name, func(r *registry) {
 		check := func(c *context, statements []ast.Statement) {
 			var previous cascadeCandidate

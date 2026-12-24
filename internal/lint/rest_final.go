@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerRestFinal() {
 	define(codePreferFinalParameters.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			checkPreferFinalParameters(c, n.Parameters(), n.Body())

@@ -520,12 +520,17 @@ extension SemDecl on Sem {
     return 'func $gn$tps(${params(el)}) ${m.isSetter ? '' : retStr(el.returnType)} {\n${refPrelude(el)}$body}\n\n'.replaceAll(RegExp(r'\) +\{\n'), ') {\n');
   }
 
-  String staticField(InterfaceElement owner, VariableDeclaration v) {
+  String staticField(InterfaceElement owner, VariableDeclaration v) => staticVar(staticName(owner, v.name.lexeme), v);
+
+  String staticVar(String name, VariableDeclaration v) {
     final fe = v.declaredFragment!.element;
-    final name = staticName(owner, v.name.lexeme);
     final init = v.initializer;
     final ty = goType(fe.type);
     if (init == null) return 'var $name $ty\n\n';
+    if (lazyStatic(fe)) {
+      imports.add('sync');
+      return 'var $name = sync.OnceValue(func() $ty { return ${exprAs(init, fe.type)} })\n\n';
+    }
     return 'var $name $ty = ${exprAs(init, fe.type)}\n\n';
   }
 
@@ -945,11 +950,7 @@ extension SemDecl on Sem {
         if (c != null) out.add(c);
       } else if (m is FieldDeclaration && m.isStatic) {
         for (final v in m.fields.variables) {
-          out.add(chunkOf('static', v.name.lexeme, () {
-            final fe = v.declaredFragment!.element;
-            final init = v.initializer;
-            return 'var ${extFn(el, v.name.lexeme)} ${goType(fe.type)}${init == null ? '' : ' = ${exprAs(init, fe.type)}'}\n\n';
-          })!);
+          out.add(chunkOf('static', v.name.lexeme, () => staticVar(extFn(el, v.name.lexeme), v))!);
         }
       }
     }

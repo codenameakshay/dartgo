@@ -5,7 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerVoid() {
 	define(codeVoidChecks.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.AssignedVariablePattern) {
 			if e, ok := n.Element().(model.VariableElement); ok {

@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerSuperParameters() {
 	define(codeUseSuperParametersSingle.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			start := n.NewKeyword()

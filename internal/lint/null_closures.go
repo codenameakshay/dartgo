@@ -19,7 +19,7 @@ type closureMethod struct {
 
 var instanceClosures = map[string][]closureMethod{}
 
-func init() {
+func registerNullClosures() {
 	add := func(library, owner string, pos int, methods []string, names ...string) {
 		for _, name := range methods {
 			instanceClosures[name] = append(instanceClosures[name], closureMethod{library, owner, closurePositions{pos, names}})

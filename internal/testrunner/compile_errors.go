@@ -23,12 +23,12 @@ type chunkCompileResult struct {
 	fatalError error
 }
 
-var diagFilePathRE = regexp.MustCompile(`(?m)^(.+?\.dart):\d+:\d+:\s*Error:`)
+var diagFilePathRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?m)^(.+?\.dart):\d+:\d+:\s*Error:`) })
 
 // implicatedTestFiles returns the subset of members whose paths appear directly
 // on an "Error:" line in compiler diagnostics.
 func implicatedTestFiles(root string, members []TestFile, diag string) []TestFile {
-	matches := diagFilePathRE.FindAllStringSubmatch(diag, -1)
+	matches := diagFilePathRE().FindAllStringSubmatch(diag, -1)
 	if len(matches) == 0 {
 		return nil
 	}
@@ -62,7 +62,7 @@ func implicatedTestFiles(root string, members []TestFile, diag string) []TestFil
 // live outside root (e.g. path dependencies or pub cache files) so the error
 // cache invalidates if any of them change.
 func extractDiagPaths(root, diag string) []string {
-	matches := diagFilePathRE.FindAllStringSubmatch(diag, -1)
+	matches := diagFilePathRE().FindAllStringSubmatch(diag, -1)
 	if len(matches) == 0 {
 		return nil
 	}

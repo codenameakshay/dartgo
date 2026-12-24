@@ -9,6 +9,7 @@ import (
 	"regexp"
 	"sort"
 	"strings"
+	"sync"
 )
 
 func dartString(s string) string {
@@ -518,12 +519,12 @@ func readPackages(file string) ([]map[string]any, error) {
 	return c.Packages, nil
 }
 
-var versionRE = regexp.MustCompile(`-(\d+)\.(\d+)\.(\d+)(.*?)/?$`)
+var versionRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`-(\d+)\.(\d+)\.(\d+)(.*?)/?$`) })
 
 // rootVersion extracts the version from a hosted package's rootUri; ok is
 // false for path and git dependencies.
 func rootVersion(rootURI string) (v [3]int, pre string, ok bool) {
-	m := versionRE.FindStringSubmatch(rootURI)
+	m := versionRE().FindStringSubmatch(rootURI)
 	if m == nil || !strings.Contains(rootURI, "/hosted/") {
 		return v, "", false
 	}

@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerU9bConstructorRules() {
 	define(codeUsePrimaryConstructors.Name, func(r *registry) {
 		check := func(c *context, name ast.ClassNamePart, members []ast.ClassMember) {
 			if !c.feature(features.FeaturePrimary_constructors) {

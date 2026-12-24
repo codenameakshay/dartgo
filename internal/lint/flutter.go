@@ -20,7 +20,7 @@ func isType(t model.DartType, name, uri string) bool {
 	return ok && elementIs(it.Element(), name, uri)
 }
 
-func init() {
+func registerFlutter() {
 	defineNode(codeAvoidUnnecessaryContainers, func(c *context, n *ast.InstanceCreationExpression) {
 		a, ok := n.Parent().(*ast.NamedArgument)
 		if !ok || a.Name().Lexeme() != "child" || !widget(n.StaticType()) {

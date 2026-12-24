@@ -3,14 +3,15 @@ package lint
 import (
 	"regexp"
 	"strings"
+	"sync"
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 )
 
-var docCommentStart = regexp.MustCompile(`^///+` + dartRegexpSpace + `*$`)
+var docCommentStart = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^///+` + dartRegexpSpace + `*$`) })
 
-func init() {
+func registerU9bCommentRefs() {
 	defineNode(codeCommentReferences, func(c *context, n *ast.Comment) {
 		links := map[string]bool{}
 		for _, t := range n.Tokens() {
@@ -31,7 +32,7 @@ func init() {
 				right += left
 				ref := s[left+1 : right]
 				if pos == 0 && right+1 < len(s) && s[right+1] == ':' &&
-					docCommentStart.MatchString(s[:left]) {
+					docCommentStart().MatchString(s[:left]) {
 					links[ref] = true
 				}
 				switch ref {

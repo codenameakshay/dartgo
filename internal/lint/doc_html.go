@@ -3,6 +3,7 @@ package lint
 import (
 	"regexp"
 	"strings"
+	"sync"
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -10,12 +11,16 @@ import (
 
 const commonMarkTags = "a abbr address area article aside audio b bdi bdo blockquote br button canvas caption cite code col colgroup data datalist dd del dfn div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr i iframe img input ins kbd keygen label legend li link main map mark meta meter nav noscript object ol optgroup option output p param pre progress q s samp script section select small source span strong style sub sup table tbody td template textarea tfoot th thead time title tr track u ul var video wbr"
 
-var markdownHTML = regexp.MustCompile(`(?s)^(?:<[a-zA-Z][a-zA-Z\d.+-]+:[^\x00-\x20\x7f<>]*>|<!--(?:-?>|.*?-->)|<![a-zA-Z].*?!>|<\?.*?\?>|<\[(?i:CDATA).*\]>)`)
-var htmlTag = regexp.MustCompile(`(?s)^<(/?)([a-zA-Z][a-zA-Z0-9]*)(/?>|[\x20\r\n\t].*?>)`)
-var recognizedTags = namesSet(commonMarkTags)
-var unrecognizedHTML = regexp.MustCompile(`(?s)^</?[a-zA-Z].*?>`)
+var markdownHTML = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`(?s)^(?:<[a-zA-Z][a-zA-Z\d.+-]+:[^\x00-\x20\x7f<>]*>|<!--(?:-?>|.*?-->)|<![a-zA-Z].*?!>|<\?.*?\?>|<\[(?i:CDATA).*\]>)`)
+})
+var htmlTag = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`(?s)^<(/?)([a-zA-Z][a-zA-Z0-9]*)(/?>|[\x20\r\n\t].*?>)`)
+})
+var recognizedTags = sync.OnceValue(func() map[string]bool { return namesSet(commonMarkTags) })
+var unrecognizedHTML = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?s)^</?[a-zA-Z].*?>`) })
 
-func init() {
+func registerDocHtml() {
 	defineNode(codeUnintendedHtmlInDocComment, func(c *context, n *ast.Comment) {
 		for _, token := range n.Tokens() {
 			lineOffset := token.Offset
@@ -74,13 +79,13 @@ func markdownToken(s string, i int) (int, bool) {
 			return end + 1, false
 		}
 	case '<':
-		if m := markdownHTML.FindString(rest); m != "" {
+		if m := markdownHTML().FindString(rest); m != "" {
 			return len(m), false
 		}
-		if m := htmlTag.FindStringSubmatch(rest); m != nil && recognizedTags[strings.ToLower(m[2])] && (m[1] == "" || m[3] != "/>") {
+		if m := htmlTag().FindStringSubmatch(rest); m != nil && recognizedTags()[strings.ToLower(m[2])] && (m[1] == "" || m[3] != "/>") {
 			return len(m[0]), false
 		}
-		if m := unrecognizedHTML.FindString(rest); m != "" {
+		if m := unrecognizedHTML().FindString(rest); m != "" {
 			return len(m), true
 		}
 	}

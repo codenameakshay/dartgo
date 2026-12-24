@@ -7,6 +7,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 	"time"
 	"unicode/utf8"
 
@@ -130,16 +131,18 @@ var elementKeys = []string{
 	keyVariable,
 }
 
-var containerKeyMap = map[string][]string{
-	keyConstructor: {keyInClass, keyInExtType},
-	keyConstant:    {keyInEnum},
-	keyField:       {keyInClass, keyInExtension, keyInExtType, keyInMixin},
-	keyGetter:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
-	keyMethod:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
-	keySetter:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
-}
+var containerKeyMap = sync.OnceValue(func() map[string][]string {
+	return map[string][]string{
+		keyConstructor: {keyInClass, keyInExtType},
+		keyConstant:    {keyInEnum},
+		keyField:       {keyInClass, keyInExtension, keyInExtType, keyInMixin},
+		keyGetter:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
+		keyMethod:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
+		keySetter:      {keyInClass, keyInExtension, keyInExtType, keyInMixin},
+	}
+})
 
-var compatibleReplacementTypes = buildCompatibleReplacementTypes()
+var compatibleReplacementTypes = sync.OnceValue(buildCompatibleReplacementTypes)
 
 func buildCompatibleReplacementTypes() map[string]map[string]bool {
 	types := map[string]map[string]bool{}
@@ -517,7 +520,7 @@ func (p *parser) translateElement(node *project.Node, ctx errorContext) *element
 	}
 	componentsLen := 1
 	staticNode := node.ValueAt(keyStatic)
-	if validContainerKeys, hasContainer := containerKeyMap[elementKey]; hasContainer {
+	if validContainerKeys, hasContainer := containerKeyMap()[elementKey]; hasContainer {
 		_, containerOK := singleKey[string](
 			p,
 			node,
@@ -809,7 +812,7 @@ func (p *parser) translateReplacedByChange(node *project.Node) bool {
 		return false
 	}
 	if oldElem := p.elementBeingTransformed; oldElem != nil {
-		compatible := compatibleReplacementTypes[oldElem.kind]
+		compatible := compatibleReplacementTypes()[oldElem.kind]
 		if compatible == nil {
 			p.reportError(
 				diag.InvalidChangeForKind.WithArguments()(kindReplacedBy, oldElem.kind),
@@ -1180,15 +1183,17 @@ func quotedAndCommaSeparatedWithOr(items []string) string {
 	return b.String()
 }
 
-var dartDateRe = regexp.MustCompile(
-	`^([+-]?\d{4,6})-?(\d\d)-?(\d\d)(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$`,
-)
+var dartDateRe = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(
+		`^([+-]?\d{4,6})-?(\d\d)-?(\d\d)(?:[ T](\d\d)(?::?(\d\d)(?::?(\d\d)(?:[.,](\d+))?)?)?( ?[zZ]| ?([-+])(\d\d)(?::?(\d\d))?)?)?$`,
+	)
+})
 
 const maxDateTimeMillis int64 = 8640000000000000
 
 // dartDateValid checks whether s is accepted by Dart 3.14.0's DateTime.parse.
 func dartDateValid(s string) bool {
-	m := dartDateRe.FindStringSubmatch(s)
+	m := dartDateRe().FindStringSubmatch(s)
 	if m == nil {
 		return false
 	}

@@ -6,13 +6,14 @@ import (
 	"sort"
 	"strconv"
 	"strings"
+	"sync"
 	"unicode"
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 )
 
-func init() {
+func registerRegexp() {
 	defineNode(codeValidRegexps, func(c *context, n *ast.InstanceCreationExpression) {
 		ctor := n.ConstructorName().Element()
 		if ctor == nil || !elementIs(ctor.EnclosingElement(), "RegExp", "dart:core") {
@@ -514,19 +515,19 @@ func (p *ecmaRegexp) property() bool {
 	}
 	key, v, hasKey := strings.Cut(value, "=")
 	if !hasKey {
-		return isUnicodeCategory(key) || unicodeBinaryProperties[key]
+		return isUnicodeCategory(key) || unicodeBinaryProperties()[key]
 	}
 	switch key {
 	case "General_Category", "gc":
 		return isUnicodeCategory(v)
 	case "Script", "sc", "Script_Extensions", "scx":
-		return regexpScripts[v]
+		return regexpScripts()[v]
 	}
 	return false
 }
 
 func isUnicodeCategory(s string) bool {
-	return s == "Cn" || unicode.Categories[s] != nil || unicodeCategoryAliases[s]
+	return s == "Cn" || unicode.Categories[s] != nil || unicodeCategoryAliases()[s]
 }
 
 func namesSet(names string) map[string]bool {
@@ -539,12 +540,17 @@ func namesSet(names string) map[string]bool {
 	})
 }
 
-var unicodeCategoryAliases = namesSet("Other Control cntrl Format Unassigned Private_Use Surrogate Letter Cased_Letter LC Lowercase_Letter Modifier_Letter Other_Letter Titlecase_Letter Uppercase_Letter Mark Combining_Mark Spacing_Mark Enclosing_Mark Nonspacing_Mark Number Decimal_Number digit Letter_Number Other_Number Punctuation punct Connector_Punctuation Dash_Punctuation Close_Punctuation Final_Punctuation Initial_Punctuation Other_Punctuation Open_Punctuation Symbol Currency_Symbol Modifier_Symbol Math_Symbol Other_Symbol Separator Line_Separator Paragraph_Separator Space_Separator")
-var unicodeBinaryProperties = namesSet("ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component EComp Emoji_Modifier EMod Emoji_Modifier_Base EBase Emoji_Presentation EPres Extended_Pictographic ExtPict Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex ID_Continue IDC ID_Start IDS Ideographic Ideo IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS")
+var unicodeCategoryAliases = sync.OnceValue(func() map[string]bool {
+	return namesSet("Other Control cntrl Format Unassigned Private_Use Surrogate Letter Cased_Letter LC Lowercase_Letter Modifier_Letter Other_Letter Titlecase_Letter Uppercase_Letter Mark Combining_Mark Spacing_Mark Enclosing_Mark Nonspacing_Mark Number Decimal_Number digit Letter_Number Other_Number Punctuation punct Connector_Punctuation Dash_Punctuation Close_Punctuation Final_Punctuation Initial_Punctuation Other_Punctuation Open_Punctuation Symbol Currency_Symbol Modifier_Symbol Math_Symbol Other_Symbol Separator Line_Separator Paragraph_Separator Space_Separator")
+})
+var unicodeBinaryProperties = sync.OnceValue(func() map[string]bool {
+	return namesSet("ASCII ASCII_Hex_Digit AHex Alphabetic Alpha Any Assigned Bidi_Control Bidi_C Bidi_Mirrored Bidi_M Case_Ignorable CI Cased Changes_When_Casefolded CWCF Changes_When_Casemapped CWCM Changes_When_Lowercased CWL Changes_When_NFKC_Casefolded CWKCF Changes_When_Titlecased CWT Changes_When_Uppercased CWU Dash Default_Ignorable_Code_Point DI Deprecated Dep Diacritic Dia Emoji Emoji_Component EComp Emoji_Modifier EMod Emoji_Modifier_Base EBase Emoji_Presentation EPres Extended_Pictographic ExtPict Extender Ext Grapheme_Base Gr_Base Grapheme_Extend Gr_Ext Hex_Digit Hex ID_Continue IDC ID_Start IDS Ideographic Ideo IDS_Binary_Operator IDSB IDS_Trinary_Operator IDST Join_Control Join_C Logical_Order_Exception LOE Lowercase Lower Math Noncharacter_Code_Point NChar Pattern_Syntax Pat_Syn Pattern_White_Space Pat_WS Quotation_Mark QMark Radical Regional_Indicator RI Sentence_Terminal STerm Soft_Dotted SD Terminal_Punctuation Term Unified_Ideograph UIdeo Uppercase Upper Variation_Selector VS White_Space space XID_Continue XIDC XID_Start XIDS")
+})
 
 // Script values and aliases accepted by the Dart 3.13.7 RegExp engine.
 // The host Go Unicode tables can include scripts from a different revision.
-var regexpScripts = namesSet(`
+var regexpScripts = sync.OnceValue(func() map[string]bool {
+	return namesSet(`
 Adlam Adlm Aghb Ahom Anatolian_Hieroglyphs Arab Arabic Armenian Armi Armn Avestan Avst Bali Balinese
 Bamu Bamum Bass Bassa_Vah Batak Batk Beng Bengali Bhaiksuki Bhks Bopo Bopomofo Brah Brahmi Brai
 Braille Bugi Buginese Buhd Buhid Cakm Canadian_Aboriginal Cans Cari Carian Caucasian_Albanian Chakma
@@ -572,3 +578,4 @@ Tibetan Tibt Tifinagh Tirh Tirhuta Tnsa Todhri Todr Toto Tulu_Tigalari Tutg Ugar
 Vai Vaii Vith Vithkuqi Wancho Wara Warang_Citi Wcho Xpeo Xsux Yezi Yezidi Yi Yiii Zanabazar_Square
 Zanb Zinh Zyyy Zzzz
 `)
+})

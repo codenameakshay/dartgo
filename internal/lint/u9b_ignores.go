@@ -3,6 +3,7 @@ package lint
 import (
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
@@ -10,7 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
-var knownIgnoreNames = func() map[string]bool {
+var knownIgnoreNames = sync.OnceValue(func() map[string]bool {
 	names := make(map[string]bool, len(diagnostic.Codes)+len(project.LintRuleNames))
 	for _, code := range diagnostic.Codes {
 		names[code.Name] = true
@@ -19,21 +20,11 @@ var knownIgnoreNames = func() map[string]bool {
 		names[name] = true
 	}
 	return names
-}()
+})
 
-func init() {
-	// This rule uses diagnostics from every verifier, including ignore validation.
+func registerU9bIgnores() {
+	// The rule is known here, but it runs as its own step (registerSteps).
 	define(codeUnnecessaryIgnore.Name, func(*registry) {})
-	libanalyzer.Register(libanalyzer.Step{
-		Name: "unnecessaryIgnore", Order: libanalyzer.OrderIgnoreValidator + 1,
-		File: func(lib *libanalyzer.Library, f *libanalyzer.File) {
-			o, ok := lib.Options.(options)
-			if !ok || f.Generated || !f.Ignore.HasIgnores() || !slices.Contains(o.EnabledLints(), codeUnnecessaryIgnore.Name) {
-				return
-			}
-			reportUnnecessaryIgnores(&context{library: lib, file: f})
-		},
-	})
 	defineNode(codeDocumentIgnores, func(c *context, n *ast.CompilationUnit) {
 		lines := strings.Split(strings.ReplaceAll(c.file.Content, "\r\n", "\n"), "\n")
 		for _, comment := range libanalyzer.IgnoreComments(n) {
@@ -48,6 +39,14 @@ func init() {
 			c.report(codeDocumentIgnores, comment)
 		}
 	})
+}
+
+func checkUnnecessaryIgnores(lib *libanalyzer.Library, f *libanalyzer.File) {
+	o, ok := lib.Options.(options)
+	if !ok || f.Generated || !f.Ignore.HasIgnores() || !slices.Contains(o.EnabledLints(), codeUnnecessaryIgnore.Name) {
+		return
+	}
+	reportUnnecessaryIgnores(&context{library: lib, file: f})
 }
 
 func reportUnnecessaryIgnores(c *context) {
@@ -91,7 +90,7 @@ func reportUnnecessaryIgnores(c *context) {
 				}
 				continue
 			}
-			if !knownIgnoreNames[e.Name] {
+			if !knownIgnoreNames()[e.Name] {
 				continue
 			}
 			code := codeUnnecessaryIgnore

@@ -4,6 +4,7 @@ package model
 
 import (
 	"regexp"
+	"sync"
 )
 
 func DartTypeExtension_isExtensionType(this DartType) bool {
@@ -123,7 +124,7 @@ func LibraryExtension2_hasWildcardVariablesFeatureEnabled(this LibraryElement) b
 	}()
 }
 
-var RecordTypeExtension__positionalName *regexp.Regexp = regexp.MustCompile("^\\$[1-9]\\d*$")
+var RecordTypeExtension__positionalName = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile("^\\$[1-9]\\d*$") })
 
 func RecordTypeExtension_fields(this RecordType) []RecordTypeField {
 	return func() []RecordTypeField {
@@ -161,7 +162,7 @@ func RecordTypeExtension_positionalField(this RecordType, name string) RecordTyp
 }
 
 func RecordTypeExtension_positionalFieldIndex(name string) *int {
-	if RecordTypeExtension__positionalName.MatchString(name) {
+	if RecordTypeExtension__positionalName().MatchString(name) {
 		var positionString string = name[1:]
 		var position *int = rtTryParseInt(positionString)
 		if position != nil {

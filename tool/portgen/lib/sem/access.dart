@@ -112,16 +112,22 @@ extension SemAccess on Sem {
     return false;
   }
 
+  /// A static final RegExp is compiled on first use: package-level regexes cost every dartgo command at startup.
+  bool lazyStatic(Element v) => v is FieldElement && v.isStatic && v.isFinal && isCoreNamed(v.type, 'RegExp');
+
+  /// Reads the static [v], whose Go name is [name].
+  String staticRead(String name, Element v) => lazyStatic(v) ? '$name()' : name;
+
   /// Member reached through the implicit `this`.
   String implicitMember(SimpleIdentifier n, Element el) {
     final owner = el.enclosingElement;
     final name = variableOf(el)!.name!;
-    if (_static(el) && owner is ExtensionElement) return extFn(owner, name);
+    if (_static(el) && owner is ExtensionElement) return staticRead(extFn(owner, name), variableOf(el)!);
     if (_static(el)) {
       final o = owner as InterfaceElement;
       if (el is MethodElement) return staticName(o, name);
       if (el is GetterElement && !el.isOriginVariable) return '${staticName(o, name)}()';
-      return promote(staticName(o, name), (variableOf(el) as dynamic).type as DartType?, n.staticType);
+      return promote(staticRead(staticName(o, name), variableOf(el)!), (variableOf(el) as dynamic).type as DartType?, n.staticType);
     }
     if (el is MethodElement && owner is ExtensionElement) return '${extFn(owner, name)}(${thisRef()})';
     return memberRead(curExt != null ? thisName : thisRef(), el, n.name, curExt?.extendedType ?? curClass?.thisType, implicitThis: true, actual: n.staticType);
@@ -149,14 +155,14 @@ extension SemAccess on Sem {
       if (isOurs(owner)) {
         if (el is MethodElement) return staticName(owner, v.name!);
         if (el is GetterElement && !el.isOriginVariable) return '${staticName(owner, v.name!)}()';
-        return promote(staticName(owner, v.name!), (v as dynamic).type as DartType?, actual);
+        return promote(staticRead(staticName(owner, v.name!), v), (v as dynamic).type as DartType?, actual);
       }
       final m = mapped(owner.thisType);
       if (m != null) return '${mappedQual(m)}${_clean2(owner.name!)}_${v.name}';
       missing.putIfAbsent(owner.name!, () => owner.library.uri.toString());
       return staticName(owner, v.name!);
     }
-    if (owner is ExtensionElement) return extFn(owner, v.name!);
+    if (owner is ExtensionElement) return staticRead(extFn(owner, v.name!), v);
     todo('static-member', '${owner?.name}.${v.name}');
     return staticName(owner as InterfaceElement, v.name!);
   }

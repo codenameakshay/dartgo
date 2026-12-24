@@ -9,7 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerU9bDeprecation() {
 	defineNode(codeDeprecatedMemberUseFromSamePackageWithMessage, func(c *context, _ *ast.CompilationUnit) {
 		verify.VisitSamePackageDeprecations(c.library, c.file, func(at any, name string, msg *string) {
 			if msg == nil {

@@ -8,6 +8,7 @@ import (
 	"slices"
 	"strconv"
 	"strings"
+	"sync"
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 )
@@ -58,7 +59,7 @@ func knownLint(name string) bool {
 
 // RemovedLintDetails returns the SDK lifecycle data for a removed rule.
 func RemovedLintDetails(name string) (since, replacement string, removed bool) {
-	meta := lintDiagnostics[name]
+	meta := lintDiagnostics()[name]
 	if meta.state != "removed" {
 		return "", "", false
 	}
@@ -152,7 +153,7 @@ func (v optionsValidator) lintValue(n *Node, rule string) {
 }
 
 func (v optionsValidator) lintLifecycle(node *Node, name, spelling, sdkMin string) {
-	meta := lintDiagnostics[name]
+	meta := lintDiagnostics()[name]
 	if meta.since != "" && (sdkMin == "" || compareVersions(sdkMin, meta.since) < 0) {
 		return
 	}
@@ -174,7 +175,7 @@ func (v optionsValidator) lintLifecycle(node *Node, name, spelling, sdkMin strin
 
 func incompatible(d lintDeclaration, others effectiveRules) []lintDeclaration {
 	var conflicts []lintDeclaration
-	for _, name := range lintDiagnostics[d.name].incompatible {
+	for _, name := range lintDiagnostics()[d.name].incompatible {
 		for _, other := range others {
 			if other.enabled && other.name == name {
 				conflicts = append(conflicts, other)
@@ -263,7 +264,9 @@ func (v optionsValidator) lintIncludes(local []lintDeclaration, includes []inclu
 
 const versionParts = `[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*`
 
-var versionTerm = regexp.MustCompile(`^(>=|<=|>|<|\^)?\s*([0-9]+\.[0-9]+\.[0-9]+(?:-` + versionParts + `)?(?:\+` + versionParts + `)?)`)
+var versionTerm = sync.OnceValue(func() *regexp.Regexp {
+	return regexp.MustCompile(`^(>=|<=|>|<|\^)?\s*([0-9]+\.[0-9]+\.[0-9]+(?:-` + versionParts + `)?(?:\+` + versionParts + `)?)`)
+})
 
 // optionsSDKMin reads the lower bound used by the lint lifecycle diagnostics.
 func optionsSDKMin(ws *Workspace, path string) string {
@@ -285,7 +288,7 @@ func sdkConstraintMin(constraint string) string {
 	var minExclusive, maxExclusive bool
 	first := true
 	for rest := strings.TrimSpace(constraint); rest != ""; first = false {
-		m := versionTerm.FindStringSubmatch(rest)
+		m := versionTerm().FindStringSubmatch(rest)
 		if m == nil {
 			return ""
 		}

@@ -6,7 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 )
 
-func init() {
+func registerReferences() {
 	define(codeRecursiveGetters.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.FunctionDeclaration) {
 			if n.FunctionExpression().Parameters() == nil {

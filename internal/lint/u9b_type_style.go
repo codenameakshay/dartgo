@@ -8,7 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bTypeStyle() {
 	define(codeAlwaysSpecifyTypesAddType.Name, func(r *registry) {
 		typeText := func(t model.DartType) string { return t.GetDisplayString(false, true, true) }
 		keyword := func(c *context, k *scanner.Token, t model.DartType) {

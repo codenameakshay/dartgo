@@ -10,7 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bSyntax() {
 	define(codeAlwaysDeclareReturnTypesOfFunctions.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.FunctionDeclaration) {
 			if n.ReturnType() == nil && !n.IsSetter() && !augmented(n) {

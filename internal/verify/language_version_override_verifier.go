@@ -6,6 +6,7 @@ import (
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"regexp"
 	"strings"
+	"sync"
 )
 
 type LanguageVersionOverrideVerifier interface {
@@ -35,7 +36,7 @@ func NewLanguageVersionOverrideVerifier(diagnosticReporter DiagnosticReporter) L
 	return o
 }
 
-var LanguageVersionOverrideVerifier__overrideCommentLine *regexp.Regexp = regexp.MustCompile("^\\s*//\\s*@dart\\s*=\\s*\\d+\\.\\d+")
+var LanguageVersionOverrideVerifier__overrideCommentLine = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile("^\\s*//\\s*@dart\\s*=\\s*\\d+\\.\\d+") })
 
 func (this *languageVersionOverrideVerifierObj) Verify(unit CompilationUnit) {
 	this.self._verifyMisplaced(unit)
@@ -210,7 +211,7 @@ func (this *languageVersionOverrideVerifierObj) _verifyMisplaced(unit Compilatio
 				if offset >= end {
 					continue
 				}
-				var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)
+				var match []int = LanguageVersionOverrideVerifier__overrideCommentLine().FindStringIndex(lexeme)
 				if match != nil {
 					var atDartStart int = strings.Index(lexeme, "@dart")
 					LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideLocation.AtOffset(match[1]-atDartStart, commentToken.Offset+atDartStart))

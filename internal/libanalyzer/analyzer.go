@@ -145,13 +145,27 @@ var (
 	steps   []Step
 )
 
-// Register adds a step; call it from the init of the package that has the verifier.
+// Register adds a step. Packages with verifiers call it from a provider, not from init.
 func Register(s Step) {
 	stepsMu.Lock()
 	defer stepsMu.Unlock()
 	steps = append(steps, s)
 	slices.SortStableFunc(steps, func(a, b Step) int { return cmp.Compare(a.Order, b.Order) })
 }
+
+// providers are the functions that register a package's steps. They are queued from init and
+// run once, on the first analysis. Building the steps in init cost about 100 allocations that
+// every dartgo command paid at startup, even the ones that never analyze a library.
+var providers []func()
+
+// RegisterProvider queues load, which calls Register for a package's steps. Call it from init.
+func RegisterProvider(load func()) { providers = append(providers, load) }
+
+var loadProviders = sync.OnceFunc(func() {
+	for _, load := range providers {
+		load()
+	}
+})
 
 func init() {
 	Register(Step{Name: "inconsistentLanguageVersionOverride", Order: OrderInconsistentLanguageVersionOverride, Library: checkInconsistentLanguageVersionOverride})
@@ -221,6 +235,7 @@ func Analyze(lib *Library, resolve Resolve) (map[*File][]*diagnostic.Diagnostic,
 }
 
 func runSteps(lib *Library) error {
+	loadProviders()
 	stepsMu.Lock()
 	all := slices.Clone(steps)
 	stepsMu.Unlock()

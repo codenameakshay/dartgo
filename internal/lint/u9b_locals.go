@@ -10,7 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bLocals() {
 	define(codePreferFinalLocals.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.VariableDeclarationList) {
 			body := ancestor[ast.FunctionBody](n)

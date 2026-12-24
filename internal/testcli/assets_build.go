@@ -41,9 +41,9 @@ const (
 )
 
 var (
-	assetVariantDirRE = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) // asset.dart _assetVariantDirectoryRegExp (unanchored)
-	pixelRatioKeyRE   = regexp.MustCompile(`/?(\d+(\.\d*)?)x$`)
-	shaderIncludeRE   = regexp.MustCompile(`(?m)^\s*#\s*include\s+([<"])([^>"]+)[>"]`)
+	assetVariantDirRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) }) // asset.dart _assetVariantDirectoryRegExp (unanchored)
+	pixelRatioKeyRE   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`/?(\d+(\.\d*)?)x$`) })
+	shaderIncludeRE   = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`(?m)^\s*#\s*include\s+([<"])([^>"]+)[>"]`) })
 	licenseSeparator  = "\n" + strings.Repeat("-", 80) + "\n"
 )
 
@@ -416,7 +416,7 @@ func (c *assetDirCache) variantsFor(assetPath string) []string {
 				if err != nil || !subSt.IsDir() {
 					continue
 				}
-				if !assetVariantDirRE.MatchString(ent.Name()) {
+				if !assetVariantDirRE().MatchString(ent.Name()) {
 					continue
 				}
 				subEntries, err := os.ReadDir(subPath)
@@ -970,7 +970,7 @@ func planNativeAssets(
 			if entries, err := os.ReadDir(mainDir); err == nil {
 				for _, ent := range entries {
 					// A link can lead to a folder outside the package, or get a target later.
-					if (ent.IsDir() || ent.Type()&os.ModeSymlink != 0) && assetVariantDirRE.MatchString(ent.Name()) {
+					if (ent.IsDir() || ent.Type()&os.ModeSymlink != 0) && assetVariantDirRE().MatchString(ent.Name()) {
 						addDir(filepath.Join(mainDir, ent.Name()))
 					}
 				}
@@ -1081,7 +1081,7 @@ func planNativeAssets(
 				if err != nil {
 					return err
 				}
-				for _, m := range shaderIncludeRE.FindAllSubmatch(src, -1) {
+				for _, m := range shaderIncludeRE().FindAllSubmatch(src, -1) {
 					inc := string(m[2])
 					incPath, found := resolveShaderIncludeWithLib(root, sp, includer, shaderLibPath, inc)
 					if !found {
@@ -1521,7 +1521,7 @@ func computeShaderCacheKeyWithInputs(root, impellerc, srcPath string, flags []st
 	visited := map[string]bool{filepath.Clean(srcPath): true}
 	var hashIncludes func(includer string, src []byte) bool
 	hashIncludes = func(includer string, src []byte) bool {
-		matches := shaderIncludeRE.FindAllSubmatch(src, -1)
+		matches := shaderIncludeRE().FindAllSubmatch(src, -1)
 		for _, m := range matches {
 			delim := string(m[1])
 			inc := string(m[2])
@@ -1935,7 +1935,7 @@ func parseAssetScale(key string) (float64, bool) {
 		return 0, false
 	}
 	dir := segs[len(segs)-2]
-	m := pixelRatioKeyRE.FindStringSubmatch(dir)
+	m := pixelRatioKeyRE().FindStringSubmatch(dir)
 	if m == nil {
 		return 0, false
 	}

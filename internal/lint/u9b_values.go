@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
-func init() {
+func registerU9bValues() {
 	defineNode(codeAvoidRedundantArgumentValues, func(c *context, n *ast.ArgumentList) {
 		if verify.ComputeConstantValue == nil {
 			return

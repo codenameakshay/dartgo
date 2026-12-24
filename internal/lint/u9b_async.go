@@ -7,7 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerU9bAsync() {
 	define(codeAsyncReturnWithNoAwait.Name, func(r *registry) {
 		check := func(c *context, body ast.FunctionBody, value ast.Expression, at *scanner.Token) {
 			if body == nil || value == nil || !body.IsAsynchronous() || body.IsGenerator() || c.library.Element == nil {

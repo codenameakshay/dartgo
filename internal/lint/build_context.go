@@ -3,6 +3,7 @@ package lint
 import (
 	"slices"
 	"strings"
+	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
@@ -10,7 +11,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/scanner"
 )
 
-func init() {
+func registerBuildContext() {
 	define(codeUseBuildContextSynchronouslyAsyncUse.Name, func(r *registry) {
 		args := func(c *context, list *ast.ArgumentList) {
 			for _, a := range list.Arguments().Slice() {
@@ -115,28 +116,34 @@ type contextCallback struct {
 const noPos = -1
 
 // Callback parameters of SDK APIs whose bodies can run asynchronously.
-var contextConstructors = map[string]contextCallback{
-	"Future.new": {0, ""}, "Future.delayed": {1, ""}, "Future.microtask": {0, ""},
-	"Stream.eventTransformed": {1, ""}, "Stream.multi": {0, ""}, "Stream.periodic": {1, ""},
-	"StreamController.new":       {noPos, "onListen onPause onResume onCancel"},
-	"StreamController.broadcast": {noPos, "onListen onCancel"},
-}
+var contextConstructors = sync.OnceValue(func() map[string]contextCallback {
+	return map[string]contextCallback{
+		"Future.new": {0, ""}, "Future.delayed": {1, ""}, "Future.microtask": {0, ""},
+		"Stream.eventTransformed": {1, ""}, "Stream.multi": {0, ""}, "Stream.periodic": {1, ""},
+		"StreamController.new":       {noPos, "onListen onPause onResume onCancel"},
+		"StreamController.broadcast": {noPos, "onListen onCancel"},
+	}
+})
 
-var contextStaticMethods = map[string]contextCallback{
-	"Future.doWhile": {0, ""}, "Future.forEach": {1, ""}, "Future.wait": {noPos, "cleanUp"},
-}
+var contextStaticMethods = sync.OnceValue(func() map[string]contextCallback {
+	return map[string]contextCallback{
+		"Future.doWhile": {0, ""}, "Future.forEach": {1, ""}, "Future.wait": {noPos, "cleanUp"},
+	}
+})
 
-var contextMethods = map[string]contextCallback{
-	"Future.catchError": {0, "test"}, "Future.onError": {0, "test"}, "Future.then": {0, "onError"},
-	"Future.timeout": {noPos, "onTimeout"}, "Future.whenComplete": {0, ""},
-	"Stream.any": {0, ""}, "Stream.asBroadcastStream": {noPos, "onListen onCancel"},
-	"Stream.asyncExpand": {0, ""}, "Stream.asyncMap": {0, ""}, "Stream.distinct": {0, ""}, "Stream.expand": {0, ""},
-	"Stream.firstWhere": {0, "orElse"}, "Stream.fold": {1, ""}, "Stream.forEach": {0, ""},
-	"Stream.handleError": {0, "test"}, "Stream.lastWhere": {0, "orElse"}, "Stream.listen": {0, "onError onDone"},
-	"Stream.map": {0, ""}, "Stream.reduce": {0, ""}, "Stream.singleWhere": {0, "orElse"}, "Stream.skipWhile": {0, ""},
-	"Stream.takeWhile": {0, ""}, "Stream.timeout": {noPos, "onTimeout"}, "Stream.where": {0, ""},
-	"StreamSubscription.onData": {0, ""}, "StreamSubscription.onDone": {0, ""}, "StreamSubscription.onError": {0, ""},
-}
+var contextMethods = sync.OnceValue(func() map[string]contextCallback {
+	return map[string]contextCallback{
+		"Future.catchError": {0, "test"}, "Future.onError": {0, "test"}, "Future.then": {0, "onError"},
+		"Future.timeout": {noPos, "onTimeout"}, "Future.whenComplete": {0, ""},
+		"Stream.any": {0, ""}, "Stream.asBroadcastStream": {noPos, "onListen onCancel"},
+		"Stream.asyncExpand": {0, ""}, "Stream.asyncMap": {0, ""}, "Stream.distinct": {0, ""}, "Stream.expand": {0, ""},
+		"Stream.firstWhere": {0, "orElse"}, "Stream.fold": {1, ""}, "Stream.forEach": {0, ""},
+		"Stream.handleError": {0, "test"}, "Stream.lastWhere": {0, "orElse"}, "Stream.listen": {0, "onError onDone"},
+		"Stream.map": {0, ""}, "Stream.reduce": {0, ""}, "Stream.singleWhere": {0, "orElse"}, "Stream.skipWhile": {0, ""},
+		"Stream.takeWhile": {0, ""}, "Stream.timeout": {noPos, "onTimeout"}, "Stream.where": {0, ""},
+		"StreamSubscription.onData": {0, ""}, "StreamSubscription.onDone": {0, ""}, "StreamSubscription.onError": {0, ""},
+	}
+})
 
 func protectedContextCallback(fn *ast.FunctionExpression) bool {
 	parent := fn.Parent()
@@ -158,7 +165,7 @@ func protectedContextCallback(fn *ast.FunctionExpression) bool {
 				if id := n.ConstructorName().Name(); id != nil {
 					ctor = id.Name()
 				}
-				entry, ok = contextConstructors[*name+"."+ctor]
+				entry, ok = contextConstructors()[*name+"."+ctor]
 			} else {
 				return false
 			}
@@ -172,9 +179,9 @@ func protectedContextCallback(fn *ast.FunctionExpression) bool {
 		}
 		name := n.MethodName().Name()
 		if e, static := elementOf(target).(model.ClassElement); static && e.Name() != nil {
-			entry, ok = contextStaticMethods[*e.Name()+"."+name]
+			entry, ok = contextStaticMethods()[*e.Name()+"."+name]
 		} else if t := target.StaticType(); t != nil && t.Element() != nil && t.Element().Name() != nil {
-			entry, ok = contextMethods[*t.Element().Name()+"."+name]
+			entry, ok = contextMethods()[*t.Element().Name()+"."+name]
 		} else {
 			return false
 		}

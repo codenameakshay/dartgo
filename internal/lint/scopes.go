@@ -18,7 +18,7 @@ func lookup(n ast.Node, name string) (getter, setter model.Element) {
 	return nil, nil
 }
 
-func init() {
+func registerScopes() {
 	define(codeUnnecessaryThis.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorFieldInitializer) {
 			if token := n.ThisKeyword(); token != nil {

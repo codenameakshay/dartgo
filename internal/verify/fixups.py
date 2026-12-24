@@ -23,7 +23,7 @@ FIXES = [
      'len(rtWhere(superConstructorArguments, func(a Argument) bool { return !rtIs[NamedArgument](a) }))'),
     ('widget_preview_verifier.go', 'rtTodo[string]("core method String.replaceFirst")', 'strings.TrimLeft(node.Name(), "_")'),
     ('language_version_override_verifier.go', 'var match any = rtTodo[any]("core method RegExp.firstMatch")',
-     'var match []int = LanguageVersionOverrideVerifier__overrideCommentLine.FindStringIndex(lexeme)'),
+     'var match []int = LanguageVersionOverrideVerifier__overrideCommentLine().FindStringIndex(lexeme)'),
     ('language_version_override_verifier.go', 'rtTodo[int]("core property RegExpMatch.end")', 'match[1]'),
     ('duplicate_definition_verifier.go', 'scope.Add(variable.Node().Name(), variable.Node())',
      'scope.Add(variable.Node().(*ast.DeclaredVariablePattern).Name(), variable.Node().(*ast.DeclaredVariablePattern))'),

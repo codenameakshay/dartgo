@@ -116,7 +116,7 @@ func unsafeVariance(c *context) checkTypePosition {
 	}
 }
 
-func init() {
+func registerU9bVariance() {
 	define(codeUnsafeVariance.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.VariableDeclarationList) { unsafeVariance(c).visit(outputPosition, n.Type()) })
 		on(r, func(c *context, n *ast.MethodDeclaration) {

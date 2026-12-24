@@ -13,7 +13,7 @@ var codeAnalyzerToBeDeprecatedUse = &diagnostic.Code{
 	Type:       diagnostic.TypeLint, NumParameters: 2,
 }
 
-func init() {
+func registerAnalyzerToBeDeprecatedUse() {
 	defineNode(codeAnalyzerToBeDeprecatedUse, func(c *context, _ *ast.CompilationUnit) {
 		verify.VisitToBeDeprecatedUses(c.library, c.file, func(at any, name string, message *string) {
 			details := ""

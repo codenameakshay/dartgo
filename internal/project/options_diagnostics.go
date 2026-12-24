@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"slices"
 	"strings"
+	"sync"
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
@@ -151,7 +152,7 @@ func quotedList(ss []string, conjunction string) string {
 	return strings.Join(quoted[:len(quoted)-1], ", ") + separator + conjunction + " " + quoted[len(quoted)-1]
 }
 
-var diagnosticNames = func() map[string]bool {
+var diagnosticNames = sync.OnceValue(func() map[string]bool {
 	out := map[string]bool{"missing_return": true}
 	for _, c := range diag.Codes {
 		out[strings.ToLower(c.Name)] = true
@@ -160,7 +161,7 @@ var diagnosticNames = func() map[string]bool {
 		out[name] = true
 	}
 	return out
-}()
+})
 
 var processorActions = []string{"ignore", "false", "true", "false", "error", "info", "warning"}
 
@@ -204,7 +205,7 @@ func (v optionsValidator) analyzer(n *Node) {
 					case k.Kind != ScalarNode:
 						v.invalid(k, name)
 						continue
-					case !ok || !diagnosticNames[strings.ToLower(s)]:
+					case !ok || !diagnosticNames()[strings.ToLower(s)]:
 						v.add(k, diag.UnrecognizedErrorCode.WithArguments()(k.DartString()))
 						if !ok {
 							continue
@@ -254,7 +255,7 @@ func (v optionsValidator) analyzerList(name string, n *Node) {
 		s, ok := item.String()
 		if !ok {
 			v.invalid(item, name)
-		} else if name == "cannot-ignore" && !slices.Contains([]string{"error", "info", "warning"}, s) && !diagnosticNames[strings.ToLower(s)] {
+		} else if name == "cannot-ignore" && !slices.Contains([]string{"error", "info", "warning"}, s) && !diagnosticNames()[strings.ToLower(s)] {
 			v.add(item, diag.UnrecognizedErrorCode.WithArguments()(s))
 		} else if name == "enable-experiment" {
 			flags = append(flags, item)
@@ -274,7 +275,7 @@ func (v optionsValidator) experiments(flags []*Node) {
 			continue
 		}
 		var message string
-		if enabled, expired := expiredExperiments[name]; expired {
+		if enabled, expired := expiredExperiments()[name]; expired {
 			state := "disabled"
 			if enabled {
 				state = "enabled"
