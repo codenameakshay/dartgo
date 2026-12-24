@@ -58,8 +58,9 @@ export function ParityMatrix({
             The {dataset.tag} archive dataset ({dataset.recordCount} JSONL timing
             records) predates the structured exit, diagnostic-line, and
             normalized test-record parity ledger. Switch to the{' '}
-            <strong>v0.6.0</strong> dataset to inspect every parity check and
-            the verbatim hand-off logs.
+            <strong>v0.6.0</strong> dataset to inspect every parity check. dartgo
+            handed nothing off there; the verbatim hand-off logs are in v0.2.0-rc1
+            to v0.5.0.
           </p>
           {onSwitchToCurrent && (
             <button

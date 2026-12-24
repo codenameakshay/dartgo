@@ -164,6 +164,8 @@ export function BenchmarkChart({
     return map;
   }, [dataset.projects]);
 
+  const hasHandoffs = [...dataset.format, ...dataset.analyze, ...dataset.test].some((r) => r.path === 'hand-off');
+
   const rows = useMemo<NormalizedChartRow[]>(() => {
     let list: NormalizedChartRow[] = [];
 
@@ -332,7 +334,7 @@ export function BenchmarkChart({
             <span className="bm-swatch bm-swatch--dartgo" aria-hidden="true" />
             <span>dartgo (native)</span>
           </span>
-          {rows.some((r) => r.path === 'hand-off') && (
+          {hasHandoffs && (
             <span className="bm-legend__item">
               <span className="bm-swatch bm-swatch--handoff" aria-hidden="true" />
               <span>dartgo (hand-off)</span>

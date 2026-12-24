@@ -93,8 +93,10 @@ function readEditJsonl(relPath) {
   });
 }
 
+const medianMs = (records) => computeMedian(records.map((r) => r.ms));
+
 // Like buildMetricStats, to a tenth of a millisecond. peakMb comes from the GNU time runs, if any.
-function buildMsStats(records, peakMb = null) {
+function buildMsStats(records, peakMb = null, runPrefix = '') {
   if (records.length === 0) {
     throw new Error('Cannot build MetricStats from empty records');
   }
@@ -107,7 +109,7 @@ function buildMsStats(records, peakMb = null) {
     count: records.length,
     peakMb,
     exitCodes: [...new Set(records.map((r) => r.exit))],
-    samples: records.map((r) => ({ run: String(r.run + 1), seconds: seconds(r.ms), peakMb: null, exit: r.exit })),
+    samples: records.map((r) => ({ run: `${runPrefix}${r.run + 1}`, seconds: seconds(r.ms), peakMb: null, exit: r.exit })),
   };
 }
 
@@ -529,28 +531,29 @@ function buildCachedDataset(v030, facts) {
   const format = buildFormatRows(records, projectOrder, new Set(facts.formatHandoffs)).map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'format'));
     if (editSourceFile) {
-      const exact = buildMsStats(editRuns(row.project, facts.tag, 'format unchanged'), dartgoCached.peakMb);
-      return { ...row, dartgoCached: exact, cachedSpeedup: round2(row.stock.median / exact.median), cachedInMs: true };
+      const runs = editRuns(row.project, facts.tag, 'format unchanged');
+      const exact = buildMsStats(runs, dartgoCached.peakMb, 'cached-');
+      return { ...row, dartgoCached: exact, cachedSpeedup: round2((row.stock.median * 1000) / medianMs(runs)), cachedInMs: true };
     }
     return { ...row, dartgoCached, cachedSpeedup: round2(row.stock.median / Math.max(0.01, dartgoCached.median)) };
   });
   const analyze = buildAnalyzeRows(records, projectOrder, new Set(), '').map((row) => {
     const dartgoCached = buildMetricStats(cachedRuns(row.project, 'analyze'));
     if (editSourceFile) {
-      const exact = buildMsStats(editRuns(row.project, facts.tag, 'analyze unchanged'), dartgoCached.peakMb);
+      const runs = editRuns(row.project, facts.tag, 'analyze unchanged');
+      const exact = buildMsStats(runs, dartgoCached.peakMb, 'cached-');
       const what = 'analyze after edit, largest file';
       const dartgoEdit = editRuns(row.project, facts.tag, what);
-      const stock = buildMsStats(editRuns(row.project, 'flutter', what));
-      const dartgo = buildMsStats(dartgoEdit);
+      const stockEdit = editRuns(row.project, 'flutter', what);
       return {
         ...row,
         dartgoCached: exact,
-        vsWarmCachedSpeedup: round2(row.warmStock.median / exact.median),
+        vsWarmCachedSpeedup: round2((row.warmStock.median * 1000) / medianMs(runs)),
         cachedInMs: true,
         edited: {
-          stock,
-          dartgo,
-          speedup: round2(stock.median / dartgo.median),
+          stock: buildMsStats(stockEdit),
+          dartgo: buildMsStats(dartgoEdit),
+          speedup: round2(medianMs(stockEdit) / medianMs(dartgoEdit)),
           file: dartgoEdit[0].file,
           lines: dartgoEdit[0].lines,
         },
@@ -582,7 +585,8 @@ function buildCachedDataset(v030, facts) {
       ...v030.methodology,
       summary: facts.methodologySummary,
       formatProtocol:
-        'One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.',
+        'One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.' +
+        (facts.formatRepeatProtocol ?? ''),
       analyzeProtocol:
         'One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats.' +
         (facts.editProtocol ?? ''),
@@ -689,24 +693,27 @@ const V060 = {
   formatHandoffs: [],
   formatHandoffFiles: [],
   summaryBullets: [
-    'Analyze: after an edit in the largest file, 33 to 148 ms on 8 projects against 1.8 to 2.7 s for flutter analyze (gallery’s 50,527-line generated file: 5.2 s against 5.9 s). With no cache, 2.80× to 5.28× faster than a cold flutter analyze on all 9.',
+    'Analyze: after a comment edit in the largest file, 33 to 148 ms on 8 projects against 1.8 to 2.7 s for flutter analyze (gallery’s 50,527-line generated file: 5.2 s against 5.9 s). With no cache, 2.80× to 5.28× faster than a cold flutter analyze on all 9.',
     'Test: first run in a fresh checkout 1.06× to 1.94× on 7 of 8 projects (gallery is slower, 0.80×); repeat runs 1.09× to 4.27×.',
     'Format: about 3.3× faster or more on all 9 projects with its cache off, now including code in the pre-3.7 style; 4 to 5 ms on an unchanged project.',
     'Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record).',
   ],
   machine: {
     ...V050.machine,
+    goVersion: '1.27.0',
     dartgoVersionOutput: 'dartgo v0.6.0 (fast path for Dart SDK 3.14.0 to 3.14.4, dart_style 3.1.14)',
     binarySha256: '2aa5c3220c29bbe4eb131acedaa047bf5725fa6d5417427c924312fa78adbd6c',
   },
   methodologySummary:
     'Sequential single-project runs via tool/bench-public.sh on a 4-core Linux arm64 host with the published v0.6.0 linux-arm64 release binary and dartgo’s cache cleared before each project. dartgo’s paired runs use DARTGO_NO_CACHE=1; fill and cached runs time its caches. tool/bench-edit.py then times edits and unchanged repeats in milliseconds.',
+  formatRepeatProtocol: ' In a second session: 20 unchanged dartgo repeats, timed in milliseconds and shown as dartgo Cached.',
   editProtocol:
-    ' In a second session: 10 dartgo runs with its worker on and 5 flutter analyze runs, each after a new comment line at the end of the largest file in lib/, and 20 unchanged dartgo repeats without the worker. All runs use --no-pub.',
+    ' In a second session: 10 dartgo runs with its worker on and 5 flutter analyze runs, each after a new comment line at the end of the largest file in lib/, and 20 unchanged dartgo repeats without the worker, shown as Both Cached. All analyze runs use --no-pub.',
   caveats: [
     'Same host as the v0.5.0 run, 12 days later. Single samples differ most: stock’s first test run on flutter_bloc took 20.7 s here and 11.4 s then.',
     'After an Edit times a comment, which the files that import the edited one cannot notice. An edit that changes a declaration analyzes those again and takes longer; that was not measured.',
-    'The edit times need dartgo’s background worker, which exits after 10 minutes without a run. The first edit after that takes seconds, because it loads the SDK and Flutter again.',
+    'The edit times need dartgo’s background worker, which exits after 10 minutes without a run. The first edit after that takes seconds, because it loads the SDK and Flutter again. The idle worker held 1.2 to 1.6 GB on three of these projects, measured on a 16-core x86-64 machine.',
+    'Outside the runs in milliseconds, GNU time reports whole hundredths of a second, so the speed-ups of format runs of 0.01 to 0.03 s are not exact.',
     'Times for unchanged projects are for output that goes to a file. On a terminal, dartgo analyze takes 6 to 11 ms, and 73 ms on gallery, which prints 687 diagnostics.',
     'The host is shared; each project of the main session started once the one-minute load was ≤1.5 (0.93–1.29).',
     'Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.',
@@ -1172,6 +1179,9 @@ function detectAssetPlatform(name) {
 }
 
 function detectSdkTarget(tag, body) {
+  if (tag === 'v0.5.3' || tag.startsWith('v0.6.')) {
+    return { flutter: '3.50.0–3.50.4', dart: '3.14.0–3.14.4', dartStyle: '3.1.14' };
+  }
   if (tag.startsWith('v0.5.') || tag.startsWith('v0.4.') || tag.startsWith('v0.3.') || tag.startsWith('v0.2.')) {
     return { flutter: '3.50.1', dart: '3.14.0', dartStyle: '3.1.14' };
   }

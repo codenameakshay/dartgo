@@ -1,4 +1,4 @@
-import { useId, useMemo, useState } from 'react';
+import { Fragment, useId, useMemo, useState } from 'react';
 import type { GeneratedSiteData } from '../types/data';
 import {
   BenchmarkChart,
@@ -70,7 +70,7 @@ export function BenchmarksSection({
   const [analyzeModeRaw, setAnalyzeMode] = useState<AnalyzeMode>('cold');
   const [testMode, setTestMode] = useState<TestMode>('warm');
   const [formatFilterRaw, setFormatFilter] = useState<FormatFilter>('all');
-  const [sortBy, setSortBy] = useState<SortOption>('speedup-desc');
+  const [sortByRaw, setSortBy] = useState<SortOption>('speedup-desc');
   const sortSelectId = useId();
 
   const dataset = benchmarks[datasetId];
@@ -87,6 +87,20 @@ export function BenchmarksSection({
     (formatFilterRaw === 'cached' && !hasCachedFormat) || (formatFilterRaw === 'native' && !hasFormatHandoffs)
       ? 'all'
       : formatFilterRaw;
+  const showsEdited = view === 'analyze' && analyzeMode === 'edited';
+  // Memory was not measured after an edit, so there is nothing to sort by.
+  const sortBy: SortOption = showsEdited && sortByRaw === 'rss-desc' ? 'speedup-desc' : sortByRaw;
+  // Cached runs in milliseconds come from the edit file, and their stock runs from the main one.
+  const showsBothFiles =
+    (view === 'analyze' && analyzeMode === 'cached') || (view === 'format' && formatFilter === 'cached');
+  const sourceFiles = !dataset.editSourceFile
+    ? [dataset.sourceFile]
+    : showsEdited
+      ? [dataset.editSourceFile]
+      : showsBothFiles
+        ? [dataset.sourceFile, dataset.editSourceFile]
+        : [dataset.sourceFile];
+  const hasHandoffs = hasFormatHandoffs || dataset.handoffs.length > 0;
 
   const analyzeModeOptions = useMemo<readonly SegmentedOption<AnalyzeMode>[]>(
     () => [
@@ -124,10 +138,10 @@ export function BenchmarksSection({
   const contextNote = useMemo(() => {
     if (view === 'analyze') {
       if (analyzeMode === 'edited') {
-        return 'A new comment line at the end of the largest file in lib/, then analyze again. Both tools are warm: dartgo uses its background worker, flutter analyze its ~/.dartServer cache. gallery’s file is 50,527 lines of generated code.';
+        return 'A new comment line at the end of the largest file in lib/, then analyze again. Both tools are warm: dartgo uses its background worker, flutter analyze its ~/.dartServer cache. An edit that changes a declaration takes longer. gallery’s file is 50,527 lines of generated code.';
       }
       if (analyzeMode === 'cached') {
-        return `Unchanged repeat runs: dartgo replays its analyze cache, flutter analyze uses its warm ~/.dartServer cache. Output is identical${hasEdited ? ' and goes to a file; on a terminal, dartgo takes a few milliseconds more' : ''}.`;
+        return `Unchanged repeat runs: dartgo replays its analyze cache, flutter analyze uses its warm ~/.dartServer cache. Output is identical${hasEdited ? ' and goes to a file; on a terminal, dartgo takes 6 to 11 ms, and 73 ms on gallery' : ''}.`;
       }
       if (analyzeMode === 'cold') {
         return `Fresh ~/.dartServer cache cleared before stock runs. dartgo analyzes in one cold Go process with its cache off (${ANALYZE_RSS[datasetId]} peak RSS).`;
@@ -158,7 +172,7 @@ export function BenchmarksSection({
         return 'Packages on Dart >= 3.7 tall style run natively in parallel across all CPU cores.';
       }
       if (!hasFormatHandoffs) {
-        return 'Both dart_style styles run natively across all CPU cores, with dartgo’s cache off. provider, flutter_hooks, flutter_bloc and gallery use the pre-3.7 style, which older versions handed to dart format.';
+        return 'Both dart_style styles run natively across all CPU cores, with dartgo’s cache off. provider, flutter_hooks, flutter_bloc and gallery use the pre-3.7 style, which older versions handed to dart format. The timer counts in 10 ms steps, so speed-ups of runs of 10 to 30 ms are rough.';
       }
       if (datasetId === 'v050' || datasetId === 'v040') {
         return 'Pre-3.7 short-style packages hand off to dart format (0–0.01s overhead on small packages).';
@@ -183,13 +197,14 @@ export function BenchmarksSection({
               Benchmarks across public Flutter projects
             </h2>
             <p className="section-lead">
-              Sequential paired runs on a 4-vCPU Linux VM from{' '}
-              <code className="mono">
-                {view === 'analyze' && analyzeMode === 'edited' && dataset.editSourceFile
-                  ? dataset.editSourceFile
-                  : dataset.sourceFile}
-              </code>{' '}
-              — showing every win, memory cost, warm-server trade-off, and safe hand-off.
+              Sequential {showsEdited ? '' : 'paired '}runs on a 4-vCPU Linux VM from{' '}
+              {sourceFiles.map((file, idx) => (
+                <Fragment key={file}>
+                  {idx > 0 && ' and '}
+                  <code className="mono">{file}</code>
+                </Fragment>
+              ))}{' '}
+              — showing every win, memory cost{hasHandoffs ? ', warm-server trade-off, and safe hand-off' : ' and warm-server trade-off'}.
             </p>
           </div>
           <div className="bm-meta-strip">
@@ -268,7 +283,7 @@ export function BenchmarksSection({
                   <option value="speedup-desc">Speed-up (high to low)</option>
                   <option value="project-asc">Project (A–Z)</option>
                   <option value="stock-desc">Stock time</option>
-                  <option value="rss-desc">Peak RSS</option>
+                  <option value="rss-desc" disabled={showsEdited}>Peak RSS</option>
                 </select>
               </div>
             </div>

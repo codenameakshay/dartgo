@@ -19,7 +19,7 @@ export function MethodologyDrawer({
   const { machine, methodology } = dataset;
 
   const docsUrl = `${repoUrl}/blob/main/docs/benchmarks.md`;
-  const jsonlUrl = `${repoUrl}/blob/main/${dataset.sourceFile}`;
+  const rawFiles = [dataset.sourceFile, dataset.editSourceFile].filter((file) => file !== undefined);
 
   return (
     <div className="sheet bm-method" id="benchmark-methodology">
@@ -174,15 +174,18 @@ export function MethodologyDrawer({
               <span>Read docs/benchmarks.md</span>
               <ExternalLinkIcon size={14} strokeWidth={1.75} />
             </a>
-            <a
-              href={jsonlUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn btn--secondary btn--sm pressable"
-            >
-              <span>Raw {dataset.sourceFile.split('/').pop()}</span>
-              <ExternalLinkIcon size={14} strokeWidth={1.75} />
-            </a>
+            {rawFiles.map((file) => (
+              <a
+                key={file}
+                href={`${repoUrl}/blob/main/${file}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn btn--secondary btn--sm pressable"
+              >
+                <span>Raw {file.split('/').pop()}</span>
+                <ExternalLinkIcon size={14} strokeWidth={1.75} />
+              </a>
+            ))}
           </div>
         </div>
       )}

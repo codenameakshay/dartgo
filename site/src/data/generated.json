@@ -1,5 +1,5 @@
 {
-  "generatedAt": "2026-12-24T13:46:53.505Z",
+  "generatedAt": "2026-12-24T13:57:46.449Z",
   "repoUrl": "https://github.com/codenameakshay/dartgo",
   "latestTag": "v0.6.0",
   "supportedSdk": {
@@ -33,7 +33,7 @@
       "recordCount": 1875,
       "measuredPairCount": 222,
       "summaryBullets": [
-        "Analyze: after an edit in the largest file, 33 to 148 ms on 8 projects against 1.8 to 2.7 s for flutter analyze (gallery’s 50,527-line generated file: 5.2 s against 5.9 s). With no cache, 2.80× to 5.28× faster than a cold flutter analyze on all 9.",
+        "Analyze: after a comment edit in the largest file, 33 to 148 ms on 8 projects against 1.8 to 2.7 s for flutter analyze (gallery’s 50,527-line generated file: 5.2 s against 5.9 s). With no cache, 2.80× to 5.28× faster than a cold flutter analyze on all 9.",
         "Test: first run in a fresh checkout 1.06× to 1.94× on 7 of 8 projects (gallery is slower, 0.80×); repeat runs 1.09× to 4.27×.",
         "Format: about 3.3× faster or more on all 9 projects with its cache off, now including code in the pre-3.7 style; 4 to 5 ms on an unchanged project.",
         "Correctness: 222/222 measured pairs exited identically, with identical analyzer diagnostics (cached or not) and formatter output; normalized test results matched on 7 of 8 projects (gallery: one timing-dependent stock error record)."
@@ -46,7 +46,7 @@
         "ramKiB": 24548032,
         "ramGiB": 23.41,
         "swap": "default",
-        "goVersion": "1.27.5",
+        "goVersion": "1.27.0",
         "flutterSha": "ae9b586f34a8443573f82ef57c3bf914a908cbf7",
         "engineSha": "4d35714800",
         "dartgoVersionOutput": "dartgo v0.6.0 (fast path for Dart SDK 3.14.0 to 3.14.4, dart_style 3.1.14)",
@@ -54,14 +54,15 @@
       },
       "methodology": {
         "summary": "Sequential single-project runs via tool/bench-public.sh on a 4-core Linux arm64 host with the published v0.6.0 linux-arm64 release binary and dartgo’s cache cleared before each project. dartgo’s paired runs use DARTGO_NO_CACHE=1; fill and cached runs time its caches. tool/bench-edit.py then times edits and unchanged repeats in milliseconds.",
-        "formatProtocol": "One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats.",
-        "analyzeProtocol": "One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats. In a second session: 10 dartgo runs with its worker on and 5 flutter analyze runs, each after a new comment line at the end of the largest file in lib/, and 20 unchanged dartgo repeats without the worker. All runs use --no-pub.",
+        "formatProtocol": "One unrecorded warm-up pair, 5 alternating dart format / dartgo format pairs with dartgo’s cache off (DARTGO_NO_CACHE=1), then 1 dartgo cache-fill run and 5 cached repeats. In a second session: 20 unchanged dartgo repeats, timed in milliseconds and shown as dartgo Cached.",
+        "analyzeProtocol": "One cold flutter analyze after deleting ~/.dartServer, 3 unmeasured stock warm-ups, 5 alternating warm-stock / dartgo pairs with dartgo’s cache off, then 1 dartgo cache-fill run and 5 cached repeats. In a second session: 10 dartgo runs with its worker on and 5 flutter analyze runs, each after a new comment line at the end of the largest file in lib/, and 20 unchanged dartgo repeats without the worker, shown as Both Cached. All analyze runs use --no-pub.",
         "testProtocol": "~/.cache/dartgo deleted before each project; 3 alternating flutter test / dartgo test pairs at -j 2 with JSON file reporter.",
         "reproduceSnippet": "git clone --depth 1 https://github.com/rrousselGit/provider\n(cd provider/packages/provider && flutter pub get)\nrm -rf ~/.cache/dartgo\nRESULTS=results.jsonl tool/bench-public.sh provider provider/packages/provider\nRESULTS=edit.jsonl tool/bench-edit.py provider provider/packages/provider v0.6.0=\"$(command -v dartgo)\"",
         "caveats": [
           "Same host as the v0.5.0 run, 12 days later. Single samples differ most: stock’s first test run on flutter_bloc took 20.7 s here and 11.4 s then.",
           "After an Edit times a comment, which the files that import the edited one cannot notice. An edit that changes a declaration analyzes those again and takes longer; that was not measured.",
-          "The edit times need dartgo’s background worker, which exits after 10 minutes without a run. The first edit after that takes seconds, because it loads the SDK and Flutter again.",
+          "The edit times need dartgo’s background worker, which exits after 10 minutes without a run. The first edit after that takes seconds, because it loads the SDK and Flutter again. The idle worker held 1.2 to 1.6 GB on three of these projects, measured on a 16-core x86-64 machine.",
+          "Outside the runs in milliseconds, GNU time reports whole hundredths of a second, so the speed-ups of format runs of 0.01 to 0.03 s are not exact.",
           "Times for unchanged projects are for output that goes to a file. On a terminal, dartgo analyze takes 6 to 11 ms, and 73 ms on gallery, which prints 687 diagnostics.",
           "The host is shared; each project of the main session started once the one-minute load was ≤1.5 (0.93–1.29).",
           "Cold removes ~/.dartServer only, not OS page or pub caches; stock test runs first and can warm shared artifacts.",
@@ -239,128 +240,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0067,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0057,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0054,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0056,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 47.62,
+          "cachedSpeedup": 47.11,
           "cachedInMs": true
         },
         {
@@ -462,128 +463,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0052,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 48.78,
+          "cachedSpeedup": 48.31,
           "cachedInMs": true
         },
         {
@@ -685,128 +686,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0038,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0038,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0038,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0037,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 27.5,
+          "cachedSpeedup": 27.53,
           "cachedInMs": true
         },
         {
@@ -908,128 +909,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 206.98,
+          "cachedSpeedup": 205.54,
           "cachedInMs": true
         },
         {
@@ -1131,128 +1132,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.005,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.005,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               }
             ]
           },
-          "cachedSpeedup": 131.91,
+          "cachedSpeedup": 132.2,
           "cachedInMs": true
         },
         {
@@ -1354,128 +1355,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0052,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0052,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0054,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 836.73,
+          "cachedSpeedup": 845.36,
           "cachedInMs": true
         },
         {
@@ -1577,128 +1578,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 125.53,
+          "cachedSpeedup": 125.93,
           "cachedInMs": true
         },
         {
@@ -1800,128 +1801,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 32.56,
+          "cachedSpeedup": 32.86,
           "cachedInMs": true
         },
         {
@@ -2023,128 +2024,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "cachedSpeedup": 23.81,
+          "cachedSpeedup": 23.7,
           "cachedInMs": true
         }
       ],
@@ -2267,128 +2268,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               }
             ]
           },
-          "vsWarmCachedSpeedup": 526.83,
+          "vsWarmCachedSpeedup": 527.47,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -2505,7 +2506,7 @@
                 }
               ]
             },
-            "speedup": 22.42,
+            "speedup": 22.43,
             "file": "lib/src/inherited_provider.dart",
             "lines": 985
           }
@@ -2628,128 +2629,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.007,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0067,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0067,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0069,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0068,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.007,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0066,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0071,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0073,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0072,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "vsWarmCachedSpeedup": 294.2,
+          "vsWarmCachedSpeedup": 295.27,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -2989,128 +2990,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 1
               }
             ]
           },
-          "vsWarmCachedSpeedup": 414.63,
+          "vsWarmCachedSpeedup": 412.12,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -3227,7 +3228,7 @@
                 }
               ]
             },
-            "speedup": 48.21,
+            "speedup": 48.22,
             "file": "lib/src/bloc_listener.dart",
             "lines": 222
           }
@@ -3350,128 +3351,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "vsWarmCachedSpeedup": 518.18,
+          "vsWarmCachedSpeedup": 514.67,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -3711,128 +3712,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               }
             ]
           },
-          "vsWarmCachedSpeedup": 555.56,
+          "vsWarmCachedSpeedup": 558.66,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -3949,7 +3950,7 @@
                 }
               ]
             },
-            "speedup": 40.93,
+            "speedup": 40.91,
             "file": "lib/l10n/app_localizations.dart",
             "lines": 2586
           }
@@ -4072,128 +4073,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0057,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0051,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.005,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.005,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0057,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0103,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0077,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0073,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0058,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0099,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0052,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 1
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0049,
                 "peakMb": null,
                 "exit": 1
               }
             ]
           },
-          "vsWarmCachedSpeedup": 528,
+          "vsWarmCachedSpeedup": 529.59,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -4433,128 +4434,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0046,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "vsWarmCachedSpeedup": 552.17,
+          "vsWarmCachedSpeedup": 547.41,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -4794,128 +4795,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0048,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.0047,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "vsWarmCachedSpeedup": 439.53,
+          "vsWarmCachedSpeedup": 435.99,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -5032,7 +5033,7 @@
                 }
               ]
             },
-            "speedup": 37.06,
+            "speedup": 37.08,
             "file": "lib/svg.dart",
             "lines": 600
           }
@@ -5155,128 +5156,128 @@
             ],
             "samples": [
               {
-                "run": "1",
+                "run": "cached-1",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "2",
+                "run": "cached-2",
                 "seconds": 0.0045,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "3",
+                "run": "cached-3",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "4",
+                "run": "cached-4",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "5",
+                "run": "cached-5",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "6",
+                "run": "cached-6",
                 "seconds": 0.0039,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "7",
+                "run": "cached-7",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "8",
+                "run": "cached-8",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "9",
+                "run": "cached-9",
                 "seconds": 0.0044,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "10",
+                "run": "cached-10",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "11",
+                "run": "cached-11",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "12",
+                "run": "cached-12",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "13",
+                "run": "cached-13",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "14",
+                "run": "cached-14",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "15",
+                "run": "cached-15",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "16",
+                "run": "cached-16",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "17",
+                "run": "cached-17",
                 "seconds": 0.004,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "18",
+                "run": "cached-18",
                 "seconds": 0.0043,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "19",
+                "run": "cached-19",
                 "seconds": 0.0041,
                 "peakMb": null,
                 "exit": 0
               },
               {
-                "run": "20",
+                "run": "cached-20",
                 "seconds": 0.0042,
                 "peakMb": null,
                 "exit": 0
               }
             ]
           },
-          "vsWarmCachedSpeedup": 509.52,
+          "vsWarmCachedSpeedup": 504.12,
           "cachedInMs": true,
           "edited": {
             "stock": {
@@ -5393,7 +5394,7 @@
                 }
               ]
             },
-            "speedup": 73,
+            "speedup": 73.11,
             "file": "lib/screens/home.dart",
             "lines": 81
           }
@@ -23981,7 +23982,7 @@
       "knownDifferences": [
         "Elapsed duration text in (ran in Xs) reflects native timing.",
         "Ctrl-C interrupt exit code can differ from Flutter.",
-        "Keeps the whole program in memory while analyzing (1.1–3.7 GiB with cache off and 10–26 MiB cached on the projects benchmarked with v0.6.0); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
+        "Keeps the whole program in memory while analyzing (1.1–3.7 GiB with cache off and 16–26 MiB cached on the projects benchmarked with v0.6.0); tune it with GOGC (default 400) and GOMEMLIMIT (default 4,600 MiB, or 60% of RAM or the cgroup limit on Linux if lower)."
       ],
       "verificationChecks": [
         {
@@ -24145,8 +24146,9 @@
       "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.6.0",
       "isLatest": true,
       "sdkTarget": {
-        "flutter": "3.50.0",
-        "dart": "3.14.0"
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4",
+        "dartStyle": "3.1.14"
       },
       "headline": "dartgo v0.6.0 answers an unchanged project in 3 to 6 ms, analyzes only what an edit can affect, and formats pre-3.7 code itself. Commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
       "highlights": [
@@ -24200,8 +24202,8 @@
       "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.5.3",
       "isLatest": false,
       "sdkTarget": {
-        "flutter": "3.50.1",
-        "dart": "3.14.0",
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4",
         "dartStyle": "3.1.14"
       },
       "headline": "dartgo now runs natively on every Flutter 3.50 release: 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4). Before, only 3.50.0 and 3.50.1 were covered; on 3.50.2 and later every command handed off to the stock tool, so results were right but nothing was faster. Commands, flags and DARTGO_* variables are unchanged.",

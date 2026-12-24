@@ -31,7 +31,7 @@ interface ResolvedMeasurement {
   stockSeconds: number;
   dartgoSeconds: number;
   speedup: number;
-  dartgoPeakMb: number;
+  dartgoPeakMb: number | null;
   paritySummary: string;
   handoffStderr?: string;
   notRunNote?: string;
@@ -92,7 +92,7 @@ function resolveMeasurement(
       stockSeconds: row.coldStock.median,
       dartgoSeconds: row.dartgo.median,
       speedup: row.vsColdSpeedup,
-      dartgoPeakMb: row.dartgo.peakMb ?? 0,
+      dartgoPeakMb: row.dartgo.peakMb,
       paritySummary: `${diag} diagnostics identical · exit ${exitCode}`,
       handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
     };
@@ -129,7 +129,7 @@ function resolveMeasurement(
       stockSeconds: row.stock.median,
       dartgoSeconds: row.dartgo.median,
       speedup: row.speedup,
-      dartgoPeakMb: row.dartgo.peakMb ?? 0,
+      dartgoPeakMb: row.dartgo.peakMb,
       paritySummary: `Output & exit code identical · exit ${exitCode}`,
       handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
     };
@@ -175,7 +175,7 @@ function resolveMeasurement(
     stockSeconds: phase.stock.median,
     dartgoSeconds: phase.dartgo.median,
     speedup: phase.speedup,
-    dartgoPeakMb: phase.dartgo.peakMb ?? 0,
+    dartgoPeakMb: phase.dartgo.peakMb,
     paritySummary: `${records} test records ${records.split('/')[0] === records.split('/')[1] ? 'identical' : 'stock/dartgo'} · exit ${exitCode}`,
     handoffStderr: row.path === 'hand-off' ? handoff?.stderrLine : undefined,
   };
@@ -551,7 +551,7 @@ export function ChronometerReplay({
               />
               <span>{measurement.paritySummary}</span>
             </span>
-            {measurement.status === 'measured' && (
+            {measurement.status === 'measured' && measurement.dartgoPeakMb !== null && (
               <span className="dg-chrono__rss">
                 peak {measurement.dartgoPeakMb.toFixed(1)} MiB
               </span>
