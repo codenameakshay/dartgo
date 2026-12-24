@@ -37,6 +37,8 @@ var (
 	spawnDaemon = spawnDetachedDaemon
 	// daemonAfterFunc schedules the idle timer; overridden in unit tests.
 	daemonAfterFunc = time.AfterFunc
+	// daemonCheckInterval is how often a worker checks that clients can still reach it.
+	daemonCheckInterval = 30 * time.Second
 	// daemonOnAdmit is called in unit tests right after a request is admitted into active/wg.
 	daemonOnAdmit func()
 )
@@ -282,6 +284,13 @@ func dialAndCall(sockPath string, req DaemonRequest) (items []FinalItem, analysi
 // worker. Answering the queue keeps those clients from each falling back to a
 // full in-process analysis at the same time.
 func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest) ([]FinalItem, error), afterRequest func() (retire bool)) error {
+	return ServeDaemonWhile(sockPath, idle, nil, handler, afterRequest)
+}
+
+// ServeDaemonWhile is ServeDaemon that also retires the worker once no client can reach
+// it any more: when its socket is gone or belongs to another worker, or when reachable,
+// if not nil, returns false.
+func ServeDaemonWhile(sockPath string, idle time.Duration, reachable func() bool, handler func(DaemonRequest) ([]FinalItem, error), afterRequest func() (retire bool)) error {
 	if !daemonSupported {
 		return errors.New("analyzecache: resident daemon not supported on this platform")
 	}
@@ -346,6 +355,22 @@ func ServeDaemon(sockPath string, idle time.Duration, handler func(DaemonRequest
 		case <-sigCh:
 			stop()
 		case <-stopCh:
+		}
+	}()
+
+	check := time.NewTicker(daemonCheckInterval)
+	go func() {
+		defer check.Stop()
+		for {
+			select {
+			case <-stopCh:
+				return
+			case <-check.C:
+				if owner.id.valid && socketID(sockPath) != owner.id || reachable != nil && !reachable() {
+					stop()
+					return
+				}
+			}
 		}
 	}()
 

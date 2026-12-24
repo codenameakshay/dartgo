@@ -133,15 +133,16 @@ again when its size, inode, modification time or change time differ, or when it 
 changed less than 20 ms before it was read, and always on a network file system. The
 worker serves only processes of the same user, and it exits after 10 minutes without a
 request. After 30 seconds without one it returns the memory it does not use to the
-system. When a run leaves its heap using more than 2,800 MiB, it collects
-garbage; if more than 1,800 MiB stays live, it drops what it keeps and collects again; if
-more than 1,800 MiB is still live, it answers the runs already waiting and exits, and the
-next run starts a new worker.
+system. It exits within 30 seconds when no run can reach it any more, such as after
+dartgo or the SDK was replaced, or when the cache folder was deleted. When a run leaves
+its heap using more than 2,800 MiB, it collects garbage; if more than 1,800 MiB stays
+live, it drops what it keeps and collects again; if more than 1,800 MiB is still live,
+it answers the runs already waiting and exits, and the next run starts a new worker.
 
 | Environment variable | Effect |
 | --- | --- |
 | `DARTGO_NO_CACHE=1` (or `true`) | Does not read or write the cache or the records, and does not use or start the worker. |
-| `DARTGO_NO_DAEMON=1` (or `true`) | Does not use or start the worker; the cache is still used. |
+| `DARTGO_NO_DAEMON=1` (or `true`) | Does not use or start the worker; the cache is still used. Set it in CI when later steps need the memory. |
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `10m`, minimum `100ms`). A worker that is already running keeps the value it started with. |
 | `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |
 

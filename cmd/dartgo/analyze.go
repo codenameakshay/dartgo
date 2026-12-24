@@ -390,6 +390,9 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 		if found, err = discover(targetItems, sdk, usePlugins, store); err != nil {
 			return nil, err
 		}
+		if worker != nil {
+			worker.notePackages(found.roots)
+		}
 	}
 	items, loadedFiles, err := analyzeRootsWithCache(found, store, worker)
 	if err != nil {

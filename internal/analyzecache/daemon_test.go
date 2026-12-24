@@ -1536,3 +1536,43 @@ func TestDaemonRetiresAfterHandlerPanic(t *testing.T) {
 	}
 	requireSocketGone(t, sock)
 }
+
+func TestDaemonRetiresWhenNoClientCanReachIt(t *testing.T) {
+	orig := daemonCheckInterval
+	daemonCheckInterval = 20 * time.Millisecond
+	t.Cleanup(func() { daemonCheckInterval = orig })
+	for _, tt := range []struct {
+		name string
+		cut  func(sock string, reachable *atomic.Bool) error
+	}{
+		{"caller says so", func(_ string, reachable *atomic.Bool) error { reachable.Store(false); return nil }},
+		{"socket removed", func(sock string, _ *atomic.Bool) error { return os.Remove(sock) }},
+		{"socket replaced", func(sock string, _ *atomic.Bool) error {
+			other := sock + ".new"
+			if err := os.WriteFile(other, nil, 0o600); err != nil {
+				return err
+			}
+			return os.Rename(other, sock)
+		}},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			sock := newDaemonTestSock(t, "dg-reach-")
+			var reachable atomic.Bool
+			reachable.Store(true)
+			done := make(chan error, 1)
+			go func() {
+				done <- ServeDaemonWhile(sock, time.Minute, reachable.Load, func(DaemonRequest) ([]FinalItem, error) { return nil, nil }, nil)
+			}()
+			waitDaemonReady(t, sock)
+			select {
+			case <-done:
+				t.Fatal("the worker stopped while clients could reach it")
+			case <-time.After(10 * daemonCheckInterval):
+			}
+			if err := tt.cut(sock, &reachable); err != nil {
+				t.Fatal(err)
+			}
+			waitServe(t, done, "the worker should retire")
+		})
+	}
+}
