@@ -3,8 +3,10 @@ package testrunner
 import (
 	"context"
 	"crypto/sha256"
+	"io"
 	"os"
 	"path/filepath"
+	"slices"
 	"testing"
 	"time"
 )
@@ -141,5 +143,84 @@ func TestResultCacheStoresTheFirstRunWithAnAssetInTheRoot(t *testing.T) {
 	edit = false
 	if got := resultCacheTesters(t, fx.root, withAsset); got != 1 {
 		t.Errorf("the run an asset was edited in was stored: %d testers", got)
+	}
+}
+
+func TestSourceFlagsFindsFileAccess(t *testing.T) {
+	const opens, fixed = fileFlagOpensFiles, fileFlagOpensFiles | fileFlagFixedPath
+	for src, want := range map[string]uint8{
+		`final f = File(path);`:                        opens,
+		`final f = io.File (path);`:                    opens,
+		`final d = Directory.systemTemp;`:              opens,
+		`final s = FileStat.statSync(path);`:           opens,
+		`final s = "${File(path).readAsStringSync()}"`: opens,
+		`final f = File('$dir/a.txt');`:                opens,
+		`final f = File("""${dir}/a.txt""");`:          opens,
+		`final f = File('lib/a.dart');`:                fixed,
+		`final f = File( /* c */ "../a.txt");`:         fixed,
+		`final f = File(r'$a.txt');`:                   fixed,
+		`final d = Directory('lib/$name');`:            fixed,
+		`final d = Directory.current;`:                 fixed,
+		`File? f; List<File> all = [];`:                0,
+		`final f = MyFile('a.txt'); // File('a.txt')`:  0,
+		`final s = "File('a.txt')";`:                   0,
+		`final f = File(`:                              opens,
+		`final f = File(r`:                             opens,
+	} {
+		if got := sourceFlags(src); got != want {
+			t.Errorf("sourceFlags(%q) = %b, want %b", src, got, want)
+		}
+	}
+}
+
+// A test that can read a file the key does not cover must run every time.
+func TestResultCacheRunsTestsThatCanReadUntrackedFiles(t *testing.T) {
+	t.Setenv("HOME", t.TempDir())
+	t.Setenv("XDG_CACHE_HOME", t.TempDir())
+	t.Setenv("DARTGO_NO_CACHE", "")
+	t.Setenv("DARTGO_RESULT_CACHE", "")
+
+	rerun := []string{"direct", "reexport", "helper", "outside", "fixture_lib"}
+	fx := newFakeRunFixture(t, map[string]string{
+		"direct_test.dart":      "import 'dart:io';\nvoid main() { read(); }\n",
+		"reexport_test.dart":    "import 'package:universal_io/io.dart';\nvoid main() { File(path); }\n",
+		"helper_test.dart":      "import 'helper.dart';\nvoid main() {}\n",
+		"helper.dart":           "import 'dart:io';\n",
+		"outside_test.dart":     "import '../../shared.dart';\nvoid main() {}\n",
+		"fixture_lib_test.dart": "import '../lib/fixture.dart';\nvoid main() {}\n",
+		"app_test.dart":         "import '../lib/store.dart';\nvoid main() {}\n",
+		"plain_test.dart":       "void main() {}\n",
+	})
+	for path, src := range map[string]string{
+		"../shared.dart":   "import 'dart:io';\n",
+		"lib/fixture.dart": "import 'dart:io';\nString read() => File('tool/data.dart').readAsStringSync();\n",
+		"lib/store.dart":   "import 'dart:io';\nString read(String p) => File(p).readAsStringSync();\n",
+	} {
+		path = filepath.Join(fx.root, path)
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(src), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	run := func(name string) int {
+		t.Helper()
+		settle()
+		rep, err := Run(context.Background(), Options{
+			Root: fx.root, Jobs: 1, ResultCache: true, Out: io.Discard, Err: io.Discard,
+			Reporter: "expanded", Paths: []string{"test/" + name + "_test.dart"},
+			EnsureAssets: func(context.Context) error { return nil },
+		})
+		if err != nil || !rep.OK() {
+			t.Fatalf("%s: err=%v", name, err)
+		}
+		return rep.Testers
+	}
+	for _, name := range append(rerun, "app", "plain") {
+		first, second := run(name), run(name)
+		if want := slices.Contains(rerun, name); first == 0 || (second != 0) != want {
+			t.Errorf("%s: testers %d, then %d; want it to run again: %v", name, first, second, want)
+		}
 	}
 }

@@ -15,6 +15,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"runtime/debug"
+	"slices"
 	"sort"
 	"strconv"
 	"strings"
@@ -37,6 +38,10 @@ var (
 const (
 	fileFlagDart        uint8 = 1 << 0
 	fileFlagNonHermetic uint8 = 1 << 1
+	// fileFlagOpensFiles: the file can open files or list folders.
+	fileFlagOpensFiles uint8 = 1 << 2
+	// fileFlagFixedPath: the file opens a path written in the code, or the current folder.
+	fileFlagFixedPath uint8 = 1 << 3
 )
 
 type fileIndexEntry struct {
@@ -494,10 +499,11 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 	if isDart {
 		ent.Flags |= fileFlagDart
 		src := string(b)
-		if sourceIsNonHermetic(src) {
-			ent.Flags |= fileFlagNonHermetic
-		}
+		ent.Flags |= sourceFlags(src)
 		ent.Directives = extractDirectiveURIs(src)
+		if slices.Contains(ent.Directives, "dart:io") {
+			ent.Flags |= fileFlagOpensFiles
+		}
 	}
 	// A file written within the last clock tick can change again and keep its times, so its
 	// hash must not be found by them later.
@@ -709,13 +715,28 @@ var nonHermeticMemberClasses = map[string]bool{
 	"WebSocket":         true,
 }
 
-// sourceIsNonHermetic statically detects Dart APIs whose behavior depends on
-// external processes, network sockets, or arbitrary environment variables,
+// fileClasses open files. A library can get them without importing dart:io, from one that
+// exports it or from package:file.
+var fileClasses = map[string]bool{
+	"File":             true,
+	"Directory":        true,
+	"Link":             true,
+	"FileSystemEntity": true,
+	"FileStat":         true,
+	"LocalFileSystem":  true,
+}
+
+func sourceIsNonHermetic(src string) bool { return sourceFlags(src)&fileFlagNonHermetic != 0 }
+
+// sourceFlags statically detects Dart APIs whose behavior depends on files, external
+// processes, network sockets, or arbitrary environment variables,
 // tolerating whitespace and comments between identifier and member dot
 // (e.g. `Platform . environment`) and scanning executable `${...}` expressions
-// inside non-raw string literals.
-func sourceIsNonHermetic(src string) bool {
+// inside non-raw string literals. It stops at the first use that makes the file
+// non-hermetic, as the other flags do not matter then.
+func sourceFlags(src string) uint8 {
 	n := len(src)
+	var flags uint8
 	skipTrivia := func(pos int) int {
 		for pos < n {
 			c := src[pos]
@@ -850,6 +871,17 @@ func sourceIsNonHermetic(src string) bool {
 			if nonHermeticMemberClasses[ident] && after < n && src[after] == '.' {
 				return true, next
 			}
+			if fileClasses[ident] && after < n && (src[after] == '(' || src[after] == '.') {
+				flags |= fileFlagOpensFiles
+				arg := skipTrivia(after + 1)
+				if src[after] == '.' {
+					if member, _ := readIdent(arg); ident == "Directory" && member == "current" {
+						flags |= fileFlagFixedPath
+					}
+				} else if startsWithFixedText(src[arg:]) {
+					flags |= fileFlagFixedPath
+				}
+			}
 			if ident == "Platform" && after < n && src[after] == '.' {
 				mStart := skipTrivia(after + 1)
 				member, mEnd := readIdent(mStart)
@@ -864,8 +896,20 @@ func sourceIsNonHermetic(src string) bool {
 		return false, pos
 	}
 
-	nh, _ := scanCode(0, false)
-	return nh
+	if nh, _ := scanCode(0, false); nh {
+		flags |= fileFlagNonHermetic
+	}
+	return flags
+}
+
+// startsWithFixedText reports whether src starts with a string literal that does not start
+// with an interpolation.
+func startsWithFixedText(src string) bool {
+	text, raw := strings.CutPrefix(src, "r")
+	if text == "" || text[0] != '\'' && text[0] != '"' {
+		return false
+	}
+	return raw || !strings.HasPrefix(strings.TrimLeft(text, text[:1]), "$")
 }
 
 func isAllowedFlutterTestEnvLookup(src string, pos int, skipTrivia func(int) int) bool {
@@ -1655,6 +1699,7 @@ type dartClosureHasher struct {
 	idx        *fileIndex
 	pkgImports map[string]*url.URL
 	localRoots []string // projectRoot + local path dep roots (for non-hermetic guard)
+	libDirs    map[string]bool
 
 	mu    sync.Mutex
 	cache map[string]dartNode
@@ -1677,10 +1722,17 @@ func newDartClosureHasher(idx *fileIndex, pkgImports map[string]*url.URL, projec
 			roots = append(roots, filepath.Clean(d))
 		}
 	}
+	libDirs := make(map[string]bool, len(pkgImports))
+	for _, u := range pkgImports {
+		if u != nil && u.Scheme == "file" {
+			libDirs[filepath.Clean(filepath.FromSlash(u.Path))] = true
+		}
+	}
 	return &dartClosureHasher{
 		idx:        idx,
 		pkgImports: pkgImports,
 		localRoots: roots,
+		libDirs:    libDirs,
 		cache:      make(map[string]dartNode),
 	}
 }
@@ -1692,6 +1744,31 @@ func (d *dartClosureHasher) isLocalCode(p string) bool {
 		}
 	}
 	return false
+}
+
+// canSeeUntracked reports whether the library at path can depend on something the key does
+// not cover. The key has no .dart files that are only read as data, no hidden or build
+// folders, and nothing outside the package.
+//
+// Tests and their helpers are rejected when they can open files at all. An app's own lib/
+// usually opens files the test made in a temporary folder, and one such library can be
+// reached from every test, so there only a path written in the code counts.
+func (d *dartClosureHasher) canSeeUntracked(path string, flags uint8) bool {
+	if d.inPackageLib(path) {
+		return d.isLocalCode(path) && flags&(fileFlagNonHermetic|fileFlagFixedPath) != 0
+	}
+	return flags&(fileFlagNonHermetic|fileFlagOpensFiles) != 0
+}
+
+func (d *dartClosureHasher) inPackageLib(path string) bool {
+	for dir := filepath.Dir(path); ; dir = filepath.Dir(dir) {
+		if d.libDirs[dir] {
+			return true
+		}
+		if dir == filepath.Dir(dir) {
+			return false
+		}
+	}
 }
 
 func (d *dartClosureHasher) node(path string) dartNode {
@@ -1708,7 +1785,7 @@ func (d *dartClosureHasher) node(path string) dartNode {
 		n = dartNode{
 			ok:          true,
 			ent:         ent,
-			nonHermetic: d.isLocalCode(path) && ent.Flags&fileFlagNonHermetic != 0,
+			nonHermetic: d.canSeeUntracked(path, ent.Flags),
 		}
 		for _, ref := range ent.Directives {
 			dep := fontImportPath(path, ref, d.pkgImports)
@@ -1728,7 +1805,7 @@ func (d *dartClosureHasher) node(path string) dartNode {
 // runBaseHash plus every transitively reachable .dart file (including local,
 // workspace, hosted pub-cache, and Flutter SDK libraries, plus tf.Config).
 // It returns ("", nil, false) if any reachable file is missing/unstable or if
-// local code triggers the non-hermetic guard.
+// one can depend on something else (canSeeUntracked).
 func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (string, []watchedFile, bool) {
 	seen := make(map[string]bool)
 	var visited []string
