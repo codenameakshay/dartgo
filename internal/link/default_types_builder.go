@@ -116,7 +116,7 @@ func (this *defaultTypesBuilderObj) _buildDefaultTypes(nodes []ASTAstNode) {
 				var defaultType TypeImpl = fragment.Element().(TypeParameterElementImpl).DefaultType()
 				if rtIs[TypeBuilder](defaultType) {
 					var builtType TypeImpl = defaultType.(TypeBuilder).Build()
-					fragment.Element().(TypeParameterElementImpl).SetDefaultType(builtType)
+					setDefaultType(fragment.Element().(TypeParameterElementImpl), builtType)
 				}
 			}
 		}
@@ -175,7 +175,7 @@ func (this *defaultTypesBuilderObj) _computeDefaultType(typeParameterList TypePa
 	}
 	for i := 0; i < length; i++ {
 		var fragment TypeParameterFragmentImpl = rtAsNil[TypeParameterFragmentImpl](nodes.OpIndex(i).DeclaredFragment())
-		fragment.Element().(TypeParameterElementImpl).SetDefaultType(bounds[i])
+		setDefaultType(fragment.Element().(TypeParameterElementImpl), bounds[i])
 	}
 }
 

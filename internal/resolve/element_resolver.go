@@ -108,12 +108,12 @@ func (this *elementResolverObj) VisitConstructorDeclaration(node ConstructorDecl
 	var redirectedNode ConstructorNameImpl = rtAsNil[ConstructorNameImpl](node.RedirectedConstructor())
 	if redirectedNode != nil {
 		var redirectedElement InternalConstructorElement = rtAsNil[InternalConstructorElement](redirectedNode.Element())
-		element.SetRedirectedConstructor(redirectedElement)
+		setRedirectedConstructor(element, redirectedElement)
 	} else {
 		for _, initializer := range node.Initializers().Slice() {
 			if rtIs[RedirectingConstructorInvocationImpl](initializer) {
 				var redirectedElement ConstructorElementImpl = rtAsNil[ConstructorElementImpl](initializer.(RedirectingConstructorInvocationImpl).Element())
-				element.SetRedirectedConstructor(redirectedElement)
+				setRedirectedConstructor(element, redirectedElement)
 			}
 		}
 	}

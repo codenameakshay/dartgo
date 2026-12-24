@@ -438,7 +438,9 @@
       "extensionsF atomic.Pointer[[]ExtensionElement]"
     ],
     "LibraryElementImpl": [
-      "frozenF atomic.Bool"
+      "frozenF atomic.Bool",
+      "frozenBelow int",
+      "orderF atomic.Bool"
     ],
     "TypeProviderImpl": [
       "enumElementOnce sync.Once",

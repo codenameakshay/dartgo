@@ -30,6 +30,47 @@ func computeLibraryConstants(lib *libanalyzer.Library) {
 		constants = append(constants, FindConstants(f.Unit, configuration)...)
 	}
 	CComputeConstants(configuration, constants, lib.Element.DeclaredVariables(), lib.Element.FeatureSet())
+	for _, c := range constants {
+		if v, ok := c.(VariableElementImpl); ok && IsLinked(v) && v.Library() == LibraryElement(lib.Element) && dependsOnEvaluator(v, configuration) {
+			MarkOrderSensitive(v)
+		}
+	}
+}
+
+// dependsOnEvaluator reports whether the invalid result of v, a constant of the library with
+// this configuration, or what others make of it, depends on which library evaluates it first.
+func dependsOnEvaluator(v VariableElementImpl, configuration CConstantEvaluationConfiguration) bool {
+	if _, invalid := v.EvaluationResult().(CInvalidConstant); !invalid {
+		return false
+	}
+	// An instance creation evaluates the initializer of an instance field with its own type
+	// arguments, unless the field has a result already.
+	if f, ok := v.(FieldElementImpl); ok && !f.IsStatic() {
+		return true
+	}
+	// Only this library knows the declaration of a constant without an initializer in the
+	// source, such as an enum constant, and reports the error there.
+	initializer := rtAsNil[ASTExpressionImpl](v.ConstantInitializer())
+	if initializer == nil {
+		return false
+	}
+	node := configuration.ErrorNode(initializer)
+	return node.Offset() != initializer.Offset() || node.Length() != initializer.Length()
+}
+
+// markChangedDefault marks the library of a const constructor's parameter when verifying the
+// default value gives another kind of result than evaluating it did: instance creations in
+// other libraries read it.
+func markChangedDefault(parameter FormalParameterElementImpl, result Constant) {
+	constructor, ok := parameter.EnclosingElement().(ConstructorElementImpl)
+	if !ok || !constructor.IsConst() || !IsLinked(parameter) {
+		return
+	}
+	_, wasValue := parameter.EvaluationResult().(CDartObjectImpl)
+	_, isValue := result.(CDartObjectImpl)
+	if wasValue != isValue || (parameter.EvaluationResult() == nil) != (result == nil) {
+		MarkOrderSensitive(parameter)
+	}
 }
 
 // FindConstants is LibraryAnalyzer._findConstants: the constants of unit to compute.

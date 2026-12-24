@@ -7,7 +7,9 @@ import (
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
-var TemporaryConstConstructorElements *rtExpando[bool] = rtNewExpando[bool]()
+// TemporaryConstConstructorElements holds the constructors that CanDeclareConst probes, with
+// the goroutine that probes them: they stay non-const for the libraries analyzed meanwhile.
+var TemporaryConstConstructorElements *rtExpando[uint64] = rtNewExpando[uint64]()
 
 func GetNotPotentiallyConstants(node ASTAstNode, featureSet FeatureSet) []ASTAstNode {
 	var collector _Collector = new_Collector(featureSet)
@@ -425,7 +427,8 @@ func _Collector_isConstConstructorElement(element ConstructorElement) bool {
 		return true
 	}
 	return func() bool {
-		return TemporaryConstConstructorElements.Get(element)
+		prober := TemporaryConstConstructorElements.Get(element)
+		return prober != 0 && prober == GoroutineID()
 	}()
 }
 

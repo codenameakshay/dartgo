@@ -132,6 +132,49 @@ type frozenFlagged interface {
 
 func (this *libraryElementImplObj) frozenFlag() *atomic.Bool { return &this.frozenF }
 
+// IsLinked reports whether the linker made element. Analyzing a library makes more elements
+// for its local declarations, after Freeze and so with higher ids.
+func IsLinked(element ElementImpl) bool {
+	lib, ok := element.Library().(*libraryElementImplObj)
+	return ok && lib.frozenF.Load() && element.Id() < lib.frozenBelow
+}
+
+// KeepsLinked reports whether element must keep the value the linker gave it, because other
+// libraries read it at the same time. If analysis has another value, which same tells, what
+// the libraries see depends on their order: that marks the library for a second analysis.
+func KeepsLinked(element ElementImpl, same func() bool) bool {
+	if !IsLinked(element) {
+		return false
+	}
+	if !same() {
+		MarkOrderSensitive(element)
+	}
+	return true
+}
+
+// MarkOrderSensitive records that analyzing element's library changes what libraries that
+// are analyzed after it see.
+func MarkOrderSensitive(element ElementImpl) {
+	element.Library().(*libraryElementImplObj).orderF.Store(true)
+}
+
+// IsOrderSensitive reports whether library was marked by MarkOrderSensitive.
+func IsOrderSensitive(library LibraryElementImpl) bool {
+	return library.(*libraryElementImplObj).orderF.Load()
+}
+
+// SameType reports whether a and b are equal, or both nil.
+func SameType(a, b DartType) bool {
+	a, b = rtAsNil[DartType](a), rtAsNil[DartType](b)
+	if a == nil || b == nil {
+		return a == nil && b == nil
+	}
+	return a.Equal(b)
+}
+
+// GoroutineID identifies the goroutine that analyzes a library.
+func GoroutineID() uint64 { return goroutineID() }
+
 // Results derived from an element are cached on the type only once the element's library is frozen: before that the element may still change.
 func (this *interfaceTypeImplObj) elementFrozen() bool {
 	lib, ok := this.f_element.Library().(frozenFlagged)
