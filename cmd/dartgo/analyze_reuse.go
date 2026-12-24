@@ -7,6 +7,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
+	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
 )
 
@@ -75,6 +76,39 @@ func (w *workerState) keepDiscovery(key string, d *discovery) {
 		clear(w.discoveries)
 	}
 	w.discoveries[key] = d
+}
+
+// packageVersion is where a package is and its language version.
+type packageVersion struct {
+	lib  string
+	lang project.Version
+}
+
+// notePackages drops the linked libraries when a package of a context root moved since the
+// root's last discovery, as after `flutter pub upgrade`. They hold one version of each
+// library. With the old one kept, every request would link the new one again, and all that
+// imports it.
+func (w *workerState) notePackages(roots []diagsRoot) {
+	moved := false
+	for _, dr := range roots {
+		if dr.cr.WS.Packages == nil {
+			continue
+		}
+		old, now := w.packages[dr.cr.Root], map[string]packageVersion{}
+		for _, p := range dr.cr.WS.Packages.List {
+			v := packageVersion{lib: p.LibDir()}
+			if p.Version != nil {
+				v.lang = *p.Version
+			}
+			before, ok := old[p.Name]
+			moved = moved || ok && before != v
+			now[p.Name] = v
+		}
+		w.packages[dr.cr.Root] = now
+	}
+	if moved {
+		w.links = link.NewShared()
+	}
 }
 
 // graph is the library graph of dr with its cycles, from the last request if it can be

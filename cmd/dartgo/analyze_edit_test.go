@@ -438,3 +438,44 @@ func TestAnalyzeWorkerReuse(t *testing.T) {
 	p.check("first project after the second")
 	other.check("second project again")
 }
+
+// After `flutter pub upgrade` the worker must keep the new version of a package linked,
+// not link it and what imports it again in every request.
+func TestWorkerReusesLinksAfterPackageMoves(t *testing.T) {
+	sdk, _ := setupRealAnalyzeEnv(t)
+	root, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	p := newEditProject(t, filepath.Join(root, "app"), sdk)
+	config := func(dep string) {
+		p.write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[`+
+			`{"name":"app","rootUri":"..","packageUri":"lib/","languageVersion":"3.0"},`+
+			`{"name":"mid","rootUri":"../../mid","packageUri":"lib/","languageVersion":"3.0"},`+
+			`{"name":"dep","rootUri":"../../`+dep+`","packageUri":"lib/","languageVersion":"3.0"}]}`)
+	}
+	p.write("../dep-1/lib/dep.dart", "int dep() => 1;\n")
+	p.write("../dep-2/lib/dep.dart", "String dep() => '';\n")
+	p.write("../mid/lib/mid.dart", "import 'package:dep/dep.dart';\nfinal mid = dep();\n")
+	p.write("pubspec.yaml", "name: app\nenvironment:\n  sdk: ^3.0.0\ndependencies:\n  dep: any\n  mid: any\n")
+	p.write("lib/a.dart", "import 'package:mid/mid.dart';\nint a = mid;\n")
+	config("dep-1")
+	edits := 0
+	reused := func() int {
+		t.Helper()
+		edits++
+		p.write("lib/a.dart", fmt.Sprintf("import 'package:mid/mid.dart';\nint a = mid;\nint b%d = 1;\n", edits))
+		before := p.worker.links.Reused()
+		p.check(fmt.Sprintf("edit %d", edits))
+		return p.worker.links.Reused() - before
+	}
+	p.check("start")
+	want := reused()
+	config("dep-2")
+	if _, out := p.check("upgrade"); !strings.Contains(out, "invalid_assignment") {
+		t.Fatalf("the upgrade changed nothing:\n%s", out)
+	}
+	if got := reused(); got != want || want == 0 {
+		t.Fatalf("an edit after the upgrade reused %d linked cycles, want %d as before it", got, want)
+	}
+}

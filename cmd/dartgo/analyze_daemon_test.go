@@ -5,6 +5,7 @@ package main
 import (
 	"errors"
 	"fmt"
+	"io"
 	"os"
 	"path/filepath"
 	"reflect"
@@ -445,5 +446,89 @@ func TestAnalyzeDaemonTimeoutZeroOverlappingRequests(t *testing.T) {
 	}
 	if _, err := os.Stat(sock); !os.IsNotExist(err) {
 		t.Fatalf("expected socket %q to be unlinked after idle exit, stat err=%v", sock, err)
+	}
+}
+
+// A script can hold a lock or read a pipe that dartgo inherits. The worker must not keep
+// it open after the run.
+func TestAnalyzeDaemonClosesInheritedFiles(t *testing.T) {
+	sockDir, err := os.MkdirTemp("/tmp", "dg-fds-")
+	if err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.RemoveAll(sockDir) })
+	metaFile := filepath.Join(t.TempDir(), "meta")
+	t.Setenv("DARTGO_TEST_DAEMON_HELPER", "serve")
+	t.Setenv("DARTGO_TEST_DAEMON_META_FILE", metaFile)
+	t.Setenv("DARTGO_DAEMON_IDLE", "20s")
+	t.Setenv("DARTGO_DAEMON_TIMEOUT", "0")
+
+	r, w, err := os.Pipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	defer r.Close()
+	inherited, err := syscall.Dup(int(w.Fd())) // a duplicate is not close-on-exec
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, aerr, ok := analyzecache.CallDaemon(filepath.Join(sockDir, "worker.sock"), analyzecache.DaemonRequest{}, true)
+	syscall.Close(inherited)
+	w.Close()
+	if !ok || aerr != nil {
+		t.Fatalf("CallDaemon: ok=%v err=%v", ok, aerr)
+	}
+	pid, _, _ := parseDaemonTestMeta(t, metaFile)
+	t.Cleanup(func() { _ = syscall.Kill(pid, syscall.SIGTERM) })
+
+	if err := r.SetReadDeadline(time.Now().Add(5 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := r.Read(make([]byte, 1)); !errors.Is(err, io.EOF) {
+		t.Fatalf("reading a pipe the worker inherited: %v, want EOF", err)
+	}
+	if err := syscall.Kill(pid, 0); err != nil {
+		t.Fatalf("the worker stopped: %v", err)
+	}
+}
+
+func TestWorkerReachable(t *testing.T) {
+	write := func(path, text string) {
+		t.Helper()
+		if err := os.MkdirAll(filepath.Dir(path), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.WriteFile(path, []byte(text), 0o644); err != nil {
+			t.Fatal(err)
+		}
+	}
+	for _, tt := range []struct {
+		name string
+		do   func(exe, sdk, cache string) error
+		want bool
+	}{
+		{"nothing changed", func(exe, sdk, cache string) error { return nil }, true},
+		{"cache used", func(exe, sdk, cache string) error { write(filepath.Join(cache, "x"), ""); return nil }, true},
+		{"dartgo replaced", func(exe, sdk, cache string) error { write(exe+".new", "one"); return os.Rename(exe+".new", exe) }, false},
+		{"dartgo removed", func(exe, sdk, cache string) error { return os.Remove(exe) }, false},
+		{"SDK upgraded in place", func(exe, sdk, cache string) error { write(filepath.Join(sdk, "version"), "2"); return nil }, false},
+		{"cache deleted", func(exe, sdk, cache string) error { return os.RemoveAll(cache) }, false},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			dir, err := filepath.EvalSymlinks(t.TempDir())
+			if err != nil {
+				t.Fatal(err)
+			}
+			exe, sdk, cache := filepath.Join(dir, "dartgo"), filepath.Join(dir, "sdk"), filepath.Join(dir, "cache")
+			write(exe, "one")
+			write(filepath.Join(sdk, "version"), "1")
+			reachable := workerReachable(exe, analyzecache.DaemonSocketPath(version, sdk, cache), sdk, cache)
+			if err := tt.do(exe, sdk, cache); err != nil {
+				t.Fatal(err)
+			}
+			if got := reachable(); got != tt.want {
+				t.Fatalf("reachable = %v, want %v", got, tt.want)
+			}
+		})
 	}
 }

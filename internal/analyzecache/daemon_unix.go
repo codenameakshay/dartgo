@@ -7,6 +7,7 @@ import (
 	"net"
 	"os"
 	"os/exec"
+	"strconv"
 	"syscall"
 	"time"
 )
@@ -133,6 +134,27 @@ func peerDisconnected(conn net.Conn) bool {
 		return true
 	}
 	return disconnected
+}
+
+// CloseInheritedFiles closes the files, other than stdin, stdout and stderr, that this
+// process got from the one that started it, such as a lock a script holds in descriptor 9
+// or a pipe it reads to the end. A worker would keep them open long after the run. Go
+// marks each file it opens itself close-on-exec, so a file without the mark is inherited.
+func CloseInheritedFiles() {
+	entries, err := os.ReadDir("/dev/fd")
+	if err != nil {
+		return
+	}
+	for _, e := range entries {
+		fd, err := strconv.Atoi(e.Name())
+		if err != nil || fd <= 2 {
+			continue
+		}
+		flags, _, errno := syscall.Syscall(syscall.SYS_FCNTL, uintptr(fd), syscall.F_GETFD, 0)
+		if errno == 0 && flags&syscall.FD_CLOEXEC == 0 {
+			_ = syscall.Close(fd)
+		}
+	}
 }
 
 // spawnDetachedDaemon launches `dartgo _analyze-daemon` fully detached from

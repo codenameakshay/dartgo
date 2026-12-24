@@ -4,12 +4,14 @@ import (
 	"fmt"
 	"os"
 	"runtime"
+	"runtime/debug"
 	"strings"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 const (
@@ -19,6 +21,9 @@ const (
 	// daemonResetLiveBytes resets the worker state only if live HeapAlloc
 	// STILL exceeds this limit after GC.
 	daemonResetLiveBytes = 1800 << 20
+	// daemonTrimDelay is how long the worker is without a request before it returns the
+	// memory it does not use to the system.
+	daemonTrimDelay = 30 * time.Second
 )
 
 // daemonAutoSpawn controls whether collectAnalyze spawns a detached resident
@@ -32,10 +37,12 @@ type workerState struct {
 	hashes  *analyzecache.Hashes
 	// discoveries are by discoveryKey.
 	discoveries map[string]*discovery
+	// packages are the packages of each context root at its last discovery, by name.
+	packages map[string]map[string]packageVersion
 }
 
 func newWorkerState() *workerState {
-	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes), discoveries: map[string]*discovery{}}
+	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes), discoveries: map[string]*discovery{}, packages: map[string]map[string]packageVersion{}}
 }
 
 // analyzeDaemonMain runs the detached resident analyze worker that keeps
@@ -60,12 +67,17 @@ func analyzeDaemonMain(args []string) int {
 		fmt.Fprintln(os.Stderr, "dartgo _analyze-daemon: --socket is required")
 		return 64
 	}
+	analyzecache.CloseInheritedFiles()
 	state := newWorkerState()
 	var store *analyzecache.Store
 	if sdk != "" {
 		store = openAnalyzeCache(sdk)
 	}
-	err := analyzecache.ServeDaemon(sockPath, idle, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
+	exe, _ := os.Executable()
+	reachable := workerReachable(exe, sockPath, sdk, store.Dir())
+	busy, quiet := whenQuiet(daemonTrimDelay, debug.FreeOSMemory)
+	err := analyzecache.ServeDaemonWhile(sockPath, idle, reachable, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
+		busy()
 		reqStore := store
 		if reqStore == nil || (req.CacheDir != "" && reqStore.Dir() != req.CacheDir) {
 			if req.CacheDir != "" {
@@ -80,11 +92,44 @@ func analyzeDaemonMain(args []string) int {
 			return nil, err
 		}
 		return toCachedFinalItems(items), nil
-	}, func() bool { return daemonHousekeeping(&state) })
+	}, func() bool {
+		defer quiet()
+		return daemonHousekeeping(&state)
+	})
 	if err != nil {
 		return 1
 	}
 	return 0
+}
+
+// workerReachable returns a function that says whether a later run can still ask the worker
+// at sockPath. None does after dartgo or the SDK was replaced: the socket path depends on
+// both. A worker whose cache folder was deleted is most likely done too.
+func workerReachable(exe, sockPath, sdk, cacheDir string) func() bool {
+	started, startErr := os.Stat(exe)
+	// Without the folder at the start, its absence later would prove nothing.
+	cached := cacheDir != "" && os.MkdirAll(cacheDir, 0o755) == nil
+	return func() bool {
+		now, err := os.Stat(exe)
+		if startErr != nil || err != nil || !os.SameFile(started, now) || started.Size() != now.Size() || !started.ModTime().Equal(now.ModTime()) {
+			return false
+		}
+		if cacheDir == "" {
+			return true
+		}
+		if cached && !project.IsDir(cacheDir) {
+			return false
+		}
+		return analyzecache.DaemonSocketPath(version, sdk, cacheDir) == sockPath
+	}
+}
+
+// whenQuiet returns two functions: f runs once when delay has passed after a call to quiet
+// without a call to busy.
+func whenQuiet(delay time.Duration, f func()) (busy, quiet func()) {
+	timer := time.AfterFunc(time.Hour, f)
+	timer.Stop()
+	return func() { timer.Stop() }, func() { timer.Reset(delay) }
 }
 
 // daemonReadMemStats and daemonGC are the runtime calls daemonHousekeeping
