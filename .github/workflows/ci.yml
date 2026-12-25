@@ -12,11 +12,11 @@ jobs:
       - uses: actions/setup-go@v7
         with:
           go-version-file: go.mod
-      - run: test -z "$(gofmt -l cmd internal tool)" || { gofmt -l cmd internal tool; exit 1; }
-      - run: go vet ./cmd/... ./internal/... ./tool
+      - run: test -z "$(gofmt -l cmd customlint internal tool)" || { gofmt -l cmd customlint internal tool; exit 1; }
+      - run: go vet ./cmd/... ./customlint/... ./internal/... ./tool
       - run: make dist
       # Packages whose tests need the reference checkouts (tool/dev-setup.sh) skip them.
-      - run: go test -count=1 ./cmd/... ./internal/... ./tool
+      - run: go test -count=1 ./cmd/... ./customlint/... ./internal/... ./tool
 
   dropin:
     strategy:

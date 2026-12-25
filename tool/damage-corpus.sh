@@ -17,6 +17,6 @@ mkdir -p -- "$(dirname -- "$out")"
 mkdir -- "$out"
 export PATH="/opt/homebrew/bin:$PATH"
 mkdir -p "$repo/out"
-DARTGO_SELECT_OUT=$repo/out/elements-selected.txt go test ./cmd/dartgo -run TestElementsSelection -count=1 >/dev/null
+DARTGO_SELECT_OUT=$repo/out/elements-selected.txt go test ./internal/cli -run TestElementsSelection -count=1 >/dev/null
 # shellcheck disable=SC2046
 go run ./tool/damagebodies -seed "$seed" "$out" testdata/errors $(sed 's|^|testdata/fixtures/summary-elements/|' out/elements-selected.txt)

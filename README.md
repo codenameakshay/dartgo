@@ -263,6 +263,9 @@ dartgo test: handing the run to flutter test: unsupported option --coverage
 The run then behaves exactly as the stock command, with its output and exit code. The
 command pages list every hand-off case and every known difference.
 
+Rules of your own that run with `custom_lint` can run in dartgo too, written in Go:
+[docs/customlint.md](docs/customlint.md).
+
 ## How it is checked
 
 dartgo is a port, not a reimplementation. The scanner, parser, analyzer, linter and
