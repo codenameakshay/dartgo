@@ -15,6 +15,12 @@ jobs:
       - run: test -z "$(gofmt -l cmd customlint internal tool)" || { gofmt -l cmd customlint internal tool; exit 1; }
       - run: go vet ./cmd/... ./customlint/... ./internal/... ./tool
       - run: make dist
+      # Projects with their own lint rules import dartgo as a Go module.
+      - run: go mod download "github.com/$GITHUB_REPOSITORY@$SHA"
+        env:
+          SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+          GOPROXY: direct
+          GONOSUMDB: '*'
       # Packages whose tests need the reference checkouts (tool/dev-setup.sh) skip them.
       - run: go test -count=1 ./cmd/... ./customlint/... ./internal/... ./tool
 
