@@ -18,7 +18,7 @@ var (
 	appVersionRE = sync.OnceValue(func() *regexp.Regexp {
 		return regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
 	})
-	packageNameRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[a-z_][a-z_0-9]*$`) })
+	packageNameRE = sync.OnceValue(func() *regexp.Regexp { return regexp.MustCompile(`^[A-Za-z_][A-Za-z_0-9]*$`) })
 )
 
 // supportedReporters lists reporters dartgo test reproduces natively.
