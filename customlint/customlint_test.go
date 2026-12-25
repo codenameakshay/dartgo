@@ -75,12 +75,12 @@ func TestActive(t *testing.T) {
 	write("packages/override/.dart_tool/package_config.json", "{}")
 	active := activeFor("my_lint")
 	for file, want := range map[string]bool{
-		"lib/a.dart":                     true,
-		"packages/member/lib/a.dart":     true,
-		"packages/alone/lib/a.dart":      false,
-		"packages/indented/lib/a.dart":   true,
-		"packages/wrong_section/a.dart":  false,
-		"packages/override/lib/a.dart":   true,
+		"lib/a.dart":                    true,
+		"packages/member/lib/a.dart":    true,
+		"packages/alone/lib/a.dart":     false,
+		"packages/indented/lib/a.dart":  true,
+		"packages/wrong_section/a.dart": false,
+		"packages/override/lib/a.dart":  true,
 	} {
 		if got := active(filepath.Join(root, file), func(string) {}); got != want {
 			t.Errorf("%s: active = %v, want %v", file, got, want)
