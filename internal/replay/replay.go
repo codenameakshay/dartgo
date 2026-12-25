@@ -55,7 +55,7 @@ func runKey(args []string) (string, bool) {
 // Try prints the recorded output of the command args and returns its exit code. ok is
 // false, and nothing is printed, when there is no record that still holds.
 func Try(args []string) (code int, ok bool) {
-	if len(args) == 0 || args[0] != "analyze" && args[0] != "format" && args[0] != "test" {
+	if len(args) == 0 || args[0] != "analyze" && args[0] != "format" && args[0] != "test" && args[0] != "custom_lint" {
 		return 0, false
 	}
 	start := time.Now()

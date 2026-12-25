@@ -17,7 +17,7 @@ var (
 
 const wireVersion uint32 = 1
 
-// FinalItem mirrors cmd/dartgo's finalItem with absolute File path.
+// FinalItem mirrors internal/cli's finalItem with absolute File path.
 type FinalItem struct {
 	File     string
 	Line     int
