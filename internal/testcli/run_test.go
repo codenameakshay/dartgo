@@ -262,3 +262,17 @@ func TestUnsupportedTestConfigAndHooks(t *testing.T) {
 		t.Fatalf("got %q", got)
 	}
 }
+
+// Flutter accepts any Dart identifier here, and apps such as "name: Prism" exist.
+func TestManifestSettingsPackageName(t *testing.T) {
+	for _, name := range []string{"x", "_a1", "Prism", "myApp"} {
+		if got, _, err := manifestSettings("name: "+name+"\n", nil); err != nil || got != name {
+			t.Errorf("name %q: got %q, %v", name, got, err)
+		}
+	}
+	for _, name := range []string{"1app", "my-app", "a/b", "'a b'"} {
+		if _, _, err := manifestSettings("name: "+name+"\n", nil); err == nil {
+			t.Errorf("name %s: want an error", name)
+		}
+	}
+}

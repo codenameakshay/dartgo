@@ -13,7 +13,7 @@ import (
 var testConfigKeyRE = regexp.MustCompile(`(?m)^[ \t]*(?:-\s+)?['"]?([A-Za-z_][\w-]*)['"]?[ \t]*:`)
 var defaultFlavorRE = regexp.MustCompile(`\bdefault-flavor['"]?\s*:`)
 var appVersionRE = regexp.MustCompile(`^\d+\.\d+\.\d+(?:-[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?(?:\+[0-9A-Za-z-]+(?:\.[0-9A-Za-z-]+)*)?$`)
-var packageNameRE = regexp.MustCompile(`^[a-z_][a-z_0-9]*$`)
+var packageNameRE = regexp.MustCompile(`^[A-Za-z_][A-Za-z_0-9]*$`)
 
 func manifestSettings(pubspec string, defines []string) (name string, implicit []string, err error) {
 	if defaultFlavorRE.MatchString(pubspec) {
