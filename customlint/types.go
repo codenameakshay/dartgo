@@ -44,6 +44,8 @@ type (
 	IntegerLiteral               = ast.IntegerLiteral
 	InterpolationExpression      = ast.InterpolationExpression
 	InterpolationString          = ast.InterpolationString
+	Label                        = ast.Label
+	LabelReference               = ast.LabelReference
 	ListLiteral                  = ast.ListLiteral
 	MapLiteralEntry              = ast.MapLiteralEntry
 	MethodDeclaration            = ast.MethodDeclaration

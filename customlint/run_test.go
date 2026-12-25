@@ -25,10 +25,13 @@ func TestMain(m *testing.M) {
 				}
 			})
 		}}},
-		Inputs: []string{"allow.txt"},
+		Inputs: []string{"allow.txt", ".rules"},
 		HandOff: func(dir string) string {
 			if _, err := os.Stat(filepath.Join(dir, "stop.txt")); err == nil {
 				return "told to stop"
+			}
+			if text, err := os.ReadFile(filepath.Join(dir, ".rules", "sub", "version.txt")); err == nil && strings.TrimSpace(string(text)) == "changed" {
+				return "rules changed"
 			}
 			return ""
 		},
@@ -39,6 +42,8 @@ func TestMain(m *testing.M) {
 				return nil, nil
 			case "broken":
 				return nil, errors.New("cannot read allow.txt")
+			case "synth":
+				return append(hits, Finding{File: filepath.Join(dir, "lib", "b.dart"), Line: 1, Column: 1, Rule: "no_bad_call", Message: "Synthetic."}), nil
 			}
 			return hits, nil
 		},
@@ -81,6 +86,7 @@ func TestRun(t *testing.T) {
 	pubspec := "name: app\nenvironment:\n  sdk: '>=3.0.0 <4.0.0'\ndev_dependencies:\n  my_lint: any\n"
 	write("pubspec.yaml", pubspec)
 	write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/","languageVersion":"3.13"}]}`)
+	write(".rules/sub/version.txt", "v1")
 	write("lib/a.dart", "void bad() {}\n")
 	for _, step := range []struct{ name, path, text, want string }{
 		{"no hit", "lib/b.dart", "void bad() {}\nvoid use() => bad();\n", clean},
@@ -92,6 +98,8 @@ func TestRun(t *testing.T) {
 		{"the element changes in another file", "lib/a.dart", "export 'c.dart';\n", clean},
 		{"and changes back", "lib/a.dart", "void bad() {}\n", one},
 		{"the package drops the plugin", "pubspec.yaml", strings.Replace(pubspec, "my_lint", "other", 1), clean},
+		{"Finish findings in an inactive package are dropped", "allow.txt", "synth", clean},
+		{"reset allow.txt", "allow.txt", "", clean},
 		{"and takes it back", "pubspec.yaml", pubspec, one},
 	} {
 		write(step.path, step.text)
@@ -107,6 +115,11 @@ func TestRun(t *testing.T) {
 	if out := run("analyze", "--no-pub"); strings.Contains(out, "no_bad_call") || strings.Contains(out, "custom_lint|") {
 		t.Errorf("analyze printed a custom lint:\n%s", out)
 	}
+	write(".rules/sub/version.txt", "changed")
+	if out := run("custom_lint"); !strings.Contains(out, "handing off to dart run custom_lint: rules changed") {
+		t.Errorf("change inside an Inputs directory did not invalidate replay:\n%s", out)
+	}
+	write(".rules/sub/version.txt", "v1")
 	write("allow.txt", "broken")
 	if out := run("custom_lint"); !strings.Contains(out, "handing off to dart run custom_lint: cannot read allow.txt") {
 		t.Errorf("an error in Finish did not hand off:\n%s", out)

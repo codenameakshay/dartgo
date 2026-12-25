@@ -29,6 +29,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/cli"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
 )
 
@@ -48,8 +49,8 @@ type Pack struct {
 	// to packages, or pub workspaces, whose pubspec.yaml depends on it.
 	Plugin string
 	Rules  []Rule
-	// Inputs are the files, relative to the directory of the run, that HandOff and Finish read.
-	// A run is repeated from its record only while they are unchanged.
+	// Inputs are the files or directories, relative to the directory of the run, that HandOff and
+	// Finish read. A run is repeated from its record only while they are unchanged.
 	Inputs []string
 	// HandOff, if set, says why these rules cannot stand in for the Dart ones, or "". The run
 	// then goes to the real custom_lint. Use it to notice that the Dart rules changed.
@@ -139,13 +140,32 @@ func (f *File) ignored(offset int) bool {
 		return false
 	}
 	if f.lines == nil {
-		f.lines = strings.Split(f.source, "\n")
+		f.lines = splitLines(f.source)
 	}
 	if line > len(f.lines) {
 		return false
 	}
 	comment := ignoreLine.FindString(f.lines[line-1])
 	return comment != "" && ignores(comment, f.rule)
+}
+
+func splitLines(s string) []string {
+	var lines []string
+	start := 0
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '\n':
+			lines = append(lines, s[start:i])
+			start = i + 1
+		case '\r':
+			lines = append(lines, s[start:i])
+			if i+1 < len(s) && s[i+1] == '\n' {
+				i++
+			}
+			start = i + 1
+		}
+	}
+	return append(lines, s[start:])
 }
 
 // Main runs dartgo with the rules in pack and exits. version keys the caches and the background
@@ -201,26 +221,33 @@ func check(rules []Rule, lf *libanalyzer.File) {
 // activeFor reports whether the package that a file is analyzed in depends on plugin. That is the
 // package with the nearest package_config.json, which for a pub workspace is the workspace.
 func activeFor(plugin string) func(string, func(string)) bool {
-	dependency := regexp.MustCompile(`(?m)^  ` + regexp.QuoteMeta(plugin) + `\s*:`)
-	known := map[string]bool{}
 	var active func(dir string, input func(string)) bool
 	active = func(dir string, input func(string)) bool {
-		if v, ok := known[dir]; ok {
-			return v
-		}
-		var v bool
 		config := filepath.Join(dir, ".dart_tool", "package_config.json")
 		input(config)
 		if _, err := os.Stat(config); err == nil {
 			pubspec := filepath.Join(dir, "pubspec.yaml")
 			input(pubspec)
-			text, _ := os.ReadFile(pubspec)
-			v = dependency.Match(text)
-		} else if parent := filepath.Dir(dir); parent != dir {
-			v = active(parent, input)
+			text, err := os.ReadFile(pubspec)
+			return err == nil && pubspecDependsOn(text, plugin)
 		}
-		known[dir] = v
-		return v
+		if parent := filepath.Dir(dir); parent != dir {
+			return active(parent, input)
+		}
+		return false
 	}
 	return func(file string, input func(string)) bool { return active(filepath.Dir(file), input) }
+}
+
+func pubspecDependsOn(text []byte, plugin string) bool {
+	root, err := project.ParseYAMLNode(string(text))
+	if err != nil || root == nil || root.Kind != project.MapNode {
+		return false
+	}
+	for _, section := range []string{"dependencies", "dev_dependencies", "dependency_overrides"} {
+		if deps := root.ValueAt(section); deps != nil && deps.Kind == project.MapNode && deps.ValueAt(plugin) != nil {
+			return true
+		}
+	}
+	return false
 }

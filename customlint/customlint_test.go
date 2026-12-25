@@ -24,11 +24,13 @@ func TestIgnored(t *testing.T) {
 		{"first line", "HIT", false},
 		{"after text outside ASCII", "'•••••••••• 😀😀😀';\n// ignore: my_rule\nHIT", true},
 		{"windows line ends", "f();\r\n// ignore: my_rule\r\nHIT", true},
+		{"cr line ends", "f();\r// ignore: my_rule\rHIT", true},
+		{"cr line ends after hit", "\rHIT // ignore: my_rule", false},
 	} {
 		f := &File{source: tc.source, rule: rule, starts: []int{0}}
 		units := utf16.Encode([]rune(tc.source))
 		for i, u := range units {
-			if u == '\n' {
+			if u == '\n' || (u == '\r' && (i+1 == len(units) || units[i+1] != '\n')) {
 				f.starts = append(f.starts, i+1)
 			}
 		}
@@ -65,11 +67,32 @@ func TestActive(t *testing.T) {
 	write("packages/member/analysis_options.yaml", "")
 	write("packages/alone/pubspec.yaml", "name: alone\n")
 	write("packages/alone/.dart_tool/package_config.json", "{}")
+	write("packages/indented/pubspec.yaml", "name: indented\ndev_dependencies:\n    my_lint: any\n")
+	write("packages/indented/.dart_tool/package_config.json", "{}")
+	write("packages/wrong_section/pubspec.yaml", "name: wrong\nflutter:\n  my_lint: true\n")
+	write("packages/wrong_section/.dart_tool/package_config.json", "{}")
+	write("packages/override/pubspec.yaml", "name: override\ndependency_overrides:\n  my_lint:\n    path: x\n")
+	write("packages/override/.dart_tool/package_config.json", "{}")
 	active := activeFor("my_lint")
-	for file, want := range map[string]bool{"lib/a.dart": true, "packages/member/lib/a.dart": true, "packages/alone/lib/a.dart": false} {
+	for file, want := range map[string]bool{
+		"lib/a.dart":                     true,
+		"packages/member/lib/a.dart":     true,
+		"packages/alone/lib/a.dart":      false,
+		"packages/indented/lib/a.dart":   true,
+		"packages/wrong_section/a.dart":  false,
+		"packages/override/lib/a.dart":   true,
+	} {
 		if got := active(filepath.Join(root, file), func(string) {}); got != want {
 			t.Errorf("%s: active = %v, want %v", file, got, want)
 		}
+	}
+	write("packages/alone/pubspec.yaml", "name: alone\ndev_dependencies:\n  my_lint: any\n")
+	recorded := 0
+	if !active(filepath.Join(root, "packages/alone/lib/a.dart"), func(string) { recorded++ }) {
+		t.Error("active kept stale result after pubspec.yaml changed")
+	}
+	if recorded == 0 {
+		t.Error("active did not record inputs on second call")
 	}
 	if activeFor("other_lint")(filepath.Join(root, "lib/a.dart"), func(string) {}) {
 		t.Error("active without the dependency")

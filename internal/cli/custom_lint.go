@@ -4,6 +4,7 @@ import (
 	"cmp"
 	"fmt"
 	"io"
+	"io/fs"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -13,6 +14,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -111,7 +113,7 @@ func runCustomLint(args []string, stdout, stderr io.Writer) int {
 		return handOff("the Dart SDK is not " + formatcli.SupportedSDKs)
 	}
 	for _, path := range customLint.Inputs {
-		rec.Inputs().Add(filepath.Join(cwd, path))
+		recordInput(rec.Inputs(), filepath.Join(cwd, path))
 	}
 	if reason := customLint.HandOff(cwd); reason != "" {
 		return handOff(reason)
@@ -120,12 +122,22 @@ func runCustomLint(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(err.Error())
 	}
+	activeDirs := map[string]bool{}
+	isActive := func(file string) bool {
+		dir := filepath.Dir(file)
+		if v, ok := activeDirs[dir]; ok {
+			return v
+		}
+		v := customLint.Active(file, rec.Inputs().Add)
+		activeDirs[dir] = v
+		return v
+	}
 	_, hits := splitCustomLint(items)
-	hits = slices.DeleteFunc(hits, func(f CustomFinding) bool { return !customLint.Active(f.File, rec.Inputs().Add) })
+	hits = slices.DeleteFunc(hits, func(f CustomFinding) bool { return !isActive(f.File) })
 	if hits, err = customLint.Finish(cwd, hits); err != nil {
 		return handOff(err.Error())
 	}
-	hits = slices.DeleteFunc(hits, func(f CustomFinding) bool { return f.Ignored })
+	hits = slices.DeleteFunc(hits, func(f CustomFinding) bool { return f.Ignored || !isActive(f.File) })
 	fmt.Fprint(stdout, "Analyzing...\n\n")
 	if len(hits) == 0 {
 		fmt.Fprintln(stdout, "No issues found!")
@@ -151,4 +163,33 @@ func runCustomLint(args []string, stdout, stderr io.Writer) int {
 	io.WriteString(stdout, b.String())
 	rec.Save(1)
 	return 1
+}
+
+// recordInput records path, and if it is a directory, every file and directory under it.
+func recordInput(in *stamp.Set, path string) {
+	if in.Rejected() {
+		return
+	}
+	in.Add(path)
+	if !project.IsDir(path) {
+		return
+	}
+	if err := filepath.WalkDir(path, func(p string, d fs.DirEntry, err error) error {
+		if err != nil {
+			in.Reject()
+			return nil
+		}
+		if d.Type()&fs.ModeSymlink != 0 {
+			in.Reject()
+			return nil
+		}
+		if d.IsDir() {
+			recordListing(in, p)
+		} else {
+			in.Add(p)
+		}
+		return nil
+	}); err != nil {
+		in.Reject()
+	}
 }

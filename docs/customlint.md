@@ -36,7 +36,7 @@ prints, with the same exit code.
 - **Ignore comments:** as in `custom_lint`, a comment counts on the line above the hit, or for
   the whole file.
 - **Other files:** the result of a rule is cached per library. What depends on another file, such
-  as a baseline, belongs in `Finish`, and the file in `Inputs`.
+  as a baseline or a directory of rules, belongs in `Finish` or `HandOff`, and the path in `Inputs`.
 - **Rules that also exist in Dart:** return a reason from `HandOff` when the two may differ, for
   example when a hash of the Dart sources changed. The run then goes to `dart run custom_lint`.
 - **Not supported:** options of `custom_lint` such as `--format=json`, `--fix` and `--watch` go to
