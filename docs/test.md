@@ -85,7 +85,7 @@ or sockets, or when a local package's `lib/` opens a path written in the code or
 sockets. It always runs when that is so and its code also uses something that goes past the
 record: `IOOverrides`, `HttpOverrides`, `DynamicLibrary`, `fromRawPath` or
 `connectionFactory`, or, outside a `lib/`, `Zone.root` or `ImmutableBuffer.fromFilePath`. It also always runs when its code mentions `Process`,
-a raw or secure socket class, `InternetAddress.lookup`, or `Platform.environment` in any way
+a raw or secure socket class, `InternetAddress.lookup`, `NetworkInterface`, `Isolate.spawnUri`, or `Platform.environment` in any way
 other than by a name written in the code.
 
 **Not noticed, so the test can get an old result:** what a hosted package does with a process,

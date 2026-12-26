@@ -186,7 +186,7 @@ func Environ() string {
 	var kept []string
 	for _, kv := range os.Environ() {
 		name, _, _ := strings.Cut(kv, "=")
-		if InEnviron(name) && (name != "TERM" || kv == "TERM=dumb") { // the only value that changes output that is not on a terminal
+		if InEnviron(name) || kv == "TERM=dumb" { // the only TERM value that changes output that is not on a terminal
 			kept = append(kept, kv)
 		}
 	}
@@ -197,11 +197,23 @@ func Environ() string {
 // InEnviron reports whether [Environ] covers the named variable.
 func InEnviron(name string) bool {
 	switch name {
-	case "PATH", "HOME", "NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "GITHUB_ACTIONS", "TZ", "LANG", "TMPDIR", "TMP", "TEMP", "GOGC", "GOMEMLIMIT", "GOMAXPROCS", "TERM":
+	case "PATH", "HOME", "NO_COLOR", "FORCE_COLOR", "CLICOLOR", "CLICOLOR_FORCE", "GITHUB_ACTIONS", "TZ", "LANG", "TMPDIR", "TMP", "TEMP", "GOGC", "GOMEMLIMIT", "GOMAXPROCS":
 		return true
 	}
 	for _, prefix := range []string{"DARTGO_", "DART_", "FLUTTER_", "_DART_", "PUB_", "XDG_", "GIT_", "LC_"} {
 		if strings.HasPrefix(name, prefix) {
+			return true
+		}
+	}
+	// Variables forwarded by Flutter's hooks_runner (matched case-insensitively).
+	upper := strings.ToUpper(name)
+	switch upper {
+	case "ANDROID_HOME", "ANDROID_NDK", "ANDROID_NDK_HOME", "ANDROID_NDK_LATEST_HOME", "ANDROID_NDK_ROOT",
+		"GOPATH", "LIBCLANG_PATH", "HTTP_PROXY", "HTTPS_PROXY", "NO_PROXY":
+		return true
+	}
+	for _, prefix := range []string{"CARGO_", "CCACHE_", "CONAN_", "DOTNET_", "NIX_", "NUGET_", "RUSTUP_"} {
+		if strings.HasPrefix(upper, prefix) {
 			return true
 		}
 	}

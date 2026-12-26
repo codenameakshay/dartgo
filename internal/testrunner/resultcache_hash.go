@@ -738,6 +738,7 @@ var nonHermeticClasses = map[string]bool{
 	"RawServerSocket":      true,
 	"RawDatagramSocket":    true,
 	"RawSynchronousSocket": true,
+	"NetworkInterface":     true,
 }
 
 // networkClasses use sockets the observer sees.
@@ -911,7 +912,7 @@ func scanSource(src string) (uint8, []string) {
 			case "IOOverrides", "HttpOverrides", "fromRawPath", "connectionFactory":
 				flags |= fileFlagBlind
 			case "fromFilePath": // ImmutableBuffer.fromFilePath reads in the engine
-				flags |= fileFlagBlindTest
+				flags |= fileFlagOpensFiles | fileFlagBlindTest
 				if after < n && src[after] == '(' && startsWithFixedText(src[skipTrivia(after+1):]) {
 					flags |= fileFlagFixedPath | fileFlagBlind
 				}
@@ -921,7 +922,8 @@ func scanSource(src string) (uint8, []string) {
 				switch {
 				case nonHermeticClasses[ident],
 					ident == "InternetAddress" && member == "lookup",
-					ident == "HttpServer" && member == "bindSecure":
+					ident == "HttpServer" && member == "bindSecure",
+					ident == "Isolate" && member == "spawnUri":
 					return true, next
 				case networkClasses[ident]:
 					flags |= fileFlagNetwork
@@ -944,7 +946,7 @@ func scanSource(src string) (uint8, []string) {
 				}
 			}
 			if ident == "DynamicLibrary" && after < n && src[after] == '.' {
-				flags |= fileFlagOpensFiles | fileFlagBlind // a native library is often in build/
+				flags |= fileFlagOpensFiles | fileFlagFixedPath | fileFlagBlind // a native library is often in build/
 			}
 			if ident == "Platform" && after < n && src[after] == '.' {
 				mStart := skipTrivia(after + 1)
@@ -1470,12 +1472,13 @@ func hashHarnessClosure(
 }
 
 type runBaseSnapshot struct {
-	hash       [32]byte
-	assetHash  [32]byte
-	runFiles   []watchedFile
-	runDirs    []watchedDir
-	assetFiles []watchedFile
-	assetDirs  []watchedDir
+	hash             [32]byte
+	assetHash        [32]byte
+	runFiles         []watchedFile
+	runDirs          []watchedDir
+	assetFiles       []watchedFile
+	assetDirs        []watchedDir
+	hasNativeRecords bool
 }
 
 func computeRunBaseHash(
@@ -1704,11 +1707,13 @@ func computeRunBaseHash(
 	}
 
 	// Hash what the native assets were built from.
+	hasNativeRecords := false
 	if opts.ResolveNativeInputs != nil {
 		paths, envNames, err := opts.ResolveNativeInputs()
 		if err != nil {
 			return runBaseSnapshot{}, err
 		}
+		hasNativeRecords = len(paths) > 0
 		writeStr("native:" + strconv.Itoa(len(paths)))
 		for _, p := range paths {
 			writeStr(p)
@@ -1781,12 +1786,13 @@ func computeRunBaseHash(
 	var assetSum [32]byte
 	copy(assetSum[:], assetH.Sum(nil))
 	return runBaseSnapshot{
-		hash:       sum,
-		assetHash:  assetSum,
-		runFiles:   wc.files,
-		runDirs:    wc.dirs,
-		assetFiles: assetWC.files,
-		assetDirs:  assetWC.dirs,
+		hash:             sum,
+		assetHash:        assetSum,
+		runFiles:         wc.files,
+		runDirs:          wc.dirs,
+		assetFiles:       assetWC.files,
+		assetDirs:        assetWC.dirs,
+		hasNativeRecords: hasNativeRecords,
 	}, nil
 }
 

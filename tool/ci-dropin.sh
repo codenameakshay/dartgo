@@ -110,9 +110,9 @@ check_result_cache_files() {
   local dir=$work/observed name body
   mkdir -p "$dir/app/test" "$dir/app/.data" "$dir/app/data"
   printf 'name: observed\nenvironment: {sdk: ^3.10.0}\ndependencies: {flutter: {sdk: flutter}}\ndev_dependencies: {flutter_test: {sdk: flutter}}\n' >"$dir/app/pubspec.yaml"
-  echo 1 >"$dir/outside.txt"; echo 1 >"$dir/app/.data/hidden.txt"; echo 1 >"$dir/app/data/a.dart"
+  echo 1 >"$dir/outside.txt"; echo 1 >"$dir/app/.data/hidden.txt"; echo 1 >"$dir/app/.data/existing.txt"; echo 1 >"$dir/app/data/a.dart"
   while IFS='|' read -r name body; do
-    { echo "import 'dart:io'; import 'dart:isolate'; import 'package:flutter/foundation.dart'; import 'package:flutter_test/flutter_test.dart';"
+    { echo "import 'dart:io'; import 'dart:isolate'; import 'dart:ui'; import 'package:flutter/foundation.dart'; import 'package:flutter_test/flutter_test.dart';"
       echo "void main() { $body }"; } >"$dir/app/test/${name}_test.dart"
   done <<'DART'
 outside|test('a', () { expect(File('../outside.txt').readAsStringSync(), '1\n'); });
@@ -120,15 +120,19 @@ hidden|test('a', () { expect(File('.data/hidden.txt').existsSync(), true); });
 absent|test('a', () { expect(File('.data/none').existsSync(), false); });
 listed|testWidgets('a', (t) async { expect(Directory('data').listSync().single, isA<File>()); });
 env|test('a', () { expect(Platform.environment['OBSERVED_X'], null); });
-temp|test('a', () async { final d = await Directory.systemTemp.createTemp('q'); final f = File('${d.path}/a'); await f.writeAsString('1'); expect(await f.readAsString(), '1'); });
+temp|test('a', () async { final d = await Directory.systemTemp.createTemp('q'); final f = File('${d.path}/a'); await f.writeAsString('1'); expect(await f.readAsString(), '1'); expect(identical(await f.delete(), f), true); });
 isolate|test('a', () async { File('data/a.dart').existsSync(); expect(await Isolate.run(() => 1), 1); });
 compute|testWidgets('a', (t) async { File('data/a.dart').existsSync(); await t.runAsync(() async { expect(await compute((int x) => x, 1), 1); }); });
 server|test('a', () async { await (await ServerSocket.bind('127.0.0.1', 0)).close(); });
 https|test('a', () async { try { await HttpClient().getUrl(Uri.parse('https://127.0.0.1:1/')); } catch (_) {} });
+https_proxy|test('a', () async { final c = HttpClient()..findProxy = (_) => 'DIRECT'; try { await c.getUrl(Uri.parse('https://127.0.0.1:1/')); } catch (_) {} c.close(force: true); });
 wss|test('a', () async { try { await WebSocket.connect('wss://127.0.0.1:1/'); } catch (_) {} });
 process|test('a', () { Process.runSync('true', []); });
+netif|test('a', () async { expect(await NetworkInterface.list(), isNotEmpty); });
 leftover|test('a', () { File('.data/out').writeAsStringSync('1'); });
+overwrite|test('a', () { File('.data/existing.txt').writeAsStringSync('2'); });
 DART
+  printf "import 'dart:ui'; import 'package:flutter_test/flutter_test.dart';\nvoid main() { test('a', () async { final b = await ImmutableBuffer.fromFilePath('../outside.txt'); expect(b.length, 2); b.dispose(); }); }\n" >"$dir/app/test/immbuf_test.dart"
   (
     cd "$dir/app" && flutter pub get >"$work/observed-pub-get.log" 2>&1 || { cat "$work/observed-pub-get.log"; exit 1; }
     answers() { # <name>: prints cached, ran or failed
@@ -143,7 +147,8 @@ DART
     sleep 0.1
     dartgo test --no-pub --dartgo-result-cache >"$work/observed.out" 2>&1 || { echo "FAIL result-cache files"; tail -20 "$work/observed.out"; exit 1; }
     for name in outside hidden absent listed env temp; do expect $name cached "second run"; done
-    for name in isolate compute server https wss process leftover; do expect $name ran "second run"; done
+    for name in isolate compute server https https_proxy wss process netif leftover overwrite immbuf; do expect $name ran "second run"; done
+    expect leftover ran "third run (after file already exists)"
     echo 2 >../outside.txt; expect outside failed "file changed"
     echo 1 >../outside.txt; expect outside cached "change undone"
     rm .data/hidden.txt; expect hidden failed "file removed"

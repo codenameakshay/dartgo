@@ -59,6 +59,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`SecureSocket.connect('localhost', 443);`,
 		`HttpServer.bindSecure(host, 0, context);`,
 		`InternetAddress.lookup('example.com');`,
+		`NetworkInterface.list();`,
+		`Isolate.spawnUri(uri, [], port);`,
 	}
 	for _, src := range nonHermetic {
 		if !sourceIsNonHermetic(src) {

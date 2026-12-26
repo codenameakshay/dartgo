@@ -5,6 +5,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"strings"
 	"testing"
 	"time"
@@ -115,10 +116,25 @@ func TestObservedResolveRejectsWhatChangedDuringTheRun(t *testing.T) {
 	if err := os.WriteFile(old, []byte("a"), 0o644); err != nil {
 		t.Fatal(err)
 	}
+	linkDir := filepath.Join(dir, "linkdir")
+	if err := os.Mkdir(linkDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	target := filepath.Join(dir, "target")
+	if err := os.Symlink(target, filepath.Join(linkDir, "sym")); err != nil {
+		t.Fatal(err)
+	}
 	settle()
 	start := time.Now()
 	settle()
 	if err := os.WriteFile(fresh, []byte("a"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	freshLink := filepath.Join(dir, "fresh_link")
+	if err := os.Symlink(old, freshLink); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(target, []byte("appeared"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	for _, tc := range []struct {
@@ -128,15 +144,81 @@ func TestObservedResolveRejectsWhatChangedDuringTheRun(t *testing.T) {
 		{observedPath{obsContent, "f", old}, true},
 		{observedPath{obsContent, "f", fresh}, false},
 		{observedPath{obsStat, "f", fresh}, false},
-		{observedPath{obsExists, "f", fresh}, true},
+		{observedPath{obsExists, "f", fresh}, false},
+		{observedPath{obsExists, "d", dir}, true},
+		{observedPath{obsExists, "l", freshLink}, false},
 		{observedPath{obsExists, "-", fresh}, false},
 		{observedPath{obsExists, "f", filepath.Join(dir, "gone")}, false},
-		{observedPath{obsList, "d", dir}, false}, // fresh appeared in it
+		{observedPath{obsList, "d", dir}, false},     // fresh appeared in it
+		{observedPath{obsList, "d", linkDir}, false}, // symlink target appeared during run
 		{observedPath{obsExists, "?", "/dev/null"}, false},
 	} {
 		if _, changed := (&observed{records: []observedPath{tc.r}}).resolve(loadFileIndex(""), start); (changed == "") != tc.want {
 			t.Errorf("%v: changed %q, want resolved %v", tc.r, changed, tc.want)
 		}
+	}
+}
+
+func TestObservedInputsFollowsSymlinksAndAbsentAncestors(t *testing.T) {
+	dir, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	in := func(p string) string { return filepath.Join(dir, p) }
+	for _, d := range []string{"real/sub", "ext/nested", "list"} {
+		if err := os.MkdirAll(in(d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.Symlink(in("real"), in("tree_link")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(in("ext"), in("real/sub/ext_link")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(in("real"), in("ext/nested/loop")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(in("missing_target"), in("list/broken")); err != nil {
+		t.Fatal(err)
+	}
+
+	got := observedInputs([]observation{
+		{Kind: obsTree, Path: in("tree_link")},
+		{Kind: obsList, Path: in("list")},
+		{Kind: obsExists, Path: in("real/does/not/exist")},
+	})
+	for _, want := range []string{
+		in("tree_link"),
+		in("tree_link/sub"),
+		in("tree_link/sub/ext_link"),
+		in("tree_link/sub/ext_link/nested"),
+		in("list"),
+		in("list/broken"),
+		in("real/does/not/exist"),
+		in("real"),
+	} {
+		if !slices.Contains(got, want) {
+			t.Errorf("observedInputs missing %s; got %q", want, got)
+		}
+	}
+}
+
+func TestObserveTempDistinguishesEmptyFromUnset(t *testing.T) {
+	idx := loadFileIndex("")
+	t.Setenv("TMPDIR", "")
+	os.Unsetenv("TMPDIR")
+	unset, ok := observe(idx, obsTemp, "", time.Time{})
+	if !ok {
+		t.Fatal("observe obsTemp failed")
+	}
+	t.Setenv("TMPDIR", "")
+	empty, ok := observe(idx, obsTemp, "", time.Time{})
+	if !ok {
+		t.Fatal("observe obsTemp failed")
+	}
+	if unset == empty {
+		t.Error("obsTemp did not distinguish unset TMPDIR from empty TMPDIR")
 	}
 }
 
@@ -224,5 +306,20 @@ func TestResultCacheKeyHoldsNativeAssetInputs(t *testing.T) {
 		if got := resultCacheTesters(t, fx.root, native); got != tc.want {
 			t.Errorf("source %s, env %s: %d testers, want %d", tc.source, tc.env, got, tc.want)
 		}
+	}
+}
+
+func TestResultCacheRefusesEmptyNativeInputs(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	emptyNative := func(o *Options) {
+		o.HasNativeAssets = true
+		o.ResolveNativeInputs = func() ([]string, []string, error) { return nil, nil, nil }
+	}
+	if got := resultCacheTesters(t, fx.root, emptyNative); got != 1 {
+		t.Fatalf("first run: %d testers, want 1", got)
+	}
+	if got := resultCacheTesters(t, fx.root, emptyNative); got != 1 {
+		t.Errorf("second run with empty native inputs: %d testers, want 1", got)
 	}
 }

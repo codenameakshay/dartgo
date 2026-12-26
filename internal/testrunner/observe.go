@@ -6,11 +6,14 @@ import (
 	"crypto/sha256"
 	"encoding/binary"
 	"encoding/json"
+	"errors"
 	"io/fs"
 	"os"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"syscall"
 	"time"
 )
 
@@ -153,7 +156,10 @@ func holds(idx *fileIndex, obs []observation) bool {
 func lstatType(path string) string {
 	st, err := os.Lstat(path)
 	if err != nil {
-		return "-"
+		if os.IsNotExist(err) || errors.Is(err, syscall.ENOTDIR) {
+			return "-"
+		}
+		return "?"
 	}
 	return typeName(st.Mode())
 }
@@ -188,10 +194,24 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 	}
 
 	if kind == obsTemp {
-		put(kind, os.Getenv("TMPDIR"), os.Getenv("TMP"), os.Getenv("TEMP"))
+		put(kind)
+		for _, name := range []string{"TMPDIR", "TMP", "TEMP"} {
+			v, set := os.LookupEnv(name)
+			put(strconv.FormatBool(set), v)
+		}
 		return sum()
 	}
-	link := lstatType(path)
+	lst, lerr := os.Lstat(path)
+	var link string
+	if lerr != nil {
+		if os.IsNotExist(lerr) || errors.Is(lerr, syscall.ENOTDIR) {
+			link = "-"
+		} else {
+			return digest, false
+		}
+	} else {
+		link = typeName(lst.Mode())
+	}
 	if link == "?" {
 		return digest, false
 	}
@@ -200,6 +220,9 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 		return sum()
 	}
 	if link == "l" {
+		if !settled(lst) {
+			return digest, false
+		}
 		target, err := os.Readlink(path)
 		if err != nil {
 			return digest, false
@@ -224,12 +247,18 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 	put(typ, real)
 	switch kind {
 	case obsExists:
+		// A regular file whose times moved during the run may have been written by the test
+		// itself (writeAsString/copy/rename/setLastModified record obsExists). A directory's
+		// mtime moves when the test makes a temporary folder inside it, so directories stay exempt.
+		if typ != "d" && !settled(st) {
+			return digest, false
+		}
 	case obsContent:
 		if typ != "f" {
 			break // reading a folder fails, whatever is in it
 		}
 		ent, ok := idx.statOrHash(path, false)
-		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() {
+		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() || ent.CtimeNs != ctimeNs(st) {
 			return digest, false
 		}
 		h.Write(ent.SHA256[:])
@@ -266,6 +295,9 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 				typ, target := typeName(e.Type()), ""
 				if typ == "l" {
 					if t, err := os.Stat(p); err == nil {
+						if !settled(t) {
+							return false
+						}
 						target = typeName(t.Mode())
 					}
 				}
@@ -299,20 +331,76 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 // observedInputs lists the files and folders whose metadata changes when obs no longer holds.
 func observedInputs(obs []observation) []string {
 	var out []string
+	seen := map[string]bool{}
+	add := func(p string) {
+		if p != "" && !seen[p] {
+			seen[p] = true
+			out = append(out, p)
+		}
+	}
+	// If path does not exist, watch the nearest existing ancestor directory so a broken
+	// symlink created at path (which stat still sees as absent) invalidates the stamp.
+	addAbsentAncestor := func(p string) {
+		for dir := filepath.Dir(p); ; dir = filepath.Dir(dir) {
+			if _, err := os.Lstat(dir); err == nil {
+				add(dir)
+				return
+			}
+			if dir == filepath.Dir(dir) {
+				return
+			}
+		}
+	}
+	addDirEntries := func(dir string, recursive bool) {
+		real, err := filepath.EvalSymlinks(dir)
+		if err != nil {
+			return
+		}
+		var walk func(d string, above []string)
+		walk = func(d string, above []string) {
+			add(d)
+			entries, err := os.ReadDir(d)
+			if err != nil {
+				return
+			}
+			for _, e := range entries {
+				p := filepath.Join(d, e.Name())
+				typ := typeName(e.Type())
+				if typ == "l" {
+					add(p)
+					if !recursive {
+						continue
+					}
+					if t, err := os.Stat(p); err != nil || !t.IsDir() {
+						continue
+					}
+				} else if !recursive || typ != "d" {
+					continue
+				}
+				subReal, err := filepath.EvalSymlinks(p)
+				if err != nil || slices.Contains(above, subReal) {
+					continue
+				}
+				walk(p, append(slices.Clip(above), subReal))
+			}
+		}
+		walk(dir, []string{real})
+	}
 	for _, o := range obs {
 		if o.Kind == obsTemp {
 			continue
 		}
-		out = append(out, o.Path)
-		if o.Kind != obsTree {
+		add(o.Path)
+		if lstatType(o.Path) == "-" {
+			addAbsentAncestor(o.Path)
 			continue
 		}
-		_ = filepath.WalkDir(o.Path, func(p string, d fs.DirEntry, err error) error {
-			if err == nil && (d.IsDir() || d.Type()&fs.ModeSymlink != 0) {
-				out = append(out, p)
-			}
-			return nil
-		})
+		switch o.Kind {
+		case obsList:
+			addDirEntries(o.Path, false)
+		case obsTree:
+			addDirEntries(o.Path, true)
+		}
 	}
 	return out
 }
@@ -400,6 +488,9 @@ final class _Observer extends io.IOOverrides {
   }
 
   void use(String kind, String path) {
+    if (path.isEmpty) {
+      return;
+    }
     path = _absolute(path);
     if (!_seen.add('$kind$path') || _isOwn(path)) {
       return;
@@ -535,23 +626,158 @@ final class _Observer extends io.IOOverrides {
   }
 }
 
-/// Notices requests. A TLS connection does not go through IOOverrides, but every request asks
-/// for its proxy first. flutter_test replaces this with a client that never connects.
+/// Notices HTTP requests (including HTTPS and custom findProxy). flutter_test replaces this
+/// with a mock client that never connects.
 final class _ObservedHttp extends io.HttpOverrides {
   _ObservedHttp(this._o);
   final _Observer _o;
 
   @override
-  io.HttpClient createHttpClient(io.SecurityContext? context) {
-    final io.HttpClient client = super.createHttpClient(context);
-    client.findProxy = (Uri url) => findProxyFromEnvironment(url, null);
-    return client;
-  }
+  io.HttpClient createHttpClient(io.SecurityContext? context) =>
+      _ObservedHttpClient(_o, super.createHttpClient(context));
 
   @override
   String findProxyFromEnvironment(Uri url, Map<String, String>? environment) {
-    _o.taint('network');
+    if (environment == null) {
+      _o.taint('network');
+    }
     return super.findProxyFromEnvironment(url, environment);
+  }
+}
+
+final class _ObservedHttpClient implements io.HttpClient {
+  _ObservedHttpClient(this._o, this._c);
+  final _Observer _o;
+  final io.HttpClient _c;
+
+  @override
+  bool get autoUncompress => _c.autoUncompress;
+  @override
+  set autoUncompress(bool value) => _c.autoUncompress = value;
+  @override
+  Duration? get connectionTimeout => _c.connectionTimeout;
+  @override
+  set connectionTimeout(Duration? value) => _c.connectionTimeout = value;
+  @override
+  Duration get idleTimeout => _c.idleTimeout;
+  @override
+  set idleTimeout(Duration value) => _c.idleTimeout = value;
+  @override
+  int? get maxConnectionsPerHost => _c.maxConnectionsPerHost;
+  @override
+  set maxConnectionsPerHost(int? value) => _c.maxConnectionsPerHost = value;
+  @override
+  String? get userAgent => _c.userAgent;
+  @override
+  set userAgent(String? value) => _c.userAgent = value;
+
+  @override
+  void addCredentials(Uri url, String realm, io.HttpClientCredentials credentials) =>
+      _c.addCredentials(url, realm, credentials);
+  @override
+  void addProxyCredentials(String host, int port, String realm, io.HttpClientCredentials credentials) =>
+      _c.addProxyCredentials(host, port, realm, credentials);
+  @override
+  set authenticate(Future<bool> Function(Uri url, String scheme, String? realm)? f) => _c.authenticate = f;
+  @override
+  set authenticateProxy(Future<bool> Function(String host, int port, String scheme, String? realm)? f) =>
+      _c.authenticateProxy = f;
+  @override
+  set badCertificateCallback(bool Function(io.X509Certificate cert, String host, int port)? callback) =>
+      _c.badCertificateCallback = callback;
+  @override
+  set connectionFactory(
+          Future<io.ConnectionTask<io.Socket>> Function(Uri url, String? proxyHost, int? proxyPort)? f) =>
+      _c.connectionFactory = f;
+  @override
+  set findProxy(String Function(Uri url)? f) => _c.findProxy = f;
+  @override
+  set keyLog(Function(String line)? callback) => _c.keyLog = callback;
+  @override
+  void close({bool force = false}) => _c.close(force: force);
+
+  @override
+  Future<io.HttpClientRequest> open(String method, String host, int port, String path) {
+    _o.taint('network');
+    return _c.open(method, host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> openUrl(String method, Uri url) {
+    _o.taint('network');
+    return _c.openUrl(method, url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> get(String host, int port, String path) {
+    _o.taint('network');
+    return _c.get(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> getUrl(Uri url) {
+    _o.taint('network');
+    return _c.getUrl(url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> post(String host, int port, String path) {
+    _o.taint('network');
+    return _c.post(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> postUrl(Uri url) {
+    _o.taint('network');
+    return _c.postUrl(url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> put(String host, int port, String path) {
+    _o.taint('network');
+    return _c.put(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> putUrl(Uri url) {
+    _o.taint('network');
+    return _c.putUrl(url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> delete(String host, int port, String path) {
+    _o.taint('network');
+    return _c.delete(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> deleteUrl(Uri url) {
+    _o.taint('network');
+    return _c.deleteUrl(url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> patch(String host, int port, String path) {
+    _o.taint('network');
+    return _c.patch(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> patchUrl(Uri url) {
+    _o.taint('network');
+    return _c.patchUrl(url);
+  }
+
+  @override
+  Future<io.HttpClientRequest> head(String host, int port, String path) {
+    _o.taint('network');
+    return _c.head(host, port, path);
+  }
+
+  @override
+  Future<io.HttpClientRequest> headUrl(Uri url) {
+    _o.taint('network');
+    return _c.headUrl(url);
   }
 }
 
@@ -606,13 +832,23 @@ abstract base class _ObservedEntity<E extends io.FileSystemEntity> implements io
   @override
   Future<io.FileSystemEntity> delete({bool recursive = false}) {
     _use('e');
-    return _e.delete(recursive: recursive).then(_o.wrap);
+    final bool foreign = path.isNotEmpty && !_o._isOwn(_o._absolute(path));
+    return _e.delete(recursive: recursive).then((io.FileSystemEntity e) {
+      if (foreign) {
+        _o.taint('deleted');
+      }
+      return identical(e, _e) ? this : _o.wrap(e);
+    });
   }
 
   @override
   void deleteSync({bool recursive = false}) {
     _use('e');
+    final bool foreign = path.isNotEmpty && !_o._isOwn(_o._absolute(path));
     _e.deleteSync(recursive: recursive);
+    if (foreign) {
+      _o.taint('deleted');
+    }
   }
 }
 
@@ -843,7 +1079,7 @@ final class _ObservedDirectory extends _ObservedEntity<io.Directory> implements 
 
   @override
   Future<io.Directory> rename(String newPath) {
-    if (!_o._isOwn(_o._absolute(path))) {
+    if (!_o._isOwn(_o._absolute(path)) || !_o._isOwn(_o._absolute(newPath))) {
       _o.taint('moved folder');
     }
     _o.use('e', newPath);
@@ -852,7 +1088,7 @@ final class _ObservedDirectory extends _ObservedEntity<io.Directory> implements 
 
   @override
   io.Directory renameSync(String newPath) {
-    if (!_o._isOwn(_o._absolute(path))) {
+    if (!_o._isOwn(_o._absolute(path)) || !_o._isOwn(_o._absolute(newPath))) {
       _o.taint('moved folder');
     }
     _o.use('e', newPath);
@@ -878,7 +1114,7 @@ final class _ObservedLink extends _ObservedEntity<io.Link> implements io.Link {
   io.Link _wrap(io.Link l) => l is _ObservedLink ? l : _ObservedLink(_o, l);
 
   @override
-  io.Link get absolute => _wrap(_e.absolute);
+  io.Link get absolute => isAbsolute ? this : _wrap(_e.absolute);
   @override
   Future<io.Link> create(String target, {bool recursive = false}) {
     _use('e');

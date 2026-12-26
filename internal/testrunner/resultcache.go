@@ -221,6 +221,7 @@ func openResultCache(
 	}
 	out := make([]lookupRes, len(files))
 	workers := min(len(files), max(1, min(8, runtime.NumCPU())))
+	allowHits := !opts.HasNativeAssets || snap.hasNativeRecords
 	computeOne := func(i int) {
 		tf := files[i]
 		key, ok := closure.testFileKey(snap.hash, tf)
@@ -228,9 +229,11 @@ func openResultCache(
 			return
 		}
 		var hit *cachedSuiteResult
-		if b, err := os.ReadFile(resultEntryPath(cacheDir, key.hex)); err == nil {
-			if decoded, valid := decodeResultEntry(b); valid && holds(idx, decoded.Observed) {
-				hit = decoded
+		if allowHits {
+			if b, err := os.ReadFile(resultEntryPath(cacheDir, key.hex)); err == nil {
+				if decoded, valid := decodeResultEntry(b); valid && holds(idx, decoded.Observed) {
+					hit = decoded
+				}
 			}
 		}
 		out[i] = lookupRes{path: tf.Path, key: key, hit: hit}
@@ -332,10 +335,20 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 		s.storeMu.Unlock()
 		return
 	}
-	// dartgo may have just built the asset bundle, which is an input, and created build/ for
-	// it, which changes the package folder. Neither is an edit made during the run.
-	for _, dir := range []string{opts.Root, filepath.Join(opts.Root, "build"), filepath.Join(opts.Root, "build", "unit_test_assets")} {
-		st, err := os.Stat(dir)
+	// dartgo may have just built the asset bundle or native hooks, which are inputs, and
+	// created build/ for them, which changes the package folder. None of that is a user edit.
+	checkFresh := []string{opts.Root, filepath.Join(opts.Root, "build"), filepath.Join(opts.Root, "build", "unit_test_assets")}
+	if opts.ResolveNativeInputs != nil {
+		if nativePaths, _, err := opts.ResolveNativeInputs(); err == nil {
+			for _, p := range nativePaths {
+				if strings.Contains(p, "/hooks_runner/") {
+					checkFresh = append(checkFresh, p)
+				}
+			}
+		}
+	}
+	for _, p := range checkFresh {
+		st, err := os.Stat(p)
 		if err != nil {
 			continue
 		}
@@ -347,7 +360,7 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	}
 	start := time.Now()
 	snap, err := computeRunBaseHash(env, opts, projectConfig, fixtureDepRoots, s.idx)
-	if err != nil {
+	if err != nil || opts.HasNativeAssets && !snap.hasNativeRecords {
 		s.storeMu.Lock()
 		s.storeDisabled = true
 		s.storeMu.Unlock()
@@ -453,7 +466,7 @@ func (s *resultCacheSession) nativeInputsSettled(opts Options) bool {
 		return true
 	}
 	paths, _, err := opts.ResolveNativeInputs()
-	if err != nil {
+	if err != nil || opts.HasNativeAssets && len(paths) == 0 {
 		return false
 	}
 	for _, p := range paths {

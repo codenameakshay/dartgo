@@ -164,15 +164,15 @@ func TestSourceFlagsFindsFileAccess(t *testing.T) {
 		`final b = FileStat.statSync('tool/a.dart');`:  fixed,
 		`final f = File.new /* c */ ('tool/a.dart');`:  fixed,
 		`Directory.systemTemp.createTempSync('a');`:    opens,
-		`final l = DynamicLibrary.open('build/a.so');`: opens | blind,
+		`final l = DynamicLibrary.open('build/a.so');`: fixed | blind,
 		`final c = HttpClient();`:                      network,
 		`Socket.connect('localhost', 80);`:             network,
 		`WebSocket.connect('ws://localhost:8080');`:    network,
 		`IOOverrides.runZoned(f);`:                     blind,
 		`HttpOverrides.global = null;`:                 blind,
 		`Zone . root.run(f);`:                          fileFlagBlindTest,
-		`ImmutableBuffer.fromFilePath(path);`:          fileFlagBlindTest,
-		`ImmutableBuffer.fromFilePath('build/a.png');`: fileFlagBlindTest | fileFlagFixedPath | blind,
+		`ImmutableBuffer.fromFilePath(path);`:          opens | fileFlagBlindTest,
+		`ImmutableBuffer.fromFilePath('build/a.png');`: fixed | fileFlagBlindTest | blind,
 		`final f = File.fromRawPath(p);`:               opens | blind,
 		`Zone.current.run(f);`:                         0,
 		`File? f; List<File> all = [];`:                0,
@@ -195,6 +195,76 @@ func TestAppLibraryIsTrustedWithItsBlindSpots(t *testing.T) {
 		if got := [2]access{accessFor(flags, true), accessFor(flags, false)}; got != want {
 			t.Errorf("flags %b: %v, want %v", flags, got, want)
 		}
+	}
+}
+
+func TestBlindFileAPIsRejectedWithoutDartIO(t *testing.T) {
+	for name, tc := range map[string]struct {
+		files map[string]string
+		want  bool // key accepted
+	}{
+		"ImmutableBuffer literal in test": {
+			files: map[string]string{"test/a_test.dart": "import 'dart:ui';\nvoid main() { ImmutableBuffer.fromFilePath('../a.png'); }\n"},
+			want:  false,
+		},
+		"ImmutableBuffer dynamic in test": {
+			files: map[string]string{"test/a_test.dart": "import 'dart:ui';\nvoid main() { final p = '../a.png'; ImmutableBuffer.fromFilePath(p); }\n"},
+			want:  false,
+		},
+		"ImmutableBuffer dynamic in lib": {
+			files: map[string]string{
+				"lib/img.dart":     "import 'dart:ui';\nFuture<void> f(String p) async { await ImmutableBuffer.fromFilePath(p); }\n",
+				"test/a_test.dart": "import 'package:app/img.dart';\nvoid main() { f('a'); }\n",
+			},
+			want: true,
+		},
+		"ImmutableBuffer literal in lib": {
+			files: map[string]string{
+				"lib/img.dart":     "import 'dart:ui';\nFuture<void> f() async { await ImmutableBuffer.fromFilePath('build/a.png'); }\n",
+				"test/a_test.dart": "import 'package:app/img.dart';\nvoid main() { f(); }\n",
+			},
+			want: false,
+		},
+		"DynamicLibrary in local lib": {
+			files: map[string]string{
+				"lib/ffi.dart":     "import 'dart:ffi';\nObject open(String p) => DynamicLibrary.open(p);\n",
+				"test/a_test.dart": "import 'package:app/ffi.dart';\nvoid main() { open('a.dylib'); }\n",
+			},
+			want: false,
+		},
+	} {
+		t.Run(name, func(t *testing.T) {
+			root := t.TempDir()
+			if real, err := filepath.EvalSymlinks(root); err == nil {
+				root = real
+			}
+			cfgDir := filepath.Join(root, ".dart_tool")
+			if err := os.MkdirAll(cfgDir, 0o755); err != nil {
+				t.Fatal(err)
+			}
+			cfg := filepath.Join(cfgDir, "package_config.json")
+			if err := os.WriteFile(cfg, []byte(`{"configVersion":2,"packages":[{"name":"app","rootUri":"../","packageUri":"lib/"}]}`), 0o644); err != nil {
+				t.Fatal(err)
+			}
+			for rel, body := range tc.files {
+				p := filepath.Join(root, rel)
+				if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+					t.Fatal(err)
+				}
+			}
+			imports, err := mergedPackageImportMap(root, "")
+			if err != nil {
+				t.Fatal(err)
+			}
+			d := newDartClosureHasher(loadFileIndex(""), imports, root, localPathDepRoots(cfg, root, ""))
+			_, ok := d.testFileKey([32]byte{}, TestFile{Path: filepath.Join(root, "test/a_test.dart")})
+			if ok != tc.want {
+				t.Errorf("ok = %v, want %v", ok, tc.want)
+			}
+		})
 	}
 }
 

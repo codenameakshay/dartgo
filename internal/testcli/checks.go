@@ -514,14 +514,24 @@ func packageRoots(config string) []packageEntry {
 // nativeAssetHook returns a package that builds native assets, which flutter
 // test wires into the tester and the runner does not.
 func nativeAssetHook(pkgs []packageEntry) string {
+	if hooks := nativeHookPackages(pkgs); len(hooks) > 0 {
+		return hooks[0]
+	}
+	return ""
+}
+
+// nativeHookPackages returns every package in pkgs that has a build or link hook.
+func nativeHookPackages(pkgs []packageEntry) []string {
+	var out []string
 	for _, p := range pkgs {
 		for _, hook := range []string{"build.dart", "link.dart"} {
 			if st, err := os.Stat(filepath.Join(p.RootURI, "hook", hook)); err == nil && st.Mode().IsRegular() {
-				return p.Name
+				out = append(out, p.Name)
+				break
 			}
 		}
 	}
-	return ""
+	return out
 }
 
 func isUnder(dir, path string) bool {

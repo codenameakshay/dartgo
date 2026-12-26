@@ -186,7 +186,11 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		in.Add(filepath.Join(p.RootURI, "hook", "build.dart"))
 		in.Add(filepath.Join(p.RootURI, "hook", "link.dart"))
 	}
-	nativeHook := nativeAssetHook(closure)
+	hookPkgs := nativeHookPackages(closure)
+	nativeHook := ""
+	if len(hookPkgs) > 0 {
+		nativeHook = hookPkgs[0]
+	}
 	if nativeHook != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
@@ -195,7 +199,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	var expectedBundleDigest func() string
 	var resolveNativeInputs func() ([]string, []string, error)
 	if nativeHook != "" {
-		resolveNativeInputs = func() ([]string, []string, error) { return nativeHookInputs(config) }
+		resolveNativeInputs = func() ([]string, []string, error) { return nativeHookInputs(config, hookPkgs...) }
 	}
 	if cfg.TestAssets {
 		vkey := versionKey(env)
@@ -342,9 +346,34 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	rep.WriteNotes(rec.Stderr(stderr), cfg.Verbose)
 	if rep.OK() && !rep.NoTests() && len(rep.CachedInputs) > 0 {
 		if resolveNativeInputs != nil {
-			_, names, err := resolveNativeInputs()
-			if err != nil || slices.ContainsFunc(names, func(n string) bool { return !stamp.InEnviron(n) }) {
+			paths, names, err := resolveNativeInputs()
+			if err != nil || len(paths) == 0 || slices.ContainsFunc(names, func(n string) bool { return !stamp.InEnviron(n) }) {
 				in.Reject()
+			} else {
+				// Watch hooks_runner and its package folders so a newly built hook invalidates
+				// the stamp, and watch links/symlink children for every native input.
+				runnerDir := filepath.Join(filepath.Dir(config), "hooks_runner")
+				in.Add(runnerDir)
+				if entries, rerr := os.ReadDir(runnerDir); rerr == nil {
+					for _, e := range entries {
+						if e.IsDir() {
+							in.Add(filepath.Join(runnerDir, e.Name()))
+						}
+					}
+				}
+				for _, p := range paths {
+					in.Add(p)
+					in.AddLinks(p)
+					if entries, rerr := os.ReadDir(p); rerr == nil {
+						for _, e := range entries {
+							if e.Type()&os.ModeSymlink != 0 {
+								child := filepath.Join(p, e.Name())
+								in.Add(child)
+								in.AddLinks(child)
+							}
+						}
+					}
+				}
 			}
 		}
 		for _, p := range rep.CachedInputs {
