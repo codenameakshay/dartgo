@@ -45,11 +45,59 @@ Dartgo options start with `--dartgo-`.
 | `--track-widget-creation`, `--dds`, `--no-dds` | Accepted natively (`--no-track-widget-creation` hands off). |
 | `--dartgo-verbose` | Prints dartgo setup and timing details. Flutter's `-v` and `--verbose` hand off. |
 | `--dartgo-no-cache` | Bypass persistent compiler caches (global `root.dill`, global framework seed dills, chunk dill caches, error-partition caches) and opt-in result replay (`--dartgo-result-cache`). Equivalent to `DARTGO_NO_CACHE=1` or `DARTGO_NO_CACHE=true`. Leaves test asset, shader, and timing caches in use. |
-| `--dartgo-result-cache` | Opt-in content-addressed per-test-file result cache for suites with a hermetic input contract. Equivalent to `DARTGO_RESULT_CACHE=1` or `DARTGO_RESULT_CACHE=true` (overridden by `--dartgo-no-cache` / `DARTGO_NO_CACHE`). Keys include SDK binaries, transitive Dart sources (including pub-cache and Flutter SDK libraries), resolved Flutter asset inputs, `dart_test.yaml` includes, fixture files, flags, defines, locale/timezone variables, and the system time zone; entries are scoped to the same checkout path and `dartgo` binary. The keys do not hold `.dart` files that are only read as data, files in hidden, `build`, `Pods` or `node_modules` folders, or files outside the package and its local path dependencies. So a test file always runs when it, its `flutter_test_config.dart`, or a helper either imports from outside a package's `lib/`, imports `dart:io` or uses `File`, `Directory`, `Link`, `FileSystemEntity`, `FileStat`, `LocalFileSystem` or `DynamicLibrary`. It also always runs when a local package's `lib/` passes a path written in the code directly to one of the file classes, such as `File('tool/a.txt')`, or uses `Directory.current`, and when any of this code starts a process, opens a socket, uses `HttpClient` or reads `Platform.environment` (other than `FLUTTER_TEST`). Not noticed, so the test can get an old result: such a file opened by a `lib/` library in any other way, for example with a path it puts together or gets from the test, or opened by a hosted or Flutter package, for example `matchesGoldenFile('.goldens/a.png')`. When every result comes from this cache and stdout is not a terminal, dartgo also records the run, and an unchanged repeat takes a few milliseconds ([analyze.md](analyze.md#cache), "Unchanged repeats"). |
+| `--dartgo-result-cache` | Opt-in cache of the results of passing test files. Equivalent to `DARTGO_RESULT_CACHE=1` or `DARTGO_RESULT_CACHE=true` (overridden by `--dartgo-no-cache` / `DARTGO_NO_CACHE`). See [Result cache](#result-cache). |
 | `--dartgo-idle-timeout` | Override the tester idle watchdog, for example `4m`. Use `0s` to turn it off. |
 
 `dartgo test-normalize EVENTS.jsonl` prints the sorted `file`, `name`, `result`, `skipped` lines of a package:test JSON
 events file, which is how the gate scripts compare two runs.
+
+### Result cache
+
+With `--dartgo-result-cache`, a test file that passed is not run again while everything it
+depends on is unchanged. Its recorded output is printed instead.
+
+**Always part of the key:** SDK binaries, transitive Dart sources (including pub-cache and
+Flutter SDK libraries), resolved Flutter asset inputs, `dart_test.yaml` includes, all other
+files in the package and its local path dependencies, flags, defines, locale and timezone
+variables, the system time zone, and each environment variable that the package's code reads
+by a name written in the code. For a package with native assets (a `hook/build.dart` in it or
+in a dependency), the key also holds the sources, files and environment variables that
+Flutter's hook runner recorded for the host build in `.dart_tool/hooks_runner`. Entries are scoped to the same checkout path and `dartgo`
+binary. The key does not hold `.dart` files that are only read as data, files in hidden,
+`build`, `Pods` or `node_modules` folders, or files outside the package.
+
+**Observed while the test runs:** each test file runs inside `IOOverrides` that pass every
+call on and record the path. The result is stored with the content, times, listing or absence
+of what the test used, and is reused only while all of it is the same. So a test that reads
+`../shared/data.json` or `lib/main.dart` runs again when that file changes, and not when
+another one does. Files in a temporary folder the test made itself do not count.
+
+**Never stored:** a test file that did one of these while it ran:
+
+- used a socket or an `HttpClient` request (the mock client of `flutter_test` is fine), or `stdin`;
+- watched a file, made a link, read an access time, or changed `Directory.current` (this also
+  keeps the other files of that tester from being stored);
+- used a file that changed during the run, or left behind one that was not there before;
+- started another isolate, also through `compute`, when it is a file that needs a record (below).
+
+A test file needs a record when it, its `flutter_test_config.dart` or a helper can open files
+or sockets, or when a local package's `lib/` opens a path written in the code or can use
+sockets. It always runs when that is so and its code also uses something that goes past the
+record: `IOOverrides`, `HttpOverrides`, `DynamicLibrary`, `fromRawPath` or
+`connectionFactory`, or, outside a `lib/`, `Zone.root` or `ImmutableBuffer.fromFilePath`. It also always runs when its code mentions `Process`,
+a raw or secure socket class, `InternetAddress.lookup`, or `Platform.environment` in any way
+other than by a name written in the code.
+
+**Not noticed, so the test can get an old result:** what a hosted package does with a process,
+a raw socket, native code or the environment, and a file that a `lib/` library opens in
+another isolate, when nothing else makes the test file need a record or the isolate starts
+from `Zone.root`. Nor is the content of an image that a `lib/` library reads with
+`ImmutableBuffer.fromFilePath`, when it lies outside the package or in a folder the key does
+not hold.
+
+When every result comes from this cache and stdout is not a terminal, dartgo also records the
+run, and an unchanged repeat takes a few milliseconds ([analyze.md](analyze.md#cache),
+"Unchanged repeats"). A run whose test files read environment variables by name is not recorded.
 
 ### Test assets and native assets
 

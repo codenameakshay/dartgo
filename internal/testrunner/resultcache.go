@@ -11,6 +11,7 @@ import (
 	"os"
 	"path/filepath"
 	"runtime"
+	"slices"
 	"sort"
 	"strings"
 	"sync"
@@ -19,7 +20,7 @@ import (
 )
 
 var (
-	resultEntryMagic = [4]byte{'D', 'G', 'R', '2'}
+	resultEntryMagic = [4]byte{'D', 'G', 'R', '3'}
 	resultPruneBusy  atomic.Bool
 )
 
@@ -27,6 +28,8 @@ type cachedSuiteResult struct {
 	Duration   float64
 	StartEvent []byte
 	Events     [][]byte
+	// Observed is what the test file used besides the inputs in the key.
+	Observed []observation
 }
 
 const (
@@ -60,6 +63,12 @@ func encodeResultEntry(res cachedSuiteResult) []byte {
 	for _, ev := range res.Events {
 		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ev)))
 		_, _ = payload.Write(ev)
+	}
+	_ = binary.Write(&payload, binary.LittleEndian, uint32(len(res.Observed)))
+	for _, o := range res.Observed {
+		writeLenString(&payload, o.Kind)
+		writeLenString(&payload, o.Path)
+		_, _ = payload.Write(o.Digest[:])
 	}
 	var out bytes.Buffer
 	out.Grow(8 + payload.Len())
@@ -109,10 +118,26 @@ func decodeResultEntry(b []byte) (*cachedSuiteResult, bool) {
 		}
 		events = append(events, line)
 	}
+	var observedCount uint32
+	if binary.Read(r, binary.LittleEndian, &observedCount) != nil {
+		return nil, false
+	}
+	var obs []observation
+	for range observedCount {
+		var o observation
+		var kindOK, pathOK bool
+		o.Kind, kindOK = readLenString(r)
+		o.Path, pathOK = readLenString(r)
+		if _, err := io.ReadFull(r, o.Digest[:]); err != nil || !kindOK || !pathOK {
+			return nil, false
+		}
+		obs = append(obs, o)
+	}
 	return &cachedSuiteResult{
 		Duration:   float64(durNs) / 1e9,
 		StartEvent: startEvent,
 		Events:     events,
+		Observed:   obs,
 	}, true
 }
 
@@ -132,8 +157,7 @@ type resultCacheSession struct {
 	storeStart    time.Time
 	storeRunFiles []watchedFile
 	storeRunDirs  []watchedDir
-	storeKeys     map[string]string
-	storeFiles    map[string][]watchedFile
+	storeKeys     map[string]suiteKey
 	storeDisabled bool
 
 	mu     sync.Mutex
@@ -148,7 +172,7 @@ func resultCacheEnvEnabled() bool {
 // shouldUseResultCache reports whether opt-in per-file test result caching is
 // enabled for this run. Result replay is strictly opt-in (--dartgo-result-cache
 // or DARTGO_RESULT_CACHE=1/true) because arbitrary Dart tests can observe
-// external state outside the hermetic input contract.
+// external state that neither the key nor the observer covers.
 func shouldUseResultCache(opts Options) bool {
 	if cacheDisabled(opts.NoCache) {
 		return false
@@ -156,7 +180,8 @@ func shouldUseResultCache(opts Options) bool {
 	if !opts.ResultCache && !resultCacheEnvEnabled() {
 		return false
 	}
-	if opts.UpdateGoldens || opts.SeedRandom || opts.CompileOnly || opts.FailFast || opts.HasNativeAssets {
+	if opts.UpdateGoldens || opts.SeedRandom || opts.CompileOnly || opts.FailFast ||
+		opts.HasNativeAssets && opts.ResolveNativeInputs == nil {
 		return false
 	}
 	return true
@@ -190,26 +215,25 @@ func openResultCache(
 	closure := newDartClosureHasher(idx, pkgImports, opts.Root, allLocal)
 
 	type lookupRes struct {
-		path    string
-		key     string
-		watched []watchedFile
-		hit     *cachedSuiteResult
+		path string
+		key  suiteKey
+		hit  *cachedSuiteResult
 	}
 	out := make([]lookupRes, len(files))
 	workers := min(len(files), max(1, min(8, runtime.NumCPU())))
 	computeOne := func(i int) {
 		tf := files[i]
-		key, watched, ok := closure.testFileKey(snap.hash, tf)
+		key, ok := closure.testFileKey(snap.hash, tf)
 		if !ok {
 			return
 		}
 		var hit *cachedSuiteResult
-		if b, err := os.ReadFile(resultEntryPath(cacheDir, key)); err == nil {
-			if decoded, valid := decodeResultEntry(b); valid {
+		if b, err := os.ReadFile(resultEntryPath(cacheDir, key.hex)); err == nil {
+			if decoded, valid := decodeResultEntry(b); valid && holds(idx, decoded.Observed) {
 				hit = decoded
 			}
 		}
-		out[i] = lookupRes{path: tf.Path, key: key, watched: watched, hit: hit}
+		out[i] = lookupRes{path: tf.Path, key: key, hit: hit}
 	}
 	if workers <= 1 || len(files) < 4 {
 		for i := range files {
@@ -245,13 +269,11 @@ func openResultCache(
 		storeStart:    sessionStart,
 		storeRunFiles: snap.runFiles,
 		storeRunDirs:  snap.runDirs,
-		storeKeys:     make(map[string]string, len(files)),
-		storeFiles:    make(map[string][]watchedFile, len(files)),
+		storeKeys:     make(map[string]suiteKey, len(files)),
 	}
 	for _, r := range out {
-		if r.key != "" {
+		if r.key.hex != "" {
 			sess.storeKeys[r.path] = r.key
-			sess.storeFiles[r.path] = r.watched
 			if r.hit != nil {
 				sess.hits[r.path] = r.hit
 			}
@@ -304,7 +326,7 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	if s == nil || len(dirty) == 0 {
 		return
 	}
-	if !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) {
+	if !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) || !s.nativeInputsSettled(opts) {
 		s.storeMu.Lock()
 		s.storeDisabled = true
 		s.storeMu.Unlock()
@@ -409,13 +431,10 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	allLocal := localPathDepRoots(projectConfig, opts.Root, env.FlutterRoot)
 	closure := newDartClosureHasher(s.idx, pkgImports, opts.Root, allLocal)
 
-	keys := make(map[string]string, len(dirty))
-	filesMap := make(map[string][]watchedFile, len(dirty))
+	keys := make(map[string]suiteKey, len(dirty))
 	for _, tf := range dirty {
-		key, watched, ok := closure.testFileKey(snap.hash, tf)
-		if ok {
+		if key, ok := closure.testFileKey(snap.hash, tf); ok {
 			keys[tf.Path] = key
-			filesMap[tf.Path] = watched
 		}
 	}
 	s.storeMu.Lock()
@@ -423,9 +442,33 @@ func (s *resultCacheSession) refreshStoreSnapshot(
 	s.storeRunFiles = runFiles
 	s.storeRunDirs = runDirs
 	s.storeKeys = keys
-	s.storeFiles = filesMap
 	s.storeDisabled = false
 	s.storeMu.Unlock()
+}
+
+// nativeInputsSettled reports whether EnsureAssets built the native assets from inputs that
+// did not change meanwhile. The hook runner writes its own files then.
+func (s *resultCacheSession) nativeInputsSettled(opts Options) bool {
+	if opts.ResolveNativeInputs == nil {
+		return true
+	}
+	paths, _, err := opts.ResolveNativeInputs()
+	if err != nil {
+		return false
+	}
+	for _, p := range paths {
+		if strings.Contains(p, "/hooks_runner/") {
+			continue
+		}
+		st, err := os.Stat(p)
+		if err != nil {
+			continue
+		}
+		if modifiedAtOrAfter(st.ModTime(), s.preAssetStart) || modifiedAtOrAfter(time.Unix(0, ctimeNs(st)), s.preAssetStart) {
+			return false
+		}
+	}
+	return true
 }
 
 func (s *resultCacheSession) hit(path string) (*cachedSuiteResult, bool) {
@@ -441,12 +484,31 @@ func (s *resultCacheSession) current() bool {
 	if !verifyWatchedUnchanged(s.storeStart, s.storeRunFiles, s.storeRunDirs) {
 		return false
 	}
-	for _, files := range s.storeFiles {
-		if !verifyWatchedUnchanged(s.storeStart, files, nil) {
+	for _, key := range s.storeKeys {
+		if !verifyWatchedUnchanged(s.storeStart, key.watched, nil) {
+			return false
+		}
+	}
+	for _, hit := range s.hits {
+		if !holds(s.idx, hit.Observed) {
 			return false
 		}
 	}
 	return true
+}
+
+// observedInputs lists what the test files used besides inputs. ok is false when a result
+// also depends on environment variables, which the record of a whole run does not hold.
+func (s *resultCacheSession) observedInputs() (paths []string, ok bool) {
+	for _, key := range s.storeKeys {
+		if key.env {
+			return nil, false
+		}
+	}
+	for _, hit := range s.hits {
+		paths = append(paths, observedInputs(hit.Observed)...)
+	}
+	return paths, true
 }
 
 // inputs lists what the keys of this session were computed from.
@@ -462,8 +524,8 @@ func (s *resultCacheSession) inputs() []string {
 		}
 	}
 	add(s.storeRunFiles)
-	for _, files := range s.storeFiles {
-		add(files)
+	for _, key := range s.storeKeys {
+		add(key.watched)
 	}
 	for _, d := range s.storeRunDirs {
 		if !seen[d.path] {
@@ -474,9 +536,11 @@ func (s *resultCacheSession) inputs() []string {
 	return out
 }
 
-func (s *resultCacheSession) store(path string, duration float64, startEvent []byte, events [][]byte) {
-	if s == nil || len(events) == 0 {
-		return
+// store saves the result of a test file that passed. obs is what its observer recorded, or
+// nil without a complete record. It returns why the result was not stored, or "".
+func (s *resultCacheSession) store(path string, duration float64, startEvent []byte, events [][]byte, obs *observed) string {
+	if s == nil {
+		return "the cache is off"
 	}
 	s.storeMu.RLock()
 	disabled := s.storeDisabled
@@ -484,30 +548,52 @@ func (s *resultCacheSession) store(path string, duration float64, startEvent []b
 	runFiles := s.storeRunFiles
 	runDirs := s.storeRunDirs
 	key := s.storeKeys[path]
-	testFiles := s.storeFiles[path]
 	s.storeMu.RUnlock()
 
-	if disabled || key == "" {
-		return
+	if disabled {
+		return "an input of the run changed"
+	}
+	if key.hex == "" {
+		return "its code can use something that is not observed"
+	}
+	var used []observation
+	if obs == nil {
+		if key.observed {
+			return "it has no complete record"
+		}
+	} else {
+		for _, reason := range obs.taints {
+			// A library is trusted with isolates as it is with the files it opens (accessOf).
+			if reason != taintIsolate || key.observed {
+				return "it used: " + reason
+			}
+		}
+		var changed string
+		if used, changed = obs.resolve(s.idx, start); changed != "" {
+			return "changed during the run: " + changed
+		}
 	}
 	// Refuse to publish if any asset input changed since before EnsureAssets or
 	// any run/test/bundle input changed at or after storeStart (prevents TOCTOU
 	// and A->B->A poisoning).
 	if !verifyWatchedUnchanged(s.preAssetStart, s.preAssetFiles, s.preAssetDirs) ||
 		!verifyWatchedUnchanged(start, runFiles, runDirs) ||
-		!verifyWatchedUnchanged(start, testFiles, nil) {
-		return
+		!verifyWatchedUnchanged(start, key.watched, nil) {
+		return "an input of the run changed"
 	}
 	data := encodeResultEntry(cachedSuiteResult{
 		Duration:   duration,
 		StartEvent: startEvent,
 		Events:     events,
+		Observed:   used,
 	})
-	if writeFileAtomic(resultEntryPath(s.cacheDir, key), data, 0o644) == nil {
-		s.mu.Lock()
-		s.stored++
-		s.mu.Unlock()
+	if err := writeFileAtomic(resultEntryPath(s.cacheDir, key.hex), data, 0o644); err != nil {
+		return err.Error()
 	}
+	s.mu.Lock()
+	s.stored++
+	s.mu.Unlock()
+	return ""
 }
 
 func (s *resultCacheSession) close() {
@@ -763,9 +849,15 @@ func (r *runner) replayCachedFile(path string, entry *cachedSuiteResult) {
 
 // storePassingSuites writes every cleanly passing suite (at least one visible
 // test, zero failures, zero errors) from st/rec into the result cache.
-func (r *runner) storePassingSuites(st *ShardState, rec *suiteRecorder, completed map[string]float64) {
+func (r *runner) storePassingSuites(st *ShardState, rec *suiteRecorder, completed map[string]float64, observeDir string) {
 	if r.resCache == nil || rec == nil || len(completed) == 0 {
 		return
+	}
+	records := readObserved(observeDir)
+	for _, o := range records {
+		if slices.Contains(o.taints, taintProcess) {
+			return
+		}
 	}
 	byFile := make(map[string][]TestResult, len(completed))
 	for _, res := range st.Results(completed) {
@@ -789,7 +881,9 @@ func (r *runner) storePassingSuites(st *ShardState, rec *suiteRecorder, complete
 			continue
 		}
 		if evs := rec.Events(path); len(evs) > 0 {
-			r.resCache.store(path, dur, startEv, evs)
+			if why := r.resCache.store(path, dur, startEv, evs, records[path]); why != "" && r.opts.Verbose {
+				r.writeErr("not cached: %s: %s\n", path, why)
+			}
 		}
 	}
 }

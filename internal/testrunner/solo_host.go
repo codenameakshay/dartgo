@@ -33,6 +33,7 @@ type soloControlServer struct {
 	sem        chan struct{}
 	srv        *http.Server
 	baseURL    string
+	observed   string // folder with the observers' records
 
 	mu       sync.Mutex
 	children map[string]*soloChild
@@ -54,6 +55,7 @@ func newSoloControlServer(ctx context.Context, r *runner, pathToDill map[string]
 		pathToDill: pathToDill,
 		sem:        sem,
 		baseURL:    "http://" + ln.Addr().String(),
+		observed:   r.newObserveDir(),
 		children:   make(map[string]*soloChild),
 	}
 	mux := http.NewServeMux()
@@ -210,6 +212,9 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 	)
 	if r.assets != "" {
 		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
+	}
+	if sc.observed != "" {
+		cmd.Env = append(cmd.Env, observeDirEnv+"="+sc.observed)
 	}
 	if err := cmd.Start(); err != nil {
 		_ = logf.Close()
@@ -415,7 +420,7 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
-		r.storePassingSuites(st, out.recorder, completed)
+		r.storePassingSuites(st, out.recorder, completed, ctrl.observed)
 		return
 	}
 

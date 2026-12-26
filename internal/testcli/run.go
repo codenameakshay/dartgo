@@ -193,6 +193,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	var ensureAssets func(context.Context) error
 	var resolveAssetInputs func() ([]string, []string, bool)
 	var expectedBundleDigest func() string
+	var resolveNativeInputs func() ([]string, []string, error)
+	if nativeHook != "" {
+		resolveNativeInputs = func() ([]string, []string, error) { return nativeHookInputs(config) }
+	}
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -276,7 +280,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: rec.Stdout(stdout), Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
-		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
+		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "", ResolveNativeInputs: resolveNativeInputs,
 		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, ExpectedBundleDigest: expectedBundleDigest,
 		IgnoreOutputPaths: ignoreOutputs, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
 		NoCache: cfg.NoCache, ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
@@ -337,8 +341,18 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	// writes nothing there when every result comes from the cache.
 	rep.WriteNotes(rec.Stderr(stderr), cfg.Verbose)
 	if rep.OK() && !rep.NoTests() && len(rep.CachedInputs) > 0 {
+		if resolveNativeInputs != nil {
+			_, names, err := resolveNativeInputs()
+			if err != nil || slices.ContainsFunc(names, func(n string) bool { return !stamp.InEnviron(n) }) {
+				in.Reject()
+			}
+		}
 		for _, p := range rep.CachedInputs {
 			in.Add(p)
+		}
+		for _, p := range rep.ObservedInputs {
+			in.Add(p)
+			in.AddLinks(p)
 		}
 		if rep.CachedInputsCurrent() {
 			rec.Save(0)

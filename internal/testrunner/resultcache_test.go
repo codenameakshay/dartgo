@@ -32,6 +32,11 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`final s = "HttpClient() Platform.environment";`,
 		`final s = r"${Platform.environment['MODE']}";`,
 		`final s = "${Platform.environment['FLUTTER_TEST']}";`,
+		// The key holds these variables, and the observer sees sockets.
+		`final x = Platform.environment['HOME'];`,
+		`final x = Platform.environment.containsKey('CI');`,
+		`final c = HttpClient(); Socket.connect('localhost', 80);`,
+		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -40,21 +45,20 @@ func TestSourceIsNonHermetic(t *testing.T) {
 	}
 
 	nonHermetic := []string{
-		`final x = Platform.environment['HOME'];`,
-		`final x = Platform . environment['HOME'];`,
+		`final x = Platform . environment[name];`,
 		`final x = Platform /* c */ . environment;`,
-		`final s = "${Platform.environment['MODE']}";`,
+		`final s = "${Platform.environment[r'$A']}";`,
+		`final x = Platform.environment['A$b'];`,
+		`final x = Platform.environment['A' 'B'];`,
+		`final x = Platform.environment.containsKey(name);`,
 		`final s = 'res=${Process.runSync("id", [])}';`,
-		`final x = Platform.environment.containsKey('CI');`,
 		`final x = Platform.environment;`,
 		`Process.run('echo', ['hi']);`,
 		`Process . run('echo', ['hi']);`,
-		`Socket` + "\n" + `.connect('localhost', 80);`,
-		`RawSocket.connect('localhost', 80);`,
-		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
-		`ServerSocket.bind('127.0.0.1', 0);`,
-		`WebSocket.connect('ws://localhost:8080');`,
-		`final c = HttpClient();`,
+		`RawSocket` + "\n" + `.connect('localhost', 80);`,
+		`SecureSocket.connect('localhost', 443);`,
+		`HttpServer.bindSecure(host, 0, context);`,
+		`InternetAddress.lookup('example.com');`,
 	}
 	for _, src := range nonHermetic {
 		if !sourceIsNonHermetic(src) {

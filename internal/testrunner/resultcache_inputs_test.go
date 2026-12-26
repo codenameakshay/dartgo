@@ -147,7 +147,7 @@ func TestResultCacheStoresTheFirstRunWithAnAssetInTheRoot(t *testing.T) {
 }
 
 func TestSourceFlagsFindsFileAccess(t *testing.T) {
-	const opens, fixed = fileFlagOpensFiles, fileFlagOpensFiles | fileFlagFixedPath
+	const opens, fixed, network, blind = fileFlagOpensFiles, fileFlagOpensFiles | fileFlagFixedPath, fileFlagNetwork, fileFlagBlind
 	for src, want := range map[string]uint8{
 		`final f = File(path);`:                        opens,
 		`final f = io.File (path);`:                    opens,
@@ -164,7 +164,17 @@ func TestSourceFlagsFindsFileAccess(t *testing.T) {
 		`final b = FileStat.statSync('tool/a.dart');`:  fixed,
 		`final f = File.new /* c */ ('tool/a.dart');`:  fixed,
 		`Directory.systemTemp.createTempSync('a');`:    opens,
-		`final l = DynamicLibrary.open('build/a.so');`: opens,
+		`final l = DynamicLibrary.open('build/a.so');`: opens | blind,
+		`final c = HttpClient();`:                      network,
+		`Socket.connect('localhost', 80);`:             network,
+		`WebSocket.connect('ws://localhost:8080');`:    network,
+		`IOOverrides.runZoned(f);`:                     blind,
+		`HttpOverrides.global = null;`:                 blind,
+		`Zone . root.run(f);`:                          fileFlagBlindTest,
+		`ImmutableBuffer.fromFilePath(path);`:          fileFlagBlindTest,
+		`ImmutableBuffer.fromFilePath('build/a.png');`: fileFlagBlindTest | fileFlagFixedPath | blind,
+		`final f = File.fromRawPath(p);`:               opens | blind,
+		`Zone.current.run(f);`:                         0,
 		`File? f; List<File> all = [];`:                0,
 		`final f = MyFile('a.txt'); // File('a.txt')`:  0,
 		`final s = "File('a.txt')";`:                   0,
@@ -177,7 +187,19 @@ func TestSourceFlagsFindsFileAccess(t *testing.T) {
 	}
 }
 
-// A test that can read a file the key does not cover must run every time.
+func TestAppLibraryIsTrustedWithItsBlindSpots(t *testing.T) {
+	for flags, want := range map[uint8][2]access{ // in lib/, elsewhere
+		fileFlagBlind:     {accessBlind, accessBlind},
+		fileFlagBlindTest: {0, accessBlind},
+	} {
+		if got := [2]access{accessFor(flags, true), accessFor(flags, false)}; got != want {
+			t.Errorf("flags %b: %v, want %v", flags, got, want)
+		}
+	}
+}
+
+// A test that can read a file the key does not cover must run every time when no observer
+// recorded what it read. The fake testers have none.
 func TestResultCacheRunsTestsThatCanReadUntrackedFiles(t *testing.T) {
 	t.Setenv("HOME", t.TempDir())
 	t.Setenv("XDG_CACHE_HOME", t.TempDir())
@@ -274,8 +296,9 @@ func TestFileAccessRuleFollowsThePackageLayout(t *testing.T) {
 				t.Fatal(err)
 			}
 			d := newDartClosureHasher(loadFileIndex(""), imports, root, localPathDepRoots(config, root, ""))
-			if _, _, ok := d.testFileKey([32]byte{}, TestFile{Path: filepath.Join(dir, tc.test)}); ok != tc.want {
-				t.Errorf("cached: %v, want %v", ok, tc.want)
+			key, ok := d.testFileKey([32]byte{}, TestFile{Path: filepath.Join(dir, tc.test)})
+			if !ok || key.observed == tc.want {
+				t.Errorf("ok %v, needs a record: %v, want %v", ok, key.observed, !tc.want)
 			}
 		})
 	}
