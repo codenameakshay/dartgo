@@ -187,7 +187,7 @@ func (r *runner) tryLoadErrorPartitionCache(cacheDir string, chunkIdx int, keyHe
 				goodMembers = append(goodMembers, tf)
 			}
 		}
-		goodSrc, err := GenerateChild(goodMembers, r.opts.UpdateGoldens)
+		goodSrc, err := GenerateChild(goodMembers, r.opts.UpdateGoldens, r.resCache != nil)
 		if err != nil {
 			return chunkCompileResult{}, false
 		}
@@ -443,7 +443,7 @@ func (r *runner) isolateChunkCompileErrors(
 	}
 
 	trySubsetWith := func(comp *residentCompiler, subset []TestFile, targetDill string) (deps []string, diag string, ok bool, fatal error) {
-		src, err := GenerateChild(subset, r.opts.UpdateGoldens)
+		src, err := GenerateChild(subset, r.opts.UpdateGoldens, r.resCache != nil)
 		if err != nil {
 			return nil, "", false, err
 		}

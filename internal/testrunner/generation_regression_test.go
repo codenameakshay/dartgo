@@ -48,7 +48,7 @@ func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
 
 func TestGenerateChildEncodesFileImportPathsAndUsesPathRoutes(t *testing.T) {
 	path := filepath.Join(string(filepath.Separator), "tmp", "café #50%", "smile-😀_test.dart")
-	src, err := GenerateChild([]TestFile{{Path: path}}, false)
+	src, err := GenerateChild([]TestFile{{Path: path}}, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -66,7 +66,7 @@ func TestGenerateChildDoesNotRejectSanitizedRouteCollisions(t *testing.T) {
 		{Path: "/tmp/a-b_test.dart"},
 		{Path: "/tmp/a b_test.dart"},
 	}
-	src, err := GenerateChild(files, false)
+	src, err := GenerateChild(files, false, false)
 	if err != nil {
 		t.Fatalf("distinct test files with colliding sanitized names should get distinct routes: %v", err)
 	}
@@ -388,7 +388,7 @@ func TestFontScanReusesSharedSourceWithinDiscovery(t *testing.T) {
 // The generated files sit in the package and would get its language version; a package
 // that allows Dart 2.x cannot compile them without the marker.
 func TestGeneratedFilesPinLanguageVersion(t *testing.T) {
-	child, err := GenerateChild([]TestFile{{Path: "/p/test/a_test.dart"}}, false)
+	child, err := GenerateChild([]TestFile{{Path: "/p/test/a_test.dart"}}, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}

@@ -18,16 +18,18 @@ func dartString(s string) string {
 }
 
 // GenerateChild returns the Dart source that imports every test file and
-// serves as the library each spawned engine runs.
-func GenerateChild(files []TestFile, updateGoldens bool) (string, error) {
+// serves as the library each spawned engine runs. With observe, each test file runs with an
+// observer that records what the result cache needs to know (see observe.go).
+func GenerateChild(files []TestFile, updateGoldens, observe bool) (string, error) {
+	obsImports, obsOpen, obsClose, obsDecls := observerParts(observe)
 	routes := map[string]string{}
 	var b strings.Builder
 	b.WriteString(generatedLanguageVersion + `import 'dart:async';
 import 'dart:convert';
 import 'dart:ffi';
-import 'dart:io' show Platform, WebSocket, exit;
+import 'dart:io' show HttpClient, Platform, WebSocket, exit;
 import 'dart:isolate';
-import 'dart:ui';
+` + obsImports + `import 'dart:ui';
 
 import 'package:ffi/ffi.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -69,7 +71,7 @@ void createChannelAndConnect(String path, String name, Function testMain) {
 	b.WriteString(`  final IsolateChannel<dynamic> channel = IsolateChannel<dynamic>.connectSend(
     IsolateNameServer.lookupPortByName(name)!,
   );
-  channel.pipe(RemoteListener.start(() => testMain));
+  channel.pipe(` + obsOpen + `RemoteListener.start(() => testMain)` + obsClose + `);
 }
 
 @pragma('vm:entry-point')
@@ -104,14 +106,16 @@ void _catchIsolateErrors() {
 }
 
 void _runSolo(String path, Function testMain, String wsUrl) {
-  final StreamChannel<dynamic> channel = RemoteListener.start(() {
+  // Before the observer starts, and with a client of its own.
+  final Future<WebSocket> socket = WebSocket.connect(wsUrl, customClient: HttpClient());
+  final StreamChannel<dynamic> channel = ` + obsOpen + `RemoteListener.start(() {
     _catchIsolateErrors();
     goldenFileComparator = LocalFileComparator(Uri.file(path));
 `)
 	fmt.Fprintf(&b, "    autoUpdateGoldenFiles = %v;\n", updateGoldens)
 	b.WriteString(`    return testMain;
-  });
-  WebSocket.connect(wsUrl).then((WebSocket socket) {
+  })` + obsClose + `;
+  socket.then((WebSocket socket) {
     unawaited(socket.map((dynamic message) => json.decode(message as String)).pipe(channel.sink).catchError((Object _) {}));
     unawaited(socket.addStream(channel.stream.map(json.encode)).catchError((Object _) {}));
   }).catchError((Object _) {
@@ -158,6 +162,7 @@ void main([dynamic sendPort]) {
   }
 }
 `)
+	b.WriteString(obsDecls)
 	return b.String(), nil
 }
 

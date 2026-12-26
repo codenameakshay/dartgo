@@ -500,7 +500,10 @@ func buildAssetsWithDigest(
 			fmt.Fprintf(stderr, "dartgo test: falling back to flutter asset probe (%v)\n", err)
 		}
 	}
-	return "", buildAssetsProbe(ctx, flutter, root, versionKey, stderr)
+	if err := buildAssetsProbe(ctx, flutter, root, versionKey, stderr); err != nil || !computeDigest {
+		return "", err
+	}
+	return hashBundleDir(filepath.Join(root, "build", assetsDirName))
 }
 
 // buildAssetsProbe lets flutter test build build/unit_test_assets and the native

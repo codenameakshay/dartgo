@@ -157,6 +157,33 @@ func TestLoadRefusesDamagedAndForeignEntries(t *testing.T) {
 	}
 }
 
+func TestInEnvironMatchesEnviron(t *testing.T) {
+	if InEnviron("TERM") {
+		t.Error("InEnviron(TERM) = true, but Environ only records TERM=dumb")
+	}
+	t.Setenv("TERM", "xterm-256color")
+	a := Environ()
+	t.Setenv("TERM", "vt100")
+	if b := Environ(); a != b {
+		t.Errorf("Environ changed between TERM=xterm-256color and TERM=vt100")
+	}
+	t.Setenv("TERM", "dumb")
+	if c := Environ(); a == c {
+		t.Errorf("Environ did not change for TERM=dumb")
+	}
+
+	for _, name := range []string{"LIBCLANG_PATH", "HTTP_PROXY", "http_proxy", "CARGO_TARGET_DIR", "CCACHE_DIR"} {
+		if !InEnviron(name) {
+			t.Errorf("InEnviron(%q) = false, want true", name)
+		}
+		before := Environ()
+		t.Setenv(name, "changed-value")
+		if after := Environ(); before == after {
+			t.Errorf("Environ did not change when %s was set", name)
+		}
+	}
+}
+
 func TestDirIsOffForUnknownSettings(t *testing.T) {
 	t.Setenv("XDG_CACHE_HOME", "/cache")
 	for _, kv := range os.Environ() {

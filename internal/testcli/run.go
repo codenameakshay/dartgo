@@ -186,13 +186,21 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		in.Add(filepath.Join(p.RootURI, "hook", "build.dart"))
 		in.Add(filepath.Join(p.RootURI, "hook", "link.dart"))
 	}
-	nativeHook := nativeAssetHook(closure)
+	hookPkgs := nativeHookPackages(closure)
+	nativeHook := ""
+	if len(hookPkgs) > 0 {
+		nativeHook = hookPkgs[0]
+	}
 	if nativeHook != "" && !cfg.TestAssets {
 		return handOff(cfg, "package "+nativeHook+" builds native assets and --no-test-assets is set", stderr)
 	}
 	var ensureAssets func(context.Context) error
 	var resolveAssetInputs func() ([]string, []string, bool)
 	var expectedBundleDigest func() string
+	var resolveNativeInputs func() ([]string, []string, error)
+	if nativeHook != "" {
+		resolveNativeInputs = func() ([]string, []string, error) { return nativeHookInputs(config, hookPkgs...) }
+	}
 	if cfg.TestAssets {
 		vkey := versionKey(env)
 		pubCache := os.Getenv("PUB_CACHE")
@@ -276,7 +284,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		ResultsFile: cfg.Results, Verbose: cfg.Verbose, Out: rec.Stdout(stdout), Err: stderr,
 		Tags: cfg.Tags, ExcludeTags: cfg.ExcludeTags, FailFast: cfg.FailFast, RunSkipped: cfg.RunSkipped,
 		Timeout: cfg.Timeout, IgnoreTimeouts: cfg.IgnoreTimeouts, Seed: cfg.Seed, SeedRandom: cfg.SeedRandom,
-		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "",
+		Defines: append(cfg.Defines, implicitDefines...), NoAssets: !cfg.TestAssets, HasNativeAssets: nativeHook != "", ResolveNativeInputs: resolveNativeInputs,
 		EnsureAssets: ensureAssets, ResolveAssetInputs: resolveAssetInputs, ExpectedBundleDigest: expectedBundleDigest,
 		IgnoreOutputPaths: ignoreOutputs, Batch: cfg.Batch, ChunkSize: cfg.ChunkSize, CompileOnly: cfg.CompileOnly,
 		NoCache: cfg.NoCache, ResultCache: cfg.ResultCache, Reporter: cfg.Reporter,
@@ -337,8 +345,43 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	// writes nothing there when every result comes from the cache.
 	rep.WriteNotes(rec.Stderr(stderr), cfg.Verbose)
 	if rep.OK() && !rep.NoTests() && len(rep.CachedInputs) > 0 {
+		if resolveNativeInputs != nil {
+			paths, names, err := resolveNativeInputs()
+			if err != nil || len(paths) == 0 || slices.ContainsFunc(names, func(n string) bool { return !stamp.InEnviron(n) }) {
+				in.Reject()
+			} else {
+				// Watch hooks_runner and its package folders so a newly built hook invalidates
+				// the stamp, and watch links/symlink children for every native input.
+				runnerDir := filepath.Join(filepath.Dir(config), "hooks_runner")
+				in.Add(runnerDir)
+				if entries, rerr := os.ReadDir(runnerDir); rerr == nil {
+					for _, e := range entries {
+						if e.IsDir() {
+							in.Add(filepath.Join(runnerDir, e.Name()))
+						}
+					}
+				}
+				for _, p := range paths {
+					in.Add(p)
+					in.AddLinks(p)
+					if entries, rerr := os.ReadDir(p); rerr == nil {
+						for _, e := range entries {
+							if e.Type()&os.ModeSymlink != 0 {
+								child := filepath.Join(p, e.Name())
+								in.Add(child)
+								in.AddLinks(child)
+							}
+						}
+					}
+				}
+			}
+		}
 		for _, p := range rep.CachedInputs {
 			in.Add(p)
+		}
+		for _, p := range rep.ObservedInputs {
+			in.Add(p)
+			in.AddLinks(p)
 		}
 		if rep.CachedInputsCurrent() {
 			rec.Save(0)

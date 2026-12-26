@@ -106,7 +106,7 @@ func newReplayPackage(t *testing.T) string {
 			`{"name":"test_api","rootUri":"../test_api","packageUri":"lib/"}]}`,
 	})
 	// The result keys hold the sources the generated runner imports.
-	child, err := testrunner.GenerateChild(nil, false)
+	child, err := testrunner.GenerateChild(nil, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -324,5 +324,82 @@ func TestAssetInputsHoldLinkedVariantFolders(t *testing.T) {
 	_, dirs, err := resolveAssetInputPaths(env, root, "app", pkgs, pkgs)
 	if err != nil || !slices.Contains(dirs, link) {
 		t.Errorf("dirs %q (%v) lack %s", dirs, err, link)
+	}
+}
+
+func TestReplayFollowsObservedSymlinkTreesAndBrokenLinks(t *testing.T) {
+	const opt = "--dartgo-result-cache"
+	for _, tc := range []struct {
+		name   string
+		setup  func(*testing.T, string) string // returns observer record line
+		change func(*testing.T, string)
+	}{
+		{
+			name: "file added under symlinked tree",
+			setup: func(t *testing.T, ws string) string {
+				writeFiles(t, ws, map[string]string{"ext/sub/a.txt": "1"})
+				if err := os.Symlink(filepath.Join(ws, "ext"), filepath.Join(ws, "tree_link")); err != nil {
+					t.Fatal(err)
+				}
+				return `["r","l","` + filepath.Join(ws, "tree_link") + `"]`
+			},
+			change: func(t *testing.T, ws string) {
+				writeFiles(t, ws, map[string]string{"ext/sub/b.txt": "2"})
+			},
+		},
+		{
+			name: "target of symlink in listed dir appears",
+			setup: func(t *testing.T, ws string) string {
+				if err := os.MkdirAll(filepath.Join(ws, "listed"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				if err := os.Symlink(filepath.Join(ws, "target_later"), filepath.Join(ws, "listed/sym")); err != nil {
+					t.Fatal(err)
+				}
+				return `["l","d","` + filepath.Join(ws, "listed") + `"]`
+			},
+			change: func(t *testing.T, ws string) {
+				writeFiles(t, ws, map[string]string{"target_later": "now exists"})
+			},
+		},
+		{
+			name: "broken symlink created at absent path",
+			setup: func(t *testing.T, ws string) string {
+				if err := os.MkdirAll(filepath.Join(ws, "holder"), 0o755); err != nil {
+					t.Fatal(err)
+				}
+				return `["e","-","` + filepath.Join(ws, "holder/missing") + `"]`
+			},
+			change: func(t *testing.T, ws string) {
+				if err := os.Symlink(filepath.Join(ws, "nowhere"), filepath.Join(ws, "holder/missing")); err != nil {
+					t.Fatal(err)
+				}
+			},
+		},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			ws := newReplayPackage(t)
+			writeFiles(t, ws, map[string]string{
+				"app/test/a_test.dart": "import 'dart:io';\nvoid main() {}\n",
+			})
+			obsLine := tc.setup(t, ws)
+			testPath := filepath.Join(ws, "app", "test", "a_test.dart")
+			tester := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/artifacts/engine",
+				testrunner.HostEngineDir(runtime.GOOS, runtime.GOARCH), "flutter_tester")
+			script := strings.Replace(fakeTesterScript, "\n",
+				"\nif [ -n \"$DARTGO_OBSERVE_DIR\" ]; then cat > \"$DARTGO_OBSERVE_DIR/r\" <<'EOF'\n"+
+					`["suite","","`+testPath+`"]`+"\n"+obsLine+"\nEOF\nfi\n", 1)
+			if err := os.WriteFile(tester, []byte(script), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			args := []string{"--no-pub", opt}
+			if !record(t, filepath.Join(ws, "out"), args...) {
+				t.Fatal("unchanged run is not replayed")
+			}
+			tc.change(t, ws)
+			if replays(t, args...) {
+				t.Error("replayed after observed change")
+			}
+		})
 	}
 }

@@ -16,8 +16,10 @@ jobs:
       - run: go vet ./cmd/... ./customlint/... ./internal/... ./tool
       - run: make dist
       # Projects with their own lint rules import dartgo as a Go module.
-      - run: go mod download "github.com/$GITHUB_REPOSITORY@$SHA"
+      # The commit of a pull request from a fork is only in the fork.
+      - run: go mod download "github.com/$REPO@$SHA"
         env:
+          REPO: ${{ github.event.pull_request.head.repo.full_name || github.repository }}
           SHA: ${{ github.event.pull_request.head.sha || github.sha }}
           GOPROXY: direct
           GONOSUMDB: '*'
