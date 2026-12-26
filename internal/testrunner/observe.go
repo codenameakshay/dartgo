@@ -488,10 +488,7 @@ final class _Observer extends io.IOOverrides {
   }
 
   void use(String kind, String path) {
-    if (path.isEmpty) {
-      return;
-    }
-    path = _absolute(path);
+    path = _absolute(path); // an empty path lists the current folder
     if (!_seen.add('$kind$path') || _isOwn(path)) {
       return;
     }

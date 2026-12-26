@@ -119,6 +119,7 @@ outside|test('a', () { expect(File('../outside.txt').readAsStringSync(), '1\n');
 hidden|test('a', () { expect(File('.data/hidden.txt').existsSync(), true); });
 absent|test('a', () { expect(File('.data/none').existsSync(), false); });
 listed|testWidgets('a', (t) async { expect(Directory('data').listSync().single, isA<File>()); });
+emptypath|test('a', () { expect(Directory('').listSync().where((e) => e.path.endsWith('later.dart')), isEmpty); });
 env|test('a', () { expect(Platform.environment['OBSERVED_X'], null); });
 temp|test('a', () async { final d = await Directory.systemTemp.createTemp('q'); final f = File('${d.path}/a'); await f.writeAsString('1'); expect(await f.readAsString(), '1'); expect(identical(await f.delete(), f), true); });
 isolate|test('a', () async { File('data/a.dart').existsSync(); expect(await Isolate.run(() => 1), 1); });
@@ -146,7 +147,7 @@ DART
     }
     sleep 0.1
     dartgo test --no-pub --dartgo-result-cache >"$work/observed.out" 2>&1 || { echo "FAIL result-cache files"; tail -20 "$work/observed.out"; exit 1; }
-    for name in outside hidden absent listed env temp; do expect $name cached "second run"; done
+    for name in outside hidden absent listed emptypath env temp; do expect $name cached "second run"; done
     for name in isolate compute server https https_proxy wss process netif leftover overwrite immbuf; do expect $name ran "second run"; done
     expect leftover ran "third run (after file already exists)"
     echo 2 >../outside.txt; expect outside failed "file changed"
@@ -154,6 +155,7 @@ DART
     rm .data/hidden.txt; expect hidden failed "file removed"
     touch .data/none; expect absent failed "file appeared"
     touch data/b.txt; expect listed failed "new file in the folder"
+    touch later.dart; expect emptypath failed "new file in the current folder"
     export OBSERVED_X=1; expect env failed "variable set"
   ) || { fail=1; return; }
   echo "ok   result-cache files"
