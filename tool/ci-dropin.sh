@@ -103,9 +103,61 @@ check_result_cache() {
   echo "ok   result-cache"
 }
 
+# With the result cache on, a test file runs again when something it read, and that is not an
+# input of the package, changes. One that used a socket, a process or another isolate always
+# runs.
+check_result_cache_files() {
+  local dir=$work/observed name body
+  mkdir -p "$dir/app/test" "$dir/app/.data" "$dir/app/data"
+  printf 'name: observed\nenvironment: {sdk: ^3.10.0}\ndependencies: {flutter: {sdk: flutter}}\ndev_dependencies: {flutter_test: {sdk: flutter}}\n' >"$dir/app/pubspec.yaml"
+  echo 1 >"$dir/outside.txt"; echo 1 >"$dir/app/.data/hidden.txt"; echo 1 >"$dir/app/data/a.dart"
+  while IFS='|' read -r name body; do
+    { echo "import 'dart:io'; import 'dart:isolate'; import 'package:flutter/foundation.dart'; import 'package:flutter_test/flutter_test.dart';"
+      echo "void main() { $body }"; } >"$dir/app/test/${name}_test.dart"
+  done <<'DART'
+outside|test('a', () { expect(File('../outside.txt').readAsStringSync(), '1\n'); });
+hidden|test('a', () { expect(File('.data/hidden.txt').existsSync(), true); });
+absent|test('a', () { expect(File('.data/none').existsSync(), false); });
+listed|testWidgets('a', (t) async { expect(Directory('data').listSync().single, isA<File>()); });
+env|test('a', () { expect(Platform.environment['OBSERVED_X'], null); });
+temp|test('a', () async { final d = await Directory.systemTemp.createTemp('q'); final f = File('${d.path}/a'); await f.writeAsString('1'); expect(await f.readAsString(), '1'); });
+isolate|test('a', () async { File('data/a.dart').existsSync(); expect(await Isolate.run(() => 1), 1); });
+compute|testWidgets('a', (t) async { File('data/a.dart').existsSync(); await t.runAsync(() async { expect(await compute((int x) => x, 1), 1); }); });
+server|test('a', () async { await (await ServerSocket.bind('127.0.0.1', 0)).close(); });
+https|test('a', () async { try { await HttpClient().getUrl(Uri.parse('https://127.0.0.1:1/')); } catch (_) {} });
+wss|test('a', () async { try { await WebSocket.connect('wss://127.0.0.1:1/'); } catch (_) {} });
+process|test('a', () { Process.runSync('true', []); });
+leftover|test('a', () { File('.data/out').writeAsStringSync('1'); });
+DART
+  (
+    cd "$dir/app" && flutter pub get >"$work/observed-pub-get.log" 2>&1 || { cat "$work/observed-pub-get.log"; exit 1; }
+    answers() { # <name>: prints cached, ran or failed
+      sleep 0.1 # a file changed just before a run is not trusted yet
+      local out; out=$(dartgo test --no-pub --dartgo-result-cache --dartgo-verbose "test/$1_test.dart" 2>&1) || { echo failed; return; }
+      case $out in *", 0 tester processes started"*) echo cached ;; *) echo ran ;; esac
+    }
+    expect() { # <name> <want> <when>
+      local got; got=$(answers "$1")
+      [ "$got" = "$2" ] || { echo "FAIL result-cache $1, $3: $got, want $2"; exit 1; }
+    }
+    sleep 0.1
+    dartgo test --no-pub --dartgo-result-cache >"$work/observed.out" 2>&1 || { echo "FAIL result-cache files"; tail -20 "$work/observed.out"; exit 1; }
+    for name in outside hidden absent listed env temp; do expect $name cached "second run"; done
+    for name in isolate compute server https wss process leftover; do expect $name ran "second run"; done
+    echo 2 >../outside.txt; expect outside failed "file changed"
+    echo 1 >../outside.txt; expect outside cached "change undone"
+    rm .data/hidden.txt; expect hidden failed "file removed"
+    touch .data/none; expect absent failed "file appeared"
+    touch data/b.txt; expect listed failed "new file in the folder"
+    export OBSERVED_X=1; expect env failed "variable set"
+  ) || { fail=1; return; }
+  echo "ok   result-cache files"
+}
+
 check clean
 if [ $# -eq 0 ]; then
   check_result_cache
+  check_result_cache_files
   # CI often checks formatting after the tests: dartgo test must leave nothing behind
   # that dart format or flutter analyze would see.
   if dart format --output=none --set-exit-if-changed . >"$work/after-test.out" 2>&1; then

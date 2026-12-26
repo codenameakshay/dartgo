@@ -106,7 +106,7 @@ func newReplayPackage(t *testing.T) string {
 			`{"name":"test_api","rootUri":"../test_api","packageUri":"lib/"}]}`,
 	})
 	// The result keys hold the sources the generated runner imports.
-	child, err := testrunner.GenerateChild(nil, false)
+	child, err := testrunner.GenerateChild(nil, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}

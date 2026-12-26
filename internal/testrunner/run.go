@@ -59,17 +59,20 @@ type Options struct {
 	Out           io.Writer
 	Err           io.Writer
 
-	Tags                 []string
-	ExcludeTags          []string
-	FailFast             bool
-	RunSkipped           bool
-	Timeout              string
-	IgnoreTimeouts       bool
-	Seed                 string
-	SeedRandom           bool
-	Defines              []string
-	NoAssets             bool
-	HasNativeAssets      bool
+	Tags            []string
+	ExcludeTags     []string
+	FailFast        bool
+	RunSkipped      bool
+	Timeout         string
+	IgnoreTimeouts  bool
+	Seed            string
+	SeedRandom      bool
+	Defines         []string
+	NoAssets        bool
+	HasNativeAssets bool
+	// ResolveNativeInputs lists the files, folders and environment variables that the native
+	// assets were built from. Without it, HasNativeAssets turns the result cache off.
+	ResolveNativeInputs  func() (paths, envNames []string, err error)
 	EnsureAssets         func(context.Context) error
 	ResolveAssetInputs   func() (files []string, dirs []string, ok bool)
 	ExpectedBundleDigest func() string
@@ -104,6 +107,9 @@ type Report struct {
 	// CachedInputs lists every file and directory the results depend on when all of them
 	// came from the result cache and nothing ran. It is nil otherwise.
 	CachedInputs []string
+	// ObservedInputs lists what the test files were seen to use besides CachedInputs. The
+	// links on the way to them count too.
+	ObservedInputs []string
 	// CachedInputsCurrent reports whether every input still has the metadata it had when
 	// the results were looked up. Record the metadata first and call this after, so that a
 	// file replaced in between is noticed.
@@ -414,7 +420,9 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 			r.replayCachedFile(cf.path, cf.entry)
 		}
 		r.report.Run = time.Since(start)
-		r.report.CachedInputs = r.resCache.inputs()
+		if observed, ok := r.resCache.observedInputs(); ok {
+			r.report.CachedInputs, r.report.ObservedInputs = r.resCache.inputs(), observed
+		}
 		r.report.CachedInputsCurrent = r.resCache.current
 		r.addResults(missingResults)
 		if opts.ResultsFile != "" {
@@ -973,7 +981,7 @@ func (r *runner) prepareSources(files []TestFile, chunks [][]Item) (*preparedRun
 				members = append(members, f)
 			}
 		}
-		child, err := GenerateChild(members, r.opts.UpdateGoldens)
+		child, err := GenerateChild(members, r.opts.UpdateGoldens, r.resCache != nil)
 		if err != nil {
 			return nil, err
 		}
@@ -1113,6 +1121,7 @@ func (r *runner) argsWithConcurrency(events string, concurrency int) []string {
 type jobOutcome struct {
 	state    *ShardState
 	recorder *suiteRecorder
+	observed string // folder with the observers' records
 	timedOut bool
 	exitErr  error
 	exitCode int
@@ -1213,7 +1222,7 @@ func (r *runner) runJobWithSem(ctx context.Context, j Job, allowRerun bool, sem 
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
-		r.storePassingSuites(st, out.recorder, completed)
+		r.storePassingSuites(st, out.recorder, completed, out.observed)
 		return
 	}
 	if allowRerun && !j.Solo && !out.timedOut && !st.SawAnySuite() && len(missing) == len(j.Files) && conflictAbort(out.logPath) {
@@ -1465,6 +1474,9 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	)
 	if r.assets != "" {
 		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
+	}
+	if out.observed = r.newObserveDir(); out.observed != "" {
+		cmd.Env = append(cmd.Env, observeDirEnv+"="+out.observed)
 	}
 	if err := cmd.Start(); err != nil {
 		out.exitErr = err
