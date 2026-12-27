@@ -149,41 +149,137 @@ func TestResultCacheStoresTheFirstRunWithAnAssetInTheRoot(t *testing.T) {
 func TestSourceFlagsFindsFileAccess(t *testing.T) {
 	const opens, fixed, network, blind = fileFlagOpensFiles, fileFlagOpensFiles | fileFlagFixedPath, fileFlagNetwork, fileFlagBlind
 	for src, want := range map[string]uint8{
-		`final f = File(path);`:                        opens,
-		`final f = io.File (path);`:                    opens,
-		`final d = Directory.systemTemp;`:              opens,
-		`final s = FileStat.statSync(path);`:           opens,
-		`final s = "${File(path).readAsStringSync()}"`: opens,
-		`final f = File('$dir/a.txt');`:                opens,
-		`final f = File("""${dir}/a.txt""");`:          opens,
-		`final f = File('lib/a.dart');`:                fixed,
-		`final f = File( /* c */ "../a.txt");`:         fixed,
-		`final f = File(r'$a.txt');`:                   fixed,
-		`final d = Directory('lib/$name');`:            fixed,
-		`final d = Directory.current;`:                 fixed,
-		`final b = FileStat.statSync('tool/a.dart');`:  fixed,
-		`final f = File.new /* c */ ('tool/a.dart');`:  fixed,
-		`Directory.systemTemp.createTempSync('a');`:    opens,
-		`final l = DynamicLibrary.open('build/a.so');`: fixed | blind,
-		`final c = HttpClient();`:                      network,
-		`Socket.connect('localhost', 80);`:             network,
-		`WebSocket.connect('ws://localhost:8080');`:    network,
-		`IOOverrides.runZoned(f);`:                     blind,
-		`HttpOverrides.global = null;`:                 blind,
-		`Zone . root.run(f);`:                          fileFlagBlindTest,
-		`ImmutableBuffer.fromFilePath(path);`:          opens | fileFlagBlindTest,
-		`ImmutableBuffer.fromFilePath('build/a.png');`: fixed | fileFlagBlindTest | blind,
-		`final f = File.fromRawPath(p);`:               opens | blind,
-		`Zone.current.run(f);`:                         0,
-		`File? f; List<File> all = [];`:                0,
-		`final f = MyFile('a.txt'); // File('a.txt')`:  0,
-		`final s = "File('a.txt')";`:                   0,
-		`final f = File(`:                              opens,
-		`final f = File(r`:                             opens,
+		`final f = File(path);`:                                                                      opens,
+		`final f = io.File (path);`:                                                                  opens,
+		`final d = Directory.systemTemp;`:                                                            opens,
+		`final s = FileStat.statSync(path);`:                                                         opens,
+		`final s = "${File(path).readAsStringSync()}"`:                                               opens,
+		`final f = File('$dir/a.txt');`:                                                              opens,
+		`final f = File("""${dir}/a.txt""");`:                                                        opens,
+		`final f = File('lib/a.dart');`:                                                              fixed,
+		`final f = File( /* c */ "../a.txt");`:                                                       fixed,
+		`final f = File(r'$a.txt');`:                                                                 fixed,
+		`final d = Directory('lib/$name');`:                                                          fixed,
+		`final d = Directory.current;`:                                                               fixed,
+		`final b = FileStat.statSync('tool/a.dart');`:                                                fixed,
+		`final f = File.new /* c */ ('tool/a.dart');`:                                                fixed,
+		`Directory.systemTemp.createTempSync('a');`:                                                  opens,
+		`final l = DynamicLibrary.open('build/a.so');`:                                               fixed | blind,
+		`final l = DynamicLibrary.open('ole32.dll');`:                                                0,
+		`final l = DynamicLibrary . open( "A.DLL", );`:                                               0,
+		`final l = ffi.DynamicLibrary.open('ole32.dll');`:                                            0,
+		`final l = ffi.DynamicLibrary.open('a.so');`:                                                 fixed | blind,
+		`final l = DynamicLibrary /* c */ . /* c */ open /* c */ ( /* c */ 'ole32.dll' /* c */ , );`: 0,
+		`final l = DynamicLibrary.open('ole32.dll')..lookup('f');`:                                   0,
+		`final l = DynamicLibrary..toString();`:                                                      fixed | blind,
+		`final l = DynamicLibrary.open('build/a.dll');`:                                              fixed | blind,
+		`final l = DynamicLibrary.open(r'build\a.dll');`:                                             fixed | blind,
+		`final l = DynamicLibrary.open(r'ole32.dll');`:                                               fixed | blind,
+		`final l = DynamicLibrary.open('''ole32.dll''');`:                                            fixed | blind,
+		`final l = DynamicLibrary.open("""ole32.dll""");`:                                            fixed | blind,
+		`final l = DynamicLibrary.open('$name.dll');`:                                                fixed | blind,
+		`final l = DynamicLibrary.open('a\x2fb.dll');`:                                               fixed | blind,
+		"final l = DynamicLibrary.open(\"a.so\x00.dll\");":                                           fixed | blind,
+		"final l = DynamicLibrary.open(\"a\rb.dll\");":                                               fixed | blind,
+		`final l = DynamicLibrary.open('.dll');`:                                                     fixed | blind,
+		`final l = DynamicLibrary.open('.hidden.dll');`:                                              fixed | blind,
+		`final l = DynamicLibrary.open('a.dll' '/../b.so');`:                                         fixed | blind,
+		`final l = DynamicLibrary.open('a.dll', extra);`:                                             fixed | blind,
+		`final l = DynamicLibrary.openCustom('ole32.dll');`:                                          fixed | blind,
+		`final l = DynamicLibrary.open(mac ? a : 'a.dll');`:                                          fixed | blind,
+		`final l = DynamicLibrary.open('a.so');`:                                                     fixed | blind,
+		`final l = DynamicLibrary.open`:                                                              fixed | blind,
+		`final l = DynamicLibrary.`:                                                                  fixed | blind,
+		`final l = DynamicLibrary.open(`:                                                             fixed | blind,
+		`final l = DynamicLibrary.open('`:                                                            fixed | blind,
+		`final l = DynamicLibrary.open('ole32.dll'`:                                                  fixed | blind,
+		`final l = DynamicLibrary.open('ole32.dll',`:                                                 fixed | blind,
+		`final l = DynamicLibrary.process();`:                                                        fixed | blind,
+		`DynamicLibrary.open('ole32.dll'); File('a.txt');`:                                           fixed,
+		`DynamicLibrary.open('ole32.dll'); HttpClient();`:                                            network,
+		`DynamicLibrary.open('ole32.dll'); Process.runSync('ls', []);`:                               fileFlagNonHermetic,
+		`DynamicLibrary.open('ole32.dll'); DynamicLibrary.open('a.so');`:                             fixed | blind,
+		`final c = HttpClient();`:                                                                    network,
+		`Socket.connect('localhost', 80);`:                                                           network,
+		`WebSocket.connect('ws://localhost:8080');`:                                                  network,
+		`IOOverrides.runZoned(f);`:                                                                   blind,
+		`HttpOverrides.global = null;`:                                                               blind,
+		`Zone . root.run(f);`:                                                                        fileFlagBlindTest,
+		`ImmutableBuffer.fromFilePath(path);`:                                                        opens | fileFlagBlindTest,
+		`ImmutableBuffer.fromFilePath('build/a.png');`:                                               fixed | fileFlagBlindTest | blind,
+		`final f = File.fromRawPath(p);`:                                                             opens | blind,
+		`Zone.current.run(f);`:                                                                       0,
+		`File? f; List<File> all = [];`:                                                              0,
+		`final f = MyFile('a.txt'); // File('a.txt')`:                                                0,
+		`final s = "File('a.txt')";`:                                                                 0,
+		`final f = File(`:                                                                            opens,
+		`final f = File(r`:                                                                           opens,
 	} {
 		if got := sourceFlags(src); got != want {
 			t.Errorf("sourceFlags(%q) = %b, want %b", src, got, want)
 		}
+	}
+	if flags, env := scanSource(`DynamicLibrary.open('ole32.dll'); Platform.environment['FOO'];`); flags != 0 || !slices.Equal(env, []string{"FOO"}) {
+		t.Errorf("scanSource after Windows DynamicLibrary: flags=%b env=%v, want 0 [FOO]", flags, env)
+	}
+}
+
+func TestFileIndexRejectsOldMagic(t *testing.T) {
+	dir := t.TempDir()
+	f := filepath.Join(dir, "a.dart")
+	if err := os.WriteFile(f, []byte("import 'dart:ffi';\nfinal l = DynamicLibrary.open('ole32.dll');\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	idxPath := filepath.Join(dir, fileIndexName)
+	idx := loadFileIndex(idxPath)
+	if _, ok := idx.statOrHash(f, true); !ok {
+		t.Fatal("statOrHash failed")
+	}
+	idx.save()
+	raw, err := os.ReadFile(idxPath)
+	if err != nil {
+		t.Fatal(err)
+	}
+	raw[3] = '4' // simulate a DGF4 index from before the magic bump
+	if err := os.WriteFile(idxPath, raw, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if old := loadFileIndex(idxPath); len(old.entries) != 0 {
+		t.Fatalf("DGF4 index loaded %d entries, want 0", len(old.entries))
+	}
+}
+
+func TestResultCacheInvalidatesOnDLLInPackageRoot(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "import 'package:app/ffi.dart';\nvoid main() { ole; }\n",
+	})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	libFile := filepath.Join(fx.root, "lib", "ffi.dart")
+	if err := os.MkdirAll(filepath.Dir(libFile), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(libFile, []byte("import 'dart:ffi';\nfinal ole = DynamicLibrary.open('ole32.dll');\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := resultCacheTesters(t, fx.root, nil); got != 1 {
+		t.Fatalf("first run started %d testers, want 1", got)
+	}
+	if got := resultCacheTesters(t, fx.root, nil); got != 0 {
+		t.Fatalf("second run started %d testers, want 0", got)
+	}
+	dll := filepath.Join(fx.root, "ole32.dll")
+	if err := os.WriteFile(dll, []byte("v1"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := resultCacheTesters(t, fx.root, nil); got != 1 {
+		t.Fatalf("run after adding ole32.dll started %d testers, want 1", got)
+	}
+	if err := os.WriteFile(dll, []byte("v2"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := resultCacheTesters(t, fx.root, nil); got != 1 {
+		t.Fatalf("run after editing ole32.dll started %d testers, want 1", got)
 	}
 }
 
@@ -231,6 +327,13 @@ func TestBlindFileAPIsRejectedWithoutDartIO(t *testing.T) {
 				"test/a_test.dart": "import 'package:app/ffi.dart';\nvoid main() { open('a.dylib'); }\n",
 			},
 			want: false,
+		},
+		"DynamicLibrary of Windows in local lib": {
+			files: map[string]string{
+				"lib/ffi.dart":     "import 'dart:ffi';\nfinal ole = DynamicLibrary.open('ole32.dll');\n",
+				"test/a_test.dart": "import 'package:app/ffi.dart';\nvoid main() {}\n",
+			},
+			want: true,
 		},
 	} {
 		t.Run(name, func(t *testing.T) {

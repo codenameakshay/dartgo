@@ -32,7 +32,7 @@ const (
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', '4'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '5'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
@@ -945,7 +945,7 @@ func scanSource(src string) (uint8, []string) {
 					flags |= fileFlagFixedPath
 				}
 			}
-			if ident == "DynamicLibrary" && after < n && src[after] == '.' {
+			if ident == "DynamicLibrary" && after < n && src[after] == '.' && !opensWindowsLibrary(src, after+1, skipTrivia) {
 				flags |= fileFlagOpensFiles | fileFlagFixedPath | fileFlagBlind // a native library is often in build/
 			}
 			if ident == "Platform" && after < n && src[after] == '.' {
@@ -970,6 +970,38 @@ func scanSource(src string) (uint8, []string) {
 		flags |= fileFlagNonHermetic
 	}
 	return flags, envNames
+}
+
+// opensWindowsLibrary reports whether pos starts open('NAME.dll'), as code for Windows has
+// it. dartgo does not run there, and elsewhere no system folder has such a library. One in the
+// package folder, where macOS looks too, is in the key like every other file there.
+func opensWindowsLibrary(src string, pos int, skipTrivia func(int) int) bool {
+	rest, ok := strings.CutPrefix(src[skipTrivia(pos):], "open")
+	if !ok {
+		return false
+	}
+	p := skipTrivia(len(src) - len(rest))
+	if p >= len(src) || src[p] != '(' {
+		return false
+	}
+	p = skipTrivia(p + 1)
+	if p >= len(src) || src[p] != '\'' && src[p] != '"' {
+		return false
+	}
+	size := strings.IndexByte(src[p+1:], src[p])
+	if size <= 0 {
+		return false
+	}
+	name := src[p+1 : p+1+size]
+	if len(name) <= len(".dll") || name[0] == '.' || strings.ContainsAny(name, "/\\$\r\n\x00") ||
+		!strings.EqualFold(name[len(name)-len(".dll"):], ".dll") {
+		return false
+	}
+	end := skipTrivia(p + size + 2)
+	if end < len(src) && src[end] == ',' {
+		end = skipTrivia(end + 1)
+	}
+	return end < len(src) && src[end] == ')'
 }
 
 // startsWithFixedText reports whether src starts with a string literal that does not start
