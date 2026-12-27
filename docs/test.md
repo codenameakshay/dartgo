@@ -88,6 +88,9 @@ record: `IOOverrides`, `HttpOverrides`, `DynamicLibrary`, `fromRawPath` or
 a raw or secure socket class, `InternetAddress.lookup`, `NetworkInterface`, `Isolate.spawnUri`, or `Platform.environment` in any way
 other than by a name written in the code.
 
+`DynamicLibrary.open('ole32.dll')`, a `.dll` name written in the code without a folder, does not
+count: that is code for Windows, where dartgo does not run.
+
 **Not noticed, so the test can get an old result:** what a hosted package does with a process,
 a raw socket, native code or the environment, and a file that a `lib/` library opens in
 another isolate, when nothing else makes the test file need a record or the isolate starts
