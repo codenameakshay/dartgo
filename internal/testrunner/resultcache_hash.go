@@ -993,7 +993,8 @@ func opensWindowsLibrary(src string, pos int, skipTrivia func(int) int) bool {
 		return false
 	}
 	name := src[p+1 : p+1+size]
-	if strings.ContainsAny(name, "/\\$\n") || !strings.HasSuffix(strings.ToLower(name), ".dll") {
+	if len(name) <= len(".dll") || name[0] == '.' || strings.ContainsAny(name, "/\\$\r\n\x00") ||
+		!strings.EqualFold(name[len(name)-len(".dll"):], ".dll") {
 		return false
 	}
 	end := skipTrivia(p + size + 2)

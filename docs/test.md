@@ -96,7 +96,8 @@ a raw socket, native code or the environment, and a file that a `lib/` library o
 another isolate, when nothing else makes the test file need a record or the isolate starts
 from `Zone.root`. Nor is the content of an image that a `lib/` library reads with
 `ImmutableBuffer.fromFilePath`, when it lies outside the package or in a folder the key does
-not hold.
+not hold, or a `.dll` opened by name when the dynamic linker finds it through
+`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or another library search folder.
 
 When every result comes from this cache and stdout is not a terminal, dartgo also records the
 run, and an unchanged repeat takes a few milliseconds ([analyze.md](analyze.md#cache),
