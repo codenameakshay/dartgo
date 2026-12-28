@@ -245,6 +245,9 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 		return digest, false
 	}
 	put(typ, real)
+	if !start.IsZero() && wayChanged(path, start) {
+		return digest, false
+	}
 	switch kind {
 	case obsExists:
 		// A regular file whose times moved during the run may have been written by the test
@@ -258,7 +261,7 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 			break // reading a folder fails, whatever is in it
 		}
 		ent, ok := idx.statOrHash(path, false)
-		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() || ent.CtimeNs != ctimeNs(st) {
+		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() || ent.CtimeNs != ctimeNs(st) || ent.Ino != inode(st) {
 			return digest, false
 		}
 		h.Write(ent.SHA256[:])
@@ -326,6 +329,38 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 		return digest, false
 	}
 	return sum()
+}
+
+// wayChanged reports whether a link or folder on the way to path was replaced since start, so
+// that path led somewhere else before.
+func wayChanged(path string, start time.Time) bool {
+	real, rest := "/", strings.Split(path, "/")
+	for links := 0; len(rest) > 0; {
+		p := filepath.Join(real, rest[0]) // also handles "", "." and ".."
+		rest = rest[1:]
+		st, err := os.Lstat(p)
+		if err != nil {
+			return true
+		}
+		changed := modifiedAtOrAfter(time.Unix(0, ctimeNs(st)), start)
+		if st.Mode()&fs.ModeSymlink == 0 {
+			// A new name in a folder sets both times, moving the folder only the change time.
+			if st.IsDir() && changed && !modifiedAtOrAfter(st.ModTime(), start) {
+				return true
+			}
+			real = p
+			continue
+		}
+		target, err := os.Readlink(p)
+		if links++; err != nil || changed || links > 255 {
+			return true
+		}
+		if filepath.IsAbs(target) {
+			real = "/"
+		}
+		rest = append(strings.Split(target, "/"), rest...)
+	}
+	return false
 }
 
 // observedInputs lists the files and folders whose metadata changes when obs no longer holds.
@@ -428,10 +463,14 @@ T _observe<T>(String suite, T Function() body) {
   io.HttpOverrides.global = _ObservedHttp(observer);
   // Isolate.spawn, which Isolate.run and compute use, waits for a Future<Isolate>. Its value
   // passes here before the first message from the new isolate does.
+  // A connection passes here too. That finds one made after HttpOverrides was replaced, and
+  // a secure one, which IOOverrides does not see.
   return runZoned(body, zoneSpecification: ZoneSpecification(
     runUnary: <R, A>(Zone self, ZoneDelegate parent, Zone zone, R Function(A) f, A arg) {
       if (arg is Isolate) {
         observer.taint('`+taintIsolate+`');
+      } else if (arg is io.ConnectionTask || arg is io.RawSocket || arg is io.Socket) {
+        observer.taint('network');
       }
       return parent.runUnary(zone, f, arg);
     },
