@@ -467,7 +467,10 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 			p = resolved
 		}
 		p = filepath.Clean(p)
-		if strings.Contains(p, sep+".pub-cache"+sep) || strings.Contains(p, sep+"pub-cache"+sep) || strings.Contains(p, sep+"hosted"+sep) {
+		if strings.Contains(p, sep+".pub-cache"+sep) || strings.Contains(p, sep+"pub-cache"+sep) {
+			continue
+		}
+		if _, _, hosted := rootVersion(raw); hosted { // in a pub cache of another name
 			continue
 		}
 		skip := false

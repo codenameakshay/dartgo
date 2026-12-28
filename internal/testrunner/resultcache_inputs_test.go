@@ -476,3 +476,25 @@ func TestFileAccessRuleFollowsThePackageLayout(t *testing.T) {
 		})
 	}
 }
+
+// Only a package of the pub cache is trusted, not every checkout below a folder named hosted.
+func TestLocalPathDepsBelowAFolderNamedHosted(t *testing.T) {
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dep, pub := filepath.Join(base, "hosted", "dep"), filepath.Join(base, "cache", "hosted", "pub.dev", "a-1.2.3+4")
+	config := filepath.Join(base, "hosted", "app", ".dart_tool", "package_config.json")
+	for _, dir := range []string{dep, pub, filepath.Dir(config)} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text := `{"configVersion":2,"packages":[{"name":"dep","rootUri":"../../dep"},{"name":"a","rootUri":"file://` + pub + `"}]}`
+	if err := os.WriteFile(config, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := localPathDepRoots(config, filepath.Join(base, "hosted", "app"), ""); !slices.Equal(got, []string{dep}) {
+		t.Errorf("local packages %q, want %q", got, dep)
+	}
+}
