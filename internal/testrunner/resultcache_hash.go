@@ -10,6 +10,7 @@ import (
 	"hash/crc32"
 	"io"
 	"io/fs"
+	"maps"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -26,31 +27,41 @@ import (
 )
 
 const (
-	resultCacheSchemaVersion = "dartgo-test-results-v2"
+	resultCacheSchemaVersion = "dartgo-test-results-v3"
 	fileIndexName            = "file-index-v2.bin"
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', '3'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '6'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
 const (
-	fileFlagDart        uint8 = 1 << 0
+	fileFlagDart uint8 = 1 << 0
+	// fileFlagNonHermetic: the file uses something neither the key nor the observer covers.
 	fileFlagNonHermetic uint8 = 1 << 1
 	// fileFlagOpensFiles: the file can open files or list folders.
 	fileFlagOpensFiles uint8 = 1 << 2
 	// fileFlagFixedPath: the file opens a path written in the code, or the current folder.
 	fileFlagFixedPath uint8 = 1 << 3
+	// fileFlagNetwork: the file can use sockets. The observer sees when it does.
+	fileFlagNetwork uint8 = 1 << 4
+	// fileFlagBlind: the file can go past the observer.
+	fileFlagBlind uint8 = 1 << 5
+	// fileFlagBlindTest: the file goes past the observer in a way that a test must not, but
+	// that an app's own library is trusted with, as it is with the paths it is given (accessOf).
+	fileFlagBlindTest uint8 = 1 << 6
 )
 
 type fileIndexEntry struct {
 	Size       int64
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64 // files written together can have the same size and times
 	SHA256     [32]byte
 	Flags      uint8
 	Directives []string
+	EnvNames   []string // environment variables read by a name written in the code
 }
 
 type fileIndex struct {
@@ -66,6 +77,7 @@ type watchedFile struct {
 	size    int64
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedDir struct {
@@ -73,6 +85,7 @@ type watchedDir struct {
 	absent  bool
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedCollector struct {
@@ -99,6 +112,7 @@ func (wc *watchedCollector) addFile(path string, ent fileIndexEntry) {
 		size:    ent.Size,
 		mtimeNs: ent.MtimeNs,
 		ctimeNs: ent.CtimeNs,
+		ino:     ent.Ino,
 	})
 }
 
@@ -133,6 +147,7 @@ func (wc *watchedCollector) addDir(path string) {
 		path:    p,
 		mtimeNs: st.ModTime().UnixNano(),
 		ctimeNs: ctimeNs(st),
+		ino:     inode(st),
 	})
 }
 
@@ -158,12 +173,13 @@ func modifiedAtOrAfter(mod, start time.Time) bool {
 	return !mod.Before(wall.Add(-clockMargin))
 }
 
-// FileStamp captures a file's (size, mtime, ctime) identity for TOCTOU checks.
+// FileStamp captures a file's (size, mtime, ctime, inode) identity for TOCTOU checks.
 type FileStamp struct {
 	Path    string
 	Size    int64
 	MtimeNs int64
 	CtimeNs int64
+	Ino     uint64
 }
 
 // StatFileStamp snapshots path's regular-file metadata.
@@ -177,11 +193,12 @@ func StatFileStamp(path string) (FileStamp, bool) {
 		Size:    st.Size(),
 		MtimeNs: st.ModTime().UnixNano(),
 		CtimeNs: ctimeNs(st),
+		Ino:     inode(st),
 	}, true
 }
 
 // FileStampsUnchangedSince reports whether every stamped file still has the
-// exact same (size, mtime, ctime) and was not modified at or after start.
+// exact same (size, mtime, ctime, inode) and was not modified at or after start.
 func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 	files := make([]watchedFile, len(stamps))
 	for i, s := range stamps {
@@ -190,13 +207,14 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 			size:    s.Size,
 			mtimeNs: s.MtimeNs,
 			ctimeNs: s.CtimeNs,
+			ino:     s.Ino,
 		}
 	}
 	return verifyWatchedUnchanged(start, files, nil)
 }
 
 // PathStamp captures a path's Lstat identity (directory or symlink, including
-// symlink target) for TOCTOU validation of ancestor and search directories.
+// symlink target and inode) for TOCTOU validation of ancestor and search directories.
 type PathStamp struct {
 	Path       string
 	IsSymlink  bool
@@ -204,6 +222,7 @@ type PathStamp struct {
 	LinkTarget string
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64
 }
 
 // StatPathStamp snapshots path using os.Lstat (recording directory or symlink
@@ -230,11 +249,12 @@ func StatPathStamp(path string) (PathStamp, bool) {
 		LinkTarget: target,
 		MtimeNs:    lst.ModTime().UnixNano(),
 		CtimeNs:    ctimeNs(lst),
+		Ino:        inode(lst),
 	}, true
 }
 
 // PathStampsUnchangedSince reports whether every stamped path still has the
-// exact same Lstat type, symlink target, mtime, and ctime, and was not
+// exact same Lstat type, symlink target, mtime, ctime, and inode, and was not
 // modified at or after start.
 func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 	for _, s := range stamps {
@@ -245,7 +265,7 @@ func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 		if cur.IsSymlink != s.IsSymlink || cur.IsDir != s.IsDir || cur.LinkTarget != s.LinkTarget {
 			return false
 		}
-		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs {
+		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs || cur.Ino != s.Ino {
 			return false
 		}
 		if modifiedAtOrAfter(time.Unix(0, cur.MtimeNs), start) {
@@ -271,7 +291,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs {
+		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs || inode(st) != wf.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -293,7 +313,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs {
+		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs || inode(st) != wd.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -345,7 +365,8 @@ func loadFileIndexWithFingerprint(path, expectedFingerprint string) *fileIndex {
 		var ent fileIndexEntry
 		if binary.Read(r, binary.LittleEndian, &ent.Size) != nil ||
 			binary.Read(r, binary.LittleEndian, &ent.MtimeNs) != nil ||
-			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil {
+			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil ||
+			binary.Read(r, binary.LittleEndian, &ent.Ino) != nil {
 			return idx
 		}
 		if _, err := io.ReadFull(r, ent.SHA256[:]); err != nil {
@@ -367,6 +388,17 @@ func loadFileIndexWithFingerprint(path, expectedFingerprint string) *fileIndex {
 				}
 				ent.Directives[i] = d
 			}
+		}
+		var envCount uint32
+		if binary.Read(r, binary.LittleEndian, &envCount) != nil {
+			return idx
+		}
+		for range envCount {
+			name, ok := readLenString(r)
+			if !ok {
+				return idx
+			}
+			ent.EnvNames = append(ent.EnvNames, name)
 		}
 		entries[p] = ent
 	}
@@ -398,11 +430,16 @@ func (idx *fileIndex) save() {
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Size)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.MtimeNs)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.CtimeNs)
+		_ = binary.Write(&payload, binary.LittleEndian, ent.Ino)
 		_, _ = payload.Write(ent.SHA256[:])
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Flags)
 		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ent.Directives)))
 		for _, d := range ent.Directives {
 			writeLenString(&payload, d)
+		}
+		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ent.EnvNames)))
+		for _, name := range ent.EnvNames {
+			writeLenString(&payload, name)
 		}
 	}
 	idx.mu.Unlock()
@@ -437,7 +474,7 @@ func writeLenString(w *bytes.Buffer, s string) {
 
 // statOrHash returns the content SHA-256 (and, when isDart is true, the
 // hermeticity flag and directive URIs) of path. It uses the stat-accelerated
-// index to skip reading unchanged files when (size, mtimeNs, ctimeNs) match,
+// index to skip reading unchanged files when (size, mtimeNs, ctimeNs, inode) match,
 // while always hashing true file bytes on any stat mismatch and rejecting
 // unstable reads if the file mutates while being read.
 func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool) {
@@ -453,7 +490,7 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		idx.mu.RLock()
 		ent, ok := idx.entries[path]
 		idx.mu.RUnlock()
-		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime {
+		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime && ent.Ino == inode(st) {
 			if !isDart || ent.Flags&fileFlagDart != 0 {
 				return ent, true
 			}
@@ -487,19 +524,22 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 	if perr != nil || !post.Mode().IsRegular() ||
 		post.Size() != fsize ||
 		post.ModTime().UnixNano() != fmtime ||
-		ctimeNs(post) != fctime {
+		ctimeNs(post) != fctime || inode(post) != inode(fst) {
 		return fileIndexEntry{}, false
 	}
 	ent := fileIndexEntry{
 		Size:    fsize,
 		MtimeNs: fmtime,
 		CtimeNs: fctime,
+		Ino:     inode(fst),
 		SHA256:  sha256.Sum256(b),
 	}
 	if isDart {
 		ent.Flags |= fileFlagDart
 		src := string(b)
-		ent.Flags |= sourceFlags(src)
+		flags, envNames := scanSource(src)
+		ent.Flags |= flags
+		ent.EnvNames = envNames
 		ent.Directives = extractDirectiveURIs(src)
 		if slices.Contains(ent.Directives, "dart:io") {
 			ent.Flags |= fileFlagOpensFiles
@@ -701,18 +741,26 @@ func extractDirectiveURIs(src string) []string {
 	return uris
 }
 
-var nonHermeticMemberClasses = map[string]bool{
-	"Process":           true,
-	"Socket":            true,
-	"RawSocket":         true,
-	"SecureSocket":      true,
-	"RawSecureSocket":   true,
-	"HttpServer":        true,
-	"ServerSocket":      true,
-	"RawServerSocket":   true,
-	"RawDatagramSocket": true,
-	"InternetAddress":   true,
-	"WebSocket":         true,
+// nonHermeticClasses do I/O that the observer cannot see.
+var nonHermeticClasses = map[string]bool{
+	"Process":              true,
+	"RawSocket":            true,
+	"SecureSocket":         true,
+	"RawSecureSocket":      true,
+	"SecureServerSocket":   true,
+	"RawServerSocket":      true,
+	"RawDatagramSocket":    true,
+	"RawSynchronousSocket": true,
+	"NetworkInterface":     true,
+}
+
+// networkClasses use sockets the observer sees.
+var networkClasses = map[string]bool{
+	"Socket":          true,
+	"HttpServer":      true,
+	"ServerSocket":    true,
+	"InternetAddress": true,
+	"WebSocket":       true,
 }
 
 // fileClasses open files. A library can get them without importing dart:io, from one that
@@ -728,13 +776,19 @@ var fileClasses = map[string]bool{
 
 func sourceIsNonHermetic(src string) bool { return sourceFlags(src)&fileFlagNonHermetic != 0 }
 
-// sourceFlags statically detects Dart APIs whose behavior depends on files, external
-// processes, network sockets, or arbitrary environment variables,
+func sourceFlags(src string) uint8 {
+	flags, _ := scanSource(src)
+	return flags
+}
+
+// scanSource statically detects Dart APIs whose behavior depends on files, external
+// processes, network sockets, or environment variables, and the names of the variables,
 // tolerating whitespace and comments between identifier and member dot
 // (e.g. `Platform . environment`) and scanning executable `${...}` expressions
 // inside non-raw string literals. It stops at the first use that makes the file
 // non-hermetic, as the other flags do not matter then.
-func sourceFlags(src string) uint8 {
+func scanSource(src string) (uint8, []string) {
+	var envNames []string
 	n := len(src)
 	var flags uint8
 	skipTrivia := func(pos int) int {
@@ -864,12 +918,44 @@ func sourceFlags(src string) uint8 {
 				continue
 			}
 			ident, next := readIdent(pos)
-			if ident == "HttpClient" {
-				return true, next
-			}
 			after := skipTrivia(next)
-			if nonHermeticMemberClasses[ident] && after < n && src[after] == '.' {
-				return true, next
+			switch ident {
+			case "typedef": // typedef Shell = Process; hides the class from the checks below
+				name := typedefTarget(src, next, skipTrivia, readIdent)
+				switch {
+				case nonHermeticClasses[name],
+					slices.Contains([]string{"Platform", "InternetAddress", "HttpServer", "Isolate", "DynamicLibrary"}, name):
+					return true, next
+				case networkClasses[name]:
+					flags |= fileFlagNetwork
+				case fileClasses[name]:
+					flags |= fileFlagOpensFiles | fileFlagFixedPath
+				case name == "Zone":
+					flags |= fileFlagBlindTest
+				}
+			case "HttpClient":
+				flags |= fileFlagNetwork
+			case "IOOverrides", "HttpOverrides", "fromRawPath", "connectionFactory":
+				flags |= fileFlagBlind
+			case "fromFilePath": // ImmutableBuffer.fromFilePath reads in the engine
+				flags |= fileFlagOpensFiles | fileFlagBlindTest
+				if after < n && src[after] == '(' && startsWithFixedText(src[skipTrivia(after+1):]) {
+					flags |= fileFlagFixedPath | fileFlagBlind
+				}
+			}
+			if after < n && src[after] == '.' {
+				member, _ := readIdent(skipTrivia(after + 1))
+				switch {
+				case nonHermeticClasses[ident],
+					ident == "InternetAddress" && member == "lookup",
+					ident == "HttpServer" && member == "bindSecure",
+					ident == "Isolate" && member == "spawnUri":
+					return true, next
+				case networkClasses[ident]:
+					flags |= fileFlagNetwork
+				case ident == "Zone" && member == "root":
+					flags |= fileFlagBlindTest // leaves the zone that notices isolates
+				}
 			}
 			if after < n && (src[after] == '(' || src[after] == '.') && fileClasses[ident] {
 				flags |= fileFlagOpensFiles
@@ -885,15 +971,19 @@ func sourceFlags(src string) uint8 {
 					flags |= fileFlagFixedPath
 				}
 			}
-			if ident == "DynamicLibrary" && after < n && src[after] == '.' {
-				flags |= fileFlagOpensFiles // a native library is often in build/
+			if ident == "DynamicLibrary" && after < n && src[after] == '.' && !opensWindowsLibrary(src, after+1, skipTrivia) {
+				flags |= fileFlagOpensFiles | fileFlagFixedPath | fileFlagBlind // a native library is often in build/
 			}
 			if ident == "Platform" && after < n && src[after] == '.' {
 				mStart := skipTrivia(after + 1)
 				member, mEnd := readIdent(mStart)
 				if member == "environment" {
-					if !isAllowedFlutterTestEnvLookup(src, mEnd, skipTrivia) {
+					name, ok := envLookup(src, mEnd, skipTrivia)
+					if !ok {
 						return true, mEnd
+					}
+					if name != "FLUTTER_TEST" && !slices.Contains(envNames, name) { // the key has that one
+						envNames = append(envNames, name)
 					}
 				}
 			}
@@ -905,7 +995,131 @@ func sourceFlags(src string) uint8 {
 	if nh, _ := scanCode(0, false); nh {
 		flags |= fileFlagNonHermetic
 	}
-	return flags
+	return flags, envNames
+}
+
+// typedefTarget returns the aliased type name if pos (right after "typedef") starts a
+// non-function type alias `Name[<...>] = [prefix.]Target[?];`, or "" otherwise.
+func typedefTarget(src string, pos int, skipTrivia func(int) int, readIdent func(int) (string, int)) string {
+	n := len(src)
+	p := skipTrivia(pos)
+	name, p := readIdent(p)
+	if name == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '<' {
+		depth := 1
+		p++
+		for p < n && depth > 0 {
+			p = skipTrivia(p)
+			if p >= n {
+				return ""
+			}
+			c := src[p]
+			if c == 'r' && p+1 < n && (src[p+1] == '\'' || src[p+1] == '"') && (p == 0 || !isDartIdentByte(src[p-1])) {
+				p = skipDartString(src, p+1, true)
+				continue
+			}
+			switch c {
+			case '<':
+				depth++
+				p++
+			case '>':
+				depth--
+				p++
+			case '\'', '"':
+				p = skipDartString(src, p, false)
+			case ';':
+				return ""
+			default:
+				p++
+			}
+		}
+		p = skipTrivia(p)
+	}
+	if p >= n || src[p] != '=' {
+		return ""
+	}
+	p = skipTrivia(p + 1)
+	target, p := readIdent(p)
+	if target == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '.' {
+		p = skipTrivia(p + 1)
+		target, p = readIdent(p)
+		if target == "" {
+			return ""
+		}
+		p = skipTrivia(p)
+	}
+	if p < n && src[p] == '?' {
+		p = skipTrivia(p + 1)
+	}
+	if p >= n || src[p] != ';' {
+		return ""
+	}
+	return target
+}
+
+func skipDartString(src string, pos int, raw bool) int {
+	n := len(src)
+	q := src[pos]
+	triple := pos+2 < n && src[pos+1] == q && src[pos+2] == q
+	if triple {
+		pos += 3
+	} else {
+		pos++
+	}
+	for pos < n {
+		if !raw && src[pos] == '\\' && pos+1 < n {
+			pos += 2
+			continue
+		}
+		if triple {
+			if pos+2 < n && src[pos] == q && src[pos+1] == q && src[pos+2] == q {
+				return pos + 3
+			}
+		} else if src[pos] == q {
+			return pos + 1
+		}
+		pos++
+	}
+	return pos
+}
+
+// opensWindowsLibrary reports whether pos starts open('NAME.dll'), as code for Windows has
+// it. dartgo does not run there, and elsewhere no system folder has such a library. One in the
+// package folder, where macOS looks too, is in the key like every other file there.
+func opensWindowsLibrary(src string, pos int, skipTrivia func(int) int) bool {
+	rest, ok := strings.CutPrefix(src[skipTrivia(pos):], "open")
+	if !ok {
+		return false
+	}
+	p := skipTrivia(len(src) - len(rest))
+	if p >= len(src) || src[p] != '(' {
+		return false
+	}
+	p = skipTrivia(p + 1)
+	if p >= len(src) || src[p] != '\'' && src[p] != '"' {
+		return false
+	}
+	size := strings.IndexByte(src[p+1:], src[p])
+	if size <= 0 {
+		return false
+	}
+	name := src[p+1 : p+1+size]
+	if len(name) <= len(".dll") || name[0] == '.' || strings.ContainsAny(name, "/\\$\r\n\x00") ||
+		!strings.EqualFold(name[len(name)-len(".dll"):], ".dll") {
+		return false
+	}
+	end := skipTrivia(p + size + 2)
+	if end < len(src) && src[end] == ',' {
+		end = skipTrivia(end + 1)
+	}
+	return end < len(src) && src[end] == ')'
 }
 
 // startsWithFixedText reports whether src starts with a string literal that does not start
@@ -918,52 +1132,47 @@ func startsWithFixedText(src string) bool {
 	return raw || !strings.HasPrefix(strings.TrimLeft(text, text[:1]), "$")
 }
 
-func isAllowedFlutterTestEnvLookup(src string, pos int, skipTrivia func(int) int) bool {
+// envLookup returns the name in ['NAME'] or .containsKey('NAME') at pos. ok is false for any
+// other use of the environment, and for a name with an escape or interpolation.
+func envLookup(src string, pos int, skipTrivia func(int) int) (name string, ok bool) {
 	n := len(src)
+	closing := byte(']')
 	p := skipTrivia(pos)
 	if p >= n {
-		return false
+		return "", false
 	}
-	// Allow ['FLUTTER_TEST'] or ["FLUTTER_TEST"].
-	if src[p] == '[' {
-		q := skipTrivia(p + 1)
-		if strings.HasPrefix(src[q:], "'FLUTTER_TEST'") {
-			r := skipTrivia(q + len("'FLUTTER_TEST'"))
-			return r < n && src[r] == ']'
+	switch src[p] {
+	case '[':
+		p = skipTrivia(p + 1)
+	case '.':
+		p = skipTrivia(p + 1)
+		if !strings.HasPrefix(src[p:], "containsKey") {
+			return "", false
 		}
-		if strings.HasPrefix(src[q:], `"FLUTTER_TEST"`) {
-			r := skipTrivia(q + len(`"FLUTTER_TEST"`))
-			return r < n && src[r] == ']'
+		p = skipTrivia(p + len("containsKey"))
+		if p >= n || src[p] != '(' {
+			return "", false
 		}
-		return false
+		p, closing = skipTrivia(p+1), ')'
+	default:
+		return "", false
 	}
-	// Allow .containsKey('FLUTTER_TEST') or .containsKey("FLUTTER_TEST").
-	if src[p] == '.' {
-		q := skipTrivia(p + 1)
-		if !strings.HasPrefix(src[q:], "containsKey") {
-			return false
-		}
-		r := skipTrivia(q + len("containsKey"))
-		if r >= n || src[r] != '(' {
-			return false
-		}
-		s := skipTrivia(r + 1)
-		if strings.HasPrefix(src[s:], "'FLUTTER_TEST'") {
-			end := skipTrivia(s + len("'FLUTTER_TEST'"))
-			if end < n && src[end] == ',' {
-				end = skipTrivia(end + 1)
-			}
-			return end < n && src[end] == ')'
-		}
-		if strings.HasPrefix(src[s:], `"FLUTTER_TEST"`) {
-			end := skipTrivia(s + len(`"FLUTTER_TEST"`))
-			if end < n && src[end] == ',' {
-				end = skipTrivia(end + 1)
-			}
-			return end < n && src[end] == ')'
-		}
+	if p >= n || src[p] != '\'' && src[p] != '"' {
+		return "", false
 	}
-	return false
+	size := strings.IndexByte(src[p+1:], src[p])
+	if size <= 0 {
+		return "", false
+	}
+	name = src[p+1 : p+1+size]
+	if strings.ContainsAny(name, "\\$\n") {
+		return "", false
+	}
+	end := skipTrivia(p + size + 2)
+	if closing == ')' && end < n && src[end] == ',' {
+		end = skipTrivia(end + 1)
+	}
+	return name, end < n && src[end] == closing
 }
 
 func isDartIdentByte(c byte) bool {
@@ -1413,12 +1622,13 @@ func hashHarnessClosure(
 }
 
 type runBaseSnapshot struct {
-	hash       [32]byte
-	assetHash  [32]byte
-	runFiles   []watchedFile
-	runDirs    []watchedDir
-	assetFiles []watchedFile
-	assetDirs  []watchedDir
+	hash             [32]byte
+	assetHash        [32]byte
+	runFiles         []watchedFile
+	runDirs          []watchedDir
+	assetFiles       []watchedFile
+	assetDirs        []watchedDir
+	hasNativeRecords bool
 }
 
 func computeRunBaseHash(
@@ -1593,7 +1803,7 @@ func computeRunBaseHash(
 		}
 	}
 	if mergedImports, err := mergedPackageImportMap(opts.Root, env.FlutterRoot); err == nil {
-		if childSample, err := GenerateChild(nil, opts.UpdateGoldens); err == nil {
+		if childSample, err := GenerateChild(nil, opts.UpdateGoldens, true); err == nil {
 			if !hashHarnessClosure(h, "child", idx, mergedImports, childSample, wc) {
 				return runBaseSnapshot{}, fmt.Errorf("unstable child harness closure")
 			}
@@ -1646,6 +1856,40 @@ func computeRunBaseHash(
 		}
 	}
 
+	// Hash what the native assets were built from.
+	hasNativeRecords := false
+	if opts.ResolveNativeInputs != nil {
+		paths, envNames, err := opts.ResolveNativeInputs()
+		if err != nil {
+			return runBaseSnapshot{}, err
+		}
+		hasNativeRecords = len(paths) > 0
+		writeStr("native:" + strconv.Itoa(len(paths)))
+		for _, p := range paths {
+			writeStr(p)
+			if st, err := os.Stat(p); err == nil && st.IsDir() {
+				digest, ok := observe(idx, obsList, p, time.Time{})
+				if !ok {
+					return runBaseSnapshot{}, fmt.Errorf("unstable native asset input %s", p)
+				}
+				wc.addDir(p)
+				_, _ = h.Write(digest[:])
+			} else if ent, ok := idx.statOrHash(p, false); ok {
+				wc.addFile(p, ent)
+				_, _ = h.Write(ent.SHA256[:])
+			} else if os.IsNotExist(err) {
+				wc.addFileAbsent(p)
+				writeStr("absent")
+			} else {
+				return runBaseSnapshot{}, fmt.Errorf("unstable native asset input %s", p)
+			}
+		}
+		for _, name := range envNames {
+			value, set := os.LookupEnv(name)
+			writeStr("env:" + name + "=" + strconv.FormatBool(set) + value)
+		}
+	}
+
 	// Hash all non-.dart files under package root and local path dependencies
 	// (goldens, test fixtures), excluding runner output files (--file-reporter,
 	// --dartgo-results).
@@ -1692,12 +1936,13 @@ func computeRunBaseHash(
 	var assetSum [32]byte
 	copy(assetSum[:], assetH.Sum(nil))
 	return runBaseSnapshot{
-		hash:       sum,
-		assetHash:  assetSum,
-		runFiles:   wc.files,
-		runDirs:    wc.dirs,
-		assetFiles: assetWC.files,
-		assetDirs:  assetWC.dirs,
+		hash:             sum,
+		assetHash:        assetSum,
+		runFiles:         wc.files,
+		runDirs:          wc.dirs,
+		assetFiles:       assetWC.files,
+		assetDirs:        assetWC.dirs,
+		hasNativeRecords: hasNativeRecords,
 	}, nil
 }
 
@@ -1712,11 +1957,25 @@ type dartClosureHasher struct {
 }
 
 type dartNode struct {
-	ok          bool
-	ent         fileIndexEntry
-	nonHermetic bool
-	deps        []string
+	ok       bool
+	ent      fileIndexEntry
+	access   access
+	envNames []string
+	deps     []string
 }
+
+// access says how a library can depend on something the key does not cover.
+type access uint8
+
+const (
+	// accessObserved: only in ways the observer sees, so a result needs a record from it.
+	accessObserved access = 1 << iota
+	// accessBlind: in a way that goes past the observer. It counts only together with
+	// accessObserved: without it the library is trusted, as described at accessOf.
+	accessBlind
+	// accessUnknown: in a way that nothing sees.
+	accessUnknown
+)
 
 func newDartClosureHasher(idx *fileIndex, pkgImports map[string]*url.URL, projectRoot string, localDepRoots []string) *dartClosureHasher {
 	roots := make([]string, 0, 1+len(localDepRoots))
@@ -1755,18 +2014,36 @@ func (d *dartClosureHasher) isLocalCode(p string) bool {
 	return err == nil && isLocal(resolved)
 }
 
-// canSeeUntracked reports whether the library at path can depend on something the key does
-// not cover. The key has no .dart files that are only read as data, no hidden or build
-// folders, and nothing outside the package.
+// accessOf reports how the library at path can depend on something the key does not cover.
+// The key has no .dart files that are only read as data, no hidden or build folders, and
+// nothing outside the package.
 //
-// Tests and their helpers are rejected when they can open files at all. An app's own lib/
-// usually opens files the test made in a temporary folder, and one such library can be
-// reached from every test, so there only a path written in the code counts.
-func (d *dartClosureHasher) canSeeUntracked(path string, flags uint8) bool {
-	if d.inPackageLib(path) {
-		return flags&(fileFlagNonHermetic|fileFlagFixedPath) != 0 && d.isLocalCode(path)
+// Tests and their helpers count when they can open files at all. An app's own lib/ usually
+// opens files the test made in a temporary folder, so there only a path written in the code
+// counts. Hosted and SDK packages do not count.
+func (d *dartClosureHasher) accessOf(path string, flags uint8) (a access, own bool) {
+	inLib := d.inPackageLib(path)
+	if inLib && !d.isLocalCode(path) {
+		return 0, false
 	}
-	return flags&(fileFlagNonHermetic|fileFlagOpensFiles) != 0
+	return accessFor(flags, inLib), true
+}
+
+func accessFor(flags uint8, inLib bool) (a access) {
+	files := fileFlagOpensFiles
+	if inLib {
+		files = fileFlagFixedPath
+	}
+	if flags&fileFlagNonHermetic != 0 {
+		a |= accessUnknown
+	}
+	if flags&(files|fileFlagNetwork) != 0 {
+		a |= accessObserved
+	}
+	if flags&fileFlagBlind != 0 || !inLib && flags&fileFlagBlindTest != 0 {
+		a |= accessBlind
+	}
+	return a
 }
 
 func (d *dartClosureHasher) inPackageLib(path string) bool {
@@ -1797,9 +2074,12 @@ func (d *dartClosureHasher) node(path string) dartNode {
 		n = dartNode{ok: false}
 	} else {
 		n = dartNode{
-			ok:          true,
-			ent:         ent,
-			nonHermetic: d.canSeeUntracked(path, ent.Flags),
+			ok:  true,
+			ent: ent,
+		}
+		var own bool
+		if n.access, own = d.accessOf(path, ent.Flags); own {
+			n.envNames = ent.EnvNames
 		}
 		for _, ref := range ent.Directives {
 			dep := fontImportPath(path, ref, d.pkgImports)
@@ -1815,15 +2095,26 @@ func (d *dartClosureHasher) node(path string) dartNode {
 	return n
 }
 
+// suiteKey is the cache key of one test file.
+type suiteKey struct {
+	hex     string
+	watched []watchedFile
+	// observed: a result can be stored only with a complete record from the observer.
+	observed bool
+	// env: the key holds environment variables.
+	env bool
+}
+
 // testFileKey computes the full content-addressed SHA-256 key for tf, covering
 // runBaseHash plus every transitively reachable .dart file (including local,
-// workspace, hosted pub-cache, and Flutter SDK libraries, plus tf.Config).
-// It returns ("", nil, false) if any reachable file is missing/unstable or if
-// one can depend on something else (canSeeUntracked).
-func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (string, []watchedFile, bool) {
+// workspace, hosted pub-cache, and Flutter SDK libraries, plus tf.Config) and the
+// environment variables they name.
+// ok is false if any reachable file is missing/unstable or if one can depend on
+// something that neither the key nor the observer covers.
+func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (key suiteKey, ok bool) {
 	seen := make(map[string]bool)
 	var visited []string
-	nonHermetic := false
+	var reach access
 	missingAny := false
 
 	var walk func(p string)
@@ -1837,48 +2128,59 @@ func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (stri
 			missingAny = true
 			return
 		}
-		if n.nonHermetic {
-			nonHermetic = true
+		if reach |= n.access; reach&accessUnknown != 0 {
 			return
 		}
 		visited = append(visited, p)
 		for _, dep := range n.deps {
 			walk(dep)
-			if nonHermetic || missingAny {
+			if reach&accessUnknown != 0 || missingAny {
 				return
 			}
 		}
 	}
 
-	// A test file can lie in lib/, where canSeeUntracked allows more.
+	// A test file can lie in lib/, where accessOf allows more.
 	for _, p := range []string{tf.Path, tf.Config} {
-		if p != "" && d.node(p).ent.Flags&(fileFlagNonHermetic|fileFlagOpensFiles) != 0 {
-			return "", nil, false
+		if p != "" {
+			reach |= accessFor(d.node(p).ent.Flags, false)
 		}
 	}
 	walk(tf.Path)
-	if tf.Config != "" && !nonHermetic && !missingAny {
+	if tf.Config != "" && !missingAny {
 		walk(tf.Config)
 	}
-	if nonHermetic || missingAny {
-		return "", nil, false
+	if missingAny || reach&accessUnknown != 0 || reach&accessObserved != 0 && reach&accessBlind != 0 {
+		return suiteKey{}, false
 	}
 
 	sort.Strings(visited)
-	watched := make([]watchedFile, 0, len(visited))
+	key.observed = reach&accessObserved != 0
+	key.watched = make([]watchedFile, 0, len(visited))
+	env := map[string]bool{}
 	h := sha256.New()
 	_, _ = h.Write(runBaseHash[:])
 	_, _ = io.WriteString(h, "\x00entry:"+tf.Path+"\x00cfg:"+tf.Config+"\x00")
 	for _, p := range visited {
 		n := d.node(p)
-		watched = append(watched, watchedFile{
+		key.watched = append(key.watched, watchedFile{
 			path:    p,
 			size:    n.ent.Size,
 			mtimeNs: n.ent.MtimeNs,
 			ctimeNs: n.ent.CtimeNs,
+			ino:     n.ent.Ino,
 		})
 		_, _ = io.WriteString(h, p+"\x00")
 		_, _ = h.Write(n.ent.SHA256[:])
+		for _, name := range n.envNames {
+			env[name] = true
+		}
 	}
-	return hex.EncodeToString(h.Sum(nil)), watched, true
+	for _, name := range slices.Sorted(maps.Keys(env)) {
+		value, set := os.LookupEnv(name)
+		_, _ = io.WriteString(h, "env:"+name+"\x00"+strconv.FormatBool(set)+value+"\x00")
+	}
+	key.env = len(env) > 0
+	key.hex = hex.EncodeToString(h.Sum(nil))
+	return key, true
 }

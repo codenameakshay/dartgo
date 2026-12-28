@@ -843,9 +843,6 @@ func planNativeAssets(
 	root, appName string,
 	allPkgs, closure []packageEntry,
 ) (*nativeAssetPlan, error) {
-	if nativeAssetHook(closure) != "" {
-		return nil, fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
-	}
 	rootPubspec := filepath.Join(root, "pubspec.yaml")
 	pubspecBytes, err := os.ReadFile(rootPubspec)
 	if err != nil {
@@ -1253,6 +1250,9 @@ func buildAssetsNativeWithDigest(
 	versionKey string,
 	computeDigest bool,
 ) (string, error) {
+	if nativeAssetHook(closure) != "" {
+		return "", fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
+	}
 	plan, err := planNativeAssets(env, root, appName, allPkgs, closure)
 	if err != nil {
 		return "", err

@@ -33,7 +33,7 @@
       { "flag": "--dartgo-verbose", "notes": "Prints dartgo setup and phase timings (Flutter -v / --verbose hand off)." },
       { "flag": "--dartgo-idle-timeout", "notes": "Overrides tester idle watchdog (e.g. 4m; 0s disables)." },
       { "flag": "--dartgo-no-cache", "notes": "Bypasses dartgo's persistent compiler and result caches (same as DARTGO_NO_CACHE=1); asset, shader, and timing caches stay in use." },
-      { "flag": "--dartgo-result-cache", "notes": "Opt-in content-addressed replay for cleanly passing hermetic test files (same as DARTGO_RESULT_CACHE=1)." }
+      { "flag": "--dartgo-result-cache", "notes": "Opt-in replay of passing test files while everything they depend on, including files they opened, is unchanged (same as DARTGO_RESULT_CACHE=1)." }
     ],
     "handoffExample": "dartgo test: handing the run to flutter test: unsupported option --coverage",
     "handoffTriggers": [

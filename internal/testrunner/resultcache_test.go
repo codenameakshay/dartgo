@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -32,6 +33,25 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`final s = "HttpClient() Platform.environment";`,
 		`final s = r"${Platform.environment['MODE']}";`,
 		`final s = "${Platform.environment['FLUTTER_TEST']}";`,
+		// The key holds these variables, and the observer sees sockets.
+		`final x = Platform.environment['HOME'];`,
+		`final x = Platform.environment.containsKey('CI');`,
+		`final c = HttpClient(); Socket.connect('localhost', 80);`,
+		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
+		`typedef Start = Future<Process> Function(String); typedef F = File;`,
+		`typedef`,
+		`typedef Pair = (int, Process);`,
+		`typedef Box = List<Process>;`,
+		`typedef Foo = int // Process` + "\n;",
+		`final x = obj.typedef ?? Process;`,
+		`final typedef = x ?? Process;`,
+		`final s = '${obj.typedef}' ?? Process;`,
+		`final my_typedef = Process;`,
+		`typedef A = Process`,
+		`typedef A<T`,
+		`typedef A = /* unterminated Process`,
+		"typedef é = Process;",
+		"typedef Shell = \u00a0Process;",
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -40,25 +60,50 @@ func TestSourceIsNonHermetic(t *testing.T) {
 	}
 
 	nonHermetic := []string{
-		`final x = Platform.environment['HOME'];`,
-		`final x = Platform . environment['HOME'];`,
+		`final x = Platform . environment[name];`,
 		`final x = Platform /* c */ . environment;`,
-		`final s = "${Platform.environment['MODE']}";`,
+		`final s = "${Platform.environment[r'$A']}";`,
+		`final x = Platform.environment['A$b'];`,
+		`final x = Platform.environment['A' 'B'];`,
+		`final x = Platform.environment.containsKey(name);`,
 		`final s = 'res=${Process.runSync("id", [])}';`,
-		`final x = Platform.environment.containsKey('CI');`,
 		`final x = Platform.environment;`,
 		`Process.run('echo', ['hi']);`,
 		`Process . run('echo', ['hi']);`,
-		`Socket` + "\n" + `.connect('localhost', 80);`,
-		`RawSocket.connect('localhost', 80);`,
-		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
-		`ServerSocket.bind('127.0.0.1', 0);`,
-		`WebSocket.connect('ws://localhost:8080');`,
-		`final c = HttpClient();`,
+		`RawSocket` + "\n" + `.connect('localhost', 80);`,
+		`SecureSocket.connect('localhost', 443);`,
+		`HttpServer.bindSecure(host, 0, context);`,
+		`InternetAddress.lookup('example.com');`,
+		`NetworkInterface.list();`,
+		`Isolate.spawnUri(uri, [], port);`,
+		`typedef Shell = Process;`,
+		`typedef Os = io.Platform ;`,
+		`typedef Shell = Process /* comment */;`,
+		`typedef Shell = Process // comment` + "\n;",
+		`typedef Shell = /* ; */ Process;`,
+		`typedef Shell = // ;` + "\nProcess;",
+		`typedef Shell = Process?;`,
+		`typedef Shell<T extends Map<String, List<int>>> = io . /* c */ Process /* c */ ? ;`,
+		`typedef Shell<@Deprecated('>') T> = Process;`,
+		`typedef Shell = /* café */ Process;`,
 	}
 	for _, src := range nonHermetic {
 		if !sourceIsNonHermetic(src) {
 			t.Errorf("expected non-hermetic for %q", src)
+		}
+	}
+
+	// Typedefs to observed or blind classes must still carry their flags.
+	for _, tc := range []struct {
+		src  string
+		want uint8
+	}{
+		{`typedef F = File;`, fileFlagOpensFiles | fileFlagFixedPath},
+		{`typedef S = Socket;`, fileFlagNetwork},
+		{`typedef Z = Zone;`, fileFlagBlindTest},
+	} {
+		if got := sourceFlags(tc.src); got&tc.want != tc.want || got&fileFlagNonHermetic != 0 {
+			t.Errorf("sourceFlags(%q) = %b, want bits %b without nonHermetic", tc.src, got, tc.want)
 		}
 	}
 }
@@ -516,7 +561,7 @@ func TestResultCacheDetectsMidRunABAEdit(t *testing.T) {
 	}
 	settle()
 	storeStart := time.Now()
-	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs}}
+	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs, ino: ent.Ino}}
 	if !verifyWatchedUnchanged(storeStart, wf, nil) {
 		t.Fatal("expected untouched file to pass verifyWatchedUnchanged")
 	}
@@ -1308,5 +1353,148 @@ func TestResultCacheKeyChangesAcrossDartSDKVersion(t *testing.T) {
 	}
 	if snap2.hash == snap3.hash {
 		t.Fatal("computeRunBaseHash must change when bin/internal/engine.version changes")
+	}
+}
+
+// A tester crash fails the run even when the files pass on their own afterwards. Storing
+// those passes would make the next run succeed without running anything.
+func TestResultCacheDoesNotStoreARerunAfterACrash(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n", "b_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	tester := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "cache", "artifacts", "engine", HostEngineDir(runtime.GOOS, runtime.GOARCH), "flutter_tester")
+	script, err := os.ReadFile(tester)
+	if err != nil {
+		t.Fatal(err)
+	}
+	crash := "\nif grep -q a_test \"$DARTGO_TEST_SPEC\" && grep -q b_test \"$DARTGO_TEST_SPEC\"; then exit 3; fi\n"
+	if err := os.WriteFile(tester, []byte(strings.Replace(string(script), "\n", crash, 1)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for run := 1; run <= 2; run++ {
+		settle()
+		rep, err := Run(context.Background(), Options{Root: fx.root, Jobs: 1, ChunkSize: 10, Batch: 10, ResultCache: true, Reporter: "expanded"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rep.OK() || rep.Testers != 3 {
+			t.Errorf("run %d: OK %v with %d testers, want a failed run with 3", run, rep.OK(), rep.Testers)
+		}
+	}
+}
+
+// Files that a checkout or an archive wrote in the same clock tick can have the same size and
+// times. Moving one into the place of the other must still be noticed.
+func TestFileIndexTellsApartFilesOfTheSameTick(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a", "data.dart"), filepath.Join(dir, "b", "data.dart")
+	sameTimes := func() bool {
+		for _, f := range []string{a, b} {
+			if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			_ = os.Remove(f)
+		}
+		for f, text := range map[string]string{a: "one", b: "two"} {
+			if err := os.WriteFile(f, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		x, _ := StatFileStamp(a)
+		y, _ := StatFileStamp(b)
+		return x.MtimeNs == y.MtimeNs && x.CtimeNs == y.CtimeNs
+	}
+	for try := 0; !sameTimes(); try++ {
+		if try == 1000 {
+			t.Skip("this file system keeps exact times")
+		}
+	}
+	settle()
+	idx := loadFileIndex("")
+	before, ok := idx.statOrHash(a, true)
+	if !ok {
+		t.Fatal("not hashed")
+	}
+	stamp, _ := StatFileStamp(a)
+	dill := filepath.Join(dir, "a.dill")
+	if err := os.WriteFile(dill, []byte("dill"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	saveDepManifest(dill, "key", "entry", []string{"file://" + a}, "", time.Time{})
+	if !verifyDepCache(dill, "key", "entry") {
+		t.Fatal("an unchanged source was not accepted")
+	}
+	if err := os.Rename(filepath.Dir(a), filepath.Join(dir, "old")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Dir(b), filepath.Dir(a)); err != nil {
+		t.Fatal(err)
+	}
+	if after, ok := idx.statOrHash(a, true); !ok || after.SHA256 == before.SHA256 {
+		t.Error("the index returned the hash of the file that was moved away")
+	}
+	if FileStampsUnchangedSince(time.Now(), []FileStamp{stamp}) {
+		t.Error("the stamp accepted another file")
+	}
+	if verifyDepCache(dill, "key", "entry") {
+		t.Error("the compiled program of the file that was moved away was accepted")
+	}
+}
+
+// A dep manifest written by an older dartgo has no "ino" field. On platforms that track
+// inodes, verifyDepCache must treat it as a miss so a fresh manifest with inodes is written.
+func TestVerifyDepCacheRejectsLegacyManifestWithoutIno(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("inode check is unix-only")
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "a.dart")
+	dill := filepath.Join(dir, "a.dill")
+	if err := os.WriteFile(src, []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dill, []byte("dill"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := json.Marshal(map[string]any{
+		"key":            "key",
+		"entrypointHash": "entry",
+		"files": []map[string]any{{
+			"path":    src,
+			"size":    st.Size(),
+			"mtimeNs": st.ModTime().UnixNano(),
+			"ctimeNs": ctimeNs(st),
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(depManifestPath(dill), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if verifyDepCache(dill, "key", "entry") {
+		t.Error("verifyDepCache accepted a legacy manifest without ino")
+	}
+}
+
+func TestPathStampChecksInode(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("inode check is unix-only")
+	}
+	dir := t.TempDir()
+	settle()
+	stamp, ok := StatPathStamp(dir)
+	if !ok || stamp.Ino == 0 {
+		t.Fatalf("StatPathStamp(%s) = (%+v, %v), want non-zero Ino", dir, stamp, ok)
+	}
+	if !PathStampsUnchangedSince(time.Now(), []PathStamp{stamp}) {
+		t.Fatal("unchanged directory rejected by PathStampsUnchangedSince")
+	}
+	stamp.Ino++
+	if PathStampsUnchangedSince(time.Now(), []PathStamp{stamp}) {
+		t.Error("PathStampsUnchangedSince accepted a different inode")
 	}
 }

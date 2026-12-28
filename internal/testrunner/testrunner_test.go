@@ -283,7 +283,7 @@ func TestGenerateChildWrapsConfigOncePerFile(t *testing.T) {
 		{Path: "/p/test/a_test.dart", Config: "/p/test/flutter_test_config.dart"},
 		{Path: "/p/test/b_test.dart", Config: "/p/test/flutter_test_config.dart"},
 		{Path: "/p/test/c_test.dart"},
-	}, true)
+	}, true, false)
 	if err != nil {
 		t.Fatal(err)
 	}

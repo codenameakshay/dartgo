@@ -96,7 +96,7 @@ dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
-The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.6.0`
+The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.8.2`
 to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
@@ -110,7 +110,7 @@ go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 3.50.3) have the same analyzer, linter and formatter, so they are supported too. With
 another Dart SDK, `dartgo analyze`,
 `dartgo format` and `dartgo test` hand every run to the stock commands, so they stay
-correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.3. `dartgo version` prints the SDK versions it supports.
+correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.4. `dartgo version` prints the SDK versions it supports.
 
 ## Use it in CI
 
@@ -122,7 +122,7 @@ steps:
   - uses: subosito/flutter-action@v2
     with:
       flutter-version: 3.50.4
-  - uses: codenameakshay/dartgo@v0.6.0
+  - uses: codenameakshay/dartgo@v0.8.2
   - run: flutter pub get
   - run: dartgo format --output=none --set-exit-if-changed .
   - run: dartgo analyze
@@ -141,7 +141,7 @@ self-hosted runners first.
 **Caching dartgo.** Set `cache: true` to persist dartgo's caches between CI runs:
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.6.0
+  - uses: codenameakshay/dartgo@v0.8.2
     with:
       cache: true
   - run: flutter pub get
@@ -189,7 +189,7 @@ cache and compile as before:
 | [lichess](https://github.com/lichess-org/mobile) (freezed, json_serializable) | 36.8 s | **16.4 s** |
 
 ```yaml
-  - uses: codenameakshay/dartgo@v0.6.0
+  - uses: codenameakshay/dartgo@v0.8.2
     with:
       cache-build-runner: true
   - run: flutter pub get
@@ -220,7 +220,7 @@ cache and compile as before:
 Install it with the script, then replace the commands:
 
 ```sh
-curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.6.0 sh
+curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.8.2 sh
 export PATH="$HOME/.local/bin:$PATH"
 dartgo analyze
 ```
@@ -263,6 +263,9 @@ dartgo test: handing the run to flutter test: unsupported option --coverage
 The run then behaves exactly as the stock command, with its output and exit code. The
 command pages list every hand-off case and every known difference.
 
+Rules of your own that run with `custom_lint` can run in dartgo too, written in Go:
+[docs/customlint.md](docs/customlint.md).
+
 ## How it is checked
 
 dartgo is a port, not a reimplementation. The scanner, parser, analyzer, linter and
@@ -283,7 +286,7 @@ go build ./cmd/dartgo     # or: make build, make install
 go test ./cmd/... ./internal/...
 tool/dev-setup.sh         # the reference Dart SDK and dart_style checkouts for the
                           # oracle, the generators and the gate scripts
-make dist VERSION=v0.6.0  # release archives in dist/
+make dist VERSION=v0.8.2  # release archives in dist/
 ```
 
 Pushing a `v*` tag builds the archives and publishes a GitHub release.
