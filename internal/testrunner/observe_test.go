@@ -3,9 +3,11 @@ package testrunner
 import (
 	"encoding/json"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -156,6 +158,167 @@ func TestObservedResolveRejectsWhatChangedDuringTheRun(t *testing.T) {
 		if _, changed := (&observed{records: []observedPath{tc.r}}).resolve(loadFileIndex(""), start); (changed == "") != tc.want {
 			t.Errorf("%v: changed %q, want resolved %v", tc.r, changed, tc.want)
 		}
+	}
+}
+
+// The path leads to a settled file before and after, but not to the one the test read.
+func TestObservedResolveRejectsAFolderReplacedDuringTheRun(t *testing.T) {
+	replace := map[string]func(dir string) error{
+		"nothing": func(string) error { return nil },
+		"a file beside it": func(dir string) error {
+			return os.WriteFile(filepath.Join(dir, "one", "new"), nil, 0o644)
+		},
+		"folder metadata only": func(dir string) error {
+			return os.Chmod(filepath.Join(dir, "one"), 0o750)
+		},
+		"a link": func(dir string) error {
+			os.Remove(filepath.Join(dir, "link"))
+			return os.Symlink("two", filepath.Join(dir, "link"))
+		},
+		"the folder behind the link": func(dir string) error {
+			if err := os.Rename(filepath.Join(dir, "one"), filepath.Join(dir, "old")); err != nil {
+				return err
+			}
+			return os.Rename(filepath.Join(dir, "two"), filepath.Join(dir, "one"))
+		},
+		"the folder replaced and modified": func(dir string) error {
+			if err := os.Rename(filepath.Join(dir, "one"), filepath.Join(dir, "old")); err != nil {
+				return err
+			}
+			if err := os.Rename(filepath.Join(dir, "two"), filepath.Join(dir, "one")); err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(dir, "one", "new"), nil, 0o644)
+		},
+	}
+	for name, change := range replace {
+		dir := t.TempDir()
+		for _, d := range []string{"one", "two"} {
+			if err := os.Mkdir(filepath.Join(dir, d), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			if err := os.WriteFile(filepath.Join(dir, d, "f"), []byte(d), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		if err := os.Symlink("one", filepath.Join(dir, "link")); err != nil {
+			t.Fatal(err)
+		}
+		settle()
+		start := time.Now()
+		settle()
+		if err := change(dir); err != nil {
+			t.Fatal(err)
+		}
+		want := name == "nothing" || name == "a file beside it" || name == "folder metadata only"
+		o := &observed{records: []observedPath{{obsContent, "f", filepath.Join(dir, "link", "f")}}}
+		if _, changed := o.resolve(loadFileIndex(""), start); (changed == "") != want {
+			t.Errorf("%s: changed %q, want resolved %v", name, changed, want)
+		}
+	}
+}
+
+func TestObservedResolveChecksWayForBrokenLinksAndAbsentPaths(t *testing.T) {
+	dir := t.TempDir()
+	for _, d := range []string{"one", "two"} {
+		if err := os.Mkdir(filepath.Join(dir, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink("target", filepath.Join(dir, d, "sym")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "one", "target"), []byte("good"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("one", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	start := time.Now()
+	settle()
+
+	// Unchanged broken symlink and absent path still resolve cleanly.
+	brokenStable := &observed{records: []observedPath{{obsExists, "l", filepath.Join(dir, "two", "sym")}}}
+	if _, changed := brokenStable.resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("unchanged broken symlink rejected: %q", changed)
+	}
+	absentStable := &observed{records: []observedPath{{obsExists, "-", filepath.Join(dir, "cur", "missing")}}}
+	if _, changed := absentStable.resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("unchanged absent path rejected: %q", changed)
+	}
+
+	// Retarget cur -> two so cur/sym turns from a working symlink into a settled broken symlink,
+	// and cur/missing stays absent behind a link that changed during the run.
+	if err := os.Remove(filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("two", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	brokenSwapped := &observed{records: []observedPath{{obsContent, "l", filepath.Join(dir, "cur", "sym")}}}
+	if _, changed := brokenSwapped.resolve(loadFileIndex(""), start); changed == "" {
+		t.Error("symlink turned broken by replaced ancestor was accepted")
+	}
+	absentSwapped := &observed{records: []observedPath{{obsExists, "-", filepath.Join(dir, "cur", "missing")}}}
+	if _, changed := absentSwapped.resolve(loadFileIndex(""), start); changed == "" {
+		t.Error("absent path behind replaced ancestor link was accepted")
+	}
+
+	// Listing a settled directory that contains a symlink to a target behind a replaced link
+	// must also be rejected when the target turned broken.
+	listDir := filepath.Join(dir, "list")
+	if err := os.Mkdir(listDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "cur", "target"), filepath.Join(listDir, "entry")); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	start2 := time.Now()
+	settle()
+	if err := os.Remove(filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("one", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	listed := &observed{records: []observedPath{{obsList, "d", listDir}}}
+	if _, changed := listed.resolve(loadFileIndex(""), start2); changed == "" {
+		t.Error("obsList accepted a directory containing a symlink whose ancestor link changed")
+	}
+}
+
+func TestWayCheckerDeduplicatesSharedAncestors(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "a", "b", "c")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const nFiles = 500
+	records := make([]observedPath, nFiles)
+	for i := range nFiles {
+		p := filepath.Join(dir, "f"+strconv.Itoa(i))
+		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		records[i] = observedPath{obsContent, "f", p}
+	}
+	settle()
+	start := time.Now()
+	settle()
+
+	wc := newWayChecker(start)
+	for _, r := range records {
+		target, allowMissing := wayCheckTarget(r.path, r.state)
+		if wc.changed(target, allowMissing) {
+			t.Fatalf("unexpected wayChanged for %s", r.path)
+		}
+	}
+	if len(wc.nodes) > 32 {
+		t.Errorf("wayChecker statted %d paths for %d sibling files, want shared ancestors cached", len(wc.nodes), nFiles)
+	}
+	if _, changed := (&observed{records: records}).resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("resolve failed on %d unchanged files: %q", nFiles, changed)
 	}
 }
 
@@ -321,5 +484,54 @@ func TestResultCacheRefusesEmptyNativeInputs(t *testing.T) {
 	}
 	if got := resultCacheTesters(t, fx.root, emptyNative); got != 1 {
 		t.Errorf("second run with empty native inputs: %d testers, want 1", got)
+	}
+}
+
+// observeDart runs body, the code of an async function, with the real observer and returns
+// what it recorded. It needs a Flutter SDK.
+func observeDart(t *testing.T, body string) *observed {
+	t.Helper()
+	env, err := FindEnv()
+	if err != nil {
+		t.Skip("no Flutter SDK: ", err)
+	}
+	dir := t.TempDir()
+	records := filepath.Join(dir, "records")
+	if err := os.Mkdir(records, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	imports, open, closing, decls := observerParts(true)
+	src := "import 'dart:async';\nimport 'dart:convert';\nimport 'dart:isolate';\n" + imports +
+		"Future<void> main() => " + open + "() async {\n" + body + "\n}()" + closing + ";\n" + decls
+	src = strings.Replace(src, "_observe(path,", "_observe('/a_test.dart',", 1)
+	file := filepath.Join(dir, "a.dart")
+	if err := os.WriteFile(file, []byte(src), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	cmd := exec.Command(env.dartBinary(), file)
+	cmd.Env = append(os.Environ(), observeDirEnv+"="+records)
+	if out, err := cmd.CombinedOutput(); err != nil {
+		t.Fatalf("%v\n%s", err, out)
+	}
+	got := readObserved(records)["/a_test.dart"]
+	if got == nil {
+		t.Fatal("no record")
+	}
+	return got
+}
+
+// Code that replaces HttpOverrides, as an app's library can, still connects under the
+// observer's eyes, also when the connection is secure or fails.
+func TestObserverSeesConnectionsWithoutItsHttpOverrides(t *testing.T) {
+	got := observeDart(t, `
+  io.HttpOverrides.global = null;
+  try {
+    await io.HttpClient().getUrl(Uri.parse('https://127.0.0.1:1/'));
+  } catch (_) {}`)
+	if !slices.Contains(got.taints, "network") {
+		t.Errorf("taints %q lack network", got.taints)
+	}
+	if got := observeDart(t, "await Future<int>.value(1).then((int x) => x);"); len(got.taints) != 0 {
+		t.Errorf("taints %q without a connection", got.taints)
 	}
 }

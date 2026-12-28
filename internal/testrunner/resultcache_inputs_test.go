@@ -476,3 +476,63 @@ func TestFileAccessRuleFollowsThePackageLayout(t *testing.T) {
 		})
 	}
 }
+
+// Only a package of the pub cache is trusted, not every checkout below a folder named hosted.
+func TestLocalPathDepsBelowAFolderNamedHosted(t *testing.T) {
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	dep, pub := filepath.Join(base, "hosted", "dep"), filepath.Join(base, "cache", "hosted", "pub.dev", "a-1.2.3+4")
+	config := filepath.Join(base, "hosted", "app", ".dart_tool", "package_config.json")
+	for _, dir := range []string{dep, pub, filepath.Dir(config)} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text := `{"configVersion":2,"packages":[{"name":"dep","rootUri":"../../dep"},{"name":"a","rootUri":"file://` + pub + `"}]}`
+	if err := os.WriteFile(config, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if got := localPathDepRoots(config, filepath.Join(base, "hosted", "app"), ""); !slices.Equal(got, []string{dep}) {
+		t.Errorf("local packages %q, want %q", got, dep)
+	}
+}
+
+func TestLocalPathDepRootsCustomPubCacheAndHostedVersionName(t *testing.T) {
+	base, err := filepath.EvalSymlinks(t.TempDir())
+	if err != nil {
+		t.Fatal(err)
+	}
+	// A local path dependency under a folder named "hosted" whose own folder name looks like a
+	// version (not hosted/<host>/<pkg>-<ver>) must still be treated as a local path dependency.
+	localVer := filepath.Join(base, "hosted", "dep-1.2.3")
+	// A custom-named pub cache (PUB_CACHE unset) with hosted and git deps (git listed first).
+	pubHosted := filepath.Join(base, "my_cache", "hosted", "pub.dev", "a-1.2.3+4")
+	pubGit := filepath.Join(base, "my_cache", "git", "gpkg-0123456789abcdef0123456789abcdef01234567")
+	pubGitSub := filepath.Join(base, "solo_cache", "git", "mono-fedcba9876543210fedcba9876543210fedcba98", "packages", "sub")
+	// A relative PUB_CACHE containing a non-standard directory layout.
+	relCachePkg := filepath.Join(base, "rel_cache", "custom", "relpkg")
+	appDir := filepath.Join(base, "hosted", "app")
+	config := filepath.Join(appDir, ".dart_tool", "package_config.json")
+	for _, dir := range []string{localVer, pubHosted, pubGit, pubGitSub, relCachePkg, filepath.Dir(config)} {
+		if err := os.MkdirAll(dir, 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	text := `{"configVersion":2,"packages":[` +
+		`{"name":"dep","rootUri":"../../dep-1.2.3"},` +
+		`{"name":"gpkg","rootUri":"file://` + pubGit + `"},` +
+		`{"name":"sub","rootUri":"file://` + pubGitSub + `"},` +
+		`{"name":"relpkg","rootUri":"file://` + relCachePkg + `"},` +
+		`{"name":"a","rootUri":"file://` + pubHosted + `"}` +
+		`]}`
+	if err := os.WriteFile(config, []byte(text), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	t.Chdir(base)
+	t.Setenv("PUB_CACHE", "rel_cache")
+	if got := localPathDepRoots(config, appDir, ""); !slices.Equal(got, []string{localVer}) {
+		t.Errorf("local packages %q, want %q", got, []string{localVer})
+	}
+}

@@ -420,7 +420,9 @@ func (r *runner) runSoloGroup(ctx context.Context, files []string, pathToDill ma
 	crashed := conflicting || !st.Finished() || (st.SuccessfulTerminal() && out.exitErr != nil && !validNoTestsExit) || (terminalFailure && !normalFailureExit)
 	if !crashed && len(missing) == 0 {
 		r.addResults(st.Results(completed))
-		r.storePassingSuites(st, out.recorder, completed, ctrl.observed)
+		if allowRerun { // after a crash the run fails, and must fail again
+			r.storePassingSuites(st, out.recorder, completed, ctrl.observed)
+		}
 		return
 	}
 

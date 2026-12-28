@@ -130,15 +130,33 @@ func readObserved(dir string) map[string]*observed {
 // the test or something else changed since start, so that what the test saw is not known.
 func (o *observed) resolve(idx *fileIndex, start time.Time) (obs []observation, changed string) {
 	out := make([]observation, 0, len(o.records))
+	var extraWays []string
 	for _, r := range o.records {
 		if r.kind != obsTemp && lstatType(r.path) != r.state {
 			return nil, r.path
 		}
-		d, ok := observe(idx, r.kind, r.path, start)
+		d, ok := observePath(idx, r.kind, r.path, start, false, &extraWays)
 		if !ok {
 			return nil, r.path
 		}
 		out = append(out, observation{r.kind, r.path, d})
+	}
+	if !start.IsZero() {
+		wc := newWayChecker(start)
+		for _, r := range o.records {
+			if r.kind == obsTemp {
+				continue
+			}
+			target, allowMissing := wayCheckTarget(r.path, r.state)
+			if wc.changed(target, allowMissing) {
+				return nil, r.path
+			}
+		}
+		for _, p := range extraWays {
+			if wc.changed(p, true) {
+				return nil, p
+			}
+		}
 	}
 	return out, ""
 }
@@ -179,6 +197,10 @@ func typeName(m fs.FileMode) string {
 // observe returns a digest of what kind says about path. ok is false when that cannot be
 // known: path is not a plain file or folder, or when start is set, it changed since then.
 func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byte, ok bool) {
+	return observePath(idx, kind, path, start, true, nil)
+}
+
+func observePath(idx *fileIndex, kind, path string, start time.Time, checkWay bool, extraWays *[]string) (digest [32]byte, ok bool) {
 	h := sha256.New()
 	put := func(parts ...string) {
 		for _, p := range parts {
@@ -217,6 +239,9 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 	}
 	put(link)
 	if link == "-" {
+		if checkWay && !start.IsZero() && newWayChecker(start).changed(path, true) {
+			return digest, false
+		}
 		return sum()
 	}
 	if link == "l" {
@@ -231,6 +256,9 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 	}
 	st, err := os.Stat(path)
 	if os.IsNotExist(err) { // a link to nothing
+		if checkWay && !start.IsZero() && newWayChecker(start).changed(path, true) {
+			return digest, false
+		}
 		return sum()
 	}
 	if err != nil {
@@ -258,7 +286,7 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 			break // reading a folder fails, whatever is in it
 		}
 		ent, ok := idx.statOrHash(path, false)
-		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() || ent.CtimeNs != ctimeNs(st) {
+		if !ok || !settled(st) || ent.Size != st.Size() || ent.MtimeNs != st.ModTime().UnixNano() || ent.CtimeNs != ctimeNs(st) || ent.Ino != inode(st) {
 			return digest, false
 		}
 		h.Write(ent.SHA256[:])
@@ -294,6 +322,11 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 				p, r := filepath.Join(dir, e.Name()), rel+"/"+e.Name()
 				typ, target := typeName(e.Type()), ""
 				if typ == "l" {
+					if extraWays != nil && !start.IsZero() {
+						*extraWays = append(*extraWays, p)
+					} else if checkWay && !start.IsZero() && newWayChecker(start).changed(p, true) {
+						return false
+					}
 					if t, err := os.Stat(p); err == nil {
 						if !settled(t) {
 							return false
@@ -325,7 +358,145 @@ func observe(idx *fileIndex, kind, path string, start time.Time) (digest [32]byt
 	default:
 		return digest, false
 	}
+	if checkWay && !start.IsZero() && newWayChecker(start).changed(path, false) {
+		return digest, false
+	}
 	return sum()
+}
+
+// wayChanged reports whether a link or folder on the way to path was replaced since start, so
+// that path led somewhere else before.
+func wayChanged(path string, start time.Time) bool {
+	return newWayChecker(start).changed(path, false)
+}
+
+type wayNode struct {
+	err     error
+	isDir   bool
+	isLink  bool
+	target  string
+	modTime time.Time
+	ctimeNs int64
+}
+
+// wayChecker memoizes Lstat/Readlink and verified clean prefixes across all paths resolved for
+// one suite so checking thousands of observed files only stats each shared ancestor once.
+type wayChecker struct {
+	start time.Time
+	nodes map[string]wayNode
+	clean map[string]bool
+}
+
+func newWayChecker(start time.Time) *wayChecker {
+	return &wayChecker{
+		start: start,
+		nodes: make(map[string]wayNode),
+		clean: make(map[string]bool),
+	}
+}
+
+func (wc *wayChecker) stat(p string) wayNode {
+	if n, ok := wc.nodes[p]; ok {
+		return n
+	}
+	st, err := os.Lstat(p)
+	if err != nil {
+		n := wayNode{err: err}
+		wc.nodes[p] = n
+		return n
+	}
+	n := wayNode{
+		isDir:   st.IsDir(),
+		isLink:  st.Mode()&fs.ModeSymlink != 0,
+		modTime: st.ModTime(),
+		ctimeNs: ctimeNs(st),
+	}
+	if n.isLink {
+		n.target, n.err = os.Readlink(p)
+	}
+	wc.nodes[p] = n
+	return n
+}
+
+func wayCheckTarget(path, state string) (target string, allowMissing bool) {
+	if state == "-" {
+		return path, true
+	}
+	if state == "f" {
+		if i := strings.LastIndexByte(path, '/'); i >= 0 {
+			base := path[i+1:]
+			if base != "" && base != "." && base != ".." {
+				if i == 0 {
+					return "/", false
+				}
+				return path[:i], false
+			}
+		}
+	}
+	return path, state == "l"
+}
+
+func (wc *wayChecker) changed(path string, allowMissing bool) bool {
+	if !allowMissing && wc.clean[path] {
+		return false
+	}
+	orig := path
+	if !filepath.IsAbs(path) {
+		wd, err := os.Getwd()
+		if err != nil {
+			return true
+		}
+		path = wd + "/" + path
+	}
+	real, rest := "/", strings.Split(path, "/")
+	if root := wc.stat("/"); root.err != nil {
+		return true
+	}
+	for links := 0; len(rest) > 0; {
+		seg := rest[0]
+		rest = rest[1:]
+		if seg == "" || seg == "." {
+			continue
+		}
+		if seg == ".." {
+			real = filepath.Dir(real)
+			continue
+		}
+		p := filepath.Join(real, seg)
+		n := wc.stat(p)
+		if n.err != nil {
+			if allowMissing && (os.IsNotExist(n.err) || errors.Is(n.err, syscall.ENOTDIR)) {
+				return false
+			}
+			return true
+		}
+		changed := n.ctimeNs > 0 && modifiedAtOrAfter(time.Unix(0, n.ctimeNs), wc.start)
+		if !n.isLink {
+			if n.isDir {
+				// Replacing a folder updates its parent's mtime and the folder's ctime;
+				// a new file inside it leaves the parent alone, and metadata edits (xattr, chmod) do too.
+				parent := wc.stat(real)
+				if changed && modifiedAtOrAfter(parent.modTime, wc.start) {
+					return true
+				}
+			} else if len(rest) > 0 && changed {
+				return true
+			}
+			real = p
+			continue
+		}
+		if links++; changed || links > 255 {
+			return true
+		}
+		if filepath.IsAbs(n.target) {
+			real = "/"
+		}
+		rest = append(strings.Split(n.target, "/"), rest...)
+	}
+	if !allowMissing {
+		wc.clean[orig] = true
+	}
+	return false
 }
 
 // observedInputs lists the files and folders whose metadata changes when obs no longer holds.
@@ -428,10 +599,14 @@ T _observe<T>(String suite, T Function() body) {
   io.HttpOverrides.global = _ObservedHttp(observer);
   // Isolate.spawn, which Isolate.run and compute use, waits for a Future<Isolate>. Its value
   // passes here before the first message from the new isolate does.
+  // A connection passes here too. That finds one made after HttpOverrides was replaced, and
+  // a secure one, which IOOverrides does not see.
   return runZoned(body, zoneSpecification: ZoneSpecification(
     runUnary: <R, A>(Zone self, ZoneDelegate parent, Zone zone, R Function(A) f, A arg) {
       if (arg is Isolate) {
         observer.taint('`+taintIsolate+`');
+      } else if (arg is io.ConnectionTask || arg is io.RawSocket || arg is io.Socket) {
+        observer.taint('network');
       }
       return parent.runUnary(zone, f, arg);
     },

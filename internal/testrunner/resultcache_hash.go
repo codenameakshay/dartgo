@@ -32,7 +32,7 @@ const (
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', '5'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '6'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
@@ -57,6 +57,7 @@ type fileIndexEntry struct {
 	Size       int64
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64 // files written together can have the same size and times
 	SHA256     [32]byte
 	Flags      uint8
 	Directives []string
@@ -76,6 +77,7 @@ type watchedFile struct {
 	size    int64
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedDir struct {
@@ -83,6 +85,7 @@ type watchedDir struct {
 	absent  bool
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedCollector struct {
@@ -109,6 +112,7 @@ func (wc *watchedCollector) addFile(path string, ent fileIndexEntry) {
 		size:    ent.Size,
 		mtimeNs: ent.MtimeNs,
 		ctimeNs: ent.CtimeNs,
+		ino:     ent.Ino,
 	})
 }
 
@@ -143,6 +147,7 @@ func (wc *watchedCollector) addDir(path string) {
 		path:    p,
 		mtimeNs: st.ModTime().UnixNano(),
 		ctimeNs: ctimeNs(st),
+		ino:     inode(st),
 	})
 }
 
@@ -168,12 +173,13 @@ func modifiedAtOrAfter(mod, start time.Time) bool {
 	return !mod.Before(wall.Add(-clockMargin))
 }
 
-// FileStamp captures a file's (size, mtime, ctime) identity for TOCTOU checks.
+// FileStamp captures a file's (size, mtime, ctime, inode) identity for TOCTOU checks.
 type FileStamp struct {
 	Path    string
 	Size    int64
 	MtimeNs int64
 	CtimeNs int64
+	Ino     uint64
 }
 
 // StatFileStamp snapshots path's regular-file metadata.
@@ -187,11 +193,12 @@ func StatFileStamp(path string) (FileStamp, bool) {
 		Size:    st.Size(),
 		MtimeNs: st.ModTime().UnixNano(),
 		CtimeNs: ctimeNs(st),
+		Ino:     inode(st),
 	}, true
 }
 
 // FileStampsUnchangedSince reports whether every stamped file still has the
-// exact same (size, mtime, ctime) and was not modified at or after start.
+// exact same (size, mtime, ctime, inode) and was not modified at or after start.
 func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 	files := make([]watchedFile, len(stamps))
 	for i, s := range stamps {
@@ -200,13 +207,14 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 			size:    s.Size,
 			mtimeNs: s.MtimeNs,
 			ctimeNs: s.CtimeNs,
+			ino:     s.Ino,
 		}
 	}
 	return verifyWatchedUnchanged(start, files, nil)
 }
 
 // PathStamp captures a path's Lstat identity (directory or symlink, including
-// symlink target) for TOCTOU validation of ancestor and search directories.
+// symlink target and inode) for TOCTOU validation of ancestor and search directories.
 type PathStamp struct {
 	Path       string
 	IsSymlink  bool
@@ -214,6 +222,7 @@ type PathStamp struct {
 	LinkTarget string
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64
 }
 
 // StatPathStamp snapshots path using os.Lstat (recording directory or symlink
@@ -240,11 +249,12 @@ func StatPathStamp(path string) (PathStamp, bool) {
 		LinkTarget: target,
 		MtimeNs:    lst.ModTime().UnixNano(),
 		CtimeNs:    ctimeNs(lst),
+		Ino:        inode(lst),
 	}, true
 }
 
 // PathStampsUnchangedSince reports whether every stamped path still has the
-// exact same Lstat type, symlink target, mtime, and ctime, and was not
+// exact same Lstat type, symlink target, mtime, ctime, and inode, and was not
 // modified at or after start.
 func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 	for _, s := range stamps {
@@ -255,7 +265,7 @@ func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 		if cur.IsSymlink != s.IsSymlink || cur.IsDir != s.IsDir || cur.LinkTarget != s.LinkTarget {
 			return false
 		}
-		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs {
+		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs || cur.Ino != s.Ino {
 			return false
 		}
 		if modifiedAtOrAfter(time.Unix(0, cur.MtimeNs), start) {
@@ -281,7 +291,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs {
+		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs || inode(st) != wf.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -303,7 +313,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs {
+		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs || inode(st) != wd.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -355,7 +365,8 @@ func loadFileIndexWithFingerprint(path, expectedFingerprint string) *fileIndex {
 		var ent fileIndexEntry
 		if binary.Read(r, binary.LittleEndian, &ent.Size) != nil ||
 			binary.Read(r, binary.LittleEndian, &ent.MtimeNs) != nil ||
-			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil {
+			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil ||
+			binary.Read(r, binary.LittleEndian, &ent.Ino) != nil {
 			return idx
 		}
 		if _, err := io.ReadFull(r, ent.SHA256[:]); err != nil {
@@ -419,6 +430,7 @@ func (idx *fileIndex) save() {
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Size)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.MtimeNs)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.CtimeNs)
+		_ = binary.Write(&payload, binary.LittleEndian, ent.Ino)
 		_, _ = payload.Write(ent.SHA256[:])
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Flags)
 		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ent.Directives)))
@@ -462,7 +474,7 @@ func writeLenString(w *bytes.Buffer, s string) {
 
 // statOrHash returns the content SHA-256 (and, when isDart is true, the
 // hermeticity flag and directive URIs) of path. It uses the stat-accelerated
-// index to skip reading unchanged files when (size, mtimeNs, ctimeNs) match,
+// index to skip reading unchanged files when (size, mtimeNs, ctimeNs, inode) match,
 // while always hashing true file bytes on any stat mismatch and rejecting
 // unstable reads if the file mutates while being read.
 func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool) {
@@ -478,7 +490,7 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		idx.mu.RLock()
 		ent, ok := idx.entries[path]
 		idx.mu.RUnlock()
-		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime {
+		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime && ent.Ino == inode(st) {
 			if !isDart || ent.Flags&fileFlagDart != 0 {
 				return ent, true
 			}
@@ -512,13 +524,14 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 	if perr != nil || !post.Mode().IsRegular() ||
 		post.Size() != fsize ||
 		post.ModTime().UnixNano() != fmtime ||
-		ctimeNs(post) != fctime {
+		ctimeNs(post) != fctime || inode(post) != inode(fst) {
 		return fileIndexEntry{}, false
 	}
 	ent := fileIndexEntry{
 		Size:    fsize,
 		MtimeNs: fmtime,
 		CtimeNs: fctime,
+		Ino:     inode(fst),
 		SHA256:  sha256.Sum256(b),
 	}
 	if isDart {
@@ -907,6 +920,19 @@ func scanSource(src string) (uint8, []string) {
 			ident, next := readIdent(pos)
 			after := skipTrivia(next)
 			switch ident {
+			case "typedef": // typedef Shell = Process; hides the class from the checks below
+				name := typedefTarget(src, next, skipTrivia, readIdent)
+				switch {
+				case nonHermeticClasses[name],
+					slices.Contains([]string{"Platform", "InternetAddress", "HttpServer", "Isolate", "DynamicLibrary"}, name):
+					return true, next
+				case networkClasses[name]:
+					flags |= fileFlagNetwork
+				case fileClasses[name]:
+					flags |= fileFlagOpensFiles | fileFlagFixedPath
+				case name == "Zone":
+					flags |= fileFlagBlindTest
+				}
 			case "HttpClient":
 				flags |= fileFlagNetwork
 			case "IOOverrides", "HttpOverrides", "fromRawPath", "connectionFactory":
@@ -970,6 +996,98 @@ func scanSource(src string) (uint8, []string) {
 		flags |= fileFlagNonHermetic
 	}
 	return flags, envNames
+}
+
+// typedefTarget returns the aliased type name if pos (right after "typedef") starts a
+// non-function type alias `Name[<...>] = [prefix.]Target[?];`, or "" otherwise.
+func typedefTarget(src string, pos int, skipTrivia func(int) int, readIdent func(int) (string, int)) string {
+	n := len(src)
+	p := skipTrivia(pos)
+	name, p := readIdent(p)
+	if name == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '<' {
+		depth := 1
+		p++
+		for p < n && depth > 0 {
+			p = skipTrivia(p)
+			if p >= n {
+				return ""
+			}
+			c := src[p]
+			if c == 'r' && p+1 < n && (src[p+1] == '\'' || src[p+1] == '"') && (p == 0 || !isDartIdentByte(src[p-1])) {
+				p = skipDartString(src, p+1, true)
+				continue
+			}
+			switch c {
+			case '<':
+				depth++
+				p++
+			case '>':
+				depth--
+				p++
+			case '\'', '"':
+				p = skipDartString(src, p, false)
+			case ';':
+				return ""
+			default:
+				p++
+			}
+		}
+		p = skipTrivia(p)
+	}
+	if p >= n || src[p] != '=' {
+		return ""
+	}
+	p = skipTrivia(p + 1)
+	target, p := readIdent(p)
+	if target == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '.' {
+		p = skipTrivia(p + 1)
+		target, p = readIdent(p)
+		if target == "" {
+			return ""
+		}
+		p = skipTrivia(p)
+	}
+	if p < n && src[p] == '?' {
+		p = skipTrivia(p + 1)
+	}
+	if p >= n || src[p] != ';' {
+		return ""
+	}
+	return target
+}
+
+func skipDartString(src string, pos int, raw bool) int {
+	n := len(src)
+	q := src[pos]
+	triple := pos+2 < n && src[pos+1] == q && src[pos+2] == q
+	if triple {
+		pos += 3
+	} else {
+		pos++
+	}
+	for pos < n {
+		if !raw && src[pos] == '\\' && pos+1 < n {
+			pos += 2
+			continue
+		}
+		if triple {
+			if pos+2 < n && src[pos] == q && src[pos+1] == q && src[pos+2] == q {
+				return pos + 3
+			}
+		} else if src[pos] == q {
+			return pos + 1
+		}
+		pos++
+	}
+	return pos
 }
 
 // opensWindowsLibrary reports whether pos starts open('NAME.dll'), as code for Windows has
@@ -2050,6 +2168,7 @@ func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (key 
 			size:    n.ent.Size,
 			mtimeNs: n.ent.MtimeNs,
 			ctimeNs: n.ent.CtimeNs,
+			ino:     n.ent.Ino,
 		})
 		_, _ = io.WriteString(h, p+"\x00")
 		_, _ = h.Write(n.ent.SHA256[:])
