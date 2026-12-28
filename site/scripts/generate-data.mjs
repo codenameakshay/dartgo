@@ -1224,7 +1224,28 @@ export function detectSdkTarget(tag, body) {
   };
 }
 
-export const newestFirst = (a, b) => b.tag_name.localeCompare(a.tag_name, 'en', { numeric: true });
+function parseSemver(tag) {
+  const m = /^v?(\d+)\.(\d+)\.(\d+)(?:-([^+]+))?(?:\+.*)?$/.exec(tag);
+  return m ? [Number(m[1]), Number(m[2]), Number(m[3]), m[4] ?? ''] : null;
+}
+
+export function newestFirst(a, b) {
+  const pa = parseSemver(a.tag_name);
+  const pb = parseSemver(b.tag_name);
+  if (pa && pb) {
+    for (let i = 0; i < 3; i++) {
+      if (pa[i] !== pb[i]) return pb[i] - pa[i];
+    }
+    if (!pa[3] !== !pb[3]) return pa[3] ? 1 : -1;
+    return pb[3].localeCompare(pa[3], 'en', { numeric: true });
+  }
+  return b.tag_name.localeCompare(a.tag_name, 'en', { numeric: true });
+}
+
+export function visibleReleases(apiReleases) {
+  // By version, not by date: a fix for an old Flutter can come out after a newer release.
+  return apiReleases.filter((r) => !r.draft && !r.prerelease).sort(newestFirst);
+}
 
 export function mapGitHubRelease(r, index, existing) {
   return {
@@ -1280,8 +1301,7 @@ async function loadReleases() {
     if (!Array.isArray(apiReleases)) {
       throw new Error('GitHub releases API returned non-array payload');
     }
-    // By version, not by date: a fix for an old Flutter can come out after a newer release.
-    const visible = apiReleases.filter((r) => !r.draft).sort(newestFirst);
+    const visible = visibleReleases(apiReleases);
     if (visible.length === 0) {
       return snapshot;
     }

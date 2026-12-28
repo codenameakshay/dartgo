@@ -767,7 +767,7 @@
     "highlights": [
       "**Fix:** dartgo test now runs apps whose package name has a capital letter. Before, it handed the whole run to flutter test."
     ],
-    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.4",
+    "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.4\n  with:\n    version: v0.1.4",
     "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.4 sh",
     "body": "**For Flutter 3.47 (Dart 3.13.7).** With Flutter 3.50, use v0.6.0 or newer.\n\n**`dartgo test` now runs apps whose package name has a capital letter.** With a name such as `name: Prism` in `pubspec.yaml`, v0.1.3 handed the whole run to `flutter test`.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.4\n  with:\n    version: v0.1.4\n```\n",
     "assets": [

@@ -8,6 +8,7 @@ import {
   newestFirst,
   parseReleaseHeadline,
   parseReleaseHighlights,
+  visibleReleases,
 } from './generate-data.mjs';
 
 const read = (p) => fs.readFileSync(new URL(p, import.meta.url), 'utf8');
@@ -80,10 +81,23 @@ assert.deepEqual(detectSdkTarget('v0.7.0', ''), {
   dart: '3.14.0–3.14.4',
 });
 
-// A late fix for an old Flutter must not become the latest release.
+// A late fix for an old Flutter or a pre-release must not become the latest release.
 assert.deepEqual(
   ['v0.1.10', 'v0.8.2', 'v0.10.0', 'v0.1.9'].map((tag_name) => ({ tag_name })).sort(newestFirst).map((r) => r.tag_name),
   ['v0.10.0', 'v0.8.2', 'v0.1.10', 'v0.1.9'],
+);
+assert.deepEqual(
+  ['v0.9.0-rc1', 'v0.9.0', 'v0.9.0-rc2', 'v0.8.2'].map((tag_name) => ({ tag_name })).sort(newestFirst).map((r) => r.tag_name),
+  ['v0.9.0', 'v0.9.0-rc2', 'v0.9.0-rc1', 'v0.8.2'],
+);
+assert.deepEqual(
+  visibleReleases([
+    { tag_name: 'v0.9.0-rc1', prerelease: true },
+    { tag_name: 'v0.9.0', draft: true },
+    { tag_name: 'v0.1.4' },
+    { tag_name: 'v0.8.2' },
+  ]).map((r) => r.tag_name),
+  ['v0.8.2', 'v0.1.4'],
 );
 
 const oddEmpty = mapGitHubRelease(
@@ -143,9 +157,16 @@ const swapped = structuredClone(data);
 swapped.benchmarks.v060.test.reverse();
 assert.throws(() => projects(swapped), /out of order/);
 
-// Without GitHub, the build uses the snapshot, so it must know the measured release.
+// Without GitHub, the build uses the snapshot, so it must know the measured release and stay sorted.
 const snapshot = JSON.parse(read('../src/data/releases.snapshot.json'));
 assert.ok(snapshot.some((r) => r.tag === data.benchmarks.v060.tag), 'releases.snapshot.json is out of date');
+assert.deepEqual(
+  snapshot.map((r) => r.tag),
+  snapshot.map((r) => ({ tag_name: r.tag })).sort(newestFirst).map((r) => r.tag_name),
+  'releases.snapshot.json must be ordered newestFirst',
+);
+assert.equal(snapshot.filter((r) => r.isLatest).length, 1, 'exactly one snapshot release must be latest');
+assert.equal(snapshot[0].isLatest, true, 'first snapshot release must be latest');
 
 // Built dist/index.html must use relative URLs for GitHub Pages sub-path deploys.
 const distPath = new URL('../dist/index.html', import.meta.url);
