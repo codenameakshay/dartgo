@@ -38,6 +38,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`final x = Platform.environment.containsKey('CI');`,
 		`final c = HttpClient(); Socket.connect('localhost', 80);`,
 		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
+		`typedef Start = Future<Process> Function(String); typedef F = File;`,
+		`typedef`,
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -62,6 +64,8 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`InternetAddress.lookup('example.com');`,
 		`NetworkInterface.list();`,
 		`Isolate.spawnUri(uri, [], port);`,
+		`typedef Shell = Process;`,
+		`typedef Os = io.Platform ;`,
 	}
 	for _, src := range nonHermetic {
 		if !sourceIsNonHermetic(src) {

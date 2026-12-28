@@ -918,6 +918,13 @@ func scanSource(src string) (uint8, []string) {
 			ident, next := readIdent(pos)
 			after := skipTrivia(next)
 			switch ident {
+			case "typedef": // typedef Shell = Process; hides the class from the checks below
+				decl, _, _ := strings.Cut(src[next:], ";")
+				decl = strings.TrimSpace(decl)
+				name := decl[strings.LastIndexFunc(decl, func(r rune) bool { return r > 127 || !isDartIdentByte(byte(r)) })+1:]
+				if nonHermeticClasses[name] || slices.Contains([]string{"Platform", "InternetAddress", "HttpServer", "Isolate", "DynamicLibrary"}, name) {
+					return true, next
+				}
 			case "HttpClient":
 				flags |= fileFlagNetwork
 			case "IOOverrides", "HttpOverrides", "fromRawPath", "connectionFactory":
