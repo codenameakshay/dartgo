@@ -126,6 +126,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+	in.Add(env.FlutterRoot)
+	in.AddLinks(env.FlutterRoot) // tests see where they lead as FLUTTER_ROOT
 	in.Add(flutter)
 	in.Add(filepath.Join(env.FlutterRoot, "bin", "cache", "flutter.version.json"))
 	if cfg.Pub {

@@ -403,3 +403,84 @@ func TestReplayFollowsObservedSymlinkTreesAndBrokenLinks(t *testing.T) {
 		})
 	}
 }
+
+func hardlinkSDK(t *testing.T, src, dst string) {
+	t.Helper()
+	err := filepath.WalkDir(src, func(p string, d os.DirEntry, err error) error {
+		if err != nil {
+			return err
+		}
+		rel, err := filepath.Rel(src, p)
+		if err != nil {
+			return err
+		}
+		target := filepath.Join(dst, rel)
+		if d.IsDir() {
+			return os.MkdirAll(target, 0o755)
+		}
+		return os.Link(p, target)
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestReplayHandlesFlutterRootReadAndSymlinkMove(t *testing.T) {
+	const opt = "--dartgo-result-cache"
+
+	t.Run("test reading FLUTTER_ROOT is replayed", func(t *testing.T) {
+		ws := newReplayPackage(t)
+		writeFiles(t, ws, map[string]string{
+			"app/test/a_test.dart": "void main() { Platform.environment['FLUTTER_ROOT']; }\n",
+		})
+		if !record(t, filepath.Join(ws, "out"), "--no-pub", opt) {
+			t.Fatal("run reading FLUTTER_ROOT was not replayed")
+		}
+	})
+
+	t.Run("symlink FLUTTER_ROOT retargeted to hardlinked SDK invalidates replay", func(t *testing.T) {
+		ws := newReplayPackage(t)
+		sdkA := os.Getenv("FLUTTER_ROOT")
+		sdkB := filepath.Join(t.TempDir(), "sdk-b")
+		hardlinkSDK(t, sdkA, sdkB)
+		linkDir := t.TempDir()
+		link := filepath.Join(linkDir, "flutter")
+		if err := os.Symlink(sdkA, link); err != nil {
+			t.Fatal(err)
+		}
+		t.Setenv("FLUTTER_ROOT", link)
+		args := []string{"--no-pub", opt}
+		if !record(t, filepath.Join(ws, "out"), args...) {
+			t.Fatal("unchanged run with symlink FLUTTER_ROOT is not replayed")
+		}
+		if err := os.Remove(link); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(sdkB, link); err != nil {
+			t.Fatal(err)
+		}
+		if replays(t, args...) {
+			t.Error("replayed after FLUTTER_ROOT symlink moved to a hardlinked SDK")
+		}
+	})
+
+	t.Run("directory FLUTTER_ROOT replaced by symlink to hardlinked SDK invalidates replay", func(t *testing.T) {
+		ws := newReplayPackage(t)
+		sdkA := os.Getenv("FLUTTER_ROOT")
+		sdkB := filepath.Join(t.TempDir(), "sdk-b")
+		hardlinkSDK(t, sdkA, sdkB)
+		args := []string{"--no-pub", opt}
+		if !record(t, filepath.Join(ws, "out"), args...) {
+			t.Fatal("unchanged run is not replayed")
+		}
+		if err := os.Rename(sdkA, sdkA+".old"); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink(sdkB, sdkA); err != nil {
+			t.Fatal(err)
+		}
+		if replays(t, args...) {
+			t.Error("replayed after FLUTTER_ROOT directory was replaced by a symlink to a hardlinked SDK")
+		}
+	})
+}

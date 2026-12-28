@@ -68,6 +68,12 @@ func findEnv(goos, goarch string) (Env, error) {
 			return Env{}, err
 		}
 		root = filepath.Dir(filepath.Dir(bin))
+	} else if !filepath.IsAbs(root) {
+		wd, err := syscall.Getwd() // not os.Getwd: ".." in a linked folder leaves the real one
+		if err != nil {
+			return Env{}, err
+		}
+		root = filepath.Join(wd, root)
 	}
 	cache := filepath.Join(root, "bin", "cache")
 	engine := HostEngineDir(goos, goarch)
@@ -91,6 +97,20 @@ func findEnv(goos, goarch string) (Env, error) {
 		_ = json.Unmarshal(b, &e.Version)
 	}
 	return e, nil
+}
+
+// testFlutterRoot is the FLUTTER_ROOT a test sees. The flutter script always sets it, to the
+// folder of the SDK with symlinks resolved, also when the variable was set already.
+func (e Env) testFlutterRoot() string {
+	if root, err := filepath.EvalSymlinks(e.FlutterRoot); err == nil {
+		return root
+	}
+	return e.FlutterRoot
+}
+
+// testerEnviron is the environment every tester process starts from.
+func (e Env) testerEnviron() []string {
+	return append(os.Environ(), "FLUTTER_ROOT="+e.testFlutterRoot())
 }
 
 func (e Env) frontendArgs(packages, dill, script, initFrom string, defines []string) []string {

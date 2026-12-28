@@ -5,6 +5,7 @@ import (
 	"errors"
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"runtime"
 	"strconv"
@@ -229,6 +230,113 @@ func TestRunReportsNoTestsBeforeCheckingBuiltAssets(t *testing.T) {
 	_, err := Run(context.Background(), Options{Root: t.TempDir(), Err: &strings.Builder{}})
 	if err == nil || !strings.Contains(err.Error(), "no test files found") {
 		t.Fatalf("empty selection did not fail during preflight: %v", err)
+	}
+}
+
+// flutter test exports FLUTTER_ROOT, so a test can find the SDK it runs with.
+func TestTestersGetTheResolvedFlutterRoot(t *testing.T) {
+	newFakeRunFixture(t, nil)
+	root := os.Getenv("FLUTTER_ROOT")
+	flutter := filepath.Join(root, "bin", "flutter")
+	if err := os.WriteFile(flutter, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(t.TempDir(), "flutter")
+	if err := os.Symlink(root, link); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct{ name, flutterRoot, path string }{
+		{"from PATH", "", filepath.Join(link, "bin")},
+		{"from a link in FLUTTER_ROOT", link, ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			t.Setenv("FLUTTER_ROOT", tc.flutterRoot)
+			t.Setenv("PATH", tc.path+string(filepath.ListSeparator)+os.Getenv("PATH"))
+			env, err := FindEnv()
+			if err != nil {
+				t.Fatal(err)
+			}
+			cmd := exec.Command("/bin/sh", "-c", `printf %s "$FLUTTER_ROOT"`)
+			cmd.Env = env.testerEnviron()
+			out, err := cmd.Output()
+			if err != nil || string(out) != root {
+				t.Fatalf("FLUTTER_ROOT = %q (%v), want %q", out, err, root)
+			}
+		})
+	}
+}
+
+func TestFindEnvAndRunWithRelativeFlutterRoot(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "void main() {}\n",
+	})
+	realSDK := os.Getenv("FLUTTER_ROOT")
+	if err := os.WriteFile(filepath.Join(realSDK, "bin", "flutter"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	gotFile := filepath.Join(filepath.Dir(realSDK), "seen-flutter-root")
+	tester := filepath.Join(realSDK, "bin", "cache", "artifacts", "engine", HostEngineDir(runtime.GOOS, runtime.GOARCH), "flutter_tester")
+	origTester, err := os.ReadFile(tester)
+	if err != nil {
+		t.Fatal(err)
+	}
+	recordingTester := strings.Replace(string(origTester), "\n",
+		"\nprintf %s \"$FLUTTER_ROOT\" > \""+gotFile+"\"\n", 1)
+	if err := os.WriteFile(tester, []byte(recordingTester), 0o755); err != nil {
+		t.Fatal(err)
+	}
+
+	origWD, err := os.Getwd()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Chdir(fx.root); err != nil {
+		t.Fatal(err)
+	}
+	t.Cleanup(func() { _ = os.Chdir(origWD) })
+
+	// 1. Relative FLUTTER_ROOT (../flutter) must work end-to-end (compile + tester) and pass physical FLUTTER_ROOT.
+	t.Setenv("FLUTTER_ROOT", "../flutter")
+	rep, err := Run(context.Background(), Options{
+		Root:     fx.root,
+		AppName:  "app",
+		Jobs:     1,
+		NoAssets: true,
+		Out:      &strings.Builder{},
+		Err:      &strings.Builder{},
+	})
+	if err != nil || !rep.OK() {
+		t.Fatalf("Run with relative FLUTTER_ROOT failed: rep=%+v err=%v", rep, err)
+	}
+	seen, err := os.ReadFile(gotFile)
+	if err != nil || string(seen) != realSDK {
+		t.Fatalf("tester saw FLUTTER_ROOT=%q (%v), want %q", seen, err, realSDK)
+	}
+
+	// 2. Relative symlink FLUTTER_ROOT (../links/flutter) also resolves to the physical SDK.
+	linksDir := filepath.Join(filepath.Dir(realSDK), "links")
+	if err := os.MkdirAll(linksDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(realSDK, filepath.Join(linksDir, "flutter")); err != nil {
+		t.Fatal(err)
+	}
+	_ = os.Remove(gotFile)
+	t.Setenv("FLUTTER_ROOT", "../links/flutter")
+	rep, err = Run(context.Background(), Options{
+		Root:     fx.root,
+		AppName:  "app",
+		Jobs:     1,
+		NoAssets: true,
+		Out:      &strings.Builder{},
+		Err:      &strings.Builder{},
+	})
+	if err != nil || !rep.OK() {
+		t.Fatalf("Run with relative symlink FLUTTER_ROOT failed: rep=%+v err=%v", rep, err)
+	}
+	seen, err = os.ReadFile(gotFile)
+	if err != nil || string(seen) != realSDK {
+		t.Fatalf("tester saw FLUTTER_ROOT=%q (%v), want %q", seen, err, realSDK)
 	}
 }
 

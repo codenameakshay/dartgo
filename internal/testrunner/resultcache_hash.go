@@ -32,7 +32,7 @@ const (
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', '6'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '7'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
@@ -982,7 +982,7 @@ func scanSource(src string) (uint8, []string) {
 					if !ok {
 						return true, mEnd
 					}
-					if name != "FLUTTER_TEST" && !slices.Contains(envNames, name) { // the key has that one
+					if name != "FLUTTER_TEST" && name != "FLUTTER_ROOT" && !slices.Contains(envNames, name) { // the key has those
 						envNames = append(envNames, name)
 					}
 				}
@@ -1674,6 +1674,7 @@ func computeRunBaseHash(
 	writeStr(runtime.GOOS)
 	writeStr(runtime.GOARCH)
 	writeStr(env.FlutterRoot)
+	writeStr(env.testFlutterRoot()) // tests see it as FLUTTER_ROOT
 	if vb, err := json.Marshal(env.Version); err == nil {
 		_, _ = h.Write(vb)
 	}
