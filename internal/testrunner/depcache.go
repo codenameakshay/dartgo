@@ -26,6 +26,8 @@ type depFile struct {
 	// CtimeNs catches an edit that keeps size and mtime (cp -p, rsync -t,
 	// touch -r): the inode change time cannot be set back.
 	CtimeNs int64 `json:"ctimeNs"`
+	// Ino tells apart files of the same size that were written in the same clock tick.
+	Ino uint64 `json:"ino"`
 }
 
 type depManifest struct {
@@ -138,8 +140,8 @@ func depManifestPath(cachedDill string) string {
 }
 
 // verifyDepCache checks whether cachedDill is intact and every source file
-// recorded in its manifest still exists with identical size, mtime_ns and
-// ctime_ns.
+// recorded in its manifest still exists with identical size, mtime_ns,
+// ctime_ns and inode.
 func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
 	st, err := os.Stat(cachedDill)
 	if err != nil || !st.Mode().IsRegular() || st.Size() == 0 {
@@ -161,7 +163,7 @@ func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
 		if err != nil || !fst.Mode().IsRegular() {
 			return false
 		}
-		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs || ctimeNs(fst) != df.CtimeNs {
+		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs || ctimeNs(fst) != df.CtimeNs || inode(fst) != df.Ino {
 			return false
 		}
 	}
@@ -224,6 +226,7 @@ func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDi
 			Size:    st.Size(),
 			MtimeNs: st.ModTime().UnixNano(),
 			CtimeNs: ctime,
+			Ino:     inode(st),
 		})
 	}
 	m := depManifest{

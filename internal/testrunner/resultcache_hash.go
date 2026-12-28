@@ -32,7 +32,7 @@ const (
 )
 
 var (
-	fileIndexMagic = [4]byte{'D', 'G', 'F', '5'}
+	fileIndexMagic = [4]byte{'D', 'G', 'F', '6'}
 	crc32cTable    = crc32.MakeTable(crc32.Castagnoli)
 )
 
@@ -57,6 +57,7 @@ type fileIndexEntry struct {
 	Size       int64
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64 // files written together can have the same size and times
 	SHA256     [32]byte
 	Flags      uint8
 	Directives []string
@@ -76,6 +77,7 @@ type watchedFile struct {
 	size    int64
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedDir struct {
@@ -83,6 +85,7 @@ type watchedDir struct {
 	absent  bool
 	mtimeNs int64
 	ctimeNs int64
+	ino     uint64
 }
 
 type watchedCollector struct {
@@ -109,6 +112,7 @@ func (wc *watchedCollector) addFile(path string, ent fileIndexEntry) {
 		size:    ent.Size,
 		mtimeNs: ent.MtimeNs,
 		ctimeNs: ent.CtimeNs,
+		ino:     ent.Ino,
 	})
 }
 
@@ -143,6 +147,7 @@ func (wc *watchedCollector) addDir(path string) {
 		path:    p,
 		mtimeNs: st.ModTime().UnixNano(),
 		ctimeNs: ctimeNs(st),
+		ino:     inode(st),
 	})
 }
 
@@ -168,12 +173,13 @@ func modifiedAtOrAfter(mod, start time.Time) bool {
 	return !mod.Before(wall.Add(-clockMargin))
 }
 
-// FileStamp captures a file's (size, mtime, ctime) identity for TOCTOU checks.
+// FileStamp captures a file's (size, mtime, ctime, inode) identity for TOCTOU checks.
 type FileStamp struct {
 	Path    string
 	Size    int64
 	MtimeNs int64
 	CtimeNs int64
+	Ino     uint64
 }
 
 // StatFileStamp snapshots path's regular-file metadata.
@@ -187,6 +193,7 @@ func StatFileStamp(path string) (FileStamp, bool) {
 		Size:    st.Size(),
 		MtimeNs: st.ModTime().UnixNano(),
 		CtimeNs: ctimeNs(st),
+		Ino:     inode(st),
 	}, true
 }
 
@@ -200,6 +207,7 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 			size:    s.Size,
 			mtimeNs: s.MtimeNs,
 			ctimeNs: s.CtimeNs,
+			ino:     s.Ino,
 		}
 	}
 	return verifyWatchedUnchanged(start, files, nil)
@@ -281,7 +289,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs {
+		if st.Size() != wf.size || st.ModTime().UnixNano() != wf.mtimeNs || ct != wf.ctimeNs || inode(st) != wf.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -303,7 +311,7 @@ func verifyWatchedUnchanged(start time.Time, files []watchedFile, dirs []watched
 			return false
 		}
 		ct := ctimeNs(st)
-		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs {
+		if st.ModTime().UnixNano() != wd.mtimeNs || ct != wd.ctimeNs || inode(st) != wd.ino {
 			return false
 		}
 		if modifiedAtOrAfter(st.ModTime(), start) {
@@ -355,7 +363,8 @@ func loadFileIndexWithFingerprint(path, expectedFingerprint string) *fileIndex {
 		var ent fileIndexEntry
 		if binary.Read(r, binary.LittleEndian, &ent.Size) != nil ||
 			binary.Read(r, binary.LittleEndian, &ent.MtimeNs) != nil ||
-			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil {
+			binary.Read(r, binary.LittleEndian, &ent.CtimeNs) != nil ||
+			binary.Read(r, binary.LittleEndian, &ent.Ino) != nil {
 			return idx
 		}
 		if _, err := io.ReadFull(r, ent.SHA256[:]); err != nil {
@@ -419,6 +428,7 @@ func (idx *fileIndex) save() {
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Size)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.MtimeNs)
 		_ = binary.Write(&payload, binary.LittleEndian, ent.CtimeNs)
+		_ = binary.Write(&payload, binary.LittleEndian, ent.Ino)
 		_, _ = payload.Write(ent.SHA256[:])
 		_ = binary.Write(&payload, binary.LittleEndian, ent.Flags)
 		_ = binary.Write(&payload, binary.LittleEndian, uint32(len(ent.Directives)))
@@ -462,7 +472,7 @@ func writeLenString(w *bytes.Buffer, s string) {
 
 // statOrHash returns the content SHA-256 (and, when isDart is true, the
 // hermeticity flag and directive URIs) of path. It uses the stat-accelerated
-// index to skip reading unchanged files when (size, mtimeNs, ctimeNs) match,
+// index to skip reading unchanged files when (size, mtimeNs, ctimeNs, inode) match,
 // while always hashing true file bytes on any stat mismatch and rejecting
 // unstable reads if the file mutates while being read.
 func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool) {
@@ -478,7 +488,7 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 		idx.mu.RLock()
 		ent, ok := idx.entries[path]
 		idx.mu.RUnlock()
-		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime {
+		if ok && ent.Size == size && ent.MtimeNs == mtime && ent.CtimeNs == ctime && ent.Ino == inode(st) {
 			if !isDart || ent.Flags&fileFlagDart != 0 {
 				return ent, true
 			}
@@ -512,13 +522,14 @@ func (idx *fileIndex) statOrHash(path string, isDart bool) (fileIndexEntry, bool
 	if perr != nil || !post.Mode().IsRegular() ||
 		post.Size() != fsize ||
 		post.ModTime().UnixNano() != fmtime ||
-		ctimeNs(post) != fctime {
+		ctimeNs(post) != fctime || inode(post) != inode(fst) {
 		return fileIndexEntry{}, false
 	}
 	ent := fileIndexEntry{
 		Size:    fsize,
 		MtimeNs: fmtime,
 		CtimeNs: fctime,
+		Ino:     inode(fst),
 		SHA256:  sha256.Sum256(b),
 	}
 	if isDart {
@@ -2050,6 +2061,7 @@ func (d *dartClosureHasher) testFileKey(runBaseHash [32]byte, tf TestFile) (key 
 			size:    n.ent.Size,
 			mtimeNs: n.ent.MtimeNs,
 			ctimeNs: n.ent.CtimeNs,
+			ino:     n.ent.Ino,
 		})
 		_, _ = io.WriteString(h, p+"\x00")
 		_, _ = h.Write(n.ent.SHA256[:])

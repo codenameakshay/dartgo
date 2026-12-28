@@ -523,7 +523,7 @@ func TestResultCacheDetectsMidRunABAEdit(t *testing.T) {
 	}
 	settle()
 	storeStart := time.Now()
-	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs}}
+	wf := []watchedFile{{path: f, size: ent.Size, mtimeNs: ent.MtimeNs, ctimeNs: ent.CtimeNs, ino: ent.Ino}}
 	if !verifyWatchedUnchanged(storeStart, wf, nil) {
 		t.Fatal("expected untouched file to pass verifyWatchedUnchanged")
 	}
@@ -1341,5 +1341,63 @@ func TestResultCacheDoesNotStoreARerunAfterACrash(t *testing.T) {
 		if rep.OK() || rep.Testers != 3 {
 			t.Errorf("run %d: OK %v with %d testers, want a failed run with 3", run, rep.OK(), rep.Testers)
 		}
+	}
+}
+
+// Files that a checkout or an archive wrote in the same clock tick can have the same size and
+// times. Moving one into the place of the other must still be noticed.
+func TestFileIndexTellsApartFilesOfTheSameTick(t *testing.T) {
+	dir := t.TempDir()
+	a, b := filepath.Join(dir, "a", "data.dart"), filepath.Join(dir, "b", "data.dart")
+	sameTimes := func() bool {
+		for _, f := range []string{a, b} {
+			if err := os.MkdirAll(filepath.Dir(f), 0o755); err != nil {
+				t.Fatal(err)
+			}
+			_ = os.Remove(f)
+		}
+		for f, text := range map[string]string{a: "one", b: "two"} {
+			if err := os.WriteFile(f, []byte(text), 0o644); err != nil {
+				t.Fatal(err)
+			}
+		}
+		x, _ := StatFileStamp(a)
+		y, _ := StatFileStamp(b)
+		return x.MtimeNs == y.MtimeNs && x.CtimeNs == y.CtimeNs
+	}
+	for try := 0; !sameTimes(); try++ {
+		if try == 1000 {
+			t.Skip("this file system keeps exact times")
+		}
+	}
+	settle()
+	idx := loadFileIndex("")
+	before, ok := idx.statOrHash(a, true)
+	if !ok {
+		t.Fatal("not hashed")
+	}
+	stamp, _ := StatFileStamp(a)
+	dill := filepath.Join(dir, "a.dill")
+	if err := os.WriteFile(dill, []byte("dill"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	saveDepManifest(dill, "key", "entry", []string{"file://" + a}, "", time.Time{})
+	if !verifyDepCache(dill, "key", "entry") {
+		t.Fatal("an unchanged source was not accepted")
+	}
+	if err := os.Rename(filepath.Dir(a), filepath.Join(dir, "old")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Rename(filepath.Dir(b), filepath.Dir(a)); err != nil {
+		t.Fatal(err)
+	}
+	if after, ok := idx.statOrHash(a, true); !ok || after.SHA256 == before.SHA256 {
+		t.Error("the index returned the hash of the file that was moved away")
+	}
+	if FileStampsUnchangedSince(time.Now(), []FileStamp{stamp}) {
+		t.Error("the stamp accepted another file")
+	}
+	if verifyDepCache(dill, "key", "entry") {
+		t.Error("the compiled program of the file that was moved away was accepted")
 	}
 }
