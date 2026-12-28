@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import { fileURLToPath } from 'node:url';
+import { fileURLToPath, pathToFileURL } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
@@ -1157,10 +1157,24 @@ function buildV010Dataset() {
   };
 }
 
-function parseReleaseHighlights(body) {
+function stripCodeBlocks(body) {
+  const out = [];
+  let inFence = false;
+  for (const line of body.replace(/\r\n?/g, '\n').split('\n')) {
+    if (line.trimStart().startsWith('```')) {
+      inFence = !inFence;
+      continue;
+    }
+    if (!inFence) out.push(line);
+  }
+  return out.join('\n');
+}
+
+export function parseReleaseHighlights(body) {
   if (!body) return [];
   const bullets = [];
-  for (const line of body.split('\n')) {
+  // Code blocks hold "- uses:" lines that are not highlights.
+  for (const line of stripCodeBlocks(body).split('\n')) {
     const trimmed = line.trim();
     if (trimmed.startsWith('- ')) {
       bullets.push(trimmed.slice(2).replace(/`/g, '').trim());
@@ -1169,7 +1183,17 @@ function parseReleaseHighlights(body) {
   return bullets.slice(0, 6);
 }
 
-function detectAssetPlatform(name) {
+export function parseReleaseHeadline(body, tag) {
+  if (!body) return `Release ${tag}`;
+  const paragraphs = stripCodeBlocks(body)
+    .split(/\n\s*\n/)
+    .map((p) => p.trim())
+    .filter((p) => p && !/^#{1,6}\s/.test(p) && !/^[-*]\s/.test(p));
+  const first = paragraphs[0]?.replace(/\*\*/g, '').replace(/`/g, '').trim();
+  return first || `Release ${tag}`;
+}
+
+export function detectAssetPlatform(name) {
   if (name === 'checksums.txt') return 'SHA-256 checksums';
   if (name.includes('darwin-arm64')) return 'macOS arm64';
   if (name.includes('darwin-amd64')) return 'macOS x86-64';
@@ -1178,7 +1202,7 @@ function detectAssetPlatform(name) {
   return undefined;
 }
 
-function detectSdkTarget(tag, body) {
+export function detectSdkTarget(tag, body) {
   if (tag === 'v0.5.3' || tag.startsWith('v0.6.')) {
     return { flutter: '3.50.0–3.50.4', dart: '3.14.0–3.14.4', dartStyle: '3.1.14' };
   }
@@ -1191,11 +1215,38 @@ function detectSdkTarget(tag, body) {
   if (tag.startsWith('v0.1.')) {
     return { flutter: '3.47.8–3.47.9', dart: '3.13.7' };
   }
-  const flutterMatch = body?.match(/Flutter\s+([0-9]+\.[0-9]+\.[0-9]+)/i);
-  const dartMatch = body?.match(/Dart\s+([0-9]+\.[0-9]+\.[0-9]+)/i);
+  const flutterMatch = body?.match(/Flutter\s+([0-9]+\.[0-9]+\.[0-9]+(?:\s*(?:to|–|-)\s*[0-9]+\.[0-9]+\.[0-9]+)?)/i);
+  const dartMatch = body?.match(/Dart\s+([0-9]+\.[0-9]+\.[0-9]+(?:\s*(?:to|–|-)\s*[0-9]+\.[0-9]+\.[0-9]+)?)/i);
+  const norm = (m) => m[1].replace(/\s*(?:to|–|-)\s*/, '–');
   return {
-    flutter: flutterMatch ? flutterMatch[1] : '3.50.1',
-    dart: dartMatch ? dartMatch[1] : '3.14.0',
+    flutter: flutterMatch ? norm(flutterMatch) : '3.50.0–3.50.4',
+    dart: dartMatch ? norm(dartMatch) : '3.14.0–3.14.4',
+  };
+}
+
+export const newestFirst = (a, b) => b.tag_name.localeCompare(a.tag_name, 'en', { numeric: true });
+
+export function mapGitHubRelease(r, index, existing) {
+  return {
+    tag: r.tag_name,
+    name: r.name || `dartgo ${r.tag_name}`,
+    publishedAt: r.published_at || r.created_at || '',
+    htmlUrl: r.html_url || '',
+    isLatest: index === 0,
+    sdkTarget: existing?.sdkTarget || detectSdkTarget(r.tag_name, r.body),
+    headline: existing?.headline || parseReleaseHeadline(r.body, r.tag_name),
+    highlights: existing?.highlights || parseReleaseHighlights(r.body),
+    actionsSnippet: existing?.actionsSnippet || `- uses: codenameakshay/dartgo@${r.tag_name}`,
+    installSnippet:
+      existing?.installSnippet ||
+      `curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=${r.tag_name} sh`,
+    body: r.body || existing?.body || '',
+    assets: (r.assets || []).map((a) => ({
+      name: a.name,
+      sizeBytes: a.size,
+      downloadUrl: a.browser_download_url,
+      platform: detectAssetPlatform(a.name),
+    })),
   };
 }
 
@@ -1218,7 +1269,7 @@ async function loadReleases() {
   }
 
   try {
-    const res = await fetch('https://api.github.com/repos/codenameakshay/dartgo/releases', {
+    const res = await fetch('https://api.github.com/repos/codenameakshay/dartgo/releases?per_page=100', {
       headers,
       signal: AbortSignal.timeout(10000),
     });
@@ -1226,41 +1277,16 @@ async function loadReleases() {
       throw new Error(`GitHub releases API returned ${res.status}`);
     }
     const apiReleases = await res.json();
-    const visible = apiReleases.filter((r) => !r.draft);
+    if (!Array.isArray(apiReleases)) {
+      throw new Error('GitHub releases API returned non-array payload');
+    }
+    // By version, not by date: a fix for an old Flutter can come out after a newer release.
+    const visible = apiReleases.filter((r) => !r.draft).sort(newestFirst);
     if (visible.length === 0) {
       return snapshot;
     }
 
-    return visible.map((r, index) => {
-      const existing = snapshotByTag.get(r.tag_name);
-      const firstParagraph = (r.body || '')
-        .split('\n\n')[0]
-        ?.replace(/\*\*/g, '')
-        .replace(/`/g, '')
-        .trim();
-
-      return {
-        tag: r.tag_name,
-        name: r.name || `dartgo ${r.tag_name}`,
-        publishedAt: r.published_at || r.created_at,
-        htmlUrl: r.html_url,
-        isLatest: index === 0,
-        sdkTarget: existing?.sdkTarget || detectSdkTarget(r.tag_name, r.body),
-        headline: existing?.headline || firstParagraph || `Release ${r.tag_name}`,
-        highlights: existing?.highlights || parseReleaseHighlights(r.body),
-        actionsSnippet: existing?.actionsSnippet || `- uses: codenameakshay/dartgo@${r.tag_name}`,
-        installSnippet:
-          existing?.installSnippet ||
-          `curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=${r.tag_name} sh`,
-        body: r.body || existing?.body || '',
-        assets: (r.assets || []).map((a) => ({
-          name: a.name,
-          sizeBytes: a.size,
-          downloadUrl: a.browser_download_url,
-          platform: detectAssetPlatform(a.name),
-        })),
-      };
-    });
+    return visible.map((r, index) => mapGitHubRelease(r, index, snapshotByTag.get(r.tag_name)));
   } catch (err) {
     console.warn(`[generate-data] Falling back to releases.snapshot.json (${err.message})`);
     return snapshot;
@@ -1292,7 +1318,7 @@ async function main() {
       dartStyle: '3.1.14',
       goMin: '1.27+',
       platforms: ['macOS arm64', 'macOS x86-64', 'Linux arm64', 'Linux x86-64'],
-      previousReleaseFor347: 'v0.1.3',
+      previousReleaseFor347: 'v0.1.4',
       unsupportedNote:
         'With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical.',
     },
@@ -1317,7 +1343,9 @@ async function main() {
   );
 }
 
-main().catch((err) => {
-  console.error(err);
-  process.exit(1);
-});
+if (process.argv[1] && import.meta.url === pathToFileURL(path.resolve(process.argv[1])).href) {
+  main().catch((err) => {
+    console.error(err);
+    process.exit(1);
+  });
+}

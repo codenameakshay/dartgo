@@ -1,11 +1,12 @@
+import { readFileSync } from 'node:fs';
 import { defineConfig } from 'vite';
-import react from '@vitejs/plugin-react';
+import { fill, projects } from './src/render';
+
+const data = JSON.parse(readFileSync(new URL('./src/data/generated.json', import.meta.url), 'utf8'));
 
 export default defineConfig({
-  plugins: [react()],
   base: './',
-  build: {
-    outDir: 'dist',
-    emptyOutDir: true,
-  },
+  define: { __PROJECTS__: JSON.stringify(projects(data)) },
+  plugins: [{ name: 'fill-page', transformIndexHtml: { order: 'pre', handler: (html) => fill(html, data) } }],
+  build: { chunkSizeWarningLimit: 700 },
 });

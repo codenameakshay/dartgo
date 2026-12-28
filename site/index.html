@@ -2,29 +2,149 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>dartgo — Drop-in Go replacement for flutter test, flutter analyze &amp; dart format</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>dartgo: a faster flutter test, flutter analyze and dart format</title>
     <meta
       name="description"
-      content="dartgo is a faster drop-in replacement for flutter test, flutter analyze, and dart format, written in Go. Identical diagnostics, test results, and exit codes for Flutter 3.50 (Dart 3.14.0 to 3.14.4)."
+      content="dartgo is a drop-in replacement for flutter test, flutter analyze and dart format, written in Go. Same arguments, same output, same exit codes. For Flutter {{flutterRange}}."
     />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="dartgo — Faster drop-in Flutter &amp; Dart CLI in Go" />
+    <meta property="og:title" content="dartgo: same answer, shorter run" />
     <meta
       property="og:description"
-      content="Drop-in Go port of flutter test, flutter analyze, and dart format for Flutter 3.50 (Dart 3.14.0 to 3.14.4). Measured wall-clock benchmarks, parity matrices, and CI integration."
+      content="A drop-in replacement for flutter test, flutter analyze and dart format, raced against the stock tools on nine public Flutter projects."
     />
-    <meta name="theme-color" content="#F6F5F0" />
-    <link rel="icon" type="image/svg+xml" href="./favicon.svg" />
+    <meta name="theme-color" content="#cfe3ff" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;700;800&family=JetBrains+Mono:wght@400;500;600&family=Public+Sans:wght@400;500;600&display=swap"
       rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Anybody:wdth,wght@75..150,400..900&family=Hanken+Grotesk:wght@400..700&display=swap"
     />
+    <link rel="stylesheet" href="/src/style.css" />
+    <noscript>
+      <style>
+        .hero { height: auto !important; padding-bottom: 64px; }
+        .hero canvas, .booth { display: none !important; }
+      </style>
+    </noscript>
   </head>
   <body>
-    <div id="root"></div>
-    <script type="module" src="/src/main.tsx"></script>
+    <a class="skip" href="#benchmarks">Skip to results</a>
+    <header>
+      <a class="brand" href="#top">dartgo</a>
+      <nav aria-label="Main">
+        <a href="#benchmarks">Results</a>
+        <a href="#commands">Commands</a>
+        <a href="#releases">Releases</a>
+        <a href="#install">Install</a>
+        <a href="{{repo}}">GitHub</a>
+      </nav>
+    </header>
+    <main id="top">
+      <section class="hero">
+        <canvas data-stage aria-hidden="true"></canvas>
+        <div class="lead">
+          <h1>Same answer, shorter run.</h1>
+          <div>
+            <p>
+              dartgo replaces <code>flutter test</code>, <code>flutter analyze</code> and
+              <code>dart format</code>. It takes the same arguments, prints the same output and exits with the
+              same code. In yellow, it runs nine public Flutter projects against the stock tools in white.
+            </p>
+            <a class="cta" href="#install">Install dartgo</a>
+          </div>
+        </div>
+        <div class="booth">
+          <div class="heats" role="group" aria-label="Choose a race"></div>
+          <p class="clock"><output aria-live="off">0.0 s</output><span></span></p>
+          <button type="button" class="go">Race again</button>
+        </div>
+      </section>
+
+      <section class="results" id="benchmarks">
+        <h2>Official results</h2>
+        <div data-bench="cold edit test testWarm format"></div>
+        <noscript><p>The result tables need JavaScript. The link below has every number.</p></noscript>
+        <p class="fine">
+          Measured on a 4-core Linux arm64 machine with Flutter {{benchFlutter}} and dartgo {{benchTag}}.
+          <a href="{{repo}}/blob/main/docs/benchmarks.md">Method and raw runs</a>
+        </p>
+      </section>
+
+      <section class="rules" id="rules">
+        <h2>Finishing first only counts if the answer is right.</h2>
+        <div class="tally">
+          <p class="big">{{pairs}} of {{pairs}}</p>
+          <p>
+            compared runs ended with the same exit code and the same diagnostics as the stock command. Test results
+            matched on seven of the eight projects with tests. On gallery, stock added one error record that depends on
+            timing.
+          </p>
+        </div>
+        <dl>
+          <div>
+            <dt>When dartgo steps aside</dt>
+            <dd>
+              An option it does not support, such as <code>--coverage</code>, or a Dart SDK other than
+              {{dartRange}}. It prints one line and runs the stock command for you.
+            </dd>
+          </div>
+          <div>
+            <dt>When stock wins</dt>
+            <dd>
+              gallery’s first test run, 36.7 s against 45.9 s. And with no cache of its own, dartgo analyze is slower than
+              a flutter analyze that is already warm.
+            </dd>
+          </div>
+          <div>
+            <dt>What it costs</dt>
+            <dd>
+              1.1 to 3.7 GiB of memory for an uncached analyze. A worker stays loaded for 10 minutes after the last run;
+              <code>DARTGO_NO_DAEMON=1</code> turns it off.
+            </dd>
+          </div>
+        </dl>
+      </section>
+
+      <section class="commands" id="commands">
+        <h2>Three commands you already know.</h2>
+        {{commands}}
+      </section>
+
+      <section class="releases" id="releases">
+        <h2>Releases</h2>
+        {{releases}}
+      </section>
+
+      <section class="install" id="install">
+        <h2>On your marks.</h2>
+        <div class="ways">
+          <div>
+            <h3>Your machine</h3>
+            <p>macOS and Linux, arm64 and x86-64. Runs natively with Flutter {{flutterRange}}.</p>
+            {{install}}
+            <p class="note">
+              On Flutter 3.47? <a href="{{repo}}/releases/tag/{{old}}">Use dartgo {{old}}</a>.
+            </p>
+          </div>
+          <div>
+            <h3>GitHub Actions</h3>
+            <p>Swap three commands and leave the rest of the workflow alone.</p>
+            {{ci}}
+          </div>
+        </div>
+      </section>
+    </main>
+    <footer>
+      <p>dartgo {{tag}} for Flutter {{flutterRange}}. BSD-3-Clause.</p>
+      <nav aria-label="Project">
+        <a href="{{repo}}">GitHub</a>
+        <a href="{{repo}}/issues">Report a problem</a>
+        <a href="{{repo}}/releases">All releases</a>
+      </nav>
+    </footer>
+    <script type="module" src="/src/main.ts"></script>
   </body>
 </html>
