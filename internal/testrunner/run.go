@@ -1466,7 +1466,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	if v, ok := os.LookupEnv("FLUTTER_TEST"); ok {
 		flutterTest = v
 	}
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(r.env.testerEnviron(),
 		"FLUTTER_TEST="+flutterTest,
 		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
 		"APP_NAME="+r.opts.AppName,

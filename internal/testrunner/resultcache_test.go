@@ -1356,6 +1356,93 @@ func TestResultCacheKeyChangesAcrossDartSDKVersion(t *testing.T) {
 	}
 }
 
+// A test can read FLUTTER_ROOT, which is the resolved folder of the SDK, not the link to it.
+func TestResultCacheKeyChangesWhenTheFlutterLinkMoves(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n"})
+	env, err := FindEnv()
+	if err != nil {
+		t.Fatal(err)
+	}
+	pc, err := FindPackageConfig(fx.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	link := filepath.Join(t.TempDir(), "flutter")
+	hash := func(target string) [32]byte {
+		_ = os.Remove(link)
+		if err := os.Symlink(target, link); err != nil {
+			t.Fatal(err)
+		}
+		env := env
+		env.FlutterRoot = link
+		snap, err := computeRunBaseHash(env, Options{Root: fx.root, AppName: "app"}, pc, nil, loadFileIndex(""))
+		if err != nil {
+			t.Fatal(err)
+		}
+		return snap.hash
+	}
+	if a, b := t.TempDir(), t.TempDir(); hash(a) == hash(b) {
+		t.Fatal("computeRunBaseHash must change when the link to the Flutter SDK moves")
+	}
+}
+
+func TestScanSourceAndKeyTreatFlutterRootLikeFlutterTest(t *testing.T) {
+	for _, src := range []string{
+		`final r = Platform.environment['FLUTTER_ROOT'];`,
+		`final r = Platform.environment["FLUTTER_ROOT"];`,
+		`final r = Platform.environment.containsKey('FLUTTER_ROOT');`,
+	} {
+		if flags, env := scanSource(src); flags != 0 || len(env) != 0 {
+			t.Errorf("scanSource(%q) = (flags=%b, env=%v), want (0, nil)", src, flags, env)
+		}
+	}
+
+	fx := newFakeRunFixture(t, map[string]string{
+		"a_test.dart": "import 'dart:io';\nvoid main() { Platform.environment['FLUTTER_ROOT']; }\n",
+	})
+	root := os.Getenv("FLUTTER_ROOT")
+	if err := os.WriteFile(filepath.Join(root, "bin", "flutter"), []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	pc, err := FindPackageConfig(fx.root)
+	if err != nil {
+		t.Fatal(err)
+	}
+	tf := TestFile{Path: filepath.Join(fx.root, "test", "a_test.dart")}
+	keyFor := func(flutterRoot, pathPrefix string) suiteKey {
+		t.Helper()
+		t.Setenv("FLUTTER_ROOT", flutterRoot)
+		t.Setenv("PATH", pathPrefix+string(filepath.ListSeparator)+os.Getenv("PATH"))
+		env, err := FindEnv()
+		if err != nil {
+			t.Fatal(err)
+		}
+		idx := loadFileIndex("")
+		snap, err := computeRunBaseHash(env, Options{Root: fx.root, AppName: "app"}, pc, nil, idx)
+		if err != nil {
+			t.Fatal(err)
+		}
+		pkgImports, err := mergedPackageImportMap(fx.root, env.FlutterRoot)
+		if err != nil {
+			t.Fatal(err)
+		}
+		closure := newDartClosureHasher(idx, pkgImports, fx.root, localPathDepRoots(pc, fx.root, env.FlutterRoot))
+		k, ok := closure.testFileKey(snap.hash, tf)
+		if !ok {
+			t.Fatal("testFileKey rejected FLUTTER_ROOT test")
+		}
+		return k
+	}
+	kPath := keyFor("", filepath.Join(root, "bin"))
+	kEnv := keyFor(root, "")
+	if kPath.env || kEnv.env {
+		t.Fatalf("FLUTTER_ROOT should not mark suiteKey.env: path=%v env=%v", kPath.env, kEnv.env)
+	}
+	if kPath.hex != kEnv.hex {
+		t.Fatalf("suiteKey differed between PATH (%s) and FLUTTER_ROOT (%s) for the same SDK", kPath.hex, kEnv.hex)
+	}
+}
+
 // A tester crash fails the run even when the files pass on their own afterwards. Storing
 // those passes would make the next run succeed without running anything.
 func TestResultCacheDoesNotStoreARerunAfterACrash(t *testing.T) {

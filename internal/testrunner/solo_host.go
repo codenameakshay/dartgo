@@ -203,7 +203,7 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 	if v, ok := os.LookupEnv("FLUTTER_TEST"); ok {
 		flutterTest = v
 	}
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(r.env.testerEnviron(),
 		"FLUTTER_TEST="+flutterTest,
 		"FONTCONFIG_FILE="+filepath.Join(r.dir, "fonts", "fonts.conf"),
 		"APP_NAME="+r.opts.AppName,
@@ -505,7 +505,7 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
 	cmd.Dir = r.opts.Root
 	cmd.Stdout, cmd.Stderr = logf, logf
-	cmd.Env = append(os.Environ(),
+	cmd.Env = append(r.env.testerEnviron(),
 		"DARTGO_TEST_SPEC="+spec,
 		"DARTGO_SOLO_CTRL="+ctrl.baseURL,
 	)
