@@ -1,7 +1,7 @@
 {
-  "generatedAt": "2026-12-24T13:57:46.449Z",
+  "generatedAt": "2026-12-28T15:53:18.038Z",
   "repoUrl": "https://github.com/codenameakshay/dartgo",
-  "latestTag": "v0.6.0",
+  "latestTag": "v0.8.2",
   "supportedSdk": {
     "flutter": "3.50.4",
     "flutterRange": "3.50.0–3.50.4",
@@ -15,7 +15,7 @@
       "Linux arm64",
       "Linux x86-64"
     ],
-    "previousReleaseFor347": "v0.1.3",
+    "previousReleaseFor347": "v0.1.4",
     "unsupportedNote": "With any other Dart SDK, dartgo analyze, dartgo format, and dartgo test hand every run to the stock tools so output and exit codes stay identical."
   },
   "benchmarks": {
@@ -23787,7 +23787,7 @@
       "replaces": "flutter test",
       "tagline": "Parallel unit & widget test runner using multi-file chunked compilation and pooled flutter_tester workers.",
       "docPath": "docs/test.md",
-      "whyFaster": "Compiles test files together in chunks of up to 60 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
+      "whyFaster": "Compiles up to 60 test files together and runs them in a few long-lived testers, instead of starting an engine for every file.",
       "sdkRequirement": "Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
       "examples": [
         "dartgo test",
@@ -23874,7 +23874,7 @@
         },
         {
           "flag": "--dartgo-result-cache",
-          "notes": "Opt-in content-addressed replay for cleanly passing hermetic test files (same as DARTGO_RESULT_CACHE=1)."
+          "notes": "Opt-in replay of passing test files while everything they depend on, including files they opened, is unchanged (same as DARTGO_RESULT_CACHE=1)."
         }
       ],
       "handoffExample": "dartgo test: handing the run to flutter test: unsupported option --coverage",
@@ -23938,7 +23938,7 @@
       "replaces": "flutter analyze",
       "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
       "docPath": "docs/analyze.md",
-      "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a resident worker that stays for 10 minutes after the last run (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
+      "whyFaster": "Analyzes libraries in parallel in one native process, with no analysis server to start. It keeps a cache on disk, which DARTGO_NO_CACHE=1 turns off, and a worker in memory for 10 minutes after the last run, which DARTGO_NO_DAEMON=1 turns off.",
       "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4); hands off to flutter analyze on any other SDK.",
       "examples": [
         "dartgo analyze",
@@ -24031,7 +24031,7 @@
       "replaces": "dart format",
       "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact byte parity in the tall and short styles.",
       "docPath": "docs/format.md",
-      "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (about 3.3× faster or more with cache off on the benchmarked projects; 4 to 5 ms on an unchanged project with its cache, disable with DARTGO_NO_CACHE=1).",
+      "whyFaster": "Formats files on all CPU cores, with no Dart VM to start. On the benchmarked projects it is about 3.3× faster or more with its cache off. With the cache, an unchanged project takes 4 to 5 ms. DARTGO_NO_CACHE=1 turns the cache off.",
       "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
       "examples": [
         "dartgo format .",
@@ -24140,11 +24140,223 @@
   ],
   "releases": [
     {
+      "tag": "v0.8.2",
+      "name": "dartgo v0.8.2",
+      "publishedAt": "2026-12-28T13:10:08Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.8.2",
+      "isLatest": true,
+      "sdkTarget": {
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4"
+      },
+      "headline": "dartgo v0.8.2 stops --dartgo-result-cache from reporting an old pass for a test that would now fail. If you use that option, update. It stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
+      "highlights": [
+        "**With --dartgo-result-cache, a test file runs again in six more cases** (PR #48). Among them: a tester crashed, a file was swapped for one with the same size and times, or code in lib/ hid a connection the test made.",
+        "Git dependencies in a pub cache with a custom name no longer count as local packages.",
+        "The first run after the update is slower, because dartgo hashes your files again.",
+        "The cache still cannot notice everything, such as the clock or random numbers. Read [the list](https://github.com/codenameakshay/dartgo/blob/v0.8.2/docs/test.md#result-cache) before you turn it on in CI."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.8.2",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.8.2 sh",
+      "body": "**dartgo v0.8.2 stops `--dartgo-result-cache` from reporting an old pass for a test that would now fail.** If you use that option, update. It stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.8.2\n  with:\n    cache: true\n- run: flutter pub get\n- run: dartgo test --dartgo-result-cache\n```\n\n## The test result cache\n\nA test file now runs again, instead of reusing its last pass (PR #48), when:\n\n- **A tester crashed:** the files passed only when they ran again on their own.\n- **A file or folder was swapped** for one with the same size and times.\n- **A link or folder on the way to a file was switched** while the test ran.\n- **Code in `lib/` replaced `HttpOverrides`,** which hid a connection the test made.\n- **A local path dependency below a folder named `hosted`** changed.\n- **A `typedef` hid a class** that dartgo looks for, such as `typedef Shell = Process;`.\n\nGit dependencies in a pub cache with a custom name no longer count as local packages.\n\n## Good to know\n\n- **The first run after the update is slower,** because dartgo hashes your files again.\n- **Some changes are still not noticed,** such as the clock, random numbers, the host name, the number of processors, and what the package's own native code reads through `@Native`. A source file edited within a few milliseconds of the compiler starting can also be missed. [docs/test.md](https://github.com/codenameakshay/dartgo/blob/v0.8.2/docs/test.md#result-cache) lists what the cache does not notice. Read it before you turn the option on in CI.\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.8.1...v0.8.2\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.2/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 13417945,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.2/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 12192713,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.2/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 13118937,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.2/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 11580237,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.2/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
+      "tag": "v0.8.1",
+      "name": "dartgo v0.8.1",
+      "publishedAt": "2026-12-27T10:25:58Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.8.1",
+      "isLatest": false,
+      "sdkTarget": {
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4"
+      },
+      "headline": "dartgo v0.8.1 lets --dartgo-result-cache skip unchanged tests in apps that also have Windows code. The option stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
+      "highlights": [
+        "**Windows libraries** (PR #46): code that opens a .dll by its plain name, such as ole32.dll, no longer makes every test that imports it run each time.",
+        "Other native libraries still do: a path, a computed name, .so, .dylib, process() and executable().",
+        "The cache cannot notice everything. Read [the list](https://github.com/codenameakshay/dartgo/blob/v0.8.1/docs/test.md#result-cache) before you turn it on in CI."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.8.1",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.8.1 sh",
+      "body": "**dartgo v0.8.1 lets `--dartgo-result-cache` skip unchanged tests in apps that also have Windows code.** The option stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.8.1\n  with:\n    cache: true\n- run: flutter pub get\n- run: dartgo test --dartgo-result-cache\n```\n\n## The test result cache\n\nBefore, one line such as `DynamicLibrary.open('ole32.dll')` in an app's `lib/` was enough to make every test that imports it run each time, even though that code never runs on macOS or Linux. Now a `.dll` name written in the code, without a folder, no longer counts. Thanks to @LiquidatorCoder for this work (PR #46).\n\nOn 41 sampled test files (618 tests) of a private Flutter app, second run with the cache on:\n\n| | test files not cached | tests ran for |\n| --- | --- | --- |\n| v0.8.0 | 23 | 119.3 s |\n| v0.8.1 | 2 | 9.5 s |\n\nThese numbers are from the pull request, measured on a busy Mac.\n\n## Good to know\n\n- **Other native libraries still make a test run every time:** a path, a computed name, `.so`, `.dylib`, `process()` and `executable()`.\n- **One more change is not noticed:** a `.dll` that the system finds through `LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH` or another library search folder. [docs/test.md](https://github.com/codenameakshay/dartgo/blob/v0.8.1/docs/test.md#result-cache) has the full list. Read it before you turn the option on in CI.\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.8.0...v0.8.1\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.1/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 13411475,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.1/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 12181905,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.1/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 13111424,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.1/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 11569070,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.1/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
+      "tag": "v0.8.0",
+      "name": "dartgo v0.8.0",
+      "publishedAt": "2026-12-26T19:41:59Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.8.0",
+      "isLatest": false,
+      "sdkTarget": {
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4"
+      },
+      "headline": "dartgo v0.8.0 can skip many more unchanged tests: --dartgo-result-cache now works for tests that open files, and for apps with native assets. The option stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
+      "highlights": [
+        "**Tests that open files** (PR #44): dartgo records the files and folders each test uses, and runs the test again when one of them changes. Before, such a test always ran.",
+        "**Native assets:** a dependency with a build hook no longer turns the cache off for the whole package.",
+        "**Environment variables:** a test that reads a variable by a name written in the code runs again when that variable changes.",
+        "--dartgo-verbose tells you why a file was not cached. Tests that use a socket or a process still run every time.",
+        "The cache cannot notice everything. Read [the list](https://github.com/codenameakshay/dartgo/blob/v0.8.0/docs/test.md#result-cache) before you turn it on in CI."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.8.0",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.8.0 sh",
+      "body": "**dartgo v0.8.0 can skip many more unchanged tests: `--dartgo-result-cache` now works for tests that open files, and for apps with native assets.** The option stays off by default, and existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.8.0\n  with:\n    cache: true\n- run: flutter pub get\n- run: dartgo test --dartgo-result-cache\n```\n\n## The test result cache\n\nWith `--dartgo-result-cache`, a test file that passed is not run again while everything it depends on is unchanged. Thanks to @LiquidatorCoder for this work (PR #44).\n\n- **Tests that open files:** before, a test file that could open a file always ran. Now dartgo records the files and folders each test uses, and runs the test again when one of them changes.\n- **Native assets:** before, one dependency with a build hook turned the cache off for the whole package. `path_provider` was enough, because it brings in `objective_c`. Now the inputs of the hook are part of what dartgo checks.\n- **Environment variables:** a test that reads a variable by a name written in the code runs again when that variable changes.\n- **Why a file was not cached:** `--dartgo-verbose` tells you.\n\nOn a private app with 1,041 test files and a native asset hook, a repeat run ran 98 of them and took the rest from the cache.\n\n## Good to know\n\n- **Some tests still run every time,** such as those that use a socket or a process. Most of the 98 files above start an isolate.\n- **Some changes are not noticed,** so a test can keep an old result. One example is a file that a hosted package reads through native code. [docs/test.md](https://github.com/codenameakshay/dartgo/blob/v0.8.0/docs/test.md#result-cache) has the full list. Read it before you turn the option on in CI.\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.7.0...v0.8.0\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.0/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 13412281,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.0/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 12182979,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.0/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 13110597,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.0/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 11571231,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.8.0/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
+      "tag": "v0.7.0",
+      "name": "dartgo v0.7.0",
+      "publishedAt": "2026-12-25T19:39:07Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.7.0",
+      "isLatest": false,
+      "sdkTarget": {
+        "flutter": "3.50.0–3.50.4",
+        "dart": "3.14.0–3.14.4"
+      },
+      "headline": "dartgo v0.7.0 can run a project's own lint rules, written in Go, inside dartgo analyze. Existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
+      "highlights": [
+        "**Your own lint rules** (PR #43): the Go package [customlint](https://github.com/codenameakshay/dartgo/blob/v0.7.0/docs/customlint.md) runs them on the same resolved code as analyze, with the same cache and background worker.",
+        "You port the rules to Go yourself. dartgo does not run rules written in Dart.",
+        "The package follows dartgo's internal types, so its API can change in any release.",
+        "**Fix:** dartgo test now runs apps whose package name has a capital letter. Before, it handed the whole run to flutter test (PR #42)."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.7.0",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.7.0 sh",
+      "body": "**dartgo v0.7.0 can run a project's own lint rules, written in Go, inside `dartgo analyze`.** Existing commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).\n\n```yaml\n- uses: codenameakshay/dartgo@v0.7.0\n  with:\n    cache: true\n```\n\n## Your own lint rules\n\nThe new Go package [`customlint`](https://github.com/codenameakshay/dartgo/blob/v0.7.0/docs/customlint.md) gives your rules the same resolved code that `analyze` works on, and uses the same cache and background worker (PR #43). Your program becomes dartgo with one more command, `custom_lint`, which prints what `dart run custom_lint` prints and exits with the same code.\n\nOn a private app with 23 rules and about 2,300 Dart files, the Go rules gave the same 2,471 findings as the Dart ones. A run after an edit took 0.6 s, against 261 s for `dart run custom_lint`.\n\n- You port the rules to Go yourself. dartgo does not run rules written in Dart.\n- `--format=json`, `--fix` and `--watch` go to the real `custom_lint`.\n- Turning a rule off in `analysis_options.yaml` has no effect.\n- The package follows dartgo's internal types, so its API can change in any release.\n\n## Fixes\n\n- `dartgo test` now runs apps whose package name has a capital letter. Before, it handed the whole run to `flutter test` (PR #42).\n\n**Full Changelog**: https://github.com/codenameakshay/dartgo/compare/v0.6.0...v0.7.0\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.7.0/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 13377085,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.7.0/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 12149186,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.7.0/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 13073871,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.7.0/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 11537988,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.7.0/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
       "tag": "v0.6.0",
       "name": "dartgo v0.6.0",
       "publishedAt": "2026-12-24T10:24:46Z",
       "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.6.0",
-      "isLatest": true,
+      "isLatest": false,
       "sdkTarget": {
         "flutter": "3.50.0–3.50.4",
         "dart": "3.14.0–3.14.4",
@@ -24152,12 +24364,11 @@
       },
       "headline": "dartgo v0.6.0 answers an unchanged project in 3 to 6 ms, analyzes only what an edit can affect, and formats pre-3.7 code itself. Commands, flags and exit codes are unchanged. Still Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4).",
       "highlights": [
-        "uses: codenameakshay/dartgo@v0.6.0",
         "**Unchanged projects** (PR #31, #34): dartgo records what a run printed and prints it again when no input has changed. It also stops asking pub on every run whether the packages are up to date.",
         "**Edits** (PR #35): changing a comment or a function body no longer analyzes every library that imports the file.",
         "**Pre-3.7 code** (PR #33): the older formatting style is now built in. Before, every such run started dart format. The output matched dart format on 32,463 files.",
         "**No cache** (PR #36): libraries that import each other are analyzed in parallel, which makes a run without a cache up to 1.3x faster. Most of that time still goes to loading the Dart SDK and Flutter.",
-        "**Tests with --dartgo-result-cache** (PR #32): a run in which nothing changed takes about 10 ms, if none of its tests can open files (see below)."
+        "**Tests with --dartgo-result-cache** (PR #32): a run in which nothing changed takes about 10 ms, if none of its tests can open files."
       ],
       "actionsSnippet": "- uses: codenameakshay/dartgo@v0.6.0",
       "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.6.0 sh",
@@ -24208,7 +24419,6 @@
       },
       "headline": "dartgo now runs natively on every Flutter 3.50 release: 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4). Before, only 3.50.0 and 3.50.1 were covered; on 3.50.2 and later every command handed off to the stock tool, so results were right but nothing was faster. Commands, flags and DARTGO_* variables are unchanged.",
       "highlights": [
-        "uses: codenameakshay/dartgo@v0.5.3",
         "**Dart 3.14.1 to 3.14.4 are supported** (PR #30). The analyzer, the linter and dart_style are the same in all five patch releases, so one build covers them. CI compares dartgo with the stock tools on Flutter 3.50.4 and 3.50.1.",
         "**dartgo test follows Flutter 3.50.3's new file checks**: ._*_test.dart files found in a directory, and test files that aren't valid UTF-8, go to flutter test, so you get its exact behavior and messages.",
         "**Caches are kept apart per SDK**: switching between Flutter versions can't reuse a compile, a framework seed, a test result or an analysis from another one. Unpacking the same SDK again, as CI does on every run, still hits the cache."
@@ -24262,7 +24472,6 @@
       },
       "headline": "dartgo analyze's resident worker no longer grows with every analysis. Before, it kept each finished analysis in memory and freed nothing until it exited; with requests arriving constantly it never went idle, and on a large Flutter app it reached 13 GB in 27 minutes and slowed sharply. Output, exit codes and DARTGO_* variables are unchanged. Still Flutter 3.50.1 (Dart 3.14.0).",
       "highlights": [
-        "uses: codenameakshay/dartgo@v0.5.2",
         "**Annotations no longer keep whole analyses alive** (PR #29): evaluating an annotation that calls a const constructor, such as @Deprecated('x'), stored it in a process-wide map that was never cleared. Through the annotation it kept every analyzed library and its syntax trees. The map had no readers and is gone.",
         "**Shared SDK and Flutter elements no longer keep the request that touched them**: cached interfaces on those elements held a pointer to the request's inheritance manager, and through it every class it had seen. They now hold the manager's id.",
         "**Memory backstop**: when the worker's live heap stays over 1,800 MiB even after it drops its link cache, it stops accepting runs, answers the ones already waiting, and exits; the next run starts a fresh worker. A run whose analysis crashed now gets the same memory housekeeping as one that finished."
@@ -24316,7 +24525,6 @@
       },
       "headline": "dartgo analyze now lets users configure or disable the 5-minute resident worker wait limit via DARTGO_DAEMON_TIMEOUT, so overlapping runs serialize through a single worker. Output, exit codes, and existing DARTGO_* variables are unchanged. Still Flutter 3.50.1 (Dart 3.14.0).",
       "highlights": [
-        "uses: codenameakshay/dartgo@v0.5.1",
         "**DARTGO_DAEMON_TIMEOUT=<duration>** (PR #28): Sets how long a client waits for the resident analyze worker to reply. 0 disables the wait limit so overlapping runs wait their turn and fall back in-process only if the worker cannot start or the connection breaks. Unset or invalid values keep the 5-minute default. Read per client invocation, so it works with an already-running worker.",
         "**Consistent socket directory**: DaemonSocketPath now always uses /tmp/dg-<uid>/ instead of TMPDIR, with the existing 0700, owner, and non-symlink checks, so callers with different TMPDIR values share one worker.",
         "**Reliable worker startup**: Raised the spawn wait limit from 1.5 s to 30 s, stopped waiting early when the spawned worker exits (reaping cleanly with no zombies), and added a final dial after exit when another live worker already owns the socket.",
@@ -24681,6 +24889,56 @@
           "name": "dartgo-linux-arm64.tar.gz",
           "sizeBytes": 9265780,
           "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.2.0/dartgo-linux-arm64.tar.gz",
+          "platform": "Linux arm64"
+        }
+      ]
+    },
+    {
+      "tag": "v0.1.4",
+      "name": "dartgo v0.1.4",
+      "publishedAt": "2026-12-25T08:17:48Z",
+      "htmlUrl": "https://github.com/codenameakshay/dartgo/releases/tag/v0.1.4",
+      "isLatest": false,
+      "sdkTarget": {
+        "flutter": "3.47.8–3.47.9",
+        "dart": "3.13.7"
+      },
+      "headline": "For Flutter 3.47 (Dart 3.13.7). With Flutter 3.50, use v0.6.0 or newer.",
+      "highlights": [
+        "**Fix:** dartgo test now runs apps whose package name has a capital letter. Before, it handed the whole run to flutter test."
+      ],
+      "actionsSnippet": "- uses: codenameakshay/dartgo@v0.1.4\n  with:\n    version: v0.1.4",
+      "installSnippet": "curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | DARTGO_VERSION=v0.1.4 sh",
+      "body": "**For Flutter 3.47 (Dart 3.13.7).** With Flutter 3.50, use v0.6.0 or newer.\n\n**`dartgo test` now runs apps whose package name has a capital letter.** With a name such as `name: Prism` in `pubspec.yaml`, v0.1.3 handed the whole run to `flutter test`.\n\n```yaml\n- uses: codenameakshay/dartgo@v0.1.4\n  with:\n    version: v0.1.4\n```\n",
+      "assets": [
+        {
+          "name": "checksums.txt",
+          "sizeBytes": 370,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.4/checksums.txt",
+          "platform": "SHA-256 checksums"
+        },
+        {
+          "name": "dartgo-darwin-amd64.tar.gz",
+          "sizeBytes": 10690613,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.4/dartgo-darwin-amd64.tar.gz",
+          "platform": "macOS x86-64"
+        },
+        {
+          "name": "dartgo-darwin-arm64.tar.gz",
+          "sizeBytes": 9676578,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.4/dartgo-darwin-arm64.tar.gz",
+          "platform": "macOS arm64"
+        },
+        {
+          "name": "dartgo-linux-amd64.tar.gz",
+          "sizeBytes": 10460389,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.4/dartgo-linux-amd64.tar.gz",
+          "platform": "Linux x86-64"
+        },
+        {
+          "name": "dartgo-linux-arm64.tar.gz",
+          "sizeBytes": 9182289,
+          "downloadUrl": "https://github.com/codenameakshay/dartgo/releases/download/v0.1.4/dartgo-linux-arm64.tar.gz",
           "platform": "Linux arm64"
         }
       ]

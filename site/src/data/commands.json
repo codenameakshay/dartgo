@@ -5,7 +5,7 @@
     "replaces": "flutter test",
     "tagline": "Parallel unit & widget test runner using multi-file chunked compilation and pooled flutter_tester workers.",
     "docPath": "docs/test.md",
-    "whyFaster": "Compiles test files together in chunks of up to 60 files via a resident frontend_server and runs disjoint file subsets in -j long-lived flutter_tester processes, avoiding per-file engine startup.",
+    "whyFaster": "Compiles up to 60 test files together and runs them in a few long-lived testers, instead of starting an engine for every file.",
     "sdkRequirement": "Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4) via FLUTTER_ROOT or PATH; pins test 1.32.0, test_core 0.6.20, test_api 0.7.14.",
     "examples": [
       "dartgo test",
@@ -72,7 +72,7 @@
     "replaces": "flutter analyze",
     "tagline": "Native Go port of the Dart 3.14.0 analyzer, type inference, flow analysis, constant evaluator, and 252 lint rules.",
     "docPath": "docs/analyze.md",
-    "whyFaster": "Analyzes package libraries in parallel inside a single native process with zero analysis server startup overhead. Keeps a two-level on-disk cache (whole-run and per-library) and a resident worker that stays for 10 minutes after the last run (disable with DARTGO_NO_CACHE=1 or DARTGO_NO_DAEMON=1).",
+    "whyFaster": "Analyzes libraries in parallel in one native process, with no analysis server to start. It keeps a cache on disk, which DARTGO_NO_CACHE=1 turns off, and a worker in memory for 10 minutes after the last run, which DARTGO_NO_DAEMON=1 turns off.",
     "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4); hands off to flutter analyze on any other SDK.",
     "examples": [
       "dartgo analyze",
@@ -119,7 +119,7 @@
     "replaces": "dart format",
     "tagline": "Multi-core Go port of dart_style 3.1.14 with atomic file replacement and exact byte parity in the tall and short styles.",
     "docPath": "docs/format.md",
-    "whyFaster": "Formats Dart source files concurrently across all CPU cores with zero Dart VM startup cost (about 3.3× faster or more with cache off on the benchmarked projects; 4 to 5 ms on an unchanged project with its cache, disable with DARTGO_NO_CACHE=1).",
+    "whyFaster": "Formats files on all CPU cores, with no Dart VM to start. On the benchmarked projects it is about 3.3× faster or more with its cache off. With the cache, an unchanged project takes 4 to 5 ms. DARTGO_NO_CACHE=1 turns the cache off.",
     "sdkRequirement": "Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) shipping dart_style 3.1.14 (upstream pin 5a9534fa).",
     "examples": [
       "dartgo format .",
