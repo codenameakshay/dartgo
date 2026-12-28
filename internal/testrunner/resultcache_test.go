@@ -7,6 +7,7 @@ import (
 	"io"
 	"os"
 	"path/filepath"
+	"runtime"
 	"slices"
 	"strings"
 	"testing"
@@ -1314,5 +1315,31 @@ func TestResultCacheKeyChangesAcrossDartSDKVersion(t *testing.T) {
 	}
 	if snap2.hash == snap3.hash {
 		t.Fatal("computeRunBaseHash must change when bin/internal/engine.version changes")
+	}
+}
+
+// A tester crash fails the run even when the files pass on their own afterwards. Storing
+// those passes would make the next run succeed without running anything.
+func TestResultCacheDoesNotStoreARerunAfterACrash(t *testing.T) {
+	fx := newFakeRunFixture(t, map[string]string{"a_test.dart": "void main() {}\n", "b_test.dart": "void main() {}\n"})
+	t.Setenv("DARTGO_NO_CACHE", "")
+	tester := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin", "cache", "artifacts", "engine", HostEngineDir(runtime.GOOS, runtime.GOARCH), "flutter_tester")
+	script, err := os.ReadFile(tester)
+	if err != nil {
+		t.Fatal(err)
+	}
+	crash := "\nif grep -q a_test \"$DARTGO_TEST_SPEC\" && grep -q b_test \"$DARTGO_TEST_SPEC\"; then exit 3; fi\n"
+	if err := os.WriteFile(tester, []byte(strings.Replace(string(script), "\n", crash, 1)), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	for run := 1; run <= 2; run++ {
+		settle()
+		rep, err := Run(context.Background(), Options{Root: fx.root, Jobs: 1, ChunkSize: 10, Batch: 10, ResultCache: true, Reporter: "expanded"})
+		if err != nil {
+			t.Fatal(err)
+		}
+		if rep.OK() || rep.Testers != 3 {
+			t.Errorf("run %d: OK %v with %d testers, want a failed run with 3", run, rep.OK(), rep.Testers)
+		}
 	}
 }
