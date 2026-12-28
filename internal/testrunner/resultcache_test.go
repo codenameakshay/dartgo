@@ -40,6 +40,18 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`HttpServer.bind(InternetAddress.loopbackIPv4, 0);`,
 		`typedef Start = Future<Process> Function(String); typedef F = File;`,
 		`typedef`,
+		`typedef Pair = (int, Process);`,
+		`typedef Box = List<Process>;`,
+		`typedef Foo = int // Process` + "\n;",
+		`final x = obj.typedef ?? Process;`,
+		`final typedef = x ?? Process;`,
+		`final s = '${obj.typedef}' ?? Process;`,
+		`final my_typedef = Process;`,
+		`typedef A = Process`,
+		`typedef A<T`,
+		`typedef A = /* unterminated Process`,
+		"typedef é = Process;",
+		"typedef Shell = \u00a0Process;",
 	}
 	for _, src := range hermetic {
 		if sourceIsNonHermetic(src) {
@@ -66,10 +78,32 @@ func TestSourceIsNonHermetic(t *testing.T) {
 		`Isolate.spawnUri(uri, [], port);`,
 		`typedef Shell = Process;`,
 		`typedef Os = io.Platform ;`,
+		`typedef Shell = Process /* comment */;`,
+		`typedef Shell = Process // comment` + "\n;",
+		`typedef Shell = /* ; */ Process;`,
+		`typedef Shell = // ;` + "\nProcess;",
+		`typedef Shell = Process?;`,
+		`typedef Shell<T extends Map<String, List<int>>> = io . /* c */ Process /* c */ ? ;`,
+		`typedef Shell<@Deprecated('>') T> = Process;`,
+		`typedef Shell = /* café */ Process;`,
 	}
 	for _, src := range nonHermetic {
 		if !sourceIsNonHermetic(src) {
 			t.Errorf("expected non-hermetic for %q", src)
+		}
+	}
+
+	// Typedefs to observed or blind classes must still carry their flags.
+	for _, tc := range []struct {
+		src  string
+		want uint8
+	}{
+		{`typedef F = File;`, fileFlagOpensFiles | fileFlagFixedPath},
+		{`typedef S = Socket;`, fileFlagNetwork},
+		{`typedef Z = Zone;`, fileFlagBlindTest},
+	} {
+		if got := sourceFlags(tc.src); got&tc.want != tc.want || got&fileFlagNonHermetic != 0 {
+			t.Errorf("sourceFlags(%q) = %b, want bits %b without nonHermetic", tc.src, got, tc.want)
 		}
 	}
 }
@@ -1403,5 +1437,64 @@ func TestFileIndexTellsApartFilesOfTheSameTick(t *testing.T) {
 	}
 	if verifyDepCache(dill, "key", "entry") {
 		t.Error("the compiled program of the file that was moved away was accepted")
+	}
+}
+
+// A dep manifest written by an older dartgo has no "ino" field. On platforms that track
+// inodes, verifyDepCache must treat it as a miss so a fresh manifest with inodes is written.
+func TestVerifyDepCacheRejectsLegacyManifestWithoutIno(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("inode check is unix-only")
+	}
+	dir := t.TempDir()
+	src := filepath.Join(dir, "a.dart")
+	dill := filepath.Join(dir, "a.dill")
+	if err := os.WriteFile(src, []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(dill, []byte("dill"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	st, err := os.Stat(src)
+	if err != nil {
+		t.Fatal(err)
+	}
+	legacy, err := json.Marshal(map[string]any{
+		"key":            "key",
+		"entrypointHash": "entry",
+		"files": []map[string]any{{
+			"path":    src,
+			"size":    st.Size(),
+			"mtimeNs": st.ModTime().UnixNano(),
+			"ctimeNs": ctimeNs(st),
+		}},
+	})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(depManifestPath(dill), legacy, 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if verifyDepCache(dill, "key", "entry") {
+		t.Error("verifyDepCache accepted a legacy manifest without ino")
+	}
+}
+
+func TestPathStampChecksInode(t *testing.T) {
+	if runtime.GOOS != "darwin" && runtime.GOOS != "linux" {
+		t.Skip("inode check is unix-only")
+	}
+	dir := t.TempDir()
+	settle()
+	stamp, ok := StatPathStamp(dir)
+	if !ok || stamp.Ino == 0 {
+		t.Fatalf("StatPathStamp(%s) = (%+v, %v), want non-zero Ino", dir, stamp, ok)
+	}
+	if !PathStampsUnchangedSince(time.Now(), []PathStamp{stamp}) {
+		t.Fatal("unchanged directory rejected by PathStampsUnchangedSince")
+	}
+	stamp.Ino++
+	if PathStampsUnchangedSince(time.Now(), []PathStamp{stamp}) {
+		t.Error("PathStampsUnchangedSince accepted a different inode")
 	}
 }

@@ -440,6 +440,9 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 		if d == "" {
 			return
 		}
+		if abs, err := filepath.Abs(d); err == nil {
+			d = abs
+		}
 		skipDirs = append(skipDirs, d)
 		if resolved, err := filepath.EvalSymlinks(d); err == nil && resolved != d {
 			skipDirs = append(skipDirs, resolved)
@@ -451,18 +454,41 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 	if home, err := os.UserHomeDir(); err == nil && home != "" {
 		addSkip(filepath.Join(home, ".pub-cache"))
 	}
-	sep := string(filepath.Separator)
-	seen := make(map[string]struct{})
-	var roots []string
+	// First pass: infer custom-named pub-cache roots from hosted packages so sibling
+	// git dependencies in the same pub cache are skipped too, even when PUB_CACHE is unset.
 	for _, pkg := range pkgs {
+		name, _ := pkg["name"].(string)
 		raw, ok := pkg["rootUri"].(string)
 		if !ok {
 			continue
 		}
-		p, ok := fileURIToPath(raw)
+		rawPath, ok := fileURIToPath(raw)
 		if !ok {
 			continue
 		}
+		if cacheDir, ok := hostedPubCacheRoot(rawPath, name); ok {
+			addSkip(cacheDir)
+		}
+		if resolved, err := filepath.EvalSymlinks(rawPath); err == nil {
+			if cacheDir, ok := hostedPubCacheRoot(filepath.Clean(resolved), name); ok {
+				addSkip(cacheDir)
+			}
+		}
+	}
+	sep := string(filepath.Separator)
+	seen := make(map[string]struct{})
+	var roots []string
+	for _, pkg := range pkgs {
+		name, _ := pkg["name"].(string)
+		raw, ok := pkg["rootUri"].(string)
+		if !ok {
+			continue
+		}
+		rawPath, ok := fileURIToPath(raw)
+		if !ok {
+			continue
+		}
+		p := rawPath
 		if resolved, err := filepath.EvalSymlinks(p); err == nil {
 			p = resolved
 		}
@@ -470,7 +496,13 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 		if strings.Contains(p, sep+".pub-cache"+sep) || strings.Contains(p, sep+"pub-cache"+sep) {
 			continue
 		}
-		if _, _, hosted := rootVersion(raw); hosted { // in a pub cache of another name
+		if _, hosted := hostedPubCacheRoot(rawPath, name); hosted {
+			continue
+		}
+		if _, hosted := hostedPubCacheRoot(p, name); hosted {
+			continue
+		}
+		if isPubCacheGitPath(rawPath) || isPubCacheGitPath(p) {
 			continue
 		}
 		skip := false
@@ -495,6 +527,58 @@ func localPathDepRoots(projectConfig, root, flutterRoot string) []string {
 	}
 	sort.Strings(roots)
 	return roots
+}
+
+// hostedPubCacheRoot reports whether p has the pub-cache hosted layout
+// <cache>/hosted/<host>/<pkgName>-<major>.<minor>.<patch>... and returns <cache>.
+func hostedPubCacheRoot(p, pkgName string) (string, bool) {
+	if pkgName == "" {
+		return "", false
+	}
+	clean := filepath.Clean(p)
+	base := filepath.Base(clean)
+	hostDir := filepath.Dir(clean)
+	hostedDir := filepath.Dir(hostDir)
+	cacheDir := filepath.Dir(hostedDir)
+	if hostDir == clean || hostedDir == hostDir || cacheDir == hostedDir {
+		return "", false
+	}
+	if filepath.Base(hostedDir) != "hosted" || !strings.HasPrefix(base, pkgName+"-") {
+		return "", false
+	}
+	ver := base[len(pkgName):] // leading "-" for versionRE
+	if !versionRE().MatchString(ver) {
+		return "", false
+	}
+	return cacheDir, true
+}
+
+// isPubCacheGitPath reports whether p lies under pub's git cache layout
+// <cache>/git/<repo>-<40-hex-sha>[/...].
+func isPubCacheGitPath(p string) bool {
+	segs := strings.Split(filepath.Clean(p), string(filepath.Separator))
+	for i := 0; i+1 < len(segs); i++ {
+		if segs[i] != "git" {
+			continue
+		}
+		seg := segs[i+1]
+		dash := strings.LastIndexByte(seg, '-')
+		if dash <= 0 || len(seg)-dash-1 != 40 {
+			continue
+		}
+		hexOK := true
+		for j := dash + 1; j < len(seg); j++ {
+			c := seg[j]
+			if !((c >= '0' && c <= '9') || (c >= 'a' && c <= 'f')) {
+				hexOK = false
+				break
+			}
+		}
+		if hexOK {
+			return true
+		}
+	}
+	return false
 }
 
 func packageDartSnapshot(root string, extraRoots, extraPaths []string) string {

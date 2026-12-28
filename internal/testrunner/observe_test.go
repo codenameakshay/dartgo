@@ -7,6 +7,7 @@ import (
 	"path/filepath"
 	"runtime"
 	"slices"
+	"strconv"
 	"strings"
 	"testing"
 	"time"
@@ -167,6 +168,9 @@ func TestObservedResolveRejectsAFolderReplacedDuringTheRun(t *testing.T) {
 		"a file beside it": func(dir string) error {
 			return os.WriteFile(filepath.Join(dir, "one", "new"), nil, 0o644)
 		},
+		"folder metadata only": func(dir string) error {
+			return os.Chmod(filepath.Join(dir, "one"), 0o750)
+		},
 		"a link": func(dir string) error {
 			os.Remove(filepath.Join(dir, "link"))
 			return os.Symlink("two", filepath.Join(dir, "link"))
@@ -176,6 +180,15 @@ func TestObservedResolveRejectsAFolderReplacedDuringTheRun(t *testing.T) {
 				return err
 			}
 			return os.Rename(filepath.Join(dir, "two"), filepath.Join(dir, "one"))
+		},
+		"the folder replaced and modified": func(dir string) error {
+			if err := os.Rename(filepath.Join(dir, "one"), filepath.Join(dir, "old")); err != nil {
+				return err
+			}
+			if err := os.Rename(filepath.Join(dir, "two"), filepath.Join(dir, "one")); err != nil {
+				return err
+			}
+			return os.WriteFile(filepath.Join(dir, "one", "new"), nil, 0o644)
 		},
 	}
 	for name, change := range replace {
@@ -197,11 +210,115 @@ func TestObservedResolveRejectsAFolderReplacedDuringTheRun(t *testing.T) {
 		if err := change(dir); err != nil {
 			t.Fatal(err)
 		}
-		want := name == "nothing" || name == "a file beside it"
+		want := name == "nothing" || name == "a file beside it" || name == "folder metadata only"
 		o := &observed{records: []observedPath{{obsContent, "f", filepath.Join(dir, "link", "f")}}}
 		if _, changed := o.resolve(loadFileIndex(""), start); (changed == "") != want {
 			t.Errorf("%s: changed %q, want resolved %v", name, changed, want)
 		}
+	}
+}
+
+func TestObservedResolveChecksWayForBrokenLinksAndAbsentPaths(t *testing.T) {
+	dir := t.TempDir()
+	for _, d := range []string{"one", "two"} {
+		if err := os.Mkdir(filepath.Join(dir, d), 0o755); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Symlink("target", filepath.Join(dir, d, "sym")); err != nil {
+			t.Fatal(err)
+		}
+	}
+	if err := os.WriteFile(filepath.Join(dir, "one", "target"), []byte("good"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("one", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	start := time.Now()
+	settle()
+
+	// Unchanged broken symlink and absent path still resolve cleanly.
+	brokenStable := &observed{records: []observedPath{{obsExists, "l", filepath.Join(dir, "two", "sym")}}}
+	if _, changed := brokenStable.resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("unchanged broken symlink rejected: %q", changed)
+	}
+	absentStable := &observed{records: []observedPath{{obsExists, "-", filepath.Join(dir, "cur", "missing")}}}
+	if _, changed := absentStable.resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("unchanged absent path rejected: %q", changed)
+	}
+
+	// Retarget cur -> two so cur/sym turns from a working symlink into a settled broken symlink,
+	// and cur/missing stays absent behind a link that changed during the run.
+	if err := os.Remove(filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("two", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	brokenSwapped := &observed{records: []observedPath{{obsContent, "l", filepath.Join(dir, "cur", "sym")}}}
+	if _, changed := brokenSwapped.resolve(loadFileIndex(""), start); changed == "" {
+		t.Error("symlink turned broken by replaced ancestor was accepted")
+	}
+	absentSwapped := &observed{records: []observedPath{{obsExists, "-", filepath.Join(dir, "cur", "missing")}}}
+	if _, changed := absentSwapped.resolve(loadFileIndex(""), start); changed == "" {
+		t.Error("absent path behind replaced ancestor link was accepted")
+	}
+
+	// Listing a settled directory that contains a symlink to a target behind a replaced link
+	// must also be rejected when the target turned broken.
+	listDir := filepath.Join(dir, "list")
+	if err := os.Mkdir(listDir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "cur", "target"), filepath.Join(listDir, "entry")); err != nil {
+		t.Fatal(err)
+	}
+	settle()
+	start2 := time.Now()
+	settle()
+	if err := os.Remove(filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink("one", filepath.Join(dir, "cur")); err != nil {
+		t.Fatal(err)
+	}
+	listed := &observed{records: []observedPath{{obsList, "d", listDir}}}
+	if _, changed := listed.resolve(loadFileIndex(""), start2); changed == "" {
+		t.Error("obsList accepted a directory containing a symlink whose ancestor link changed")
+	}
+}
+
+func TestWayCheckerDeduplicatesSharedAncestors(t *testing.T) {
+	dir := filepath.Join(t.TempDir(), "a", "b", "c")
+	if err := os.MkdirAll(dir, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	const nFiles = 500
+	records := make([]observedPath, nFiles)
+	for i := range nFiles {
+		p := filepath.Join(dir, "f"+strconv.Itoa(i))
+		if err := os.WriteFile(p, []byte("x"), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		records[i] = observedPath{obsContent, "f", p}
+	}
+	settle()
+	start := time.Now()
+	settle()
+
+	wc := newWayChecker(start)
+	for _, r := range records {
+		target, allowMissing := wayCheckTarget(r.path, r.state)
+		if wc.changed(target, allowMissing) {
+			t.Fatalf("unexpected wayChanged for %s", r.path)
+		}
+	}
+	if len(wc.nodes) > 32 {
+		t.Errorf("wayChecker statted %d paths for %d sibling files, want shared ancestors cached", len(wc.nodes), nFiles)
+	}
+	if _, changed := (&observed{records: records}).resolve(loadFileIndex(""), start); changed != "" {
+		t.Errorf("resolve failed on %d unchanged files: %q", nFiles, changed)
 	}
 }
 

@@ -198,7 +198,7 @@ func StatFileStamp(path string) (FileStamp, bool) {
 }
 
 // FileStampsUnchangedSince reports whether every stamped file still has the
-// exact same (size, mtime, ctime) and was not modified at or after start.
+// exact same (size, mtime, ctime, inode) and was not modified at or after start.
 func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 	files := make([]watchedFile, len(stamps))
 	for i, s := range stamps {
@@ -214,7 +214,7 @@ func FileStampsUnchangedSince(start time.Time, stamps []FileStamp) bool {
 }
 
 // PathStamp captures a path's Lstat identity (directory or symlink, including
-// symlink target) for TOCTOU validation of ancestor and search directories.
+// symlink target and inode) for TOCTOU validation of ancestor and search directories.
 type PathStamp struct {
 	Path       string
 	IsSymlink  bool
@@ -222,6 +222,7 @@ type PathStamp struct {
 	LinkTarget string
 	MtimeNs    int64
 	CtimeNs    int64
+	Ino        uint64
 }
 
 // StatPathStamp snapshots path using os.Lstat (recording directory or symlink
@@ -248,11 +249,12 @@ func StatPathStamp(path string) (PathStamp, bool) {
 		LinkTarget: target,
 		MtimeNs:    lst.ModTime().UnixNano(),
 		CtimeNs:    ctimeNs(lst),
+		Ino:        inode(lst),
 	}, true
 }
 
 // PathStampsUnchangedSince reports whether every stamped path still has the
-// exact same Lstat type, symlink target, mtime, and ctime, and was not
+// exact same Lstat type, symlink target, mtime, ctime, and inode, and was not
 // modified at or after start.
 func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 	for _, s := range stamps {
@@ -263,7 +265,7 @@ func PathStampsUnchangedSince(start time.Time, stamps []PathStamp) bool {
 		if cur.IsSymlink != s.IsSymlink || cur.IsDir != s.IsDir || cur.LinkTarget != s.LinkTarget {
 			return false
 		}
-		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs {
+		if cur.MtimeNs != s.MtimeNs || cur.CtimeNs != s.CtimeNs || cur.Ino != s.Ino {
 			return false
 		}
 		if modifiedAtOrAfter(time.Unix(0, cur.MtimeNs), start) {
@@ -919,11 +921,17 @@ func scanSource(src string) (uint8, []string) {
 			after := skipTrivia(next)
 			switch ident {
 			case "typedef": // typedef Shell = Process; hides the class from the checks below
-				decl, _, _ := strings.Cut(src[next:], ";")
-				decl = strings.TrimSpace(decl)
-				name := decl[strings.LastIndexFunc(decl, func(r rune) bool { return r > 127 || !isDartIdentByte(byte(r)) })+1:]
-				if nonHermeticClasses[name] || slices.Contains([]string{"Platform", "InternetAddress", "HttpServer", "Isolate", "DynamicLibrary"}, name) {
+				name := typedefTarget(src, next, skipTrivia, readIdent)
+				switch {
+				case nonHermeticClasses[name],
+					slices.Contains([]string{"Platform", "InternetAddress", "HttpServer", "Isolate", "DynamicLibrary"}, name):
 					return true, next
+				case networkClasses[name]:
+					flags |= fileFlagNetwork
+				case fileClasses[name]:
+					flags |= fileFlagOpensFiles | fileFlagFixedPath
+				case name == "Zone":
+					flags |= fileFlagBlindTest
 				}
 			case "HttpClient":
 				flags |= fileFlagNetwork
@@ -988,6 +996,98 @@ func scanSource(src string) (uint8, []string) {
 		flags |= fileFlagNonHermetic
 	}
 	return flags, envNames
+}
+
+// typedefTarget returns the aliased type name if pos (right after "typedef") starts a
+// non-function type alias `Name[<...>] = [prefix.]Target[?];`, or "" otherwise.
+func typedefTarget(src string, pos int, skipTrivia func(int) int, readIdent func(int) (string, int)) string {
+	n := len(src)
+	p := skipTrivia(pos)
+	name, p := readIdent(p)
+	if name == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '<' {
+		depth := 1
+		p++
+		for p < n && depth > 0 {
+			p = skipTrivia(p)
+			if p >= n {
+				return ""
+			}
+			c := src[p]
+			if c == 'r' && p+1 < n && (src[p+1] == '\'' || src[p+1] == '"') && (p == 0 || !isDartIdentByte(src[p-1])) {
+				p = skipDartString(src, p+1, true)
+				continue
+			}
+			switch c {
+			case '<':
+				depth++
+				p++
+			case '>':
+				depth--
+				p++
+			case '\'', '"':
+				p = skipDartString(src, p, false)
+			case ';':
+				return ""
+			default:
+				p++
+			}
+		}
+		p = skipTrivia(p)
+	}
+	if p >= n || src[p] != '=' {
+		return ""
+	}
+	p = skipTrivia(p + 1)
+	target, p := readIdent(p)
+	if target == "" {
+		return ""
+	}
+	p = skipTrivia(p)
+	if p < n && src[p] == '.' {
+		p = skipTrivia(p + 1)
+		target, p = readIdent(p)
+		if target == "" {
+			return ""
+		}
+		p = skipTrivia(p)
+	}
+	if p < n && src[p] == '?' {
+		p = skipTrivia(p + 1)
+	}
+	if p >= n || src[p] != ';' {
+		return ""
+	}
+	return target
+}
+
+func skipDartString(src string, pos int, raw bool) int {
+	n := len(src)
+	q := src[pos]
+	triple := pos+2 < n && src[pos+1] == q && src[pos+2] == q
+	if triple {
+		pos += 3
+	} else {
+		pos++
+	}
+	for pos < n {
+		if !raw && src[pos] == '\\' && pos+1 < n {
+			pos += 2
+			continue
+		}
+		if triple {
+			if pos+2 < n && src[pos] == q && src[pos+1] == q && src[pos+2] == q {
+				return pos + 3
+			}
+		} else if src[pos] == q {
+			return pos + 1
+		}
+		pos++
+	}
+	return pos
 }
 
 // opensWindowsLibrary reports whether pos starts open('NAME.dll'), as code for Windows has
