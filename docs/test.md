@@ -78,6 +78,7 @@ another one does. Files in a temporary folder the test made itself do not count.
 - watched a file, made a link, read an access time, or changed `Directory.current` (this also
   keeps the other files of that tester from being stored);
 - used a file that changed during the run, or left behind one that was not there before;
+- ran again on its own after its tester crashed or hung;
 - started another isolate, also through `compute`, when it is a file that needs a record (below).
 
 A test file needs a record when it, its `flutter_test_config.dart` or a helper can open files
@@ -97,7 +98,9 @@ another isolate, when nothing else makes the test file need a record or the isol
 from `Zone.root`. Nor is the content of an image that a `lib/` library reads with
 `ImmutableBuffer.fromFilePath`, when it lies outside the package or in a folder the key does
 not hold, or a `.dll` opened by name when the dynamic linker finds it through
-`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or another library search folder.
+`LD_LIBRARY_PATH`, `DYLD_LIBRARY_PATH`, or another library search folder. Nor are the clock,
+random numbers, the host name and the number of processors, or what the package's own native code,
+called through `@Native` functions, reads or connects to.
 
 When every result comes from this cache and stdout is not a terminal, dartgo also records the
 run, and an unchanged repeat takes a few milliseconds ([analyze.md](analyze.md#cache),
