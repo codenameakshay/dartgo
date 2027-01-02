@@ -13,6 +13,7 @@ import (
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // Validate parses and validates fix_data YAML content as the Dart 3.14.0
@@ -380,6 +381,23 @@ func (p *parser) translateTransform(node *project.Node, ctx errorContext) bool {
 	if node.Kind != project.MapNode {
 		p.reportInvalidValue(node, ctx, "Map")
 		return false
+	}
+	if sdkver.Before(3, 13, 0) {
+		// Dart 3.13.0 introduced library transforms and the early return on missing title/date.
+		p.reportUnsupportedKeys(node, map[string]bool{
+			keyBulkApply: true,
+			keyChanges:   true,
+			keyDate:      true,
+			keyElement:   true,
+			keyOneOf:     true,
+			keyTitle:     true,
+			keyVariables: true,
+		})
+		_, titleOK := p.translateString(node.ValueAt(keyTitle), errorContext{keyTitle, node}, true)
+		dateOK := p.translateDate(node.ValueAt(keyDate), errorContext{keyDate, node})
+		p.translateBool(node.ValueAt(keyBulkApply), errorContext{keyBulkApply, node}, false)
+		elemOK := p.translateElementTransform(node, ctx)
+		return titleOK && dateOK && elemOK
 	}
 	p.reportUnsupportedKeys(node, map[string]bool{
 		keyBulkApply: true,
