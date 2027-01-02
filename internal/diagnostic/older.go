@@ -48,6 +48,9 @@ var olderTexts = sync.OnceValue(func() map[string][]olderText {
 		"matching_super_parameters": {
 			{14, "The super parameter named '{0}'' does not share the same name as the corresponding parameter in the super constructor, '{1}'.", "Try using the name of the corresponding parameter in the super constructor."},
 		},
+		"missing_dependency": {
+			{12, "Missing a dependency on imported package '{0}'.", "Try adding {0}."},
+		},
 		"no_literal_bool_comparisons": {
 			{14, "Unnecessary comparison to a boolean literal.", "Remove the comparison and use the negate `!` operator if necessary."},
 		},
@@ -128,6 +131,16 @@ var namesChanged = []struct {
 	{12,
 		[]string{"anonymous_method_wrong_parameter_list", "anonymous_method_wrong_parameter_type", "assignment_to_primary_constructor_parameter", "class_used_as_mixin_declares_generative_constructor", "const_primary_constructor_with_body", "field_initialized_in_declaration_and_initializer_of_primary_constructor", "field_initialized_in_declaration_and_parameter_of_primary_constructor", "invalid_covariant_modifier_in_primary_constructor", "mixin_application_class_augmentation", "mixin_class_declares_non_trivial_generative_constructor", "multiple_primary_constructor_body_declarations", "new_constructor_dot_name", "primary_constructor_body_with_expression_body", "primary_constructor_body_with_modifier", "primary_constructor_cannot_redirect", "tearoff_with_must_be_const_parameter", "typedef_augmentation", "wrong_number_of_type_arguments_element"},
 		[]string{"getter_not_assignable_setter_types", "inconsistent_case_expression_types", "invalid_cast_function", "invalid_cast_function_expr", "invalid_cast_literal", "invalid_cast_literal_list", "invalid_cast_literal_map", "invalid_cast_literal_set", "invalid_cast_method", "invalid_cast_new_expr", "invalid_operator_for_super", "missing_dart_library", "missing_terminator_for_parameter_group", "mixin_class_declares_constructor", "multiple_variables_in_for_each", "non_user_definable_operator", "unable_get_content", "unexpected_terminator_for_parameter_group", "wrong_number_of_type_arguments_method", "wrong_terminator_for_parameter_group"}},
+}
+
+// PluginsInInnerOptions is a diagnostic code removed in Dart 3.14.0.
+var PluginsInInnerOptions = &Code{
+	Name:             "plugins_in_inner_options",
+	Problem:          "Plugins can only be specified in the root of a pub workspace or the root of a package that isn't in a workspace.",
+	Correction:       "Try specifying plugins in an analysis options file at '{0}'.",
+	Type:             TypeStaticWarning,
+	NumParameters:    1,
+	HasPublishedDocs: true,
 }
 
 // Names are the lowercase names of the target SDK's codes.
