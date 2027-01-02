@@ -6,9 +6,9 @@ diagnostics and lint rules) and prints the same output, on the same streams, wit
 exit code as `flutter analyze`. Replace `flutter analyze` with `dartgo analyze` in scripts
 and CI; the arguments do not change.
 
-It needs Dart 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4). It was ported from 3.14.0, and
-the later patch releases change nothing in the analyzer or the linter.
-With any other SDK it hands the run to `flutter analyze`.
+It supports Dart 3.11.0 to 3.14.5 (Flutter 3.41 to 3.50) and prints what the analyzer of your
+SDK prints. See [Older SDKs](#older-sdks). With any other SDK it hands the run to
+`flutter analyze`.
 
 ## Usage
 
@@ -57,7 +57,10 @@ dartgo analyze: handing off to flutter analyze: lint rule analyzer_public_api is
 
 It hands off when:
 
-- the Dart SDK is not 3.14.0 to 3.14.4;
+- the Dart SDK is not one of 3.11.0 to 3.14.5;
+- the SDK is older than Dart 3.14 and the code has a compile-time error after which that
+  SDK can report something else than Dart 3.14 (see [Older SDKs](#older-sdks));
+- `--plugins` or `--no-plugins` is used with a Flutter older than 3.50, which does not know it;
 - `analysis_options.yaml` enables one of the three unported lint rules (the line names it),
   new-style analyzer `plugins:` (unless `--no-plugins` is passed), language experiments,
   or Chrome OS manifest checks;
@@ -146,6 +149,29 @@ it answers the runs already waiting and exits, and the next run starts a new wor
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `10m`, minimum `100ms`). A worker that is already running keeps the value it started with. |
 | `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |
 
+## Older SDKs
+
+dartgo is a port of Dart 3.14. Where the analyzer, the linter or `flutter analyze` of an older
+supported release behaves differently, the code asks `internal/sdkver` for the SDK of the run.
+Diagnostic texts, code names and the list of lint rules per release are in
+`internal/diagnostic/older*.go` and `internal/project/options_lint_diagnostics.go`.
+
+Most of what changed between releases is how the analyzer recovers from code that does not
+compile. dartgo does not reproduce all of that. `internal/diagnostic/older_errors.go` lists the
+541 errors that give the same diagnostics in every release. After any other error on an older
+SDK, dartgo hands the run to `flutter analyze`. Code that compiles is not affected.
+
+In a few rare cases, an older SDK reports an error in code that Dart 3.14 accepts, and dartgo
+does not report it. Examples are `const .new(1).method()` before Dart 3.13, and an extension type that
+inherits a method and a setter with the same name before Dart 3.12.
+
+To compare with a release:
+
+```sh
+tool/older-sdk/setup.sh 3.12.2 ~/fvm/versions/3.44.4/bin/cache/dart-sdk   # once
+tool/older-sdk/sweep.py all 3.12.2                                        # about a minute after the first run
+```
+
 ## Supporting a new Dart patch release
 
 dartgo accepts only the releases listed in `internal/formatcli/dart_style.pin`. To check a
@@ -161,6 +187,7 @@ gh api repos/flutter/flutter/compare/3.50.4...3.50.5 --jq '.files[].filename' |
 The API lists at most 300 files, so compare a larger release in a checkout. If nothing in
 the output changes what the commands print, move the old `dart_sdk` value to
 `dart_sdk_same`, set the new `dart_sdk`, and run `tool/ci-dropin.sh` with that Flutter.
+Releases of an older minor version go to `dart_sdk_older`, after the dart_style version they ship.
 
 ## Checks
 

@@ -105,12 +105,20 @@ from source with Go 1.27 or newer:
 go install github.com/codenameakshay/dartgo/cmd/dartgo@latest
 ```
 
-**Flutter version.** dartgo is a port of one SDK release and is checked against it:
-**Dart 3.14.4, which Flutter 3.50.4 ships**. Dart 3.14.0 to 3.14.3 (Flutter 3.50.0 to
-3.50.3) have the same analyzer, linter and formatter, so they are supported too. With
-another Dart SDK, `dartgo analyze`,
-`dartgo format` and `dartgo test` hand every run to the stock commands, so they stay
-correct but are no faster. For Flutter 3.47 (Dart 3.13.7), use dartgo v0.1.4. `dartgo version` prints the SDK versions it supports.
+**Flutter version.** dartgo supports these stable releases:
+
+| Flutter | Dart |
+| --- | --- |
+| 3.50.0 to 3.50.4 | 3.14.0 to 3.14.5 |
+| 3.47.0 to 3.47.9 | 3.13.0 to 3.13.7 |
+| 3.44.0 to 3.44.9 | 3.12.0 to 3.12.2 |
+| 3.41.0 to 3.41.9 | 3.11.0 to 3.11.6 |
+
+It is a port of Dart 3.14.4 that also knows what the analyzer, linter, formatter and
+`flutter test` of the older releases did differently. It reads the version of your SDK and
+prints what that SDK prints; there is nothing to configure. With any other Dart SDK, every
+command hands the run to the stock command, so it stays correct but is no faster.
+`dartgo version` prints the range it supports.
 
 ## Use it in CI
 
@@ -253,7 +261,7 @@ dartgo analyze
 
 **When it hands off.** Each command hands a run to the stock command when it cannot
 promise the same result. For example `flutter test --coverage`, new-style analyzer
-plugins, or a Dart SDK other than 3.14.0 to 3.14.4.
+plugins, or a Dart SDK outside 3.11.0 to 3.14.5.
 You see one line on stderr, such as:
 
 ```
@@ -276,6 +284,8 @@ original:
   byte for byte;
 - the analyzer, on more than 9,000 diagnostic fixtures and the resolution and element
   tests extracted from the SDK, plus every ported lint rule's tests;
+- the older SDKs, by running dartgo and each SDK's own analyzer on about 19,000 fixtures per
+  release: this repo's and the ones in that SDK's own tests (`tool/older-sdk`);
 - the commands, by running them next to the stock commands on real Flutter projects:
   stdout, stderr and exit code (`tool/ci-dropin.sh`).
 
