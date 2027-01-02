@@ -73,9 +73,7 @@ func (w *workerState) takeDiscovery(key string, store *analyzecache.Store) *disc
 
 func (w *workerState) keepDiscovery(key string, d *discovery) {
 	w.drop(key)
-	for len(w.recent) >= w.maxDiscoveries {
-		w.dropOldest()
-	}
+	w.keepNewest(w.maxDiscoveries - 1)
 	w.discoveries[key] = d
 	w.recent = append(w.recent, key)
 }
@@ -85,7 +83,12 @@ func (w *workerState) drop(key string) {
 	w.recent = slices.DeleteFunc(w.recent, func(k string) bool { return k == key })
 }
 
-func (w *workerState) dropOldest() { w.drop(w.recent[0]) }
+// keepNewest forgets all but the n targets that were used last.
+func (w *workerState) keepNewest(n int) {
+	for len(w.recent) > n {
+		w.drop(w.recent[0])
+	}
+}
 
 // packageVersion is where a package is and its language version.
 type packageVersion struct {

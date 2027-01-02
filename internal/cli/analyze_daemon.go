@@ -8,6 +8,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
@@ -102,13 +103,12 @@ func analyzeDaemonMain(args []string) int {
 	}
 	var stateMu sync.Mutex // requests come one at a time, but the cap has its own timer
 	limit := uint64(envCount("DARTGO_DAEMON_MAX_MB", daemonMaxMB)) << 20
-	trimBusy, trimQuiet := whenQuiet(daemonTrimDelay, daemonFreeMemory)
-	capBusy, capQuiet := whenQuiet(daemonCapDelay, func() {
-		stateMu.Lock()
-		defer stateMu.Unlock()
-		capDaemonMemory(&state, limit)
+	trimBusy, trimQuiet := whenQuiet(daemonTrimDelay, func(func() bool) { daemonFreeMemory() })
+	capBusy, capQuiet := whenQuiet(daemonCapDelay, func(idle func() bool) {
+		capDaemonMemory(&stateMu, &state, limit, idle)
 	})
 	busy := func() { trimBusy(); capBusy() }
+	defer busy() // stops the timers
 	quiet := func() { trimQuiet(); capQuiet() }
 	err := analyzecache.ServeDaemonWhile(sockPath, idle, reachable, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
 		busy()
@@ -163,11 +163,37 @@ func workerReachable(exe, sockPath, sdk, cacheDir string) func() bool {
 }
 
 // whenQuiet returns two functions: f runs once when delay has passed after a call to quiet
-// without a call to busy.
-func whenQuiet(delay time.Duration, f func()) (busy, quiet func()) {
-	timer := time.AfterFunc(time.Hour, f)
-	timer.Stop()
-	return func() { timer.Stop() }, func() { timer.Reset(delay) }
+// without a call to busy. busy can come while f runs or is about to, so f gets a function that
+// says whether it did not.
+func whenQuiet(delay time.Duration, f func(idle func() bool)) (busy, quiet func()) {
+	var (
+		mu    sync.Mutex
+		timer *time.Timer
+		turn  atomic.Uint64 // each call of busy and quiet begins a new one
+	)
+	next := func() uint64 { // mu is held
+		if timer != nil {
+			timer.Stop()
+		}
+		return turn.Add(1)
+	}
+	busy = func() {
+		mu.Lock()
+		defer mu.Unlock()
+		next()
+	}
+	quiet = func() {
+		mu.Lock()
+		defer mu.Unlock()
+		mine := next()
+		idle := func() bool { return turn.Load() == mine }
+		timer = time.AfterFunc(delay, func() {
+			if idle() { // Stop does not hold back a timer that already went off
+				f(idle)
+			}
+		})
+	}
+	return busy, quiet
 }
 
 // daemonReadMemStats, daemonGC and daemonFreeMemory are the runtime calls daemonHousekeeping
@@ -178,26 +204,34 @@ var (
 	daemonFreeMemory   = debug.FreeOSMemory
 )
 
-// capDaemonMemory makes an idle worker hold less than limit bytes. It forgets the targets that
-// were not asked for the longest first. The linked libraries, which are most of the memory,
-// refer to each other and can only go together, so they go last. The next request then links
-// again, as the first one did.
-func capDaemonMemory(state **workerState, limit uint64) {
-	over := func() bool {
+// capDaemonMemory makes an idle worker hold less than limit bytes. First it forgets all targets
+// but the last one. The linked libraries, which are most of the memory, refer to each other and
+// can only go together, so they go last. The next request then links again, as the first one did.
+//
+// It stops as soon as a request arrived, which idle says. mu guards state, and is not held during
+// a collection: a request would wait for that.
+func capDaemonMemory(mu *sync.Mutex, state **workerState, limit uint64, idle func() bool) {
+	for _, drop := range []func(){
+		func() { (*state).keepNewest(1) },
+		func() { *state = newWorkerState() },
+	} {
 		daemonFreeMemory()
 		var m runtime.MemStats
 		daemonReadMemStats(&m)
-		return m.Sys-m.HeapReleased > limit
-	}
-	for over() {
-		if w := *state; len(w.recent) > 1 {
-			w.dropOldest()
-			continue
+		if m.Sys-m.HeapReleased <= limit {
+			return
 		}
-		*state = newWorkerState()
-		daemonFreeMemory()
-		return
+		mu.Lock()
+		still := idle()
+		if still {
+			drop()
+		}
+		mu.Unlock()
+		if !still {
+			return
+		}
 	}
+	daemonFreeMemory()
 }
 
 // daemonHousekeeping runs after each worker request. When the heap in use is

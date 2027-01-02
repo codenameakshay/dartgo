@@ -133,9 +133,9 @@ again when its size, inode, modification time or change time differ, or when it 
 changed less than 20 ms before it was read, and always on a network file system. The
 worker serves only processes of the same user, and it exits after 10 minutes without a
 request. After 5 seconds without one it returns the memory it does not use to the
-system. After 30 seconds without one, if it still holds more than 1,536 MiB, it forgets the
-packages that were not analyzed for the longest first, and then the linked libraries, which
-are most of its memory. The next run then links them again. It exits within 30 seconds when no run can reach it any more, such as after
+system. After 30 seconds without one, if it still holds more than 1,536 MiB, it forgets all
+packages but the last one it analyzed. If that is not enough, it drops the linked libraries,
+which are most of its memory. The next run then links them again. It exits within 30 seconds when no run can reach it any more, such as after
 dartgo or the SDK was replaced, or when the cache folder was deleted. When a run leaves
 its heap using more than 2,800 MiB, it collects garbage; if more than 1,800 MiB stays
 live, it drops what it keeps and collects again; if more than 1,800 MiB is still live,
