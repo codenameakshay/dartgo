@@ -154,6 +154,10 @@ func (this *languageVersionOverrideVerifierObj) _findLanguageVersionOverrideComm
 		return false
 	}
 	if dartVersionSeparatorLength != 1 {
+		if before314() {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideEquals.AtOffset(length, offset))
+			return false
+		}
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InvalidLanguageVersionOverrideNumber.AtOffset(length, offset))
 		return false
 	}

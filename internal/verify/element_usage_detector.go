@@ -198,7 +198,12 @@ func (this *elementUsageDetectorObj[TagInfo]) CheckUsage(element Element, node A
 	if rtIs[PrefixExpression](parent) || rtIs[PostfixExpression](parent) {
 		v1ErrorEntity = node
 	}
-	errorEntity, usageKind := elementUsageRange(element, node, errorEntity)
+	usageKind := elementUsageExplicit
+	if before314() {
+		errorEntity = v1ErrorEntity // the whole node
+	} else {
+		errorEntity, usageKind = elementUsageRange(element, node, errorEntity)
+	}
 	var displayName string = element.DisplayName()
 	if rtIs[LibraryElement](element) {
 		displayName = rtStr(element.(LibraryElement).Uri())

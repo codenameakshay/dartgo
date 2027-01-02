@@ -95,7 +95,7 @@ func (this *nullSafeApiVerifierObj) _checkTypes(node ASTExpressionImpl, memberNa
 			if _v304 := argument; _v304 != nil {
 				return _v304
 			}
-			if invocation, ok := node.(MethodInvocationImpl); ok && invocation.IsCascaded() {
+			if invocation, ok := node.(MethodInvocationImpl); ok && invocation.IsCascaded() && !before314() {
 				return NewSourceRange(invocation.MethodName().Offset(), invocation.End()-invocation.MethodName().Offset())
 			}
 			return node

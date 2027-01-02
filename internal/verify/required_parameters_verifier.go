@@ -45,6 +45,16 @@ func (this *requiredParametersVerifierObj) VisitAnnotation(node ASTAnnotation) {
 	var element Element = node.Element()
 	var argumentList ArgumentList = node.Arguments()
 	if rtIs[ConstructorElement](element) && argumentList != nil {
+		if before314() {
+			errorNode := _InstantiatedAnnotation_constructorIdentifier(node)
+			if errorNode == nil {
+				errorNode = _InstantiatedAnnotation_classIdentifier(node)
+			}
+			if errorNode != nil {
+				this.self._check(argumentList.Arguments().Slice(), nil, errorNode, element.(ConstructorElement).FormalParameters())
+			}
+			return
+		}
 		end := node.Name().End()
 		if constructorName := node.ConstructorName(); constructorName != nil {
 			end = constructorName.End()
@@ -118,7 +128,11 @@ func (this *requiredParametersVerifierObj) VisitMethodInvocation(node MethodInvo
 			return nil
 		}()
 		if rtIs[FunctionType](targetType) {
-			this.self._check(node.ArgumentList().Arguments().Slice(), nil, node.MethodName(), targetType.(FunctionType).FormalParameters())
+			var errorNode SyntacticEntity = node.MethodName()
+			if before314() {
+				errorNode = node.ArgumentList()
+			}
+			this.self._check(node.ArgumentList().Arguments().Slice(), nil, errorNode, targetType.(FunctionType).FormalParameters())
 			return
 		}
 	}

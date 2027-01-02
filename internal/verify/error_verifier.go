@@ -1059,7 +1059,7 @@ func (this *errorVerifierObj) VisitConstructorDeclaration(node ConstructorDeclar
 	this.self._checkForFactoryBodyCompleteness(node)
 	this.self._withEnclosingExecutable(element, func() {
 		this.self._checkForNonConstGenerativeEnumConstructor(node)
-		if node.FactoryKeyword() == nil {
+		if node.FactoryKeyword() == nil || before314() {
 			this.self._checkForInvalidModifierOnBody(node.Body().(FunctionBodyImpl))
 		}
 		if !this.self._checkForConstConstructorWithNonConstSuper(element, node.FactoryKeyword(), nodeErrorRange(node), node.Initializers().Slice()) {
@@ -1117,13 +1117,17 @@ func (this *errorVerifierObj) VisitDotShorthandConstructorInvocation(node DotSho
 		this.self._checkForInvalidGenerativeConstructorReference(node.ConstructorName(), rtAsNil[ConstructorElement](constructorElement))
 	}
 	this.f__requiredParametersVerifier.VisitDotShorthandConstructorInvocation(node)
-	this.f__checkUseVerifier.CheckDotShorthandConstructorInvocation(node)
+	if !before314() {
+		this.f__checkUseVerifier.CheckDotShorthandConstructorInvocation(node)
+	}
 	node.VisitChildren(this.self)
 }
 
 func (this *errorVerifierObj) VisitDotShorthandInvocation(node DotShorthandInvocation) {
 	this.f__requiredParametersVerifier.VisitDotShorthandInvocation(node)
-	this.f__checkUseVerifier.CheckDotShorthandInvocation(node)
+	if !before314() {
+		this.f__checkUseVerifier.CheckDotShorthandInvocation(node)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -1133,6 +1137,10 @@ func (this *errorVerifierObj) VisitEnumConstantDeclaration(node EnumConstantDecl
 	this.self._checkForConstVariableAugmentation(node.Name(), declaredFragment)
 	this.f__requiredParametersVerifier.VisitEnumConstantDeclaration(node)
 	this.f__typeArgumentsVerifier.CheckEnumConstantDeclaration(node)
+	if before314() {
+		node.VisitChildren(this.self)
+		return
+	}
 	visitChildrenWithHooks(node, this.self, func(arguments *ast.EnumConstantArguments) {
 		this.self._withThisContext(ThisContext_staticFieldDeclaration, func() { arguments.Accept(this.self) })
 	})
@@ -1279,7 +1287,7 @@ func (this *errorVerifierObj) VisitFieldDeclaration(node FieldDeclarationImpl) {
 			}
 		}
 	}
-	if node.AbstractKeyword() != nil && (node.IsStatic() || rtIs[EnumElement](this.f__enclosingClass) || this.f__enclosingExtension != nil || rtIs[ExtensionTypeElement](this.f__enclosingClass)) {
+	if node.AbstractKeyword() != nil && (node.IsStatic() || !before314() && (rtIs[EnumElement](this.f__enclosingClass) || this.f__enclosingExtension != nil || rtIs[ExtensionTypeElement](this.f__enclosingClass))) {
 		for _, variable := range node.Fields().Variables().Slice() {
 			var declaredFragment FieldFragmentImpl = rtAsNil[VariableFragmentImpl](variable.DeclaredFragment()).(FieldFragmentImpl)
 			this.self._checkForIncompleteInducedAccessors(declaredFragment, variable.Name())
@@ -1912,7 +1920,7 @@ func (this *errorVerifierObj) VisitSetOrMapLiteral(node SetOrMapLiteral) {
 func (this *errorVerifierObj) VisitSimpleIdentifier(node ASTSimpleIdentifier) {
 	this.f__constArgumentsVerifier.VisitSimpleIdentifier(node)
 	element := IdentifierExtension_writeOrReadElement(node)
-	if conflict, ok := element.(MultiplyDefinedElementImpl); ok && !node.InGetterContext() {
+	if conflict, ok := element.(MultiplyDefinedElementImpl); ok && !node.InGetterContext() && !before314() {
 		getterOnly := true
 		for _, candidate := range conflict.ConflictingElements() {
 			getterOnly = getterOnly && rtIs[GetterElement](candidate)
@@ -2390,12 +2398,18 @@ func (this *errorVerifierObj) _checkForAllMixinErrorCodes(declarationFragment In
 	}
 	var problemReported bool = false
 	var mixinTypeIndex int = declarationFragment.WithClauseMixinStartIndex()
+	constraintsIndex := func(mixinNameIndex, mixinIndex int) int {
+		if before314() {
+			return mixinNameIndex
+		}
+		return mixinIndex
+	}
 	for mixinNameIndex := 0; mixinNameIndex < withClause.MixinTypes().Length(); mixinNameIndex++ {
 		var mixinName NamedTypeImpl = withClause.MixinTypes().OpIndex(mixinNameIndex)
 		var mixinType DartType = TypeAnnotationImplExtension_typeOrThrow(mixinName)
 		if rtIs[InterfaceType](mixinType) {
 			currentMixinIndex := -1
-			if mixinType.(InterfaceTypeImpl).IsValidSuperinterface() {
+			if before314() || mixinType.(InterfaceTypeImpl).IsValidSuperinterface() {
 				currentMixinIndex = mixinTypeIndex
 				mixinTypeIndex++
 			}
@@ -2411,7 +2425,7 @@ func (this *errorVerifierObj) _checkForAllMixinErrorCodes(declarationFragment In
 					if currentMixinIndex < 0 {
 						continue
 					}
-					if this.self._checkForMixinSuperclassConstraints(currentMixinIndex, mixinName) {
+					if this.self._checkForMixinSuperclassConstraints(constraintsIndex(mixinNameIndex, currentMixinIndex), mixinName) {
 						problemReported = true
 					} else if this.self._checkForMixinSuperInvokedMembers(currentMixinIndex, mixinName, mixinElement.(MixinElement), mixinType.(InterfaceType)) {
 						problemReported = true
@@ -2445,6 +2459,9 @@ func (this *errorVerifierObj) _checkForAllRedirectConstructorErrorCodes(declarat
 		var redirectedType DartType = TypeAnnotationExtension_typeOrThrow(constructorNamedType)
 		if !(rtIs[DynamicType](redirectedType) || rtIs[InvalidType](redirectedType)) {
 			constructorStrName := tosource.ToSource(redirectedConstructor)
+			if before314() {
+				constructorStrName = constructorNameAsWritten(redirectedConstructor)
+			}
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, RedirectToMissingConstructor.WithArguments()(constructorStrName, redirectedType).At(redirectedConstructor))
 		}
 		return
@@ -3510,7 +3527,7 @@ func (this *errorVerifierObj) _checkForConstWithUndefinedConstructor(expression 
 	if constructorName.Element() != nil {
 		return
 	}
-	if name := constructorName.Name(); name != nil && name.Token().IsSynthetic() {
+	if name := constructorName.Name(); name != nil && name.Token().IsSynthetic() && !before314() {
 		return
 	}
 	var name ASTSimpleIdentifier = constructorName.Name()
@@ -4374,11 +4391,11 @@ func (this *errorVerifierObj) _checkForIntNotAssignable(argument ASTExpressionIm
 	var operator ASTToken
 	switch node := argument.Parent().(type) {
 	case PrefixExpressionImpl:
-		if node.Operator().Type.IsIncrementOperator() {
+		if node.Operator().Type.IsIncrementOperator() && !before314() {
 			operator = node.Operator()
 		}
 	case PostfixExpressionImpl:
-		if node.Operator().Type.IsIncrementOperator() {
+		if node.Operator().Type.IsIncrementOperator() && !before314() {
 			operator = node.Operator()
 		}
 	}
@@ -4401,7 +4418,7 @@ func (this *errorVerifierObj) _checkForIntNotAssignable(argument ASTExpressionIm
 }
 
 func (this *errorVerifierObj) _checkForInvalidAnnotationFromDeferredLibrary(annotation ASTAnnotation) {
-	if annotation.Arguments() != nil {
+	if annotation.Arguments() != nil && !before314() {
 		return
 	}
 	var nameIdentifier Identifier = annotation.Name()
@@ -4463,7 +4480,7 @@ func (this *errorVerifierObj) _checkForInvalidInstanceMemberAccess(identifier AS
 		return
 	}
 	var parent ASTAstNode = identifier.Parent()
-	if rtIs[DotShorthandPropertyAccess](parent) || rtIs[DotShorthandInvocation](parent) {
+	if (rtIs[DotShorthandPropertyAccess](parent) || rtIs[DotShorthandInvocation](parent)) && !before314() {
 		return
 	}
 	if rtIs[MethodInvocation](parent) {
@@ -4898,7 +4915,7 @@ func (this *errorVerifierObj) _checkForNewWithUndefinedConstructor(expression In
 	if constructorName.Element() != nil {
 		return
 	}
-	if name := constructorName.Name(); name != nil && name.Token().IsSynthetic() {
+	if name := constructorName.Name(); name != nil && name.Token().IsSynthetic() && !before314() {
 		return
 	}
 	var type_ DartType = TypeAnnotationExtension_typeOrThrow(namedType)
@@ -5245,6 +5262,13 @@ func (this *errorVerifierObj) _checkForRedirectingConstructorErrorCodes(declarat
 	var redirectedConstructor ConstructorName = declaration.RedirectedConstructor()
 	if redirectedConstructor == nil {
 		return
+	}
+	if before314() {
+		for _, parameter := range declaration.Parameters().Parameters().Slice() {
+			if parameter.DefaultClause() != nil {
+				LiterateDiagnosticReporter_report(this.f_diagnosticReporter, DefaultValueInRedirectingFactoryConstructor.At(parameter.Name()))
+			}
+		}
 	}
 	var redirectedElement ConstructorElement = redirectedConstructor.Element()
 	this.self._checkForRedirectToNonConstConstructor(rtAsNil[ConstructorFragment](declaration.DeclaredFragment()).Element().(ConstructorElement), redirectedElement, redirectedConstructor)
@@ -5969,7 +5993,9 @@ func (this *errorVerifierObj) _checkUseOfDefaultValuesInParameters(node FormalPa
 	})()
 	for _, parameter := range node.Parameters().Slice() {
 		this.self._checkForDefaultValueAlreadySpecifiedInAugmentationChain(parameter)
-		this.checkDefaultValueInRedirectingFactory(parameter)
+		if !before314() {
+			this.checkDefaultValueInRedirectingFactory(parameter)
+		}
 		if parameter.IsRequiredNamed() {
 			if parameter.DefaultClause() != nil {
 				var errorTarget SyntacticEntity = func() SyntacticEntity {
@@ -6630,7 +6656,9 @@ func (this *errorVerifierObj) checkDefaultValueInRedirectingFactory(parameter Fo
 }
 
 func (this *errorVerifierObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
-	this.f__checkUseVerifier.CheckDotShorthandPropertyAccess(node)
+	if !before314() {
+		this.f__checkUseVerifier.CheckDotShorthandPropertyAccess(node)
+	}
 	node.VisitChildren(this.self)
 }
 

@@ -4,6 +4,7 @@ package model
 
 import (
 	"github.com/codenameakshay/dartgo/internal/flow"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -788,6 +789,9 @@ func (this *constructorElementImplObj) DisplayName() string {
 		}
 		return "<null>"
 	}()
+	if name == "new" && sdkver.Before(3, 14, 0) {
+		return className
+	}
 	return className + "." + name
 }
 
@@ -1163,6 +1167,9 @@ func (this *constructorFragmentImplObj) DisplayName() string {
 		return "<null>"
 	}()
 	var name string = (*this.self.Name())
+	if name == "new" && sdkver.Before(3, 14, 0) {
+		return className
+	}
 	return className + "." + name
 }
 

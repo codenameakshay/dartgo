@@ -296,8 +296,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitGenericTypeAlias(node Generi
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitIndexExpression(node IndexExpression) {
-	this.f_usedElements.AddMember(_readElement_(node))
-	this.f_usedElements.AddMember(node.Element())
+	if !before314() {
+		this.f_usedElements.AddMember(_readElement_(node))
+		this.f_usedElements.AddMember(node.Element())
+	}
 	var element Element = IndexExpressionExtension_writeOrReadElement(node)
 	this.f_usedElements.AddMember(element)
 	node.VisitChildren(this.self)

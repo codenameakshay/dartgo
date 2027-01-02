@@ -50,6 +50,9 @@ func (this *deprecatedElementUsageReporterObj) Report(usageSite SyntacticEntity,
 }
 
 func (this *deprecatedElementUsageReporterObj) reportUsage(usageSite SyntacticEntity, displayName string, tagInfo any, isInSamePackage bool, kind elementUsageKind) {
+	if before314() {
+		kind = elementUsageExplicit
+	}
 	if isInSamePackage {
 		return
 	}
