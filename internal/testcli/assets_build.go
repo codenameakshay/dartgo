@@ -1253,6 +1253,19 @@ func buildAssetsNativeWithDigest(
 	if nativeAssetHook(closure) != "" {
 		return "", fmt.Errorf("%w: native asset hook present", errFallbackToProbe)
 	}
+	return buildBundle(ctx, env, root, appName, allPkgs, closure, versionKey, []byte(nativeAssetsEmptyJSON), computeDigest)
+}
+
+// buildBundle is buildAssetsNativeWithDigest with the given NativeAssetsManifest.json.
+func buildBundle(
+	ctx context.Context,
+	env testrunner.Env,
+	root, appName string,
+	allPkgs, closure []packageEntry,
+	versionKey string,
+	nativeAssets []byte,
+	computeDigest bool,
+) (string, error) {
 	plan, err := planNativeAssets(env, root, appName, allPkgs, closure)
 	if err != nil {
 		return "", err
@@ -1381,7 +1394,7 @@ func buildAssetsNativeWithDigest(
 	}{
 		{fontManifestFile, fontManifestJSON},
 		{noticesZFile, noticesZ},
-		{nativeAssetsManifestFile, []byte(nativeAssetsEmptyJSON)},
+		{nativeAssetsManifestFile, nativeAssets},
 		{assetsManifest, assetManifestBin},
 	} {
 		if err := os.WriteFile(filepath.Join(stageDir, mf.name), mf.data, 0o644); err != nil {

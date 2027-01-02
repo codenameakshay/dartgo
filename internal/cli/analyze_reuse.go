@@ -40,8 +40,8 @@ type contextGraph struct {
 	fixed bool
 }
 
-// maxDiscoveries bounds the targets the worker remembers. An editor or a script asks for
-// a few; the rest is discovered again.
+// maxDiscoveries bounds the targets the worker remembers, unless DARTGO_DAEMON_MAX_PACKAGES
+// does. An editor or a script asks for a few; the rest is discovered again.
 const maxDiscoveries = 8
 
 func discoveryKey(targetItems []string, sdk string, usePlugins bool, store *analyzecache.Store) string {
@@ -55,7 +55,7 @@ func (w *workerState) takeDiscovery(key string, store *analyzecache.Store) *disc
 	if d == nil {
 		return nil
 	}
-	delete(w.discoveries, key)
+	w.drop(key)
 	analyzed := map[string]bool{}
 	for _, dr := range d.roots {
 		for _, path := range dr.analyzed {
@@ -72,10 +72,22 @@ func (w *workerState) takeDiscovery(key string, store *analyzecache.Store) *disc
 }
 
 func (w *workerState) keepDiscovery(key string, d *discovery) {
-	if len(w.discoveries) >= maxDiscoveries {
-		clear(w.discoveries)
-	}
+	w.drop(key)
+	w.keepNewest(w.maxDiscoveries - 1)
 	w.discoveries[key] = d
+	w.recent = append(w.recent, key)
+}
+
+func (w *workerState) drop(key string) {
+	delete(w.discoveries, key)
+	w.recent = slices.DeleteFunc(w.recent, func(k string) bool { return k == key })
+}
+
+// keepNewest forgets all but the n targets that were used last.
+func (w *workerState) keepNewest(n int) {
+	for len(w.recent) > n {
+		w.drop(w.recent[0])
+	}
 }
 
 // packageVersion is where a package is and its language version.

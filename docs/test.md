@@ -62,7 +62,8 @@ files in the package and its local path dependencies, flags, defines, locale and
 variables, the system time zone, and each environment variable that the package's code reads
 by a name written in the code. For a package with native assets (a `hook/build.dart` in it or
 in a dependency), the key also holds the sources, files and environment variables that
-Flutter's hook runner recorded for the host build in `.dart_tool/hooks_runner`. Entries are scoped to the same checkout path and `dartgo`
+Flutter's hook runner recorded for the host build in `.dart_tool/hooks_runner`, or that the
+[native assets cache](#native-assets-cache) recorded from there. Entries are scoped to the same checkout path and `dartgo`
 binary. The key does not hold `.dart` files that are only read as data, files in hidden,
 `build`, `Pods` or `node_modules` folders, or files outside the package.
 
@@ -116,10 +117,42 @@ build, package configuration, lockfile, pubspecs, declared files/directories/var
 and `#include`d shader files in local transitive packages for freshness, and never reuses
 a bundle from a flavored Flutter run.
 
-When a transitive dependency has native asset hooks (`hook/build.dart` or
-`hook/link.dart`), asset/shader transformers, or an unsupported manifest construct,
-dartgo automatically falls back to running `flutter test --no-pub` on an empty probe test
-file so Flutter builds both test assets and native assets.
+When a transitive dependency has asset/shader transformers or an unsupported manifest
+construct, dartgo automatically falls back to running `flutter test --no-pub` on an empty
+probe test file so Flutter builds both test assets and native assets. It does the same for
+native asset hooks (`hook/build.dart` or `hook/link.dart`) whose result is not in the native
+assets cache.
+
+### Native assets cache
+
+Building native assets, such as the SQLite library of `package:sqlite3`, can take minutes,
+and Flutter does it again in each checkout. dartgo keeps the built libraries for all
+checkouts. In one that has none yet, it copies them into `build/native_assets/<os>`, writes
+`native_assets.json` with the paths of that checkout, and does not start `flutter test`. A
+small app with `sqlite3` and one C library took 50.0 s in the first worktree and 3.5 s in the
+second, on an 18-core Mac with Flutter 3.50.4.
+
+- **Key:** the OS and architecture, the Dart and Flutter versions, every package with a hook
+  (its name, `pubspec.yaml` and `hook/` folder), the `hooks:` settings of the workspace's
+  `pubspec.yaml`, the compilers on `PATH`, and the environment variables that hooks can see,
+  except `PATH` and the folders for temporary files.
+- **Checked on every use:** the files that the hooks read, which Flutter's hook runner writes
+  down, such as the C sources of a path dependency. If one differs, Flutter builds again.
+- **Not cached:** data assets, and libraries that load another library of the checkout by its
+  absolute path. Flutter builds those in each checkout, as before.
+- **Several runs at once:** the first one builds, and the others wait for its result.
+- **Size:** an entry that no run used for 30 days is deleted.
+- **Only for `dartgo test`:** stock Flutter commands in the same checkout, and runs that dartgo
+  hands off, still run the hooks once. Flutter goes by its own records in
+  `.dart_tool/hooks_runner`, which have absolute paths and are not copied.
+
+`--dartgo-verbose` says whether the libraries came from the cache, or why they were not
+cached.
+
+| Environment variable | Effect |
+| --- | --- |
+| `DARTGO_NATIVE_ASSETS_CACHE=<dir>` | Where the cache is. The default is `dartgo/native_assets` in the user's cache folder. |
+| `DARTGO_NO_NATIVE_ASSETS_CACHE=1` (or `true`) | Does not read or write the cache. |
 
 ## The hand-off rule
 
@@ -235,7 +268,8 @@ analyze terminal output, and flutter_test's generated-source dependencies.
   Workspace references name a root directory, not a package configuration file.
   Malformed references fall back to the local configuration.
 - Build/link hooks can now supply Flutter test assets as well as native assets.
-  Transitive hook detection falls back to the stock asset probe, which builds both;
+  Without a cached build, transitive hook detection falls back to the stock asset probe,
+  which builds both;
   packages without hooks or transformers build assets natively in Go.
 - flutter_tools pins test 1.32.0, test_core 0.6.20, and test_api 0.7.14.
   The GitHub reporter now keeps passing tests with printed messages in the

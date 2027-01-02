@@ -232,6 +232,7 @@ dartgo analyze
 | `dartgo test [args]` | `flutter test` | [docs/test.md](docs/test.md) |
 | `dartgo analyze [args]` | `flutter analyze` | [docs/analyze.md](docs/analyze.md) |
 | `dartgo format [args]` | `dart format` | [docs/format.md](docs/format.md) |
+| `dartgo build-runner [args]` | `dart run build_runner` | [docs/build_runner-cache.md](docs/build_runner-cache.md#on-your-machine-dartgo-build-runner) |
 
 **Why it is faster.**
 
@@ -241,12 +242,17 @@ dartgo analyze
 - `dartgo analyze` analyzes the libraries of your package in parallel, in a single native
   process, with no analysis server to start.
 - `dartgo format` formats files on all cores.
+- `dartgo test` builds native assets, such as the library of `package:sqlite3`, once for all
+  checkouts of a project ([docs/test.md](docs/test.md#native-assets-cache)).
+- `dartgo build-runner` runs the real build_runner, but compiles its build script once for all
+  checkouts with the same packages.
 - `dartgo format` and `dartgo analyze` keep content-addressed caches on disk, so a file
   or library whose inputs did not change is not formatted or analyzed again. When nothing
   at all changed, dartgo prints the last run's output again.
 - `dartgo analyze` leaves a background worker that keeps the Dart SDK, Flutter and your
-  packages loaded for the next run. It exits after 10 minutes without one, and held 1.2 to
-  1.6 GB while idle on three of these projects, measured on a 16-core x86-64 machine.
+  packages loaded for the next run. It exits after 10 minutes without one. While idle it
+  holds about 1.1 GB for one app, and at most 1.5 GB. `DARTGO_DAEMON_MAX_MB=500` makes it
+  give almost all of that back after 30 seconds, and the next run then loads Flutter again.
   `DARTGO_NO_DAEMON=1` turns it off, for example in CI jobs that are short of memory.
 - `DARTGO_NO_CACHE=1` turns off the worker and the format, analyze, test compiler and
   test-result caches. The caches of test assets, shaders and test timings stay on.

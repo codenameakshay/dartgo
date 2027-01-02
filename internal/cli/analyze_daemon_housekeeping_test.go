@@ -68,7 +68,7 @@ func TestDaemonHousekeeping(t *testing.T) {
 func TestWhenQuietRunsOnceAndOnlyWithoutRequests(t *testing.T) {
 	const delay = 60 * time.Millisecond
 	ran := make(chan struct{}, 10)
-	busy, quiet := whenQuiet(delay, func() { ran <- struct{}{} })
+	busy, quiet := whenQuiet(delay, func(func() bool) { ran <- struct{}{} })
 	expect := func(want int, when string) {
 		t.Helper()
 		time.Sleep(4 * delay)

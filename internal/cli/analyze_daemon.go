@@ -5,7 +5,10 @@ import (
 	"os"
 	"runtime"
 	"runtime/debug"
+	"strconv"
 	"strings"
+	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
@@ -23,7 +26,15 @@ const (
 	daemonResetLiveBytes = 1800 << 20
 	// daemonTrimDelay is how long the worker is without a request before it returns the
 	// memory it does not use to the system.
-	daemonTrimDelay = 30 * time.Second
+	daemonTrimDelay = 5 * time.Second
+	// daemonCapDelay is how long it is without a request before it also drops what it keeps
+	// for the next one, if that is over the limit of DARTGO_DAEMON_MAX_MB.
+	daemonCapDelay = 30 * time.Second
+	// daemonMaxMB is that limit by default. One large app with Flutter stays below it.
+	daemonMaxMB = 1536
+	// daemonGCPercent is lower than that of a single analysis. What the worker keeps lies
+	// between garbage, and after a late collection it is spread over twice the memory.
+	daemonGCPercent = 100
 )
 
 // daemonAutoSpawn controls whether collectAnalyze spawns a detached resident
@@ -37,12 +48,24 @@ type workerState struct {
 	hashes  *analyzecache.Hashes
 	// discoveries are by discoveryKey.
 	discoveries map[string]*discovery
+	// recent are the keys of discoveries, the last used one at the end.
+	recent []string
+	// maxDiscoveries is how many of them to keep.
+	maxDiscoveries int
 	// packages are the packages of each context root at its last discovery, by name.
 	packages map[string]map[string]packageVersion
 }
 
 func newWorkerState() *workerState {
-	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes), discoveries: map[string]*discovery{}, packages: map[string]map[string]packageVersion{}}
+	return &workerState{links: link.NewShared(), sources: new(libgraph.SourceMemo), hashes: new(analyzecache.Hashes), discoveries: map[string]*discovery{}, maxDiscoveries: envCount("DARTGO_DAEMON_MAX_PACKAGES", maxDiscoveries), packages: map[string]map[string]packageVersion{}}
+}
+
+// envCount is the whole number above zero in the environment variable name, or def.
+func envCount(name string, def int) int {
+	if n, err := strconv.Atoi(strings.TrimSpace(os.Getenv(name))); err == nil && n > 0 {
+		return n
+	}
+	return def
 }
 
 // analyzeDaemonMain runs the detached resident analyze worker that keeps
@@ -75,9 +98,22 @@ func analyzeDaemonMain(args []string) int {
 	}
 	exe, _ := os.Executable()
 	reachable := workerReachable(exe, sockPath, sdk, store.Dir())
-	busy, quiet := whenQuiet(daemonTrimDelay, debug.FreeOSMemory)
+	if os.Getenv("GOGC") == "" {
+		debug.SetGCPercent(daemonGCPercent)
+	}
+	var stateMu sync.Mutex // requests come one at a time, but the cap has its own timer
+	limit := uint64(envCount("DARTGO_DAEMON_MAX_MB", daemonMaxMB)) << 20
+	trimBusy, trimQuiet := whenQuiet(daemonTrimDelay, func(func() bool) { daemonFreeMemory() })
+	capBusy, capQuiet := whenQuiet(daemonCapDelay, func(idle func() bool) {
+		capDaemonMemory(&stateMu, &state, limit, idle)
+	})
+	busy := func() { trimBusy(); capBusy() }
+	defer busy() // stops the timers
+	quiet := func() { trimQuiet(); capQuiet() }
 	err := analyzecache.ServeDaemonWhile(sockPath, idle, reachable, func(req analyzecache.DaemonRequest) ([]analyzecache.FinalItem, error) {
 		busy()
+		stateMu.Lock()
+		defer stateMu.Unlock()
 		reqStore := store
 		if reqStore == nil || (req.CacheDir != "" && reqStore.Dir() != req.CacheDir) {
 			if req.CacheDir != "" {
@@ -94,6 +130,8 @@ func analyzeDaemonMain(args []string) int {
 		return toCachedFinalItems(items), nil
 	}, func() bool {
 		defer quiet()
+		stateMu.Lock()
+		defer stateMu.Unlock()
 		return daemonHousekeeping(&state)
 	})
 	if err != nil {
@@ -125,19 +163,76 @@ func workerReachable(exe, sockPath, sdk, cacheDir string) func() bool {
 }
 
 // whenQuiet returns two functions: f runs once when delay has passed after a call to quiet
-// without a call to busy.
-func whenQuiet(delay time.Duration, f func()) (busy, quiet func()) {
-	timer := time.AfterFunc(time.Hour, f)
-	timer.Stop()
-	return func() { timer.Stop() }, func() { timer.Reset(delay) }
+// without a call to busy. busy can come while f runs or is about to, so f gets a function that
+// says whether it did not.
+func whenQuiet(delay time.Duration, f func(idle func() bool)) (busy, quiet func()) {
+	var (
+		mu    sync.Mutex
+		timer *time.Timer
+		turn  atomic.Uint64 // each call of busy and quiet begins a new one
+	)
+	next := func() uint64 { // mu is held
+		if timer != nil {
+			timer.Stop()
+		}
+		return turn.Add(1)
+	}
+	busy = func() {
+		mu.Lock()
+		defer mu.Unlock()
+		next()
+	}
+	quiet = func() {
+		mu.Lock()
+		defer mu.Unlock()
+		mine := next()
+		idle := func() bool { return turn.Load() == mine }
+		timer = time.AfterFunc(delay, func() {
+			if idle() { // Stop does not hold back a timer that already went off
+				f(idle)
+			}
+		})
+	}
+	return busy, quiet
 }
 
-// daemonReadMemStats and daemonGC are the runtime calls daemonHousekeeping
-// makes; tests replace them to simulate a heap that a reset does not free.
+// daemonReadMemStats, daemonGC and daemonFreeMemory are the runtime calls daemonHousekeeping
+// and capDaemonMemory make; tests replace them to simulate a heap that a reset does not free.
 var (
 	daemonReadMemStats = runtime.ReadMemStats
 	daemonGC           = runtime.GC
+	daemonFreeMemory   = debug.FreeOSMemory
 )
+
+// capDaemonMemory makes an idle worker hold less than limit bytes. First it forgets all targets
+// but the last one. The linked libraries, which are most of the memory, refer to each other and
+// can only go together, so they go last. The next request then links again, as the first one did.
+//
+// It stops as soon as a request arrived, which idle says. mu guards state, and is not held during
+// a collection: a request would wait for that.
+func capDaemonMemory(mu *sync.Mutex, state **workerState, limit uint64, idle func() bool) {
+	for _, drop := range []func(){
+		func() { (*state).keepNewest(1) },
+		func() { *state = newWorkerState() },
+	} {
+		daemonFreeMemory()
+		var m runtime.MemStats
+		daemonReadMemStats(&m)
+		if m.Sys-m.HeapReleased <= limit {
+			return
+		}
+		mu.Lock()
+		still := idle()
+		if still {
+			drop()
+		}
+		mu.Unlock()
+		if !still {
+			return
+		}
+	}
+	daemonFreeMemory()
+}
 
 // daemonHousekeeping runs after each worker request. When the heap in use is
 // large it collects; when the live heap is still over daemonResetLiveBytes it

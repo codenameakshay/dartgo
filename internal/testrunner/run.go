@@ -1480,13 +1480,13 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	if out.observed = r.newObserveDir(); out.observed != "" {
 		cmd.Env = append(cmd.Env, observeDirEnv+"="+out.observed)
 	}
-	if err := cmd.Start(); err != nil {
+	if err := startWatched(cmd); err != nil {
 		out.exitErr = err
 		return out
 	}
 
 	waitCh := make(chan error, 1)
-	go func() { waitCh <- cmd.Wait() }()
+	go func() { waitCh <- waitWatched(cmd) }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
 	if r.resCache != nil {
 		out.recorder = newSuiteRecorder()

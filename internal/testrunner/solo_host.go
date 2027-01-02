@@ -216,7 +216,7 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 	if sc.observed != "" {
 		cmd.Env = append(cmd.Env, observeDirEnv+"="+sc.observed)
 	}
-	if err := cmd.Start(); err != nil {
+	if err := startWatched(cmd); err != nil {
 		_ = logf.Close()
 		if sc.sem != nil {
 			<-sc.sem
@@ -237,7 +237,7 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 		ch.stopped = true
 		ch.mu.Unlock()
 		killProcessGroup(cmd)
-		_ = cmd.Wait()
+		_ = waitWatched(cmd)
 		_ = logf.Close()
 		if sc.sem != nil {
 			<-sc.sem
@@ -251,7 +251,7 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 	go func() {
 		defer close(ch.waitCh)
 		defer logf.Close()
-		waitErr := cmd.Wait()
+		waitErr := waitWatched(cmd)
 		killProcessGroup(cmd)
 		ch.mu.Lock()
 		ch.exitCode = processExitCode(waitErr)
@@ -509,13 +509,13 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 		"DARTGO_TEST_SPEC="+spec,
 		"DARTGO_SOLO_CTRL="+ctrl.baseURL,
 	)
-	if err := cmd.Start(); err != nil {
+	if err := startWatched(cmd); err != nil {
 		out.exitErr = err
 		return out
 	}
 
 	waitCh := make(chan error, 1)
-	go func() { waitCh <- cmd.Wait() }()
+	go func() { waitCh <- waitWatched(cmd) }()
 	tail := &tailer{path: events, state: st, live: r.live, id: id}
 	if r.resCache != nil {
 		out.recorder = newSuiteRecorder()

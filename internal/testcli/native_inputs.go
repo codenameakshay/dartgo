@@ -7,6 +7,8 @@ import (
 	"runtime"
 	"slices"
 	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/dircache"
 )
 
 // nativeHookInputs returns what the native assets of a package were built from: the files and
@@ -94,7 +96,7 @@ func nativeHookInputs(config string, hookPkgs ...string) (paths, envNames []stri
 			return nil, nil, err
 		}
 		if _, deps, ok := strings.Cut(string(sources), ": "); ok {
-			for _, p := range splitDepfile(deps) {
+			for _, p := range dircache.SplitDepfile(deps) {
 				add(p)
 			}
 		}
@@ -147,29 +149,4 @@ func isHookEnvVar(name string) bool {
 		}
 	}
 	return false
-}
-
-// splitDepfile splits the paths of a depfile at spaces that are not escaped.
-func splitDepfile(s string) []string {
-	var out []string
-	var cur strings.Builder
-	flush := func() {
-		if cur.Len() > 0 {
-			out = append(out, cur.String())
-			cur.Reset()
-		}
-	}
-	for i := 0; i < len(s); i++ {
-		switch c := s[i]; {
-		case c == '\\' && i+1 < len(s) && (s[i+1] == ' ' || s[i+1] == '\\'):
-			i++
-			cur.WriteByte(s[i])
-		case c == ' ' || c == '\n' || c == '\r' || c == '\t':
-			flush()
-		default:
-			cur.WriteByte(c)
-		}
-	}
-	flush()
-	return out
 }

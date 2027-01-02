@@ -123,14 +123,14 @@ func (c *residentCompiler) start(initFrom string) error {
 	c.stderr.Reset()
 	cmd.Stderr = &c.stderr
 	c.startedAt = time.Now()
-	if err := cmd.Start(); err != nil {
+	if err := startWatched(cmd); err != nil {
 		return err
 	}
 	c.cmd = cmd
 	c.stdin = stdin
 	c.stdout = bufio.NewReaderSize(stdout, 1<<20)
 	c.waitCh = make(chan error, 1)
-	go func() { c.waitCh <- cmd.Wait() }()
+	go func() { c.waitCh <- waitWatched(cmd) }()
 	c.started = false
 	c.usedInitFrom = initFrom != ""
 	c.sources = make(map[string]struct{})
