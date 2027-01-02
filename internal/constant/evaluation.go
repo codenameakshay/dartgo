@@ -264,7 +264,7 @@ func (this *constantEvaluationEngineObj) EvaluateAndFormatErrorsInConstructorCal
 		return result
 	}
 	if result.(CInvalidConstant).IsRuntimeException() {
-		var formattedMessage string = diagnostic.Format(result.(CInvalidConstant).LocatableDiagnostic().DiagnosticCode().Problem, result.(CInvalidConstant).LocatableDiagnostic().Arguments())
+		var formattedMessage string = diagnostic.Format(result.(CInvalidConstant).LocatableDiagnostic().DiagnosticCode().ProblemTemplate(), result.(CInvalidConstant).LocatableDiagnostic().Arguments())
 		var contextMessage DiagnosticMessageImpl = NewDiagnosticMessageImpl(library.Source().FullName(), result.(CInvalidConstant).Length(), "The exception is '"+formattedMessage+"' and occurs here.", result.(CInvalidConstant).Offset(), nil)
 		var errorNode ASTAstNode = this.f_configuration.ErrorNode(node)
 		result = NewInvalidConstant_forEntity(false, errorNode, false, false, ConstEvalThrowsException.WithContextMessages(func() []DiagnosticMessage {

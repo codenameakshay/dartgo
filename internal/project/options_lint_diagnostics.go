@@ -2,6 +2,7 @@ package project
 
 import (
 	"cmp"
+	"iter"
 	"os"
 	"path/filepath"
 	"regexp"
@@ -11,6 +12,7 @@ import (
 	"sync"
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type lintDiagnostic struct {
@@ -54,7 +56,34 @@ func (r *effectiveRules) apply(local []lintDeclaration) {
 
 func knownLint(name string) bool {
 	_, ok := slices.BinarySearch(LintRuleNames, name)
-	return ok
+	return ok && !lintRuleIsNewer(name)
+}
+
+// lintRuleIsNewer reports whether the linter rule was added after the target SDK.
+func lintRuleIsNewer(name string) bool {
+	switch name {
+	case "analyzer_to_be_deprecated_use", "future_sync_value", "unnecessary_this_alias":
+		return sdkver.Before(3, 14, 0)
+	case "async_return_with_no_await", "empty_container_bodies", "initialize_in_field_declaration",
+		"migrate_design_widgets", "no_dynamic_casts", "no_raw_types", "unnecessary_const_in_enum_constructor",
+		"unnecessary_primary_constructor_body", "unnecessary_type_name_in_constructor",
+		"use_declaring_parameters", "use_primary_constructors":
+		return sdkver.Before(3, 13, 0)
+	case "simple_directive_paths", "var_with_no_type_annotation":
+		return sdkver.Before(3, 12, 0)
+	}
+	return false
+}
+
+// LintRules are the names in LintRuleNames that the target SDK has.
+func LintRules() iter.Seq[string] {
+	return func(yield func(string) bool) {
+		for _, name := range LintRuleNames {
+			if !lintRuleIsNewer(name) && !yield(name) {
+				return
+			}
+		}
+	}
 }
 
 // RemovedLintDetails returns the SDK lifecycle data for a removed rule.

@@ -12,11 +12,8 @@ import (
 )
 
 var knownIgnoreNames = sync.OnceValue(func() map[string]bool {
-	names := make(map[string]bool, len(diagnostic.Codes)+len(project.LintRuleNames))
-	for _, code := range diagnostic.Codes {
-		names[code.Name] = true
-	}
-	for _, name := range project.LintRuleNames {
+	names := diagnostic.Names()
+	for name := range project.LintRules() {
 		names[name] = true
 	}
 	return names

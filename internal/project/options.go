@@ -587,7 +587,7 @@ func (st *applyState) apply(d *fileData) {
 func (st *applyState) build() *Options {
 	if st.hasLinter {
 		var enabled []string
-		for _, name := range LintRuleNames {
+		for name := range LintRules() {
 			if c, ok := st.rules[name]; ok && c.enabled {
 				enabled = append(enabled, name)
 			}

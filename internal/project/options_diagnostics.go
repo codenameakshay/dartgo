@@ -8,6 +8,7 @@ import (
 
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // Diagnose parses one analysis_options.yaml, including its includes. Reported
@@ -153,11 +154,9 @@ func quotedList(ss []string, conjunction string) string {
 }
 
 var diagnosticNames = sync.OnceValue(func() map[string]bool {
-	out := map[string]bool{"missing_return": true}
-	for _, c := range diag.Codes {
-		out[strings.ToLower(c.Name)] = true
-	}
-	for _, name := range LintRuleNames {
+	out := diag.Names()
+	out["missing_return"] = true
+	for name := range LintRules() {
 		out[name] = true
 	}
 	return out
@@ -238,7 +237,9 @@ func (v optionsValidator) analyzer(n *Node) {
 		case "optional-checks":
 			v.optionalChecks(value)
 		case "plugins":
-			v.add(key, diag.AnalysisOptionsDeprecatedPlugins)
+			if !sdkver.Before(3, 13, 2) {
+				v.add(key, diag.AnalysisOptionsDeprecatedPlugins)
+			}
 		default:
 			v.unsupported(key, "analyzer", keys...)
 		}
@@ -257,6 +258,8 @@ func (v optionsValidator) analyzerList(name string, n *Node) {
 			v.invalid(item, name)
 		} else if name == "cannot-ignore" && !slices.Contains([]string{"error", "info", "warning"}, s) && !diagnosticNames()[strings.ToLower(s)] {
 			v.add(item, diag.UnrecognizedErrorCode.WithArguments()(s))
+		} else if name == "exclude" && strings.HasPrefix(s, "/") && !sdkver.Before(3, 14, 0) {
+			v.add(item, diag.ExcludeInvalidGlob.WithArguments()(s))
 		} else if name == "enable-experiment" {
 			flags = append(flags, item)
 		}
