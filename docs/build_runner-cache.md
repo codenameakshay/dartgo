@@ -1,4 +1,44 @@
-# Caching the build_runner build script in CI
+# Caching the build_runner build script
+
+## On your machine: `dartgo build-runner`
+
+`dartgo build-runner [args]` runs `dart run build_runner [args]`, with the same output and exit
+code. Before that, it puts a compiled build script into the checkout if another checkout with
+the same packages already has one.
+
+```sh
+flutter pub get
+dartgo build-runner build
+```
+
+A small package with json_serializable took 14.2 s in the first worktree and 4.6 s in the
+second, on an 18-core Mac with Dart 3.14.4 and build_runner 2.17.2. Most of the 4.6 s is
+`dart run`, which compiles the build_runner command itself in each checkout.
+
+- **Key:** the OS and architecture, the Dart SDK, `pubspec.lock`, `package_config.json`,
+  `build.yaml`, the `--enable-experiment` options, and the `build.yaml` and `lib/` of each
+  local package that has builders.
+- **Another path is safe here.** The depfile has absolute paths, which is why the cache for CI
+  below needs the path in its key. dartgo stores the files by package instead, and writes a
+  depfile with the paths of the checkout it restores to. So build_runner checks the files of
+  that checkout, and compiles if one differs.
+- **What is stored:** the script of a build that exits with 0, unless one of its files changed
+  during the compile. An entry that no run used for 30 days is deleted.
+- **Two commands in one checkout:** `build`, `test` and `clean` wait for each other. `watch`,
+  `serve`, `run` and `daemon` do not keep others waiting: build_runner settles that itself.
+- **Before `pub get`:** the first build in the checkout compiles, because the packages are not
+  known yet.
+- **build_runner before 2.9** compiles as before.
+
+`--dartgo-verbose` says whether the script came from the cache, or why it was not cached.
+
+| Environment variable | Effect |
+| --- | --- |
+| `DARTGO_BUILD_RUNNER_CACHE=<dir>` | Where the cache is. The default is `dartgo/build_runner` in the user's cache folder. |
+| `DARTGO_NO_BUILD_RUNNER_CACHE=1` (or `true`) | Does not read or write the cache. Commands in one checkout still take turns. |
+
+The rest of this page is about caching the script between CI runs, with the action's
+`cache-build-runner` input.
 
 ## Answer
 

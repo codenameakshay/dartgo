@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"os"
 
+	"github.com/codenameakshay/dartgo/internal/buildrunner"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 )
 
@@ -71,6 +72,9 @@ func run() int {
 	if len(args) > 0 && args[0] == "format" {
 		return formatMain(args[1:])
 	}
+	if len(args) > 0 && args[0] == "build-runner" {
+		return buildrunner.Run(args[1:], os.Stdin, os.Stdout, os.Stderr)
+	}
 	var dump dumpFunc
 	if len(args) == 3 && (args[1] == "hash" || args[1] == "dump") {
 		switch args[0] {
@@ -85,7 +89,7 @@ func run() int {
 		}
 	}
 	if dump == nil {
-		fmt.Fprintln(os.Stderr, "usage: dartgo test [flutter test arguments]\n       dartgo analyze [flutter analyze arguments]\n       dartgo format [dart format arguments]\n       dartgo version")
+		fmt.Fprintln(os.Stderr, "usage: dartgo test [flutter test arguments]\n       dartgo analyze [flutter analyze arguments]\n       dartgo format [dart format arguments]\n       dartgo build-runner [build_runner arguments]\n       dartgo version")
 		return 64
 	}
 	out := bufio.NewWriterSize(os.Stdout, 1<<16)
