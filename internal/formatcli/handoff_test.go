@@ -154,7 +154,7 @@ exit 65`)
 	var stdout, stderr bytes.Buffer
 	rc := Run([]string{"--new-option", "two words", ""}, stdin, &stdout, &stderr)
 	if rc != 65 || stdout.String() != "<format>\n<--new-option>\n<two words>\n<>\nvoid  f() {}\n" ||
-		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.1 to") {
+		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.0 to") {
 		t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 	}
 }
@@ -245,7 +245,7 @@ func TestVersionGuardFindsTheUsersFVMDefault(t *testing.T) {
 	t.Setenv("PATH", filepath.Join(testHome, "empty"))
 	var stdout, stderr bytes.Buffer
 	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 42 || stdout.Len() != 0 ||
-		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.1 to") {
+		!strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.0 to") {
 		t.Fatalf("want hand-off to %s: exit %d, stdout %q, stderr %q", dart, rc, &stdout, &stderr)
 	}
 }
@@ -767,8 +767,8 @@ func TestSupportsSDK(t *testing.T) {
 	t.Cleanup(func() { UseSDK(DartSDKVersion) })
 	for v, want := range map[string]string{
 		"3.14.0": "3.1.14", "3.14.4": "3.1.14", "3.14.5": "3.1.14", "3.13.7": "3.1.13", "3.13.0": "3.1.10",
-		"3.12.2": "3.1.6", "3.11.1": "3.1.4",
-		"": "", "3.11.0": "", "3.10.9": "", "3.14.4-dev": "", "3.15.0": "",
+		"3.12.2": "3.1.6", "3.11.0": "3.1.4",
+		"": "", "3.10.9": "", "3.14.4-dev": "", "3.15.0": "",
 	} {
 		if got := SupportsSDK(v); got != (want != "") {
 			t.Errorf("SupportsSDK(%q) = %v", v, got)

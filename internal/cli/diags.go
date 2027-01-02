@@ -63,6 +63,13 @@ func diagsMain(args []string) int {
 			positional = append(positional, a)
 		}
 	}
+	if len(positional) == 1 && positional[0] == "batch" {
+		if sdk = dartSDK(sdk); sdk == "" {
+			fmt.Fprintln(os.Stderr, "dartgo: no Dart SDK: pass --sdk or set DARTGO_SDK")
+			return 64
+		}
+		return diagsBatch(os.Stdin, sdk)
+	}
 	if len(positional) != 2 || (positional[0] != "hash" && positional[0] != "dump" && positional[0] != "final") {
 		return usage()
 	}
@@ -79,8 +86,44 @@ func diagsMain(args []string) int {
 	return 0
 }
 
+// diagsBatch dumps many fixtures in one process, which links the SDK once. Each line of in is:
+// fixture folder, the rule to check alone or nothing, and the destination file.
+func diagsBatch(in io.Reader, sdk string) int {
+	worker := newWorkerState()
+	lines := bufio.NewScanner(in)
+	for n := 1; lines.Scan(); n++ {
+		f := strings.Split(lines.Text(), "\t")
+		if len(f) != 3 {
+			fmt.Fprintln(os.Stderr, "dartgo diags batch: want three columns:", lines.Text())
+			return 64
+		}
+		if n%500 == 0 {
+			worker = newWorkerState()
+		}
+		session := newDiagsSession()
+		session.links, session.sources.Memo, session.shareResolvable = worker.links, worker.sources, true
+		var out strings.Builder
+		if err := runDiagsIn(session, &out, "dump", f[0], sdk, nil, f[1]); err != nil {
+			fmt.Fprintf(&out, "DARTGO ERROR %v\n", err)
+		}
+		if err := os.WriteFile(f[2], []byte(out.String()), 0o644); err != nil {
+			fmt.Fprintln(os.Stderr, "dartgo diags batch:", err)
+			return 1
+		}
+	}
+	return 0
+}
+
 func runDiags(w io.Writer, mode, target, sdk string, declared map[string]string, only string) error {
-	session := newDiagsSession()
+	return runDiagsIn(newDiagsSession(), w, mode, target, sdk, declared, only)
+}
+
+func runDiagsIn(session *diagsSession, w io.Writer, mode, target, sdk string, declared map[string]string, only string) (err error) {
+	defer func() {
+		if r := recover(); r != nil {
+			err = fmt.Errorf("panic: %v", r)
+		}
+	}()
 	root, isFile, err := elementsRoot(target)
 	if err != nil {
 		return err

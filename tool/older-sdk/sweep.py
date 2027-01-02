@@ -10,14 +10,14 @@ usage: tool/older-sdk/sweep.py <command> <dart tag> [regex on suite/fixture]
           last full runs of all the tags given, separated by commas
 
 tool/older-sdk/setup.sh prepares a tag. Environment: DARTGO (the binary, default out/dartgo),
-JOBS (default 8), TOP (groups printed, default 40).
+JOBS (default 2), TOP (groups printed, default 40).
 """
 import collections, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
 
 REPO = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 SUITES = ['diagnostics', 'linter-rules', 'resolution']
-JOBS = int(os.environ.get('JOBS', '8'))
+JOBS = int(os.environ.get('JOBS', '2'))
 # Codes that differ only in their internal name.
 SAME = [('multiple_combinators_deprecated', 'multiple_combinators'), ('undefined_method_on_type_literal', 'undefined_method')]
 
@@ -101,12 +101,13 @@ class Sweep:
         os.makedirs(self.work + '/got', exist_ok=True)
         binary = os.environ.get('DARTGO', REPO + '/out/dartgo')
 
+        def batch(todo):
+            lines = ''.join(f'{path}\t{rule}\t{self.work}/got/{key}\n' for path, rule, key in todo)
+            subprocess.run([binary, 'diags', 'batch'], input=lines, text=True, check=True, env=dict(os.environ, DARTGO_SDK=self.sdk))
+
         def compare(job):
-            path, rule, key = job
-            p = subprocess.run([binary, 'diags', 'dump', path] + ([f'--only={rule}'] if rule else []), text=True,
-                               capture_output=True, env=dict(os.environ, DARTGO_SDK=self.sdk))
-            got, want = p.stdout if p.returncode == 0 else f'DARTGO ERROR {p.stderr}', open(f'{self.work}/want/{key}').read()
-            open(f'{self.work}/got/{key}', 'w').write(got)
+            key = job[2]
+            got, want = (open(f'{self.work}/{side}/{key}').read() for side in ('got', 'want'))
             for new, old in SAME:
                 got, want = got.replace(f'\t{new}\t', f'\t{old}\t'), want.replace(f'\t{new}\t', f'\t{old}\t')
             if got == want or 'ORACLE ' in want:
@@ -116,7 +117,8 @@ class Sweep:
             return key, ' '.join(sorted({'-' + code(l) for l in a - b} | {'+' + code(l) for l in b - a})) or 'order'
         jobs = list(self.jobs())
         with ThreadPoolExecutor(JOBS) as pool:
-            failed = [r for r in pool.map(compare, jobs) if r]
+            list(pool.map(batch, [jobs[i::JOBS] for i in range(JOBS)]))
+        failed = [r for r in map(compare, jobs) if r]
         open(f'{self.work}/failed{".part" if self.pattern else ""}.tsv', 'w').writelines(f'{k}\t{c}\n' for k, c in failed)
         print(self.tag, len(jobs), 'fixtures,', len(failed), 'differ')
         for group, n in collections.Counter(c for _, c in failed).most_common(int(os.environ.get('TOP', '40'))):

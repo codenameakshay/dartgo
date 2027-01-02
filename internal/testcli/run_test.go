@@ -367,7 +367,7 @@ func TestReporterEnvironment(t *testing.T) {
 }
 
 func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
-	for _, version := range []string{"", "3.10.9", "3.11.0", "3.15.0"} {
+	for _, version := range []string{"", "3.10.9", "3.15.0"} {
 		t.Run(version, func(t *testing.T) {
 			calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
 			path := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/dart-sdk/version")

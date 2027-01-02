@@ -681,7 +681,7 @@ func TestFormatCachePreservesGuardsWhenWarm(t *testing.T) {
 		t.Setenv("DARTGO_DART", sdkAt(t, filepath.Join(t.TempDir(), "sdk"), "3.0.1", echoDart))
 		var stdout, stderr bytes.Buffer
 		rc := Run([]string{"--output=none", path}, os.Stdin, &stdout, &stderr)
-		if rc != 0 || !strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.1 to") {
+		if rc != 0 || !strings.Contains(stderr.String(), "Dart SDK 3.0.1 is not 3.11.0 to") {
 			t.Fatalf("exit %d, stdout %q, stderr %q", rc, &stdout, &stderr)
 		}
 	})
