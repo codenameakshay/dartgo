@@ -7,7 +7,10 @@ import (
 	"os"
 	"os/exec"
 	"path/filepath"
+	"time"
 	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // pubGetNeeded mirrors flutter's pub.get(checkUpToDate: true): pub get is
@@ -18,19 +21,25 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	config := filepath.Join(dartTool, "package_config.json")
 	refDir := filepath.Join(dartTool, "pub")
 	// A malformed workspace_ref.json falls back to .dart_tool/package_config.json
-	// instead of forcing pub get, as flutter_tools 3.50.1 does (dart/pub.dart,
-	// "The workspace_ref.json file was malformed").
+	// in flutter_tools 3.50.1+ (dart/pub.dart, "The workspace_ref.json file was
+	// malformed"). Flutter < 3.50 throws on invalid JSON and joins workspaceRoot
+	// directly without .dart_tool/package_config.json.
 	if b, err := os.ReadFile(filepath.Join(refDir, "workspace_ref.json")); err == nil {
 		var ref map[string]json.RawMessage
 		var workspaceRoot *string
 
+		if sdkver.Before(3, 14, 0) && (!utf8.Valid(b) || !json.Valid(b)) {
+			return true
+		}
 		if utf8.Valid(b) && json.Unmarshal(b, &ref) == nil &&
 			json.Unmarshal(ref["workspaceRoot"], &workspaceRoot) == nil && workspaceRoot != nil {
 			config = *workspaceRoot
 			if !filepath.IsAbs(config) {
 				config = filepath.Join(refDir, config)
 			}
-			config = filepath.Join(config, ".dart_tool", "package_config.json")
+			if !sdkver.Before(3, 14, 0) {
+				config = filepath.Join(config, ".dart_tool", "package_config.json")
+			}
 		}
 	} else if !os.IsNotExist(err) {
 		return true
@@ -55,6 +64,17 @@ func pubGetNeeded(root, frameworkVersion string) bool {
 	}
 	workspaceRoot := filepath.Dir(filepath.Dir(config))
 	version, verr := os.ReadFile(filepath.Join(workspaceRoot, ".dart_tool", "version"))
+	if sdkver.Before(3, 14, 0) {
+		// Flutter < 3.50 (Dart < 3.14) compares file timestamps instead of
+		// running `dart pub check-resolution-up-to-date`. dart:io reports ms.
+		lock, lerr := os.Stat(filepath.Join(workspaceRoot, "pubspec.lock"))
+		pubspec, perr := os.Stat(filepath.Join(root, "pubspec.yaml"))
+		ms := func(fi os.FileInfo) time.Time { return fi.ModTime().Truncate(time.Millisecond) }
+		return !(frameworkVersion != "" && lerr == nil && lock.Mode().IsRegular() && perr == nil && verr == nil &&
+			ms(pubspec).Before(ms(lock)) &&
+			ms(pubspec).Before(ms(cst)) &&
+			string(version) == frameworkVersion)
+	}
 	if frameworkVersion != "" && verr == nil && string(version) == frameworkVersion {
 		return !resolutionUpToDate(root)
 	}

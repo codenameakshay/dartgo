@@ -2,7 +2,7 @@
 
 `dartgo test` is a drop-in replacement for `flutter test` for unit and widget tests. It
 takes the same arguments and prints the same results, and it hands any run it does not
-support to `flutter test`. It targets Flutter 3.50.0 to 3.50.4 (Dart 3.14.0 to 3.14.4). It needs a Flutter SDK: it uses `FLUTTER_ROOT`, or the
+support to `flutter test`. It targets Flutter 3.41.1–3.41.9, 3.44.0–3.44.9, 3.47.0–3.47.9, and 3.50.0–3.50.4 (Dart 3.11.0–3.14.4). Flutter 3.41.0 (`test_core 0.6.14`) hands off. It needs a Flutter SDK: it uses `FLUTTER_ROOT`, or the
 `flutter` on `PATH`.
 
 ## Usage
@@ -152,8 +152,11 @@ It hands off for:
 - an incomplete Flutter SDK or a test asset build that did not finish;
 - a selected test file that cannot be read or is not valid UTF-8, or a macOS metadata file (`._*_test.dart`) found when scanning a directory:
   Flutter 3.50.3 and later reject or skip them, and earlier releases try to compile them;
-- a Flutter SDK whose Dart SDK is not 3.14.0 to 3.14.4: the generated test
-  bootstrap and the reporters follow one flutter_tools release.
+- a Flutter SDK whose Dart SDK is outside the supported releases (`formatcli.SupportedSDKs()`), or Flutter 3.41.0 (`test_core 0.6.14`). On Flutter 3.41.1–3.47.9, `dartgo test` gates the older behaviors with `internal/sdkver`:
+  - Dart < 3.14 (Flutter < 3.50): `--tags`/`--exclude-tags` keep the last value instead of combining; `pubGetNeeded` uses timestamp comparison and legacy `workspace_ref.json` handling; `DART_TEST_REPORTER` is ignored; GitHub reporter puts passing tests with output in their own `::group::`.
+  - Dart < 3.13 (Flutter < 3.47): GitHub reporter omits `Passing tests`/`Skipped tests` groups and uses `❎` for skipped tests; color env vars (`NO_COLOR`, `CLICOLOR`, `FORCE_COLOR`, `CLICOLOR_FORCE`, `TERM=dumb`) are ignored; `stretch_effect.frag` is read from `material/shaders`.
+  - Dart < 3.12 (Flutter < 3.44): expanded reporter omits the `Failing tests:` summary.
+  - Compiler-exit stack lines match Flutter 3.41.4, 3.44.4, 3.47.8, and 3.50.4.
 
 If `flutter pub get` runs and fails, dartgo returns its exit code without
 retrying it.

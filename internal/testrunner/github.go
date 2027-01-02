@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"unicode"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // ghGroup is the `::group::` GithubReporter has open
@@ -56,9 +58,31 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool, result string) {
 	if failed {
 		prefix, suffix = "❌", " (failed)"
 	} else if lt.skipped {
-		prefix, suffix = "⏭️", " (skipped)"
+		// test_core 0.6.18 (Flutter 3.47 / Dart 3.13) changed skipped icon and added groups.
+		if sdkver.Before(3, 13, 0) {
+			prefix, suffix = "❎", " (skipped)"
+		} else {
+			prefix, suffix = "⏭️", " (skipped)"
+		}
 	}
 	line := prefix + " " + l.ghName(lt) + suffix
+	if sdkver.Before(3, 13, 0) {
+		if len(lt.msgs) == 0 && !failed {
+			fmt.Fprintln(l.w, line)
+		} else {
+			fmt.Fprintln(l.w, ghStartGroup(line))
+			for _, m := range lt.msgs {
+				fmt.Fprintln(l.w, m)
+			}
+			for _, e := range lt.errs {
+				fmt.Fprintln(l.w, e.Message)
+				fmt.Fprintln(l.w, trimRight(e.Stack))
+			}
+			fmt.Fprintln(l.w, "::endgroup::")
+		}
+		lt.msgs = nil
+		return
+	}
 	switch {
 	case lt.skipped:
 		if l.ghGroup == ghPassing {
@@ -72,7 +96,8 @@ func (l *liveReporter) ghComplete(lt *liveTest, hidden bool, result string) {
 		for _, m := range lt.msgs {
 			fmt.Fprintln(l.w, m)
 		}
-	case !failed:
+	case !failed && (len(lt.msgs) == 0 || !sdkver.Before(3, 14, 0)):
+		// test_core 0.6.20 (Flutter 3.50 / Dart 3.14) keeps passing tests with output in the passing group.
 		if l.ghGroup == ghSkipped {
 			fmt.Fprintln(l.w, "::endgroup::")
 		}
