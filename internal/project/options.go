@@ -10,6 +10,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // ErrorProc is an `errors:` entry: a diagnostic code (lower case) and its severity;
@@ -178,8 +179,16 @@ func (s *OptionsSession) Parse(sf *SourceFactory, file string) *Options {
 	if n.state != 0 {
 		return newOptions()
 	}
-	handled := map[string]bool{}
-	s.applyFiles(st, n, handled)
+	if sdkver.Before(3, 14, 0) {
+		// Before Dart 3.14.0, analysis_options_parser.dart used a global handled set,
+		// so diamond-included files were only applied once.
+		handled := map[string]bool{}
+		s.applyFiles(st, n, handled, false)
+	} else {
+		// Dart 3.14.0 tracks the active include chain instead of a handled set.
+		chain := map[string]bool{n.path: true}
+		s.applyFiles(st, n, chain, true)
+	}
 	return st.build()
 }
 
@@ -194,11 +203,15 @@ type applyState struct {
 	legacy    *Node
 }
 
-func (s *OptionsSession) applyFiles(st *applyState, n *optionsNode, handled map[string]bool) {
+func (s *OptionsSession) applyFiles(st *applyState, n *optionsNode, seen map[string]bool, isChain bool) {
 	for _, inc := range n.includes {
-		if inc.kind == 2 && !handled[inc.node.path] {
-			handled[inc.node.path] = true
-			s.applyFiles(st, inc.node, handled)
+		if inc.kind != 2 || seen[inc.node.path] {
+			continue
+		}
+		seen[inc.node.path] = true
+		s.applyFiles(st, inc.node, seen, isChain)
+		if isChain {
+			delete(seen, inc.node.path)
 		}
 	}
 	if n.data == nil {
