@@ -357,6 +357,29 @@ func assetsFresh(root, versionKey, pubCache, flutterRoot string) bool {
 }
 
 func assetsFreshWith(root, versionKey, pubCache, flutterRoot, config string, packages, closure []packageEntry) bool {
+	if config == "" {
+		config, _ = testrunner.FindPackageConfig(root)
+	}
+	if packages == nil {
+		packages = packageRoots(config)
+	}
+	if closure == nil {
+		closure, _ = transitivePackages(root, "", config, packages)
+	}
+	if nativeAssetHook(closure) != "" {
+		// Flutter's hook runner checks its own inputs and outputs. Do not
+		// second-guess its cache, which also covers files outside the project.
+		// buildHookAssets looks for a cached build first.
+		return false
+	}
+	return bundleFresh(root, versionKey, pubCache, flutterRoot, config, packages, closure)
+}
+
+// bundleFresh is assetsFreshWith without the native assets.
+func bundleFresh(root, versionKey, pubCache, flutterRoot, config string, packages, closure []packageEntry) bool {
+	if config == "" {
+		return false
+	}
 	assets := filepath.Join(root, "build", assetsDirName)
 	manifest, err := os.Stat(filepath.Join(assets, assetsManifest))
 	if err != nil {
@@ -370,23 +393,6 @@ func assetsFreshWith(root, versionKey, pubCache, flutterRoot, config string, pac
 		return false // An intervening stock run can replace the bundle with a flavored one.
 	}
 	t := manifest.ModTime()
-	if config == "" {
-		config, err = testrunner.FindPackageConfig(root)
-		if err != nil || config == "" {
-			return false
-		}
-	}
-	if packages == nil {
-		packages = packageRoots(config)
-	}
-	if closure == nil {
-		closure, _ = transitivePackages(root, "", config, packages)
-	}
-	if nativeAssetHook(closure) != "" {
-		// Flutter's hook runner checks its own inputs and outputs. Do not
-		// second-guess its cache, which also covers files outside the project.
-		return false
-	}
 	if newerThan(config, t) ||
 		newerThan(filepath.Join(filepath.Dir(config), "package_graph.json"), t) ||
 		newerThan(filepath.Join(filepath.Dir(filepath.Dir(config)), "pubspec.lock"), t) {
@@ -460,8 +466,8 @@ func assetsFreshWith(root, versionKey, pubCache, flutterRoot, config string, pac
 }
 
 // buildAssets builds build/unit_test_assets natively in Go when possible,
-// falling back automatically to buildAssetsProbe when native asset hooks,
-// asset transformers, or unsupported manifest constructs are present.
+// falling back automatically to buildAssetsProbe when asset transformers or unsupported
+// manifest constructs are present. buildHookAssets handles packages with build hooks.
 func buildAssets(
 	ctx context.Context,
 	env testrunner.Env,
@@ -485,20 +491,21 @@ func buildAssetsWithDigest(
 	stderr io.Writer,
 	computeDigest bool,
 ) (string, error) {
-	if nativeAssetHook(closure) == "" {
-		digest, err := buildAssetsNativeWithDigest(ctx, env, root, appName, allPkgs, closure, versionKey, computeDigest)
-		if err == nil {
-			return digest, nil
-		}
-		if ctx.Err() != nil {
-			return "", err
-		}
-		if !errors.Is(err, errFallbackToProbe) {
-			return "", err
-		}
-		if verbose {
-			fmt.Fprintf(stderr, "dartgo test: falling back to flutter asset probe (%v)\n", err)
-		}
+	if nativeAssetHook(closure) != "" {
+		return buildHookAssets(ctx, env, flutter, root, appName, allPkgs, closure, versionKey, verbose, stderr, computeDigest)
+	}
+	digest, err := buildAssetsNativeWithDigest(ctx, env, root, appName, allPkgs, closure, versionKey, computeDigest)
+	if err == nil {
+		return digest, nil
+	}
+	if ctx.Err() != nil {
+		return "", err
+	}
+	if !errors.Is(err, errFallbackToProbe) {
+		return "", err
+	}
+	if verbose {
+		fmt.Fprintf(stderr, "dartgo test: falling back to flutter asset probe (%v)\n", err)
 	}
 	if err := buildAssetsProbe(ctx, flutter, root, versionKey, stderr); err != nil || !computeDigest {
 		return "", err

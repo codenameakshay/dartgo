@@ -201,15 +201,18 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	var expectedBundleDigest func() string
 	var resolveNativeInputs func() ([]string, []string, error)
 	if nativeHook != "" {
-		resolveNativeInputs = func() ([]string, []string, error) { return nativeHookInputs(config, hookPkgs...) }
+		resolveNativeInputs = func() ([]string, []string, error) {
+			if c := openNativeCache(env, root, config, pkgs, closure); c != nil {
+				if paths, names := c.inputs(); len(paths) > 0 {
+					return paths, names, nil
+				}
+			}
+			return nativeHookInputs(config, hookPkgs...)
+		}
 	}
 	if cfg.TestAssets {
 		vkey := versionKey(env)
-		pubCache := os.Getenv("PUB_CACHE")
-		if pubCache == "" {
-			home, _ := os.UserHomeDir()
-			pubCache = filepath.Join(home, ".pub-cache")
-		}
+		pubCache := pubCacheDir()
 		for _, p := range pkgs {
 			// The bundle holds the license of every package. The keys only hold those that exist.
 			if !isUnder(pubCache, p.RootURI) && !isUnder(env.FlutterRoot, p.RootURI) {
