@@ -10,6 +10,7 @@ import (
 	"testing"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func TestMain(m *testing.M) {
@@ -30,7 +31,7 @@ func TestMain(m *testing.M) {
 	if err := os.WriteFile(filepath.Join(dir, "version"), []byte(DartSDKVersion+"\n"), 0o644); err != nil {
 		panic(err)
 	}
-	if err := os.WriteFile(dart, []byte("#!/bin/sh\n"+versionScript(DartSDKVersion)+"\nexit 99\n"), 0o755); err != nil {
+	if err := writeScript(dart, "#!/bin/sh\n"+versionScript(DartSDKVersion)+"\nexit 99\n"); err != nil {
 		panic(err)
 	}
 	os.Setenv("DARTGO_DART", dart)
@@ -45,6 +46,24 @@ func TestMain(m *testing.M) {
 	os.Exit(code)
 }
 
+// writeScript writes an executable shell script. On Windows, a .bat file beside it runs it with
+// the sh of Git Bash.
+func writeScript(path, script string) error {
+	if err := os.WriteFile(path, []byte(script), 0o755); err != nil {
+		return err
+	}
+	if !proc.Windows {
+		return os.Chmod(path, 0o755)
+	}
+	if sh, err := exec.LookPath("sh"); err == nil {
+		testShell = sh
+	}
+	return os.WriteFile(path+".bat", []byte("@\""+testShell+"\" \"%~dpn0\" %*\r\n"), 0o755)
+}
+
+// testShell keeps the path of sh for tests that change PATH.
+var testShell string
+
 func versionScript(version string) string {
 	return `if [ "$1" = --version ]; then echo 'Dart SDK version: ` + version + ` (stable) on "macos_arm64"' >&2; exit 0; fi`
 }
@@ -58,8 +77,8 @@ func sdkAt(t *testing.T, dir, version, script string) string {
 		script = versionScript(version) + "\n" + script
 	}
 	dart := filepath.Join(dir, "bin", "dart")
-	write(t, dart, "#!/bin/sh\n"+script+"\n")
-	if err := os.Chmod(dart, 0o755); err != nil {
+	write(t, dart, "")
+	if err := writeScript(dart, "#!/bin/sh\n"+script+"\n"); err != nil {
 		t.Fatal(err)
 	}
 	return dart
@@ -117,6 +136,9 @@ func TestVersionGuardUsesFlutterRootThenPath(t *testing.T) {
 }
 
 func TestVersionGuardFollowsFlutterWrapperLink(t *testing.T) {
+	if proc.Windows {
+		t.Skip("a link without an extension does not run on Windows")
+	}
 	dir := t.TempDir()
 	flutter := filepath.Join(dir, "flutter")
 	dart := sdkAt(t, flutter, "3.3.0", "exit 0")
@@ -213,6 +235,9 @@ func TestHandoffKeepsExitCode(t *testing.T) {
 }
 
 func TestHandoffKeepsTerminationStatus(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows has no signals")
+	}
 	t.Setenv("DARTGO_DART", sdkAt(t, t.TempDir(), "3.0.1", "kill -TERM $$"))
 	var stdout, stderr bytes.Buffer
 	if rc := Run([]string{"--version"}, os.Stdin, &stdout, &stderr); rc != 143 || stdout.Len() != 0 ||
@@ -240,6 +265,7 @@ func TestVersionGuardFindsTheUsersFVMDefault(t *testing.T) {
 	testHome := t.TempDir()
 	dart := sdkAt(t, filepath.Join(testHome, "fvm", "default"), "3.0.1", "exit 42")
 	t.Setenv("HOME", testHome)
+	t.Setenv("USERPROFILE", testHome)
 	t.Setenv("DARTGO_DART", "")
 	t.Setenv("FLUTTER_ROOT", "")
 	t.Setenv("PATH", filepath.Join(testHome, "empty"))
@@ -318,7 +344,7 @@ func TestJSONOutput(t *testing.T) {
 	if rc := Run([]string{"-o", "json", path}, os.Stdin, &stdout, &stderr); rc != 0 || stderr.Len() != 0 {
 		t.Fatalf("exit %d: %s", rc, &stderr)
 	}
-	want := `{"path":"` + path + `","source":"void f() {\n  print(\"é😀\\\"\\t\");\n}\n","selection":{"offset":-1,"length":-1}}` + "\n"
+	want := `{"path":` + jsonString(path) + `,"source":"void f() {\n  print(\"é😀\\\"\\t\");\n}\n","selection":{"offset":-1,"length":-1}}` + "\n"
 	if stdout.String() != want {
 		t.Fatalf("got %q\nwant %q", &stdout, want)
 	}

@@ -3,7 +3,6 @@ package cli
 import (
 	"cmp"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"path/filepath"
@@ -14,6 +13,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/fixdata"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/pubspec"
 	"github.com/codenameakshay/dartgo/internal/sdkver"

@@ -6,7 +6,6 @@ import (
 	_ "embed"
 	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"io/fs"
 	"os"
@@ -23,6 +22,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"github.com/codenameakshay/dartgo/internal/sdkver"

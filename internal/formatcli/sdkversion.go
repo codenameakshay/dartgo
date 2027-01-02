@@ -2,11 +2,12 @@ package formatcli
 
 import (
 	"bytes"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // versionFromFiles returns the Dart SDK version that `dart --version` would print,

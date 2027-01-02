@@ -2,9 +2,10 @@ package testcli
 
 import (
 	"context"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"os/exec"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // Preparation commands can start Dart and flutter_tester children. Keep their

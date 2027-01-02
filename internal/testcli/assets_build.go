@@ -10,7 +10,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"math"
 	"net/url"
@@ -25,6 +24,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"

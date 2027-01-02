@@ -1,13 +1,14 @@
 package cli
 
 import (
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"strings"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // Terminal output of `flutter analyze` (flutter_tools 3.50.1): the progress

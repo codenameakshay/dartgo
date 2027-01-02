@@ -14,6 +14,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // waitPastRacyMargin sleeps past the racy-git guard for path's filesystem
@@ -57,6 +58,9 @@ func TestIsRacyStat(t *testing.T) {
 }
 
 func TestFormatStatIndexRacyGitGuardAndCtimeInvalidation(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows has no stat index: files have no inode there")
+	}
 	cacheDir := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cacheDir)
 	statFile := filepath.Join(cacheDir, "dartgo", "format-stat-v1.bin")
@@ -160,6 +164,9 @@ func TestFormatStatIndexRacyGitGuardAndCtimeInvalidation(t *testing.T) {
 }
 
 func TestFormatStatIndexCatchesChmodUnreadable(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows has no stat index: files have no inode there")
+	}
 	if os.Geteuid() == 0 {
 		t.Skip("root ignores chmod 000")
 	}
@@ -191,6 +198,9 @@ func TestFormatStatIndexCatchesChmodUnreadable(t *testing.T) {
 }
 
 func TestFormatStatIndexOptionsEnvCorruptAndConcurrent(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows has no stat index: files have no inode there")
+	}
 	cacheDir := t.TempDir()
 	t.Setenv("XDG_CACHE_HOME", cacheDir)
 	statFile := filepath.Join(cacheDir, "dartgo", "format-stat-v1.bin")
@@ -285,6 +295,9 @@ func TestFormatStatIndexOptionsEnvCorruptAndConcurrent(t *testing.T) {
 }
 
 func TestFormatStatIndexDisabledOnExplicitOverrideAndUntrustedLocations(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows has no stat index: files have no inode there")
+	}
 	work := t.TempDir()
 	dartFile := filepath.Join(work, "ok.dart")
 	write(t, dartFile, "void ok() {}\n")

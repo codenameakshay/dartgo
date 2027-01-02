@@ -3,12 +3,12 @@ package testcli
 import (
 	"bytes"
 	"encoding/json"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 )

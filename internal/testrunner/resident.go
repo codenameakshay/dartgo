@@ -6,8 +6,6 @@ import (
 	"context"
 	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
-	"github.com/codenameakshay/dartgo/internal/project"
 	"io"
 	"os"
 	"os/exec"
@@ -19,6 +17,9 @@ import (
 	"sync/atomic"
 	"time"
 	"unicode"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 var residentWorkSeq atomic.Uint64

@@ -5,12 +5,13 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
-	"github.com/codenameakshay/dartgo/internal/project"
 	"io"
 	"os"
 	"path/filepath"
 	"sort"
 	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 const frameworkSeedSchemaVersion = "v2"

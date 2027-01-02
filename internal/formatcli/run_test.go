@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 type writerFunc func([]byte) (int, error)
@@ -72,6 +73,9 @@ func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 }
 
 func TestWriteReplacesCompleteFile(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows writes files in place")
+	}
 	path := filepath.Join(t.TempDir(), "input.dart")
 	const original = "\xef\xbb\xbfvoid  f() {}\r\n"
 	write(t, path, original)
@@ -222,7 +226,9 @@ func TestSyntaxErrorNamesInput(t *testing.T) {
 		args []string
 		name string
 	}{
-		{[]string{path}, path},
+		{[]string{path}, prettyName(path)},
+		{[]string{`--stdin-name=C:\a b\é.dart`}, "c:/a%20b/%C3%A9.dart"},
+		{[]string{"--stdin-name=file:///a/b%20c.dart"}, filepath.FromSlash("/a/b c.dart")},
 		{[]string{"--stdin-name=./virtual.dart"}, "virtual.dart"},
 		{[]string{"--stdin-name="}, "."},
 	} {

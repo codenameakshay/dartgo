@@ -3,11 +3,12 @@ package formatcli
 import (
 	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 var (

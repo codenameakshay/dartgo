@@ -14,6 +14,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // InternalError is a panic inside the formatter.
@@ -59,14 +60,22 @@ func FormatSourceNamed(src *format.SourceCode, name string, o format.Options) (*
 // nameSyntaxError sets the path a syntax error reports.
 func nameSyntaxError(err error, name string) {
 	if syntax, ok := err.(*format.FormatterException); ok && name != "" {
-		if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
-			name = uri.Path
-		}
-		if !strings.Contains(name, "://") {
-			name = filepath.Clean(name)
-		}
-		syntax.URI = name
+		syntax.URI = prettyName(name)
 	}
+}
+
+// prettyName is how package:source_span shows name, which it parses as a URI: C:\a b.dart has
+// the scheme c.
+func prettyName(name string) string {
+	if uri, err := project.ParseURI(name); err == nil && uri.Scheme == "file" {
+		return filepath.Clean(uri.FilePath())
+	} else if err == nil && uri.Scheme != "" {
+		return uri.String()
+	}
+	if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
+		name = uri.Path
+	}
+	return filepath.Clean(name)
 }
 
 // jsonString is dart:convert's jsonEncode of a string: only quotes, backslashes and
@@ -182,18 +191,7 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 		if errors.As(err, &ee) && ee.ExitCode() == 65 {
 			msg := strings.TrimRight(stderr.String(), "\n")
 			if stagedName != "" {
-				display := name
-				if display == "" {
-					display = "."
-				} else {
-					if uri, uerr := url.Parse(display); uerr == nil && uri.Scheme == "" {
-						display = uri.Path
-					}
-					if !strings.Contains(display, "://") {
-						display = filepath.Clean(display)
-					}
-				}
-				msg = strings.ReplaceAll(msg, stagedName, display)
+				msg = strings.ReplaceAll(msg, prettyName(stagedName), prettyName(name))
 			}
 			return "", &DartSyntaxError{msg}
 		}

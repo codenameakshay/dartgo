@@ -7,8 +7,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
-	"github.com/codenameakshay/dartgo/internal/project"
 	"io"
 	"io/fs"
 	"net/url"
@@ -19,6 +17,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 type depFile struct {

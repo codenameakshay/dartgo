@@ -4,7 +4,6 @@ package testrunner
 
 import (
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/project"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -13,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // TestFile is one discovered test file.
@@ -211,7 +212,7 @@ func CheckSelection(root string, args []string) error {
 			}
 		}
 	}
-	integration := filepath.Join(root, "integration_test")
+	integration := filepath.ToSlash(filepath.Join(root, "integration_test"))
 	for _, path := range paths {
 		// Match Flutter's startsWith(), including siblings with that prefix.
 		if strings.HasPrefix(path, integration) {

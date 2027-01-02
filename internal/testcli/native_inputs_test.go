@@ -63,13 +63,19 @@ func TestNativeHookInputs(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
+	abs := func(path string) string {
+		if !filepath.IsAbs(path) { // no drive on Windows
+			return filepath.Join(root, path)
+		}
+		return path
+	}
 	want := []string{
 		filepath.Join(dir, "input.json"),
 		filepath.Join(root, "pubspec.yaml"),
-		"/p/a b.dart",
-		"/p/config.json",
-		"/p/hook/build.dart",
-		"/p/src/x.c",
+		abs("/p/a b.dart"),
+		abs("/p/config.json"),
+		abs("/p/hook/build.dart"),
+		abs("/p/src/x.c"),
 	}
 	slices.Sort(want)
 	if !slices.Equal(paths, want) {

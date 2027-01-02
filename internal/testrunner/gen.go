@@ -3,7 +3,6 @@ package testrunner
 import (
 	"encoding/json"
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/project"
 	"net/url"
 	"os"
 	"path/filepath"
@@ -11,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func dartString(s string) string {

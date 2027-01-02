@@ -3,7 +3,6 @@ package testcli
 import (
 	"context"
 	"encoding/json"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"os/exec"
@@ -11,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 

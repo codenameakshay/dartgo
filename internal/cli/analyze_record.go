@@ -1,12 +1,12 @@
 package cli
 
 import (
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io/fs"
 	"os"
 	"path/filepath"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testcli"

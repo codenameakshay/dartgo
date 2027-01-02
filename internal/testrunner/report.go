@@ -2,11 +2,12 @@ package testrunner
 
 import (
 	"fmt"
-	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"strings"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func isTTY(w io.Writer) bool {
