@@ -69,7 +69,9 @@ jobs:
         with:
           flutter-version: ${{ matrix.flutter }}
       - run: make install BINDIR="$HOME/.local/bin" && { if command -v cygpath >/dev/null; then cygpath -w "$HOME/.local/bin"; else echo "$HOME/.local/bin"; fi; } >> "$GITHUB_PATH"
-      - run: go test -count=1 ./tool
+      # These tests replace tar, curl and gh with Unix scripts.
+      - if: runner.os != 'Windows'
+        run: go test -count=1 ./tool
       - if: matrix.os == 'windows-latest' && matrix.flutter == '3.50.4'
         run: go test -count=1 ./internal/filestamp ./internal/formatcli ./internal/proc ./internal/testcli ./internal/testrunner
       - run: tool/ci-dropin.sh
