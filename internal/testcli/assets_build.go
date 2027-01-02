@@ -25,6 +25,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -1039,6 +1040,10 @@ func planNativeAssets(
 		}
 	}
 	widShaderDir := filepath.Join(env.FlutterRoot, "packages", "flutter", "lib", "src", "widgets", "shaders")
+	if sdkver.Before(3, 13, 0) {
+		// Flutter < 3.47 (Dart < 3.13) keeps stretch_effect.frag under material/shaders.
+		widShaderDir = matShaderDir
+	}
 	if st, err := os.Stat(widShaderDir); err == nil && st.IsDir() {
 		src := filepath.Join(widShaderDir, "stretch_effect.frag")
 		if _, err := os.Stat(src); err == nil {

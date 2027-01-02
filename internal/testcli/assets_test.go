@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -1116,5 +1117,45 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	}
 	if stagedDigest == "" || stagedDigest != publishedDigest {
 		t.Fatalf("staged digest %q != published digest %q", stagedDigest, publishedDigest)
+	}
+}
+
+func TestStretchEffectShaderPathBefore313(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	root := t.TempDir()
+	sdk := t.TempDir()
+	writeTestFiles(t, root, map[string]string{"pubspec.yaml": "name: app\n"})
+	writeTestFiles(t, sdk, map[string]string{
+		"packages/flutter/lib/src/material/shaders/ink_sparkle.frag":    "ink",
+		"packages/flutter/lib/src/material/shaders/stretch_effect.frag": "mat-stretch",
+		"packages/flutter/lib/src/widgets/shaders/stretch_effect.frag":  "wid-stretch",
+	})
+	imp := impellercPath(sdk)
+	if err := os.MkdirAll(filepath.Dir(imp), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(imp, []byte("#!/bin/sh\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	env := testrunner.Env{FlutterRoot: sdk}
+
+	sdkver.Set("3.12.2")
+	plan, err := planNativeAssets(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantOld := filepath.Join(sdk, "packages/flutter/lib/src/material/shaders/stretch_effect.frag")
+	if got := plan.jobsByEntry["shaders/stretch_effect.frag"].srcPath; got != wantOld {
+		t.Fatalf("3.12.2 stretch_effect.frag = %q, want %q", got, wantOld)
+	}
+
+	sdkver.Set("3.13.7")
+	plan, err = planNativeAssets(env, root, "app", nil, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	wantNew := filepath.Join(sdk, "packages/flutter/lib/src/widgets/shaders/stretch_effect.frag")
+	if got := plan.jobsByEntry["shaders/stretch_effect.frag"].srcPath; got != wantNew {
+		t.Fatalf("3.13.7 stretch_effect.frag = %q, want %q", got, wantNew)
 	}
 }

@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -363,6 +364,37 @@ func TestReporterEnvironment(t *testing.T) {
 				t.Fatalf("got %q", got)
 			}
 		})
+	}
+}
+
+func TestReporterEnvironmentIgnoredBefore314(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
+	t.Setenv("DART_TEST_REPORTER", "unknown")
+	sdkver.Set("3.13.7")
+	if got, reason := loadTestConfig(root); reason != "" || got.Reporter != "" {
+		t.Fatalf("3.13.7 must ignore DART_TEST_REPORTER, got (%+v, %q)", got, reason)
+	}
+	sdkver.Set("3.14.0")
+	if got := unsupportedTestConfig(root); got != "DART_TEST_REPORTER environment configuration" {
+		t.Fatalf("3.14.0 must honor DART_TEST_REPORTER, got %q", got)
+	}
+}
+
+func TestRepeatedTagsBefore314(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	sdkver.Set("3.13.7")
+	cfg := Config{Tags: []string{"a", "b"}, ExcludeTags: []string{"x", "y"}}
+	applyTagRulesForSDK(&cfg)
+	if !reflect.DeepEqual(cfg.Tags, []string{"b"}) || !reflect.DeepEqual(cfg.ExcludeTags, []string{"y"}) {
+		t.Fatalf("3.13.7 should keep last tag selector, got tags=%v exclude=%v", cfg.Tags, cfg.ExcludeTags)
+	}
+	sdkver.Set("3.14.4")
+	cfg = Config{Tags: []string{"a", "b"}, ExcludeTags: []string{"x", "y"}}
+	applyTagRulesForSDK(&cfg)
+	if !reflect.DeepEqual(cfg.Tags, []string{"a", "b"}) || !reflect.DeepEqual(cfg.ExcludeTags, []string{"x", "y"}) {
+		t.Fatalf("3.14.4 should keep repeated tag selectors, got tags=%v exclude=%v", cfg.Tags, cfg.ExcludeTags)
 	}
 }
 

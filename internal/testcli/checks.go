@@ -12,6 +12,7 @@ import (
 	"sync"
 
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 var (
@@ -171,11 +172,14 @@ func loadTestConfig(root string) (testConfigDefaults, string) {
 		defaults.merge(ld)
 	}
 
-	if envReporter, set := os.LookupEnv("DART_TEST_REPORTER"); set {
-		if !supportedReporters()[envReporter] {
-			return defaults, "DART_TEST_REPORTER environment configuration"
+	// test_core 0.6.20 (Flutter 3.50 / Dart 3.14) added DART_TEST_REPORTER.
+	if !sdkver.Before(3, 14, 0) {
+		if envReporter, set := os.LookupEnv("DART_TEST_REPORTER"); set {
+			if !supportedReporters()[envReporter] {
+				return defaults, "DART_TEST_REPORTER environment configuration"
+			}
+			defaults.Reporter = envReporter
 		}
-		defaults.Reporter = envReporter
 	}
 
 	return defaults, ""
