@@ -169,7 +169,7 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 							{
 								_s6 := parent
 								_ = _s6
-								if rtIs[GenericTypeAlias](_s6) && nodeFunctionType(_s6.(GenericTypeAlias)) != nil {
+								if rtIs[GenericTypeAlias](_s6) && nodeFunctionType(_s6.(GenericTypeAlias)) != nil && !before312() {
 									var type_ GenericFunctionType = nodeFunctionType(_s6.(GenericTypeAlias))
 									checkType(func() DartType {
 										if _t7 := type_.ReturnType(); _t7 != nil {
