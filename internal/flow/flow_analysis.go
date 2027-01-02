@@ -4,6 +4,7 @@ package flow
 
 import (
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strconv"
 	"strings"
 	"sync"
@@ -490,6 +491,9 @@ func (this *flowModelObj) ConservativeJoin(helper FlowModelHelper, writtenVariab
 		}
 		var newInfo PromotionModel
 		if helper.IsFinal(variableKey) {
+			if sdkver.Before(3, 14, 0) {
+				continue
+			}
 			newInfo = info.MarkNotUnassigned()
 		} else {
 			newInfo = info.DiscardPromotionsAndMarkNotUnassigned(func() NonPromotionReason {
@@ -3401,7 +3405,9 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PushPro
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) PushSubpattern(matchedType SharedTypeView) {
 	this.f__stack = append(this.f__stack, new_SubpatternContext(this.self._makeTemporaryReference(NewSsaNode(nil), matchedType), this.f__scrutineeReference))
-	this.f__scrutineeReference = nil
+	if !sdkver.Before(3, 14, 0) { // older SDKs also promoted the scrutinee from a subpattern
+		this.f__scrutineeReference = nil
+	}
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SsaNodeForTesting(variable Variable) SsaNode {

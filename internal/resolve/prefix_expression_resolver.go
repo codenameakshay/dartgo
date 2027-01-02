@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type PrefixExpressionResolver interface {
@@ -194,7 +195,9 @@ func (this *prefixExpressionResolverObj) _resolve2(node PrefixExpressionImpl) {
 			if readType.IsDartCoreInt() {
 				staticType = this.self._typeProvider().IntType().(InterfaceTypeImpl)
 			}
-			this.self._checkForInvalidAssignmentIncDec(node, staticType)
+			if !readType.IsDartCoreInt() || !sdkver.Before(3, 14, 0) {
+				this.self._checkForInvalidAssignmentIncDec(node, staticType)
+			}
 			if rtIs[ASTSimpleIdentifier](operand) {
 				var element Element = operand.(ASTSimpleIdentifier).Element()
 				if rtIs[PromotableElementImpl](element) {

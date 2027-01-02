@@ -13,6 +13,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/parser"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type units = []uint16
@@ -146,7 +147,7 @@ func indexOfEndOfLine(content units, start int) int {
 	if end == -1 {
 		return len(content)
 	}
-	if end > start && content[end-1] == '\r' {
+	if end > start && content[end-1] == '\r' && !sdkver.Before(3, 14, 0) {
 		end--
 	}
 	return end
@@ -154,7 +155,8 @@ func indexOfEndOfLine(content units, start int) int {
 
 func (s *multiLineSequence) next() (docLine, bool) {
 	lexeme, tokenOffset := s.lexeme, s.tokenOffset
-	hasEnd := len(lexeme) >= 2 && startsWithAt(lexeme, "*/", len(lexeme)-2)
+	// Before Dart 3.14 the last line included the end of the comment.
+	hasEnd := len(lexeme) >= 2 && startsWithAt(lexeme, "*/", len(lexeme)-2) && !sdkver.Before(3, 14, 0)
 	if s.off == -1 {
 		s.off = tokenOffset
 		endIndex := indexOfEndOfLine(lexeme, 0)
@@ -218,7 +220,7 @@ func (s *singleLineSequence) next() (docLine, bool) {
 		}
 	}
 	prefixLength := 3
-	if strings.HasPrefix(s.token.Lexeme(), "/// ") {
+	if strings.HasPrefix(s.token.Lexeme(), "/// ") && !sdkver.Before(3, 14, 0) {
 		prefixLength++
 	}
 	s.off += prefixLength
@@ -489,7 +491,7 @@ func (b *DocCommentBuilder) parseDocComment() {
 			isPreviousLineEmpty = false
 		} else if b.parseNodoc(whitespaceEndIndex, content) {
 			isPreviousLineEmpty = false
-		} else if b.startToken.Type == scanner.TokenTypeMultiLineComment && fromUnits(content) == "/**" {
+		} else if b.startToken.Type == scanner.TokenTypeMultiLineComment && fromUnits(content) == "/**" && !sdkver.Before(3, 14, 0) {
 			isPreviousLineEmpty = true
 		} else {
 			b.parseReferences(offset, content)
@@ -701,7 +703,11 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 	}
 	token := result.Tokens
 	begin := token
-	var firstToken, firstPeriod, secondToken, secondPeriod *scanner.Token
+	var newKeyword, firstToken, firstPeriod, secondToken, secondPeriod *scanner.Token
+	if sdkver.Before(3, 14, 0) && parser.Optional("new", token) {
+		newKeyword = token
+		token = token.Next
+	}
 	if token.IsIdentifier() && parser.Optional(".", token.Next) {
 		secondToken = token
 		secondPeriod = token.Next
@@ -722,6 +728,8 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 		switch {
 		case secondPeriod != nil:
 			prev = secondPeriod
+		case newKeyword != nil:
+			prev = newKeyword
 		default:
 			prev = b.parser.SyntheticPreviousToken(token)
 		}
@@ -738,20 +746,20 @@ func (b *DocCommentBuilder) parseOneCommentReference(source units, offset int, i
 	}
 	if token.IsUserDefinableOperator() {
 		if token.Next.IsEOF() {
-			return b.parseOneCommentReferenceRest(begin, offset, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
+			return b.parseOneCommentReferenceRest(begin, offset, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
 		}
 	} else {
 		if operatorKeyword != nil {
 			token = operatorKeyword
 		}
 		if token.Next.IsEOF() && token.IsIdentifier() {
-			return b.parseOneCommentReferenceRest(begin, offset, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
+			return b.parseOneCommentReferenceRest(begin, offset, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, token, isSynthetic)
 		}
 	}
 	return nil
 }
 
-func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, referenceOffset int, firstToken, firstPeriod, secondToken, secondPeriod, identifierOrOperator *scanner.Token, isSynthetic bool) *ast.CommentReference {
+func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, referenceOffset int, newKeyword, firstToken, firstPeriod, secondToken, secondPeriod, identifierOrOperator *scanner.Token, isSynthetic bool) *ast.CommentReference {
 	token := begin
 	for {
 		token.Offset += referenceOffset
@@ -764,12 +772,12 @@ func (b *DocCommentBuilder) parseOneCommentReferenceRest(begin *scanner.Token, r
 	if firstToken != nil {
 		target := ast.NewPrefixedIdentifier(ast.NewSimpleIdentifier(secondToken), firstPeriod, ast.NewSimpleIdentifier(firstToken))
 		expression := ast.NewPropertyAccess(secondPeriod, identifier, target)
-		return ast.NewCommentReference(expression, isSynthetic, nil)
+		return ast.NewCommentReference(expression, isSynthetic, newKeyword)
 	} else if secondToken != nil {
 		expression := ast.NewPrefixedIdentifier(identifier, secondPeriod, ast.NewSimpleIdentifier(secondToken))
-		return ast.NewCommentReference(expression, isSynthetic, nil)
+		return ast.NewCommentReference(expression, isSynthetic, newKeyword)
 	}
-	return ast.NewCommentReference(identifier, isSynthetic, nil)
+	return ast.NewCommentReference(identifier, isSynthetic, newKeyword)
 }
 
 func (b *DocCommentBuilder) parseReferences(offset int, content units) {

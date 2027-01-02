@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strings"
 )
 
@@ -99,7 +100,11 @@ func (this *constantEvaluationEngineObj) ComputeConstantValue(constant ConstantE
 			var diagnosticListener RecordingDiagnosticListener = NewRecordingDiagnosticListener()
 			var diagnosticReporter DiagnosticReporter = NewDiagnosticReporter(diagnosticListener, libraryFragment.Source())
 			var constantVisitor ConstantVisitor = NewConstantVisitor(this.self, library, diagnosticReporter, nil, nil, nil)
-			var dartConstant Constant = constantVisitor.EvaluateConstant(defaultValue, constant.(FormalParameterElementImpl).Type().(TypeImpl))
+			var implicitCast []TypeImpl
+			if !sdkver.Before(3, 14, 0) {
+				implicitCast = []TypeImpl{constant.(FormalParameterElementImpl).Type().(TypeImpl)}
+			}
+			var dartConstant Constant = constantVisitor.EvaluateConstant(defaultValue, implicitCast...)
 			constant.(FormalParameterElementImpl).SetEvaluationResult(dartConstant)
 		} else {
 			constant.(FormalParameterElementImpl).SetEvaluationResult(ConstantEvaluationEngine__nullObject(library))
@@ -928,7 +933,7 @@ func (this *constantVisitorObj) VisitPrefixedIdentifier(node PrefixedIdentifierI
 }
 
 func (this *constantVisitorObj) VisitPrefixExpression(node PrefixExpression) Constant {
-	if node.Operator().Lexeme() == "++" || node.Operator().Lexeme() == "--" {
+	if (node.Operator().Lexeme() == "++" || node.Operator().Lexeme() == "--") && !sdkver.Before(3, 14, 0) {
 		return NewInvalidConstant_genericError(false, node)
 	}
 	var operatorElement MethodElement = node.Element()
@@ -947,7 +952,7 @@ func (this *constantVisitorObj) VisitPrefixExpression(node PrefixExpression) Con
 		return NewInvalidConstant_forEntity(false, node, false, false, ConstEvalExtensionTypeMethod)
 	}
 	if node.Operator().Type == TokenType_MINUS {
-		if literal, ok := node.Operand().(IntegerLiteral); ok {
+		if literal, ok := node.Operand().(IntegerLiteral); ok && !sdkver.Before(3, 14, 0) {
 			return this.evaluateIntegerLiteral(literal, true)
 		}
 	}
@@ -1444,7 +1449,7 @@ func (this *constantVisitorObj) _getConstantValue(element Element, errorNode AST
 		}
 		return nil
 	}()
-	if identifier != nil && identifier.InvalidRead() && !rtIs[VariableElement](element) && !rtIs[ExecutableElement](element) {
+	if !sdkver.Before(3, 14, 0) && identifier != nil && identifier.InvalidRead() && !rtIs[VariableElement](element) && !rtIs[ExecutableElement](element) {
 		element = nil
 	}
 	var variableElement Element = func() Element {
@@ -3352,7 +3357,7 @@ func _InstanceCreationEvaluator_evaluate(evaluationEngine ConstantEvaluationEngi
 		invocation = NewConstructorInvocationImpl(constructor, invocationPositionalValues, invocationNamedValues)
 	}
 	var redirectionResult _RedirectionResult = _InstanceCreationEvaluator__followConstantRedirectionChain(rtMapFromGo(argumentNodeMap), rtMapFromGo(argumentValueMap), constructor, invocationNamedNodes, invocationNamedValues, invocationPositionalNodes, invocationPositionalValues)
-	if redirectionResult.Constructor() != constructor {
+	if redirectionResult.Constructor() != constructor && !sdkver.Before(3, 14, 0) {
 		for _, parameter := range constructor.FormalParameters() {
 			base := parameter.BaseElement().(FormalParameterElementImpl)
 			if value := argumentValueMap[base]; value != nil {

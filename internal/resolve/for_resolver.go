@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type ForResolver interface {
@@ -164,11 +165,10 @@ func (this *forResolverObj) _forEachParts(node ASTAstNodeImpl, isAsync bool, for
 			return this.f__resolver.TypeProvider().IterableType(valueType).(InterfaceTypeImpl)
 		}()
 	}
-	func() {
-		if _t127 := loopVariable; _t127 != nil {
-			_t127.Accept(this.f__resolver)
-		}
-	}()
+	iterableFirst := sdkver.Before(3, 14, 0)
+	if loopVariable != nil && !iterableFirst {
+		loopVariable.Accept(this.f__resolver)
+	}
 	this.f__resolver.AnalyzeExpression(iterable, NewSharedTypeSchemaView(func() TypeImpl {
 		if _v126 := targetType; _v126 != nil {
 			return _v126
@@ -177,7 +177,9 @@ func (this *forResolverObj) _forEachParts(node ASTAstNodeImpl, isAsync bool, for
 	}()), false, false, false)
 	iterable = this.f__resolver.PopRewrite()
 	this.f__resolver.NullableDereferenceVerifier().Expression(UncheckedUseOfNullableValueAsIterator, iterable, nil)
-
+	if loopVariable != nil && iterableFirst {
+		loopVariable.Accept(this.f__resolver)
+	}
 	var elementType TypeImpl = this.self._computeForEachElementType(iterable, isAsync)
 	if loopVariable != nil && rtAsNil[TypeAnnotationImpl](loopVariable.Type()) == nil {
 		var loopVariableElement LocalVariableElementImpl = func() LocalVariableElementImpl {

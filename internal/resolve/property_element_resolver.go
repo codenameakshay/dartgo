@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type PropertyElementResolver interface {
@@ -122,7 +123,9 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
+		if targetType == NeverTypeImpl_instance || !sdkver.Before(3, 14, 0) {
+			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
+		}
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if node.IsNullAware() {
@@ -339,7 +342,7 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		}
 	}
 	var targetType TypeImpl = ExpressionImplExtension_typeOrThrow(target)
-	if !rtIs[PrefixedIdentifierImpl](node) && (!propertyName.IsSynthetic() || isCascaded) && rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
+	if !sdkver.Before(3, 14, 0) && !rtIs[PrefixedIdentifierImpl](node) && (!propertyName.IsSynthetic() || isCascaded) && rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
 		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
 	}
 	if propertyName.Name() == MethodElement_CALL_METHOD_NAME {

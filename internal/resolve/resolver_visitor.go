@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/typeinfer"
 	"strings"
 )
@@ -3047,7 +3048,7 @@ func (this *resolverVisitorObj) VisitMethodInvocation(node MethodInvocationImpl,
 	if this.self.IsDotShorthand(node) {
 		this.self.PushDotShorthandContext(node, NewSharedTypeSchemaView(contextType))
 	}
-	if node.IsCascaded() && node.MethodName().IsSynthetic() {
+	if node.IsCascaded() && node.MethodName().IsSynthetic() && !sdkver.Before(3, 14, 0) {
 		this.self.CheckUnreachableNode(node.ArgumentList())
 	} else {
 		this.self.CheckUnreachableNode(node)
@@ -3346,7 +3347,7 @@ func (this *resolverVisitorObj) VisitPropertyAccess(node PropertyAccessImpl, con
 	if this.self.IsDotShorthand(node) {
 		this.self.PushDotShorthandContext(node, NewSharedTypeSchemaView(contextType))
 	}
-	if node.Target() != nil {
+	if node.Target() != nil || sdkver.Before(3, 14, 0) {
 		this.self.CheckUnreachableNode(node)
 	} else if !node.PropertyName().IsSynthetic() || rtIs[FunctionReferenceImpl](node.Parent()) {
 		this.self.CheckUnreachableNode(node.PropertyName())
@@ -3356,7 +3357,7 @@ func (this *resolverVisitorObj) VisitPropertyAccess(node PropertyAccessImpl, con
 		this.self.AnalyzeExpression(target, NewSharedTypeSchemaView(UnknownInferredType_instance), true, false, false)
 		this.self.PopRewrite()
 	}
-	if rtIs[ASTSimpleIdentifier](target) || rtIs[MethodInvocation](target) || rtIs[FunctionExpressionInvocation](target) {
+	if rtIs[ASTSimpleIdentifier](target) || rtIs[MethodInvocation](target) || rtIs[FunctionExpressionInvocation](target) || sdkver.Before(3, 14, 0) {
 		this.self.CheckUnreachableNode(node.PropertyName())
 	}
 	this.self._resolvePropertyAccessRhs(node, contextType, nil)

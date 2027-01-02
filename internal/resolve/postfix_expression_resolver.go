@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type PostfixExpressionResolver interface {
@@ -134,7 +135,9 @@ func (this *postfixExpressionResolverObj) _resolve2(node PostfixExpressionImpl, 
 			var operatorElement MethodElement = node.Element()
 			operatorReturnType = this.self._computeStaticReturnType(operatorElement)
 		}
-		this.self._checkForInvalidAssignmentIncDec(node, operatorReturnType)
+		if !receiverType.IsDartCoreInt() || !sdkver.Before(3, 14, 0) {
+			this.self._checkForInvalidAssignmentIncDec(node, operatorReturnType)
+		}
 		if rtIs[ASTSimpleIdentifier](operand) {
 			var element Element = operand.(ASTSimpleIdentifier).Element()
 			if rtIs[PromotableElementImpl](element) {

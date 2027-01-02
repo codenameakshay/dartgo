@@ -8,6 +8,7 @@ import (
 	ex "github.com/codenameakshay/dartgo/internal/exhaustive"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strings"
 )
 
@@ -132,7 +133,31 @@ func NewConstantVerifier_(diagnosticReporter DiagnosticReporter, currentLibrary 
 	return o
 }
 
+// olderVisitAnnotation is visitAnnotation up to Dart 3.13, which checked the arguments but did
+// not evaluate the constructor call.
+func (this *constantVerifierObj) olderVisitAnnotation(node ASTAnnotation) {
+	node.VisitChildren(this.self)
+	element, ok := node.Element().(ConstructorElement)
+	if !ok {
+		return
+	}
+	if !element.IsConst() {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.NonConstantAnnotationConstructor.At(node))
+		return
+	}
+	argumentList := node.Arguments()
+	if argumentList == nil {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, NoAnnotationConstructorArguments.At(node))
+		return
+	}
+	this.self._validateConstantArguments(argumentList)
+}
+
 func (this *constantVerifierObj) VisitAnnotation(node ASTAnnotation) {
+	if sdkver.Before(3, 14, 0) {
+		this.olderVisitAnnotation(node)
+		return
+	}
 	if node.Arguments() != nil {
 		if typeArguments := node.TypeArguments(); typeArguments != nil {
 			for _, argument := range typeArguments.Arguments().Slice() {
@@ -205,7 +230,7 @@ func (this *constantVerifierObj) VisitConstructorDeclaration(node ConstructorDec
 	var constKeyword ASTToken = node.ConstKeyword()
 	if constKeyword != nil {
 		var element ConstructorElementImpl = rtAsNil[ConstructorFragmentImpl](node.DeclaredFragment()).Element().(ConstructorElementImpl)
-		if !element.IsCycleFree() && element.IsGenerative() && !element.IsInRedirectingConstructorCycle() {
+		if !element.IsCycleFree() && element.IsGenerative() && (!element.IsInRedirectingConstructorCycle() || sdkver.Before(3, 14, 0)) {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, RecursiveConstantConstructor.AtSourceRange(constructorErrorRange(node)))
 		}
 		this.self._validateConstructorInitializers(node.Initializers())
@@ -564,7 +589,7 @@ func (this *constantVerifierObj) _checkForConstWithTypeParameters(type_ TypeAnno
 				}
 			}
 		}
-	} else if record, ok := type_.(RecordTypeAnnotation); ok {
+	} else if record, ok := type_.(RecordTypeAnnotation); ok && !sdkver.Before(3, 14, 0) {
 		for _, field := range record.PositionalFields().Slice() {
 			this.self._checkForConstWithTypeParameters(field.Type(), locatableDiagnostic, allowedTypeParameters)
 		}
@@ -674,7 +699,11 @@ func (this *constantVerifierObj) _validateDefaultValues(parameters FormalParamet
 				var result Constant
 				if rtIs[InvalidType](ExpressionImplExtension_typeOrThrow(defaultValue)) {
 				} else {
-					result = this.self._evaluateAndReportError(defaultValue, NonConstantDefaultValue, element.Type().(TypeImpl))
+					var implicitCast []TypeImpl
+					if !sdkver.Before(3, 14, 0) {
+						implicitCast = []TypeImpl{element.Type().(TypeImpl)}
+					}
+					result = this.self._evaluateAndReportError(defaultValue, NonConstantDefaultValue, implicitCast...)
 				}
 				markChangedDefault(element, result)
 				element.SetEvaluationResult(result)
