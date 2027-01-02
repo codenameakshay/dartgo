@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bReachability() {
@@ -52,16 +53,32 @@ func checkReachabilityFromMain(c *context) {
 		nodeIndices[d.node] = i
 	}
 	used := make([]bool, len(declarations))
+	use := func(e model.Element) {
+		if i, ok := indices[e.BaseElement()]; ok && !used[i] {
+			used[i] = true
+			pending = append(pending, i)
+		}
+	}
+	// add marks the top-level declaration around e, and e itself if it is a public member. It
+	// does not mark a member because of something declared inside it, such as a parameter.
 	add := func(e model.Element) {
-		for e != nil {
-			if i, ok := indices[e.BaseElement()]; ok && !used[i] {
-				used[i] = true
-				pending = append(pending, i)
-			}
-			e = e.EnclosingElement()
-			if _, library := e.(model.LibraryElement); library {
+		if e == nil {
+			return
+		}
+		top, enclosing := e, e.EnclosingElement()
+		for p := enclosing; p != nil; p = p.EnclosingElement() {
+			if _, library := p.(model.LibraryElement); library {
 				break
 			}
+			top = p
+		}
+		use(top)
+		if enclosing == nil || e.IsPrivate() || enclosing.IsPrivate() {
+			return
+		}
+		switch enclosing.(type) {
+		case model.InterfaceElement, model.ExtensionElement:
+			use(e)
 		}
 	}
 	for len(pending) > 0 {
@@ -75,9 +92,12 @@ func checkReachabilityFromMain(c *context) {
 			reachabilityAnnotation(d.node, false) {
 			continue
 		}
-		if parent := ancestor[ast.Declaration](d.node); parent != nil {
-			if i, ok := nodeIndices[parent]; ok && !used[i] {
-				continue
+		if !sdkver.Before(3, 13, 0) {
+			// Before Dart 3.13, unused members inside an unused enclosing declaration were still reported.
+			if parent := ancestor[ast.Declaration](d.node); parent != nil {
+				if i, ok := nodeIndices[parent]; ok && !used[i] {
+					continue
+				}
 			}
 		}
 		file := *c
@@ -341,7 +361,8 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 			case model.TypeAliasElement, model.ExtensionTypeElement:
 				addType(n)
 			default:
-				if _, literal := n.Parent().(*ast.TypeLiteral); literal || ancestor[*ast.TypeArgumentList](n) != nil ||
+				_, literal := n.Parent().(*ast.TypeLiteral)
+				if (!sdkver.Before(3, 12, 0) && literal) || ancestor[*ast.TypeArgumentList](n) != nil ||
 					reachabilityExternalType(n) {
 					addType(n)
 				}
@@ -349,18 +370,26 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 		case *ast.PatternField:
 			add(n.Element())
 		case *ast.BinaryExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 		case *ast.IndexExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 		case *ast.AssignmentExpression:
 			add(n.ReadElement())
 			add(n.WriteElement())
 		case *ast.PrefixExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 			add(n.ReadElement())
 			add(n.WriteElement())
 		case *ast.PostfixExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 			add(n.ReadElement())
 			add(n.WriteElement())
 		}

@@ -23,6 +23,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testcli"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -66,6 +67,7 @@ var runAnalyzePubGet = func(flutter, dir string, suppressAnalytics bool, stdout,
 type analyzeConfig struct {
 	pub, currentPackage, congratulate, preamble, fatalInfos, fatalWarnings bool
 	plugins, suppressAnalytics                                             bool
+	pluginsOption                                                          string
 	hasWrite                                                               bool
 	writePath                                                              string
 	paths                                                                  []string
@@ -111,6 +113,9 @@ func parseAnalyze(args []string) (analyzeConfig, string) {
 			c.hasWrite = true
 			c.writePath = val
 			continue
+		}
+		if a == "--plugins" || a == "--no-plugins" {
+			c.pluginsOption = a
 		}
 		name, long := strings.CutPrefix(a, "--")
 		if p := flags[name]; long && p != nil {
@@ -201,8 +206,11 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	recordEnv(rec.Inputs(), env)
 	recordTargets(rec.Inputs(), cwd, targetItems, cfg.pub && cfg.currentPackage, env)
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
-	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
+	if !formatcli.UseSDKAt(sdk) {
+		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs(), stderr)
+	}
+	if cfg.pluginsOption != "" && sdkver.Before(3, 14, 0) {
+		return analyzeHandOff(args, "option "+cfg.pluginsOption+" is new in Flutter 3.50", stderr)
 	}
 	if path := unsupportedFlutterManifest(cwd); path != "" {
 		return analyzeHandOff(args, "Flutter manifest checks are needed for "+path, stderr)
@@ -303,8 +311,7 @@ func writeAnalyzeFile(path string, items []finalItem) error {
 		case diagnostic.SeverityWarning:
 			sev = "warning"
 		}
-		fragment := strings.TrimSuffix(strings.ReplaceAll(e.message, "\n", " "), ".")
-		lines[i] = fmt.Sprintf("[%s] %s (%s:%d:%d)", sev, fragment, e.file, e.line, e.column)
+		lines[i] = fmt.Sprintf("[%s] %s (%s:%d:%d)", sev, e.fragment(), e.file, e.line, e.column)
 	}
 	return os.WriteFile(path, []byte(strings.Join(lines, "\n")), 0666)
 }
@@ -397,6 +404,9 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 	}
 	items, loadedFiles, err := analyzeRootsWithCache(found, store, worker)
 	if err != nil {
+		if older := (*olderSDKError)(nil); errors.As(err, &older) {
+			return nil, older
+		}
 		return nil, fmt.Errorf("dartgo failed: %w", err)
 	}
 	if store != nil && found.snap != nil {
@@ -624,6 +634,9 @@ func analyzeRootsWithCache(found *discovery, cache *analyzecache.Store, worker *
 			r := results[path]
 			if r == nil {
 				return nil, nil, fmt.Errorf("no analysis result for %s", path)
+			}
+			if code := recoveryDiffers(r); code != "" {
+				return nil, nil, &olderSDKError{code}
 			}
 			items = append(items, finalItems(r, path)...)
 		}

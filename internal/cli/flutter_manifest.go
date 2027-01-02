@@ -10,6 +10,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // quietFlutterManifest reports whether Flutter 3.50.1 reads the pubspec at path
@@ -31,6 +32,10 @@ func quietManifest(path string, active map[string]bool) bool {
 	n, ok := readQuietManifest(path)
 	if !ok || n == nil || n.IsNullScalar() {
 		return ok
+	}
+	// Flutter 3.47 (Dart 3.13) started eagerly loading workspace members in FlutterProject._setManifest.
+	if sdkver.Before(3, 13, 0) {
+		return true
 	}
 	ws := n.ValueAt("workspace")
 	return ws == nil || ws.IsNullScalar() || quietWorkspace(root, ws, active)
@@ -136,7 +141,7 @@ func resolveWorkspacePattern(root, pattern string) ([]string, bool) {
 					continue
 				}
 				name := e.Name()
-				if strings.HasPrefix(name, ".") || name == "build" || !g.Matches(name) {
+				if (!sdkver.Before(3, 14, 0) && (strings.HasPrefix(name, ".") || name == "build")) || !g.Matches(name) {
 					continue
 				}
 				next = append(next, filepath.Join(dir, name))
@@ -158,7 +163,8 @@ func collectWorkspaceSubdirs(dir string, results *[]string, visited map[string]b
 			continue
 		}
 		name := e.Name()
-		if strings.HasPrefix(name, ".") || name == "build" {
+		// Flutter 3.50 (Dart 3.14) switched to _resolveWorkspacePattern, which skips hidden and build/ dirs.
+		if !sdkver.Before(3, 14, 0) && (strings.HasPrefix(name, ".") || name == "build") {
 			continue
 		}
 		sub := filepath.Join(dir, name)
@@ -211,8 +217,15 @@ func validFlutter(n *project.Node) bool {
 		switch key {
 		case "uses-material-design":
 			_, valid = v.Bool()
-		case "assets", "shaders":
+		case "assets":
 			valid = validAssets(v)
+		case "shaders":
+			if sdkver.Before(3, 12, 0) {
+				// Before Flutter 3.44 (Dart 3.12), shaders only accepted a list of URI strings.
+				valid = validShaderStrings(v)
+			} else {
+				valid = validAssets(v)
+			}
 		case "fonts":
 			valid = validFonts(v)
 		case "licenses":
@@ -265,6 +278,24 @@ func validConfig(n *project.Node) bool {
 	}
 	for _, v := range n.Vals {
 		if _, ok := v.Bool(); !ok && !v.IsNullScalar() {
+			return false
+		}
+	}
+	return true
+}
+
+// Mirrors the pre-Flutter 3.44 shaders check in _validateFlutter and _extractAssetUris:
+// shaders must be a YAML list whose entries are non-empty parseable URI strings.
+func validShaderStrings(n *project.Node) bool {
+	if n.Kind != project.ListNode {
+		return false
+	}
+	for _, e := range n.List {
+		s, ok := e.String()
+		if !ok || s == "" {
+			return false
+		}
+		if _, err := url.Parse(s); err != nil {
 			return false
 		}
 	}
@@ -527,6 +558,10 @@ func validPlatform(n *project.Node, android, darwin bool) bool {
 	}
 	if !declared {
 		return false
+	}
+	// Flutter 3.47 (Dart 3.13) added native plugin identifier validation in platform_plugins.dart.
+	if sdkver.Before(3, 13, 0) {
+		return true
 	}
 	return (!android || !pkgOK || pluginIdentifier().MatchString(pkg)) &&
 		(!classOK || pluginIdentifier().MatchString(class)) &&

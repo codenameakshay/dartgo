@@ -3,6 +3,7 @@ package lint
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/tosource"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
@@ -67,6 +68,10 @@ func checkExhaustiveCases(c *context, n *ast.SwitchStatement) {
 			return
 		}
 	case model.ExtensionTypeElement:
+		// Before Dart 3.14, only enum-like classes were checked, not extension types.
+		if sdkver.Before(3, 14, 0) {
+			return
+		}
 	default:
 		return
 	}

@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func ancestor[N ast.Node](node ast.Node) N {
@@ -71,6 +72,21 @@ func elementInNamedLibrary(e model.Element, name, library string) bool {
 	return e != nil && e.Name() != nil && *e.Name() == name && e.Library() != nil && e.Library().Name() != nil && *e.Library().Name() == library
 }
 
+func extendsClass(t model.DartType, name, library string) bool {
+	seen := map[model.InterfaceElement]bool{}
+	it, ok := t.(model.InterfaceType)
+	for ok && !seen[it.Element().(model.InterfaceElement)] {
+		e := it.Element().(model.InterfaceElement)
+		if elementInNamedLibrary(e, name, library) {
+			return true
+		}
+		seen[e] = true
+		it = it.Superclass()
+		ok = it != nil
+	}
+	return false
+}
+
 // implementsInterface mirrors the linter's typeForInterfaceCheck and isSameAs.
 func implementsInterface(t model.DartType, name, library string) bool {
 	for {
@@ -83,7 +99,10 @@ func implementsInterface(t model.DartType, name, library string) bool {
 	if t == nil {
 		return false
 	}
-	return hasInterface(t.ExtensionTypeErasure(), func(e model.Element) bool {
+	if !sdkver.Before(3, 12, 0) {
+		t = t.ExtensionTypeErasure()
+	}
+	return hasInterface(t, func(e model.Element) bool {
 		return elementInNamedLibrary(e, name, library)
 	})
 }

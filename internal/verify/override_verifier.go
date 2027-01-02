@@ -84,6 +84,10 @@ func (this *overrideVerifierObj) VisitFieldDeclaration(node FieldDeclaration) {
 }
 
 func (this *overrideVerifierObj) VisitFunctionDeclaration(node FunctionDeclaration) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	var element ExecutableElement = rtAsNil[ExecutableFragment](node.DeclaredFragment()).Element().(ExecutableElement)
 	if element.Metadata().HasOverride() {
 		switch tsv := any(element).(type) {

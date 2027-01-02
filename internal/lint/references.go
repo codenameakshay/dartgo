@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerReferences() {
@@ -47,7 +48,8 @@ func registerReferences() {
 					continue
 				}
 				e := p.DeclaredFragment().Element()
-				if f, ok := e.(model.FieldFormalParameterElement); ok && f.IsDeclaring() {
+				// Before Dart 3.12, primary-constructor declaring parameters were not excluded.
+				if f, ok := e.(model.FieldFormalParameterElement); ok && f.IsDeclaring() && !sdkver.Before(3, 12, 0) {
 					continue
 				}
 				if name := e.Name(); name != nil && len(*name) > 1 && underscores(*name) {
@@ -71,8 +73,10 @@ func registerReferences() {
 			case *ast.ConstructorDeclaration:
 				body, doc = f.Body(), f.DocumentationComment()
 			case *ast.PrimaryConstructorDeclaration:
-				if p := f.Body(); p != nil {
-					body, doc = p.Body(), p.DocumentationComment()
+				if !sdkver.Before(3, 12, 0) {
+					if p := f.Body(); p != nil {
+						body, doc = p.Body(), p.DocumentationComment()
+					}
 				}
 			}
 			references := referencesIn(body, doc)

@@ -7,6 +7,8 @@ import (
 	"strconv"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func fileTime(seconds int) time.Time { return time.Now().Add(time.Duration(seconds) * time.Second) }
@@ -284,6 +286,61 @@ func TestPubGetNeeded(t *testing.T) {
 	}
 	if pubGetNeeded(root, "3.50.1") {
 		t.Fatal("malformed ref must fall back to local config")
+	}
+}
+
+func TestPubGetNeededBefore314(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	sdkver.Set("3.13.7")
+	old := resolutionUpToDate
+	t.Cleanup(func() { resolutionUpToDate = old })
+	resolutionUpToDate = func(string) bool {
+		t.Fatal("Flutter < 3.48 must compare timestamps, not run dart pub")
+		return false
+	}
+	root := t.TempDir()
+	if err := os.MkdirAll(filepath.Join(root, ".dart_tool", "pub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	older := time.Now().Add(-time.Hour)
+	newer := time.Now()
+	write := func(rel, body string, mtime time.Time) {
+		p := filepath.Join(root, rel)
+		if err := os.WriteFile(p, []byte(body), 0o644); err != nil {
+			t.Fatal(err)
+		}
+		if err := os.Chtimes(p, mtime, mtime); err != nil {
+			t.Fatal(err)
+		}
+	}
+	write(".dart_tool/package_config.json", `{"generator":"pub","packages":[]}`, newer)
+	write(".dart_tool/version", "3.47.8", newer)
+	write("pubspec.lock", "", newer)
+	write("pubspec.yaml", "name: x\n", older)
+	if pubGetNeeded(root, "3.47.8") {
+		t.Fatal("fresh timestamps must skip pub get")
+	}
+	write("pubspec.yaml", "name: x\n", newer.Add(time.Second))
+	if !pubGetNeeded(root, "3.47.8") {
+		t.Fatal("newer pubspec.yaml must trigger pub get")
+	}
+	write("pubspec.yaml", "name: x\n", older)
+	// Malformed workspace_ref.json forces pub get before Flutter 3.50.
+	write(".dart_tool/pub/workspace_ref.json", "{", newer)
+	if !pubGetNeeded(root, "3.47.8") {
+		t.Fatal("malformed workspace_ref.json must need pub get before 3.50")
+	}
+	// Valid workspace_ref.json pointing to a directory (no package_config.json appended) forces pub get.
+	ws := filepath.Join(root, "ws")
+	if err := os.MkdirAll(filepath.Join(ws, ".dart_tool"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	write("ws/.dart_tool/package_config.json", `{"generator":"pub","packages":[]}`, newer)
+	write("ws/.dart_tool/version", "3.47.8", newer)
+	write("ws/pubspec.lock", "", newer)
+	write(".dart_tool/pub/workspace_ref.json", `{"workspaceRoot":"../../ws"}`, newer)
+	if !pubGetNeeded(root, "3.47.8") {
+		t.Fatal("directory workspaceRoot must need pub get before 3.50")
 	}
 }
 

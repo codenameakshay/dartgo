@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const (
@@ -26,15 +28,20 @@ const (
 )
 
 var (
-	statEnvHashOnce sync.Once
-	statEnvHashVal  [32]byte
-	onStatIndexHit  func(path string) // test hook; nil in production
+	statEnvHashMu  sync.Mutex
+	statEnvHashKey [2]string
+	statEnvHashVal [32]byte
+	onStatIndexHit func(path string) // test hook; nil in production
 )
 
 func statIndexEnvHash() [32]byte {
-	statEnvHashOnce.Do(func() {
+	key := [2]string{sdkver.String(), DartStyleVersion}
+	statEnvHashMu.Lock()
+	defer statEnvHashMu.Unlock()
+	if statEnvHashKey != key {
 		statEnvHashVal = computeStatIndexEnvHash()
-	})
+		statEnvHashKey = key
+	}
 	return statEnvHashVal
 }
 
@@ -47,7 +54,7 @@ func computeStatIndexEnvHash() [32]byte {
 	var numBuf [8]byte
 	binary.LittleEndian.PutUint32(numBuf[:4], formatStatSchemaVersion)
 	h.Write(numBuf[:4])
-	appendHashString(h, DartSDKVersion)
+	appendHashString(h, sdkver.String())
 	appendHashString(h, DartStyleVersion)
 	appendHashString(h, binaryFingerprint())
 	// Bind stat entries to effective caller identity as defense-in-depth alongside

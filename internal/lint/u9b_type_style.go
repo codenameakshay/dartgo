@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bTypeStyle() {
@@ -111,7 +112,11 @@ func registerU9bTypeStyle() {
 			return
 		}
 		name := n.Name().Name()
-		v, ok := n.Pattern().UnParenthesized().(*ast.DeclaredVariablePattern)
+		pattern := n.Pattern()
+		if !sdkver.Before(3, 13, 0) {
+			pattern = pattern.UnParenthesized()
+		}
+		v, ok := pattern.(*ast.DeclaredVariablePattern)
 		if !ok || name.IsSynthetic() || v.Name().Lexeme() != name.Lexeme() {
 			return
 		}
@@ -119,10 +124,30 @@ func registerU9bTypeStyle() {
 		accessor := "field"
 		switch p := n.Parent().(type) {
 		case *ast.RecordPattern:
+			if sdkver.Before(3, 13, 0) {
+				rt, ok := p.MatchedValueType().(model.RecordType)
+				if !ok {
+					return
+				}
+				for _, f := range rt.NamedFields() {
+					if f.Name() == name.Lexeme() {
+						c.report(codeSimplifyVariablePattern, name, name.Lexeme(), accessor)
+						return
+					}
+				}
+				return
+			}
 			t = p.MatchedValueType()
 		case *ast.ObjectPattern:
+			if sdkver.Before(3, 13, 0) {
+				// Before Dart 3.13, ObjectPattern required the written NamedType's element itself to be an InstanceElement
+				// (so dynamic and typedef aliases were skipped).
+				if _, ok := p.Type().Element().(model.InstanceElement); !ok {
+					return
+				}
+			}
 			t = p.Type().Type()
-			if t != nil {
+			if t != nil && !sdkver.Before(3, 13, 0) {
 				t = c.library.Element.TypeSystem().ResolveToBound(t)
 			}
 			switch n.Element().(type) {
@@ -133,19 +158,55 @@ func registerU9bTypeStyle() {
 			}
 		}
 		var exists bool
-		switch t := t.(type) {
-		case model.DynamicType:
-			exists = true
-		case model.RecordType:
-			for _, f := range t.NamedFields() {
-				if f.Name() == name.Lexeme() {
-					exists = true
+		if sdkver.Before(3, 14, 0) {
+			// Before Dart 3.14, only direct getters/methods on InstanceElement were checked (not inherited members).
+			if t != nil && dynamicType(t) {
+				exists = true
+			} else if t != nil {
+				if e, ok := t.Element().(model.InstanceElement); ok {
+					for _, g := range e.Getters() {
+						if g.Name() != nil && *g.Name() == name.Lexeme() {
+							exists = true
+							break
+						}
+					}
+					for _, m := range e.Methods() {
+						if m.Name() != nil && *m.Name() == name.Lexeme() {
+							exists = true
+							break
+						}
+					}
+					if t.IsDartCoreFunction() && name.Lexeme() == "call" {
+						exists = true
+					}
+				} else if !sdkver.Before(3, 13, 0) {
+					switch t := t.(type) {
+					case model.RecordType:
+						for _, f := range t.NamedFields() {
+							if f.Name() == name.Lexeme() {
+								exists = true
+							}
+						}
+					case model.FunctionType:
+						exists = name.Lexeme() == "call"
+					}
 				}
 			}
-		case model.FunctionType:
-			exists = name.Lexeme() == "call"
-		case model.InterfaceType:
-			exists = t.LookUpGetter(name.Lexeme(), c.library.Element, false, false, false) != nil || t.LookUpMethod(name.Lexeme(), c.library.Element, false, false, false) != nil || t.IsDartCoreFunction() && name.Lexeme() == "call"
+		} else {
+			switch t := t.(type) {
+			case model.DynamicType:
+				exists = true
+			case model.RecordType:
+				for _, f := range t.NamedFields() {
+					if f.Name() == name.Lexeme() {
+						exists = true
+					}
+				}
+			case model.FunctionType:
+				exists = name.Lexeme() == "call"
+			case model.InterfaceType:
+				exists = t.LookUpGetter(name.Lexeme(), c.library.Element, false, false, false) != nil || t.LookUpMethod(name.Lexeme(), c.library.Element, false, false, false) != nil || t.IsDartCoreFunction() && name.Lexeme() == "call"
+			}
 		}
 		if exists {
 			c.report(codeSimplifyVariablePattern, name, name.Lexeme(), accessor)

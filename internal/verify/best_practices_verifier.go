@@ -4,6 +4,7 @@ package verify
 
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	. "github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/tosource"
 	"strings"
@@ -231,7 +232,9 @@ func NewBestPracticesVerifier(diagnosticReporter DiagnosticReporter, typeProvide
 func (this *bestPracticesVerifierObj) VisitAnnotation(node ASTAnnotation) {
 	this.f__annotationVerifier.CheckAnnotation(node)
 	this.f__widgetPreviewVerifier.CheckAnnotation(node)
-	this.f__elementUsageFrontierDetector.Annotation(node)
+	if !before313() {
+		this.f__elementUsageFrontierDetector.Annotation(node)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -320,8 +323,15 @@ func (this *bestPracticesVerifierObj) VisitComment(node Comment) {
 }
 
 func (this *bestPracticesVerifierObj) VisitCommentReference(node CommentReference) {
-	checkCommentReference(this.f__diagnosticReporter, node)
-	node.VisitChildren(this.self)
+	if before314() {
+		if newKeyword := node.NewKeyword(); newKeyword != nil && this.f__currentLibrary.FeatureSet().IsEnabled(Feature_constructor_tearoffs) {
+			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.DeprecatedNewInCommentReference.At(newKeyword))
+		}
+		node.VisitChildren(this.self)
+	} else {
+		// Since Dart 3.14, a reference in a comment is not a use of the element.
+		checkCommentReference(this.f__diagnosticReporter, node)
+	}
 }
 
 func (this *bestPracticesVerifierObj) VisitConstantPattern(node ConstantPattern) {
@@ -678,7 +688,9 @@ func (this *bestPracticesVerifierObj) VisitMixinDeclaration(node MixinDeclaratio
 }
 
 func (this *bestPracticesVerifierObj) VisitNamedArgument(node NamedArgument) {
-	this.f__invalidAccessVerifier.VerifyNamedArgument(node)
+	if !before313() {
+		this.f__invalidAccessVerifier.VerifyNamedArgument(node)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -950,10 +962,10 @@ func (this *bestPracticesVerifierObj) _checkForInternalExport(node ExportDirecti
 	}
 	var exportNamespace Namespace = NewNamespaceBuilder().CreateExportNamespaceForDirective2(libraryExport)
 	exportNamespace.DefinedNames2().ForEach(func(name string, element Element) {
-		if Element2Extension_isInternal(element) {
+		if Element2Extension_isInternal(element) && (!before312() || element.Metadata().HasInternal()) {
 			var errorNode SyntacticEntity = node
 			for _, combinator := range node.Combinators().Slice() {
-				if show, ok := combinator.(ShowCombinator); ok {
+				if show, ok := combinator.(ShowCombinator); ok && !before314() {
 					for _, shown := range show.ShownNames().Slice() {
 						if shown.Name() == name {
 							errorNode = shown
@@ -1077,6 +1089,9 @@ func (this *bestPracticesVerifierObj) _checkForLiteralConstructorUse(node Instan
 	}
 	if !node.IsConst() && constructor.Metadata().HasLiteral() && nodeCanBeConst(node) {
 		var fullConstructorName string = constructor.DisplayName()
+		if before314() {
+			fullConstructorName = constructorNameAsWritten(constructorName)
+		}
 		var warning DiagnosticWithArguments[func(string) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string) LocatableDiagnostic] {
 			if rtEquals(func() ASTKeyword {
 				if _t113 := node.Keyword(); _t113 != nil {
@@ -1270,7 +1285,7 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 		return
 	}
 	var implicitlyTypedParameters []RegularFormalParameter = rtCopy(rtWhere(rtWhereType[RegularFormalParameter](parameterList.Parameters().Slice()), func(p RegularFormalParameter) bool {
-		return p.FunctionTypedSuffix() == nil && p.Type() == nil && !p.IsDeclaringFieldTypeInferred()
+		return p.FunctionTypedSuffix() == nil && p.Type() == nil && (before314() || !p.IsDeclaringFieldTypeInferred())
 	}))
 	if len(implicitlyTypedParameters) == 0 {
 		return
@@ -1297,8 +1312,11 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 	for _, parameter := range implicitlyTypedParameters {
 		var element FormalParameterElement = parameter.DeclaredFragment().Element().(FormalParameterElement)
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InferenceFailureOnUntypedParameter.WithArguments()(element.DisplayName()).At(func() SyntacticEntity {
-			if _v119 := parameter.Name(); _v119 != nil {
+			if _v119 := parameter.Name(); _v119 != nil && !before313() {
 				return _v119
+			}
+			if _v119 := parameter.Name(); _v119 != nil { // the parameter without its default value
+				return NewSourceRange(parameter.Offset(), _v119.End()-parameter.Offset())
 			}
 			return parameter
 		}()))
@@ -1484,7 +1502,7 @@ func (this *_invalidAccessVerifierObj) Verify(identifier ASTSimpleIdentifier) {
 	var parent ASTAstNode = identifier.Parent()
 	// Analyzer 3.14's visitCascadeMethodInvocation does not invoke the
 	// invalid-access verifier (SDK commit 51c4aee08bb). Keep the V1 view in sync.
-	if invocation, ok := parent.(MethodInvocation); ok && invocation.IsCascaded() && invocation.MethodName() == identifier {
+	if invocation, ok := parent.(MethodInvocation); ok && invocation.IsCascaded() && invocation.MethodName() == identifier && !before314() {
 		return
 	}
 	if rtIs[ConstructorName](parent) && (identifier == parent.(ConstructorName).Name()) {

@@ -8,10 +8,16 @@ the arguments do not change.
 Pinned releases (`internal/formatcli/dart_style.pin`, read by `dartgo format --version`
 and by the `tool/` scripts):
 
-| What | Version |
+| Formatter | Shipped with |
 | --- | --- |
-| dart_style | 3.1.14 |
-| Dart SDKs that ship it | 3.14.0 to 3.14.4 (Flutter 3.50.0 to 3.50.4) |
+| dart_style 3.1.14 | Dart 3.14.0 to 3.14.5 (Flutter 3.50) |
+| dart_style 3.1.13 | Dart 3.13.2 to 3.13.7 (Flutter 3.47.2 to 3.47.9) |
+| dart_style 3.1.10 | Dart 3.13.0 and 3.13.1 (Flutter 3.47.0 and 3.47.1) |
+| dart_style 3.1.6 | Dart 3.12.0 to 3.12.2 (Flutter 3.44) |
+| dart_style 3.1.4 | Dart 3.11.0 to 3.11.6 (Flutter 3.41) |
+
+dartgo is a port of 3.1.14 and formats as the dart_style of your SDK does. The fixtures of all
+five releases pass.
 
 The upstream pin is `5a9534fad9ff2faba89596a70323d2b1f1bcf163`. Compared with
 3.1.13, it only changes disabled profiling instrumentation, the version string,

@@ -9,18 +9,30 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/libanalyzer"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
-var knownIgnoreNames = sync.OnceValue(func() map[string]bool {
-	names := make(map[string]bool, len(diagnostic.Codes)+len(project.LintRuleNames))
-	for _, code := range diagnostic.Codes {
-		names[code.Name] = true
+var (
+	knownIgnoreNamesMu     sync.Mutex
+	knownIgnoreNamesVer    string
+	knownIgnoreNamesCached map[string]bool
+)
+
+func knownIgnoreNames() map[string]bool {
+	ver := sdkver.String()
+	knownIgnoreNamesMu.Lock()
+	defer knownIgnoreNamesMu.Unlock()
+	if knownIgnoreNamesCached != nil && knownIgnoreNamesVer == ver {
+		return knownIgnoreNamesCached
 	}
-	for _, name := range project.LintRuleNames {
+	names := diagnostic.Names()
+	for name := range project.LintRules() {
 		names[name] = true
 	}
+	knownIgnoreNamesVer = ver
+	knownIgnoreNamesCached = names
 	return names
-})
+}
 
 func registerU9bIgnores() {
 	// The rule is known here, but it runs as its own step (registerSteps).

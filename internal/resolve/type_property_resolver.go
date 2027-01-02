@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type TypePropertyResolver interface {
@@ -229,9 +230,12 @@ func (this *typePropertyResolverObj) Resolve(hasRead bool, hasWrite bool, name s
 			if rtIs[CascadeExpression](parentNode) {
 				parentNode = rtFirst(parentNode.(CascadeExpression).CascadeSections().Slice())
 			}
+			if parentNode == propertyAccessOn(receiver) {
+				parentNode = nullableAccessParent(parentNode)
+			}
 			if rtIs[BinaryExpression](parentNode) || rtIs[RelationalPattern](parentNode) {
 				locatableDiagnostic = UncheckedOperatorInvocationOfNullableValue.WithArguments()(name)
-			} else if rtIs[MethodInvocation](parentNode) || (isMethodReferenceExpression(parentNode) && !(hasWrite && name != "[]" && rtIs[AssignmentExpressionImpl](parentNode) && parentNode.(AssignmentExpressionImpl).Operator().Type == TokenType_EQ)) {
+			} else if rtIs[MethodInvocation](parentNode) || (isMethodReferenceExpression(parentNode) && !(!sdkver.Before(3, 14, 0) && hasWrite && name != "[]" && rtIs[AssignmentExpressionImpl](parentNode) && parentNode.(AssignmentExpressionImpl).Operator().Type == TokenType_EQ)) {
 				locatableDiagnostic = UncheckedMethodInvocationOfNullableValue.WithArguments()(name)
 			} else if rtIs[FunctionExpressionInvocation](parentNode) {
 				locatableDiagnostic = UncheckedInvocationOfNullableValue

@@ -385,9 +385,10 @@ func (r *Reporter) report(d *Diagnostic, args []any) *Diagnostic {
 	if ConvertTypeNames != nil && r.records() {
 		d.ContextMessages = append(d.ContextMessages, ConvertTypeNames(args)...)
 	}
-	d.Message = Format(code.Problem, args)
-	if code.Correction != "" {
-		d.Correction = Format(code.Correction, args)
+	problem, correction := code.texts()
+	d.Message = Format(problem, args)
+	if correction != "" {
+		d.Correction = Format(correction, args)
 	}
 	r.ReportError(d)
 	return d

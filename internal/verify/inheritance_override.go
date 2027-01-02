@@ -784,7 +784,7 @@ func (this *_classVerifierObj) _checkMixinOfEnum(namedType ASTNamedType) bool {
 		return false
 	}
 	if rtEvery(interfaceElement.Fields(), func(e FieldElement) bool {
-		return e.IsStatic() || e.IsOriginGetterSetter() || e.IsAbstract() || e.IsExternal()
+		return e.IsStatic() || e.IsOriginGetterSetter() || !before313() && (e.IsAbstract() || e.IsExternal())
 	}) {
 		return false
 	}
@@ -844,7 +844,7 @@ func (this *_classVerifierObj) _reportConcreteClassWithAbstractMember(name strin
 			if member.(FieldDeclaration).AugmentKeyword() != nil {
 				continue
 			}
-			if rtIs[EnumElement](this.f_classElement) && member.(FieldDeclaration).AbstractKeyword() != nil {
+			if rtIs[EnumElement](this.f_classElement) && member.(FieldDeclaration).AbstractKeyword() != nil && !before314() {
 				continue
 			}
 			for _, variableDeclaration := range member.(FieldDeclaration).Fields().Variables().Slice() {

@@ -4,12 +4,17 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerRestPublicDocs() {
 	define(codePublicMemberApiDocs.Name, func(r *registry) {
 		onPublicDocs(r, func(c *context, n *ast.ClassDeclaration) {
 			if declarationElement(n.DeclaredFragment()) != nil {
+				// Before Dart 3.12, empty class bodies (`class C();`) were skipped.
+				if _, block := n.Body().(*ast.BlockClassBody); !block && sdkver.Before(3, 12, 0) {
+					return
+				}
 				checkPublicTypeDocs(c, n, n.NamePart().TypeName(), n.Body().Members().Slice())
 			}
 		})
@@ -26,6 +31,10 @@ func registerRestPublicDocs() {
 			checkAccessorDocs(c, members)
 		})
 		onPublicDocs(r, func(c *context, n *ast.ConstructorDeclaration) {
+			// Before Dart 3.12, `new` constructor syntax was not supported.
+			if sdkver.Before(3, 12, 0) && n.TypeName() == nil && n.NewKeyword() != nil {
+				return
+			}
 			parent := n.Parent().Parent()
 			if _, enum := parent.(*ast.EnumDeclaration); enum || privateDocMember(n) || privateToken(n.Name()) || internalDocDeclaration(parent) {
 				return
@@ -85,11 +94,37 @@ func registerRestPublicDocs() {
 			checkPublicTypeDocs(c, n, n.Name(), n.Body().Members().Slice())
 		})
 		onPublicDocs(r, func(c *context, n *ast.PrimaryConstructorBody) {
-			if _, class := n.Parent().Parent().(*ast.ClassDeclaration); class && !privateDocMember(n) && !effectivelyPrivateDocs(n.Parent().Parent()) {
+			// Before Dart 3.12, primary constructors and bodies were not checked.
+			if sdkver.Before(3, 12, 0) {
+				return
+			}
+			if _, class := n.Parent().Parent().(*ast.ClassDeclaration); class && !privateDocMember(n) &&
+				(sdkver.Before(3, 14, 0) || !effectivelyPrivateDocs(n.Parent().Parent())) {
 				checkDoc(c, n, n.ThisKeyword(), nil)
 			}
 		})
 		onPublicDocs(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+			if sdkver.Before(3, 12, 0) {
+				return
+			}
+			if sdkver.Before(3, 14, 0) {
+				// Before Dart 3.14, primary constructors did not check @internal, declaring parameters, or effectively private classes.
+				if n.Body() != nil || privateToken(n.TypeName()) {
+					return
+				}
+				if ctor := n.ConstructorName(); ctor != nil && privateToken(ctor.Name()) {
+					return
+				}
+				if _, class := n.Parent().(*ast.ClassDeclaration); !class {
+					return
+				}
+				name := n.TypeName()
+				if ctor := n.ConstructorName(); ctor != nil {
+					name = ctor.Name()
+				}
+				c.report(codePublicMemberApiDocs, name)
+				return
+			}
 			if _, class := n.Parent().(*ast.ClassDeclaration); !class || privateToken(n.TypeName()) || internalDocDeclaration(n.Parent()) {
 				return
 			}

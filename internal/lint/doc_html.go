@@ -7,6 +7,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const commonMarkTags = "a abbr address area article aside audio b bdi bdo blockquote br button canvas caption cite code col colgroup data datalist dd del dfn div dl dt em fieldset figcaption figure footer form h1 h2 h3 h4 h5 h6 header hr i iframe img input ins kbd keygen label legend li link main map mark meta meter nav noscript object ol optgroup option output p param pre progress q s samp script section select small source span strong style sub sup table tbody td template textarea tfoot th thead time title tr track u ul var video wbr"
@@ -22,7 +23,41 @@ var unrecognizedHTML = sync.OnceValue(func() *regexp.Regexp { return regexp.Must
 
 func registerDocHtml() {
 	defineNode(codeUnintendedHtmlInDocComment, func(c *context, n *ast.Comment) {
+		inCodeBlock := func(offset int) bool {
+			for _, block := range n.CodeBlocks() {
+				for _, line := range block.Lines {
+					if line.Offset <= offset && offset <= line.Offset+line.Length {
+						return true
+					}
+				}
+			}
+			return false
+		}
+		reportTags := func(s string, baseOffset int) {
+			for i := 0; i < len(s); {
+				consumed, bad := markdownToken(s, i)
+				if bad {
+					start := baseOffset + len(utf16.Encode([]rune(s[:i])))
+					length := len(utf16.Encode([]rune(s[i : i+consumed])))
+					c.reportSpan(codeUnintendedHtmlInDocComment, start, start+length)
+				}
+				i += consumed
+			}
+		}
 		for _, token := range n.Tokens() {
+			if sdkver.Before(3, 14, 0) {
+				// Before Dart 3.14, multiline doc comment tokens were checked as a single string at offset + 3;
+				// dartgo's doc comment builder starts code block lines after the optional space, so include it here.
+				lex := token.Lexeme()
+				prefix := 3
+				if prefix < len(lex) && lex[prefix] == ' ' {
+					prefix++
+				}
+				if !inCodeBlock(token.Offset + prefix) {
+					reportTags(lex, token.Offset)
+				}
+				continue
+			}
 			lineOffset := token.Offset
 			for _, s := range strings.Split(token.Lexeme(), "\n") {
 				prefix := len(s) - len(strings.TrimLeft(s, " \t"))
@@ -34,25 +69,8 @@ func registerDocHtml() {
 				if prefix < len(s) && s[prefix] == ' ' {
 					prefix++
 				}
-				offset := lineOffset + prefix
-				inCode := false
-				for _, block := range n.CodeBlocks() {
-					for _, line := range block.Lines {
-						if line.Offset <= offset && offset <= line.Offset+line.Length {
-							inCode = true
-						}
-					}
-				}
-				if !inCode && strings.Contains(s, "<") {
-					for i := 0; i < len(s); {
-						consumed, bad := markdownToken(s, i)
-						if bad {
-							start := lineOffset + len(utf16.Encode([]rune(s[:i])))
-							length := len(utf16.Encode([]rune(s[i : i+consumed])))
-							c.reportSpan(codeUnintendedHtmlInDocComment, start, start+length)
-						}
-						i += consumed
-					}
+				if !inCodeBlock(lineOffset+prefix) && strings.Contains(s, "<") {
+					reportTags(s, lineOffset)
 				}
 				lineOffset += len(utf16.Encode([]rune(s))) + 1
 			}

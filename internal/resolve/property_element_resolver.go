@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type PropertyElementResolver interface {
@@ -122,7 +123,9 @@ func (this *propertyElementResolverObj) ResolveIndexExpression(hasRead bool, has
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
-		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
+		if targetType == NeverTypeImpl_instance || !sdkver.Before(3, 14, 0) {
+			LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
+		}
 		return NewPropertyElementResolverResult(false, nil, nil, UnknownInferredType_instance, nil, nil, nil, nil, nil)
 	}
 	if node.IsNullAware() {
@@ -339,7 +342,7 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		}
 	}
 	var targetType TypeImpl = ExpressionImplExtension_typeOrThrow(target)
-	if !rtIs[PrefixedIdentifierImpl](node) && (!propertyName.IsSynthetic() || isCascaded) && rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
+	if !sdkver.Before(3, 14, 0) && !rtIs[PrefixedIdentifierImpl](node) && (!propertyName.IsSynthetic() || isCascaded) && rtIs[NeverType](targetType) && targetType.NullabilitySuffix() == NullabilitySuffix_none {
 		LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), ReceiverOfTypeNever.At(target))
 	}
 	if propertyName.Name() == MethodElement_CALL_METHOD_NAME {
@@ -394,7 +397,9 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		{
 			_s254 := this.f__resolver.FlowAnalysis().Flow()
 			_ = _s254
-			if _s254 != nil {
+			// Since Dart 3.14, a read that finds no getter is not a property that can be promoted.
+			found := result.Getter2() != nil || result.RecordField() != nil
+			if _s254 != nil && (found || isCascaded || sdkver.Before(3, 14, 0)) {
 				var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = _s254
 				_d255 := flow.PropertyGet(func() PropertyTarget[ASTExpressionImpl] {
 					if isCascaded {
@@ -546,7 +551,9 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 			}
 		} else {
 			if resolvingDotShorthand {
-				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), (*typeReference.Name())).At(propertyName))
+				if name := typeReference.Name(); name != nil {
+					LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), *name).At(propertyName))
+				}
 			} else {
 				var code DiagnosticWithArguments[func(string, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 					if rtIs[EnumElement](typeReference) {
@@ -554,7 +561,13 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 					}
 					return UndefinedGetter
 				}()
-				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), code.WithArguments()(propertyName.Name(), typeReference.ThisType().(InterfaceType)).At(propertyName))
+				var typeName any = typeReference.ThisType().(InterfaceType)
+				if sdkver.Before(3, 12, 0) {
+					if name := typeReference.Name(); name != nil {
+						typeName = *name
+					}
+				}
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), code.WithArguments()(propertyName.Name(), typeName).At(propertyName))
 			}
 		}
 	}

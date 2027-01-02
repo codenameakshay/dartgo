@@ -13,6 +13,8 @@ import (
 	"time"
 	"unicode/utf8"
 	"unsafe"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const maxFailureSummary = 5
@@ -111,12 +113,15 @@ func DefaultReporter(w io.Writer) string {
 }
 
 func useTerminalColors(w io.Writer) bool {
-	if _, disabled := os.LookupEnv("NO_COLOR"); disabled || os.Getenv("TERM") == "dumb" || os.Getenv("CLICOLOR") == "0" {
-		return false
-	}
-	for _, flag := range []string{"FORCE_COLOR", "CLICOLOR_FORCE"} {
-		if _, enabled := os.LookupEnv(flag); enabled {
-			return true
+	if !sdkver.Before(3, 13, 0) {
+		// test_core 0.6.18 (Flutter 3.47 / Dart 3.13) added color env var checks.
+		if _, disabled := os.LookupEnv("NO_COLOR"); disabled || os.Getenv("TERM") == "dumb" || os.Getenv("CLICOLOR") == "0" {
+			return false
+		}
+		for _, flag := range []string{"FORCE_COLOR", "CLICOLOR_FORCE"} {
+			if _, enabled := os.LookupEnv(flag); enabled {
+				return true
+			}
 		}
 	}
 	return isTTY(w) && os.Getenv("_DART_TEST_TESTING") != "true"
@@ -490,7 +495,8 @@ func (l *liveReporter) Finish(rep *Report) {
 	case l.failed > 0 || !rep.OK():
 		l.progress(l.paint("31", "Some tests failed."), true, "")
 		l.breakLine()
-		if !l.compact {
+		// test_core 0.6.17 (Flutter 3.44 / Dart 3.12) added the expanded failing-tests summary.
+		if !l.compact && !sdkver.Before(3, 12, 0) {
 			writeFailureSummary(l.w, failures)
 		}
 	case l.passed == 0:

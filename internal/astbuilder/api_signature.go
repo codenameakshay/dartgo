@@ -22,7 +22,7 @@ import (
 // does not scan or parse.
 func APISignature(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) (sum [32]byte, ok bool) {
 	var api apiTokens
-	res := parseWith(source, forOverriding, fs, pkg, true, &api)
+	res := parseWith(source, forOverriding, fs, pkg, parseOptions{link: true}, &api)
 	if res.Unit == nil || res.Threw {
 		return sum, false
 	}

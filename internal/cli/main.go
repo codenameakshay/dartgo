@@ -25,7 +25,7 @@ func Main(v string) {
 func run() int {
 	args := os.Args[1:]
 	if len(args) == 1 && (args[0] == "version" || args[0] == "--version") {
-		fmt.Printf("dartgo %s (fast path for Dart SDK %s, dart_style %s)\n", version, formatcli.SupportedSDKs, formatcli.DartStyleVersion)
+		fmt.Printf("dartgo %s (fast path for Dart SDK %s, dart_style %s)\n", version, formatcli.SupportedSDKs(), formatcli.DartStyleVersion)
 		return 0
 	}
 	if len(args) == 4 && args[0] == "ast" && args[1] == "props" {

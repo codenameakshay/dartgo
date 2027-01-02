@@ -4,6 +4,7 @@ package format
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // SequenceBuilder incrementally builds a SequencePiece, including handling
@@ -108,7 +109,13 @@ func (b *SequenceBuilder) AddCommentsBefore(token *scanner.Token, indent Indent,
 	wroteBlank := false
 	comments := b.visitor.Comments.TakeCommentsBefore(token)
 
-	if blankBefore && !comments.ContainsBlankLine() {
+	// dart_style 3.1.6 and older cleared blankAfter on the previous element
+	// when comments contained a blank line (#1644).
+	if sdkver.Before(3, 13, 0) {
+		if comments.ContainsBlankLine() && len(b.elements) != 0 {
+			b.elements[len(b.elements)-1].BlankAfter = false
+		}
+	} else if blankBefore && !comments.ContainsBlankLine() {
 		b.AddBlank()
 		wroteBlank = true
 	}

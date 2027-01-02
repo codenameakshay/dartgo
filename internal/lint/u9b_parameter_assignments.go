@@ -3,6 +3,7 @@ package lint
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bParameterAssignments() {
@@ -12,11 +13,14 @@ func registerU9bParameterAssignments() {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			checkParameterAssignments(c, n.Parameters(), n.Body())
 		})
-		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if body := n.Body(); body != nil {
-				checkParameterAssignments(c, n.FormalParameters(), body.Body())
-			}
-		})
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, primary constructors were not checked.
+			on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+				if body := n.Body(); body != nil {
+					checkParameterAssignments(c, n.FormalParameters(), body.Body())
+				}
+			})
+		}
 	})
 }
 
@@ -56,11 +60,12 @@ func checkParameterAssignments(c *context, list *ast.FormalParameterList, body a
 					assigned = true
 				}
 			case *ast.PrefixExpression:
-				if !implicitNull && isIncrement(n.Operator().Lexeme()) && matches(n.Operand()) {
+				// Before Dart 3.13, any prefix/postfix operator on a parameter was reported, not just ++/--.
+				if !implicitNull && (sdkver.Before(3, 13, 0) || isIncrement(n.Operator().Lexeme())) && matches(n.Operand()) {
 					report(n)
 				}
 			case *ast.PostfixExpression:
-				if !implicitNull && isIncrement(n.Operator().Lexeme()) && matches(n.Operand()) {
+				if !implicitNull && (sdkver.Before(3, 13, 0) || isIncrement(n.Operator().Lexeme())) && matches(n.Operand()) {
 					report(n)
 				}
 			case *ast.PatternAssignment:

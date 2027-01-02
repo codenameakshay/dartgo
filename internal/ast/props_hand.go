@@ -221,7 +221,9 @@ func handExpression_inConstantContext(n Node) bool {
 			return false
 		}
 	}
-	return false
+	// The analyzer puts a linked initializer, which left its unit, in a
+	// ConstantContextForExpressionImpl. The linker leaves it without a parent instead.
+	return true
 }
 
 func handInstanceCreationExpression_isConst(n *InstanceCreationExpression) bool {

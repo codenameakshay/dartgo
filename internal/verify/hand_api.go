@@ -286,7 +286,7 @@ type experimentalFeature struct {
 	f *features.Feature
 }
 
-func (e experimentalFeature) IsEnabledByDefault() bool { return e.f.ReleaseVersion != nil }
+func (e experimentalFeature) IsEnabledByDefault() bool { return e.f.Released() }
 func (e experimentalFeature) EnableString() string     { return e.f.EnableString }
 func (e experimentalFeature) ReleaseVersion() string {
 	return strconv.Itoa(e.f.ReleaseVersion.Major) + "." + strconv.Itoa(e.f.ReleaseVersion.Minor) + ".0"

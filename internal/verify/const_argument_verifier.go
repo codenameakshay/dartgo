@@ -175,7 +175,7 @@ func (this *constArgumentsVerifierObj) _check(arguments []Argument, errorNode Sy
 }
 
 func (this *constArgumentsVerifierObj) _checkTearoff(node ASTExpression, element Element) {
-	if !(rtIs[ExecutableElement](element)) {
+	if before312() || !(rtIs[ExecutableElement](element)) {
 		return
 	}
 	if !rtAny(element.(ExecutableElement).FormalParameters(), func(p FormalParameterElement) bool {

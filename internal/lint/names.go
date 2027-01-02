@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 var lowerCamel = sync.OnceValue(func() *regexp.Regexp {
@@ -153,7 +154,8 @@ func registerNames() {
 		check := func(c *context, name *scanner.Token, node ast.Node, element model.Element) {
 			if name != nil && strings.HasPrefix(name.Lexeme(), "_") && !underscores(name.Lexeme()) {
 				code := codeNoLeadingUnderscoresForLocalIdentifiers
-				if lintRenameShadows(node, element, strings.TrimPrefix(name.Lexeme(), "_")) {
+				// Before Dart 3.14, shadowed local identifiers used the single code.
+				if !sdkver.Before(3, 14, 0) && lintRenameShadows(node, element, strings.TrimPrefix(name.Lexeme(), "_")) {
 					code = codeNoLeadingUnderscoresForLocalIdentifiersShadowed
 				}
 				c.report(code, name, name.Lexeme())
@@ -185,7 +187,7 @@ func registerNames() {
 				case *ast.FieldFormalParameter, *ast.SuperFormalParameter:
 					return
 				}
-				if f := p.DeclaredFragment(); f != nil {
+				if f := p.DeclaredFragment(); f != nil && !sdkver.Before(3, 12, 0) {
 					if _, ok := f.Element().(interface{ IsDeclaring() bool }); ok {
 						return
 					}

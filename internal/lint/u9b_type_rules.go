@@ -6,6 +6,8 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bTypeRules() {
@@ -60,13 +62,15 @@ func registerU9bTypeRules() {
 			if t := n.MatchedValueType(); t == nil || c.library.Element == nil || !c.library.Element.TypeSystem().IsNullable(t) {
 				return
 			}
-			for p := n.Parent(); p != nil; p = p.Parent() {
-				switch p.(type) {
-				case *ast.PatternVariableDeclaration, *ast.ForEachPartsWithPattern, *ast.GuardedPattern:
-					return
-				case *ast.PatternAssignment:
-					c.report(codeUnnecessaryNullChecks, n.Operator())
-					return
+			if !sdkver.Before(3, 12, 0) {
+				for p := n.Parent(); p != nil; p = p.Parent() {
+					switch p.(type) {
+					case *ast.PatternVariableDeclaration, *ast.ForEachPartsWithPattern, *ast.GuardedPattern:
+						return
+					case *ast.PatternAssignment:
+						c.report(codeUnnecessaryNullChecks, n.Operator())
+						return
+					}
 				}
 			}
 			c.report(codeUnnecessaryNullChecks, n.Operator())
@@ -130,12 +134,17 @@ func registerU9bTypeRules() {
 			if list == nil {
 				return
 			}
+			// Before Dart 3.14, the first positional bool parameter was reported even when alone.
+			threshold := 2
+			if sdkver.Before(3, 14, 0) {
+				threshold = 1
+			}
 			count := 0
 			for _, n := range list.Parameters().Slice() {
 				if f := n.DeclaredFragment(); !n.IsNamed() && f != nil {
 					if e, ok := f.Element().(model.FormalParameterElement); ok && e.Type().IsDartCoreBool() {
 						count++
-						if count == 2 {
+						if count == threshold {
 							c.report(codeAvoidPositionalBooleanParameters, n)
 							return
 						}
@@ -149,15 +158,18 @@ func registerU9bTypeRules() {
 			}
 		})
 		on(r, func(c *context, n *ast.GenericFunctionType) {
-			for p := n.Parent(); p != nil; p = p.Parent() {
-				if _, ok := p.(ast.FunctionBody); ok {
-					break
-				}
-				if m, ok := p.(*ast.MethodDeclaration); ok {
-					if augmented(m) || len(overriddenExecutables(m.DeclaredFragment())) != 0 {
-						return
+			if !sdkver.Before(3, 14, 0) {
+				// Before Dart 3.14, function types in overriding/augmenting method signatures were also checked.
+				for p := n.Parent(); p != nil; p = p.Parent() {
+					if _, ok := p.(ast.FunctionBody); ok {
+						break
 					}
-					break
+					if m, ok := p.(*ast.MethodDeclaration); ok {
+						if augmented(m) || len(overriddenExecutables(m.DeclaredFragment())) != 0 {
+							return
+						}
+						break
+					}
 				}
 			}
 			check(c, n.Parameters())
@@ -169,6 +181,10 @@ func registerU9bTypeRules() {
 			}
 		})
 		onConstructors(r, func(c *context, n ast.Node, f model.ConstructorFragmentImpl, list *ast.FormalParameterList, _ []ast.ConstructorInitializer) {
+			// Before Dart 3.12, primary constructors were not checked.
+			if _, primary := n.(*ast.PrimaryConstructorDeclaration); primary && sdkver.Before(3, 12, 0) {
+				return
+			}
 			if !augmented(n) && f != nil && !f.Element().IsPrivate() {
 				check(c, list)
 			}
@@ -230,7 +246,16 @@ func registerU9bTypeRules() {
 			if augmented(n) || strings.HasPrefix(name, "_") {
 				return
 			}
-			if n.ReturnType() == nil && !n.IsSetter() && name != "[]=" {
+			if sdkver.Before(3, 13, 0) {
+				// Before Dart 3.13, operator []= was not skipped and parameters were only checked in the else branch.
+				if n.ReturnType() == nil && !n.IsSetter() {
+					c.report(codeTypeAnnotatePublicApis, n.Name())
+				} else {
+					checkParams(c, n.Parameters())
+				}
+				return
+			}
+			if n.ReturnType() == nil && !n.IsSetter() && n.Name().Type != scanner.TokenTypeIndexEq {
 				c.report(codeTypeAnnotatePublicApis, n.Name())
 			}
 			checkParams(c, n.Parameters())
@@ -245,16 +270,19 @@ func registerU9bTypeRules() {
 				checkVars(c, n.Variables())
 			}
 		})
-		onConstructors(r, func(c *context, n ast.Node, f model.ConstructorFragmentImpl, list *ast.FormalParameterList, _ []ast.ConstructorInitializer) {
-			if augmented(n) || f == nil || f.Element().IsPrivate() {
-				return
-			}
-			if owner := f.Element().EnclosingElement(); owner != nil && !owner.IsPrivate() {
-				if _, enum := owner.(model.EnumElement); !enum {
-					checkParams(c, list)
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, constructor parameters were not checked.
+			onConstructors(r, func(c *context, n ast.Node, f model.ConstructorFragmentImpl, list *ast.FormalParameterList, _ []ast.ConstructorInitializer) {
+				if augmented(n) || f == nil || f.Element().IsPrivate() {
+					return
 				}
-			}
-		})
+				if owner := f.Element().EnclosingElement(); owner != nil && !owner.IsPrivate() {
+					if _, enum := owner.(model.EnumElement); !enum {
+						checkParams(c, list)
+					}
+				}
+			})
+		}
 	})
 }
 

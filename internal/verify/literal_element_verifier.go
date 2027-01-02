@@ -161,6 +161,10 @@ func (this *literalElementVerifierObj) _verifyElement(element CollectionElementI
 }
 
 func (this *literalElementVerifierObj) _verifyMapLiteralEntry(entry MapLiteralEntry) {
+	if before314() {
+		this.olderVerifyMapLiteralEntry(entry)
+		return
+	}
 	this.self._verifyMapLiteralEntryKey(entry)
 	this.self._verifyMapLiteralEntryValue(entry)
 }

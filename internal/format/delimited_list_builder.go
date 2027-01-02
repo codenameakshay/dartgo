@@ -4,6 +4,7 @@ package format
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // DelimitedListBuilder incrementally builds a ListPiece, handling commas,
@@ -192,7 +193,9 @@ func (b *DelimitedListBuilder) addComments(comments *CommentSequence, hasElement
 	}
 
 	wroteBlank := false
-	if !hasElementAfter &&
+	// dart_style 3.1.6 and older preserved a blank line before separate comments
+	// unconditionally instead of after them (#1644).
+	if (sdkver.Before(3, 13, 0) || !hasElementAfter) &&
 		len(b.elements) != 0 &&
 		comments.LinesBeforeNextToken() > 1 {
 		b.blanksAfter[b.elements[len(b.elements)-1]] = struct{}{}
@@ -211,6 +214,7 @@ func (b *DelimitedListBuilder) addComments(comments *CommentSequence, hasElement
 	}
 
 	if !wroteBlank &&
+		!sdkver.Before(3, 13, 0) &&
 		len(b.elements) != 0 &&
 		comments.LinesBeforeNextToken() > 1 {
 		b.blanksAfter[b.elements[len(b.elements)-1]] = struct{}{}

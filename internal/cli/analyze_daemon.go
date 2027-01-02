@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/link"
 	"github.com/codenameakshay/dartgo/internal/project"
@@ -68,6 +69,9 @@ func analyzeDaemonMain(args []string) int {
 		return 64
 	}
 	analyzecache.CloseInheritedFiles()
+	if sdk != "" && !formatcli.UseSDKAt(sdk) {
+		return 1
+	}
 	state := newWorkerState()
 	var store *analyzecache.Store
 	if sdk != "" {

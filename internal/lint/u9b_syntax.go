@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bSyntax() {
@@ -59,7 +60,7 @@ func registerU9bSyntax() {
 		})
 	})
 	defineNode(codeAlwaysPutRequiredNamedParametersFirst, func(c *context, n *ast.FormalParameterList) {
-		superInOrder := namedSuperParametersInOrder(n)
+		superInOrder := !sdkver.Before(3, 14, 0) && namedSuperParametersInOrder(n)
 		optional := false
 		for _, p := range n.Parameters().Slice() {
 			if !p.IsNamed() {
@@ -95,24 +96,47 @@ func registerU9bSyntax() {
 			}
 		check:
 			if t, ok := n.Type().(*ast.NamedType); ok && dynamicType(t.Type()) {
-				c.report(codeAvoidAnnotatingWithDynamic, n)
+				// Before Dart 3.13, DefaultFormalParameter excluded the default value from the reported range.
+				if sdkver.Before(3, 13, 0) && n.DefaultClause() != nil && n.Name() != nil {
+					c.reportSpan(codeAvoidAnnotatingWithDynamic, n.Offset(), n.Name().End())
+				} else {
+					c.report(codeAvoidAnnotatingWithDynamic, n)
+				}
 			}
 		})
 	})
-	defineNode(codeAvoidFinalParameters, func(c *context, n *ast.RegularFormalParameter) {
-		if c.feature(features.FeaturePrimary_constructors) {
-			return
-		}
-		if list, ok := n.Parent().(*ast.FormalParameterList); ok {
+	define(codeAvoidFinalParameters.Name, func(r *registry) {
+		onParameters(r, func(c *context, n ast.FormalParameter) {
+			if c.feature(features.FeaturePrimary_constructors) {
+				return
+			}
+			list, ok := n.Parent().(*ast.FormalParameterList)
+			if !ok {
+				return
+			}
 			if _, generic := list.Parent().(*ast.GenericFunctionType); generic {
 				return
 			}
-		} else {
-			return
-		}
-		if t := n.ConstFinalOrVarKeyword(); t != nil && t.Lexeme() == "final" && n.FunctionTypedSuffix() == nil {
-			c.report(codeAvoidFinalParameters, t)
-		}
+			if _, regular := n.(*ast.RegularFormalParameter); !regular && !sdkver.Before(3, 13, 0) {
+				return
+			}
+			if sdkver.Before(3, 12, 0) {
+				// Before Dart 3.12, only constructor, function expression, and method parameters were checked,
+				// and the diagnostic was reported on the whole parameter instead of the 'final' keyword.
+				switch list.Parent().(type) {
+				case *ast.ConstructorDeclaration, *ast.FunctionExpression, *ast.MethodDeclaration:
+				default:
+					return
+				}
+			}
+			if t := n.ConstFinalOrVarKeyword(); t != nil && t.Lexeme() == "final" && (sdkver.Before(3, 12, 0) || n.FunctionTypedSuffix() == nil) {
+				if sdkver.Before(3, 12, 0) {
+					c.report(codeAvoidFinalParameters, n)
+				} else {
+					c.report(codeAvoidFinalParameters, t)
+				}
+			}
+		})
 	})
 	defineNode(codeAvoidMultipleDeclarationsPerLine, func(c *context, n *ast.VariableDeclarationList) {
 		if _, loop := n.Parent().(*ast.ForPartsWithDeclarations); !loop && n.Variables().Len() > 1 {

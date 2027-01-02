@@ -77,7 +77,7 @@ func (this *useResultVerifierObj) CheckSimpleIdentifier(node ASTSimpleIdentifier
 		return
 	}
 	var parent ASTAstNode = node.Parent()
-	if rtIs[DotShorthandConstructorInvocation](parent) || rtIs[DotShorthandInvocation](parent) || rtIs[DotShorthandPropertyAccess](parent) || rtIs[PropertyAccess](parent) || rtIs[MethodInvocation](parent) || rtIs[FunctionExpressionInvocation](parent) {
+	if !before314() && (rtIs[DotShorthandConstructorInvocation](parent) || rtIs[DotShorthandInvocation](parent) || rtIs[DotShorthandPropertyAccess](parent)) || rtIs[PropertyAccess](parent) || rtIs[MethodInvocation](parent) || rtIs[FunctionExpressionInvocation](parent) {
 		return
 	}
 	var element Element = node.Element()
@@ -124,7 +124,7 @@ func (this *useResultVerifierObj) _check(node ASTAstNode, element Element) {
 }
 
 func (this *useResultVerifierObj) _passesUsingParam(node ASTAstNode, annotation ElementAnnotation) bool {
-	if !(rtIs[InvocationExpression](node)) {
+	if !(rtIs[InvocationExpression](node)) || before314() && !rtIs[MethodInvocation](node) {
 		return false
 	}
 	var unlessParam *string = ext9_useResultUnlessParameter(annotation)
@@ -236,6 +236,9 @@ func ext8_nodeToAnnotate(this ASTAstNode) ASTAstNode {
 			var node MethodInvocation = tsv
 			return node.MethodName()
 		case ASTPrefixedIdentifier:
+			if before314() {
+				return this
+			}
 			return tsv.Identifier()
 		case PropertyAccess:
 			_ = tsv

@@ -3,6 +3,7 @@ package lint
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bDynamicCasts() {
@@ -41,12 +42,13 @@ func registerU9bDynamicCasts() {
 		on(r, func(c *context, n *ast.DoStatement) { checkBool(c, n.Condition()) })
 		on(r, func(c *context, n *ast.WhileStatement) { checkBool(c, n.Condition()) })
 		on(r, func(c *context, n *ast.IfStatement) {
-			if n.CaseClause() == nil {
+			// Before Dart 3.14, if-case expressions were also checked for implicit cast to bool.
+			if sdkver.Before(3, 14, 0) || n.CaseClause() == nil {
 				checkBool(c, n.Expression())
 			}
 		})
 		on(r, func(c *context, n *ast.IfElement) {
-			if n.CaseClause() == nil {
+			if sdkver.Before(3, 14, 0) || n.CaseClause() == nil {
 				checkBool(c, n.Expression())
 			}
 		})
@@ -85,30 +87,33 @@ func registerU9bDynamicCasts() {
 			}
 		}
 		on(r, func(c *context, n *ast.ForStatement) { checkFor(c, n.ForLoopParts(), n.AwaitKeyword() != nil) })
-		on(r, func(c *context, n *ast.ForElement) { checkFor(c, n.ForLoopParts(), n.AwaitKeyword() != nil) })
-		on(r, func(c *context, n *ast.RecordLiteral) {
-			t, ok := n.StaticType().(model.RecordType)
-			if !ok {
-				return
-			}
-			index := 0
-			for _, field := range n.Fields().Slice() {
-				var target model.DartType
-				if named, ok := field.(*ast.RecordLiteralNamedField); ok {
-					for _, f := range t.NamedFields() {
-						if f.Name() == named.Name().Lexeme() {
-							target = f.Type()
-						}
-					}
-				} else {
-					if index < len(t.PositionalFields()) {
-						target = t.PositionalFields()[index].Type()
-					}
-					index++
+		if !sdkver.Before(3, 14, 0) {
+			// Before Dart 3.14, ForElement and RecordLiteral were not checked.
+			on(r, func(c *context, n *ast.ForElement) { checkFor(c, n.ForLoopParts(), n.AwaitKeyword() != nil) })
+			on(r, func(c *context, n *ast.RecordLiteral) {
+				t, ok := n.StaticType().(model.RecordType)
+				if !ok {
+					return
 				}
-				check(c, field.FieldExpression(), target)
-			}
-		})
+				index := 0
+				for _, field := range n.Fields().Slice() {
+					var target model.DartType
+					if named, ok := field.(*ast.RecordLiteralNamedField); ok {
+						for _, f := range t.NamedFields() {
+							if f.Name() == named.Name().Lexeme() {
+								target = f.Type()
+							}
+						}
+					} else {
+						if index < len(t.PositionalFields()) {
+							target = t.PositionalFields()[index].Type()
+						}
+						index++
+					}
+					check(c, field.FieldExpression(), target)
+				}
+			})
+		}
 
 		ret := func(c *context, b ast.FunctionBody) model.DartType {
 			if b == nil {

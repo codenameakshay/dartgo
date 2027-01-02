@@ -3,6 +3,8 @@
 package verify
 
 import (
+	"slices"
+
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -142,7 +144,7 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 				}
 				return nil
 			}()
-			if rtIs[FunctionType](type_) {
+			if rtIs[FunctionType](type_) && !before312() {
 				checkType(type_.ReturnType(), nil)
 			}
 		} else {
@@ -167,7 +169,7 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 							{
 								_s6 := parent
 								_ = _s6
-								if rtIs[GenericTypeAlias](_s6) && nodeFunctionType(_s6.(GenericTypeAlias)) != nil {
+								if rtIs[GenericTypeAlias](_s6) && nodeFunctionType(_s6.(GenericTypeAlias)) != nil && !before312() {
 									var type_ GenericFunctionType = nodeFunctionType(_s6.(GenericTypeAlias))
 									checkType(func() DartType {
 										if _t7 := type_.ReturnType(); _t7 != nil {
@@ -524,6 +526,14 @@ func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
 
 func (this *annotationVerifierObj) _checkKinds(node ASTAnnotation, parent ASTAstNode, element ElementAnnotation) {
 	var kinds *rtOrderedSet[TargetKind] = ElementAnnotationTargetKinds_targetKinds(element)
+	if before313() && kinds != nil && slices.Equal(kinds.Items(), []TargetKind{TargetKind_importDirective}) {
+		return // that kind is new in Dart 3.13
+	}
+	if before312() && (element.IsOverride() || kinds != nil && !slices.ContainsFunc(kinds.Items(), func(k TargetKind) bool {
+		return k != TargetKind_importDirective && k != TargetKind_exportDirective && k != TargetKind_partOfDirective
+	})) {
+		return // and those, and the check of @override, in Dart 3.12
+	}
 	if kinds != nil && (kinds.Len() > 0) {
 		if !this.self._isValidTarget(parent, kinds) {
 			var invokedElement Element = element.Element()
@@ -844,7 +854,7 @@ func (this *annotationVerifierObj) _checkVisibleOutsideTemplate(node ASTAnnotati
 func (this *annotationVerifierObj) _findUndefinedUseResultParameter(element ElementAnnotation, node ASTAnnotation, parent ASTAstNode) ASTExpression {
 	isUnless := false
 	if name := node.ConstructorName(); name != nil {
-		isUnless = name.Name() == "unless"
+		isUnless = name.Name() == "unless" && !before314()
 	} else if name, ok := node.Name().(ASTPrefixedIdentifier); ok {
 		isUnless = name.Identifier().Name() == "unless"
 	}

@@ -772,13 +772,13 @@ func TestAnalyzeAcceptsSupportedSameSDKAndHandsOffUnsupported(t *testing.T) {
 		t.Fatalf("3.14.0 should run natively: code=%d stdout=%q stderr=%q", code, stdout.String(), stderr.String())
 	}
 
-	if err := os.WriteFile(verPath, []byte("3.14.5\n"), 0o644); err != nil {
+	if err := os.WriteFile(verPath, []byte("3.10.9\n"), 0o644); err != nil {
 		t.Fatal(err)
 	}
 	stdout.Reset()
 	stderr.Reset()
-	want := "dartgo analyze: handing off to flutter analyze: the Dart SDK is not " + formatcli.SupportedSDKs + "\n"
+	want := "dartgo analyze: handing off to flutter analyze: the Dart SDK is not " + formatcli.SupportedSDKs() + "\n"
 	if code := runAnalyze(args, &stdout, &stderr); code != 77 || stdout.Len() != 0 || stderr.String() != want {
-		t.Fatalf("3.14.5 handoff: code=%d stdout=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), want)
+		t.Fatalf("3.10.9 handoff: code=%d stdout=%q stderr=%q, want %q", code, stdout.String(), stderr.String(), want)
 	}
 }

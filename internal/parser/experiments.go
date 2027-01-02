@@ -6,6 +6,7 @@ package parser
 import (
 	"github.com/codenameakshay/dartgo/internal/parser/diag"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type Version struct{ Major, Minor int }
@@ -78,7 +79,9 @@ var experimentalFlagDefaults = [...]bool{false, false, true, false, true, true, 
 
 var experimentalFlagVersions = [...]Version{{3, 14}, {3, 14}, {3, 0}, {3, 14}, {2, 0}, {2, 15}, {2, 0}, {3, 14}, {3, 6}, {3, 10}, {2, 17}, {3, 14}, {2, 6}, {2, 14}, {3, 9}, {2, 18}, {3, 2}, {3, 4}, {3, 14}, {3, 7}, {3, 3}, {3, 14}, {2, 17}, {3, 10}, {2, 12}, {2, 13}, {3, 8}, {3, 0}, {3, 13}, {3, 12}, {3, 14}, {3, 14}, {3, 13}, {3, 0}, {3, 0}, {2, 0}, {3, 14}, {3, 9}, {2, 0}, {3, 14}, {2, 17}, {3, 14}, {3, 14}, {2, 14}, {2, 19}, {3, 14}, {3, 14}}
 
-func (f ExperimentalFlag) IsEnabledByDefault() bool { return experimentalFlagDefaults[f] }
+func (f ExperimentalFlag) IsEnabledByDefault() bool {
+	return experimentalFlagDefaults[f] && !sdkver.Before(experimentalFlagVersions[f].Major, experimentalFlagVersions[f].Minor, 0)
+}
 
 func (f ExperimentalFlag) ExperimentEnabledVersion() Version { return experimentalFlagVersions[f] }
 

@@ -3,6 +3,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -111,7 +112,7 @@ func NewGatherUsedLocalElementsVisitor(enclosingLibrary LibraryElement) GatherUs
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitAnnotation(node ASTAnnotation) {
 	var arguments ArgumentList = node.Arguments()
-	if arguments != nil {
+	if arguments != nil && !before313() {
 		this.self._addParametersForArguments(arguments)
 	}
 	node.VisitChildren(this.self)
@@ -119,7 +120,13 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitAnnotation(node ASTAnnotatio
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitAssignmentExpression(node AssignmentExpression) {
 	var element MethodElement = node.Element()
-	this.f_usedElements.AddMember(element)
+	if before313() { // without looking through generic substitutions
+		if element != nil {
+			rtSetAdd[Element](this.f_usedElements.Members(), element)
+		}
+	} else {
+		this.f_usedElements.AddMember(element)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -198,6 +205,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitConstructorDeclaration(node 
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocation) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() InterfaceElement {
 		if _t353 := node.Element(); _t353 != nil {
 			return rtAsNil[InterfaceElement](_t353.EnclosingElement())
@@ -209,6 +220,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvoc
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node DotShorthandInvocation) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() Element {
 		if _t354 := node.MemberName().Element(); _t354 != nil {
 			return _t354.EnclosingElement()
@@ -220,6 +235,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node 
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() Element {
 		if _t355 := node.PropertyName().Element(); _t355 != nil {
 			return _t355.EnclosingElement()
@@ -296,8 +315,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitGenericTypeAlias(node Generi
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitIndexExpression(node IndexExpression) {
-	this.f_usedElements.AddMember(_readElement_(node))
-	this.f_usedElements.AddMember(node.Element())
+	if !before314() {
+		this.f_usedElements.AddMember(_readElement_(node))
+		this.f_usedElements.AddMember(node.Element())
+	}
 	var element Element = IndexExpressionExtension_writeOrReadElement(node)
 	this.f_usedElements.AddMember(element)
 	node.VisitChildren(this.self)
@@ -337,6 +358,11 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitMethodDeclaration(node Metho
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitMethodInvocation(node MethodInvocation) {
+	if !before314() && rtIs[InvalidType](node.StaticType()) {
+		// Since Dart 3.14, a call with an invalid type does not use the function.
+		ast.VisitChildrenExcept(node, this.self, node.MethodName())
+		return
+	}
 	var function Element = node.MethodName().Element()
 	if rtIs[LocalFunctionElement](function) || rtIs[MethodElement](function) || rtIs[TopLevelFunctionElement](function) {
 		this.self._addParametersForArguments(node.ArgumentList())
@@ -345,7 +371,18 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitMethodInvocation(node Method
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitNamedType(node ASTNamedType) {
-	this.self._useIdentifierElement(node.Element())
+	skip := false
+	if before312() && rtIs[InterfaceElement](node.Element()) {
+		// The type of a variable did not count as a use, except for a field.
+		if list := this.f__enclosingVariableDeclaration; list != nil {
+			skip = !rtIs[FieldDeclaration](list.Parent())
+		} else {
+			skip = this.f__insideIsExpression
+		}
+	}
+	if !skip {
+		this.self._useIdentifierElement(node.Element())
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -506,7 +543,7 @@ func (this *gatherUsedLocalElementsVisitorObj) _useIdentifierElement(element Ele
 	if element == this.f__enclosingExec {
 		return
 	}
-	if !(rtIs[TypeAliasElement](element)) && this.f__insideIsExpression {
+	if !(rtIs[TypeAliasElement](element)) && this.f__insideIsExpression && !before312() {
 		return
 	}
 	this.f_usedElements.AddElement(element)
@@ -1072,7 +1109,7 @@ func (this *unusedLocalElementsVerifierObj) _overriddenElements(element Element)
 	var enclosingElement Element = element.EnclosingElement()
 	if rtIs[InterfaceElement](enclosingElement) {
 		var elementName *string = element.Name()
-		if rtIs[SetterElement](element) {
+		if rtIs[SetterElement](element) && !before313() {
 			elementName = rtPtr(rtStr(elementName) + "=")
 		}
 		if elementName != nil {
@@ -1096,7 +1133,7 @@ func (this *unusedLocalElementsVerifierObj) _overriddenElements(element Element)
 
 func (this *unusedLocalElementsVerifierObj) _overridesUsedElement(element Element) bool {
 	return rtAny(this.self._overriddenElements(element), func(e ExecutableElement) bool {
-		return rtSetHas[Element](this.f__usedElements.Members(), e) || rtSetHas[Element](this.f__usedElements.Elements(), e) || this.self._overridesUsedElement(e)
+		return rtSetHas[Element](this.f__usedElements.Members(), e) || !before313() && rtSetHas[Element](this.f__usedElements.Elements(), e) || this.self._overridesUsedElement(e)
 	})
 }
 
@@ -1182,7 +1219,7 @@ func (this *unusedLocalElementsVerifierObj) _visitLocalVariableElement(element L
 	}
 	if this.f__usedElements.IsCatchException(element) && !this.self._isNamedWildcard(element) {
 		this.self._reportDiagnosticForElement(UnusedCatchClause.WithArguments()(element.DisplayName()), element)
-	} else if this.f__usedElements.IsCatchStackTrace(element) {
+	} else if this.f__usedElements.IsCatchStackTrace(element) && !(before313() && this.self._isNamedWildcard(element)) {
 		this.self._reportDiagnosticForElement(UnusedCatchStack.WithArguments()(element.DisplayName()), element)
 	} else if !this.self._isNamedWildcard(element) {
 		this.self._reportDiagnosticForElement(UnusedLocalVariable.WithArguments()(element.DisplayName()), element)
@@ -1313,7 +1350,7 @@ func (this *usedLocalElementsObj) AddElement(element Element) {
 	} else if element != nil {
 		rtSetAdd[Element](this.f_elements, element)
 		var enclosingElement Element = element.EnclosingElement()
-		if rtIs[ConstructorElementImpl](element) && rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsMixinApplication() {
+		if rtIs[ConstructorElementImpl](element) && rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsMixinApplication() && !before312() {
 			this.self.AddElement(rtAsNil[InternalConstructorElement](element.(ConstructorElementImpl).SuperConstructor()))
 		}
 	}

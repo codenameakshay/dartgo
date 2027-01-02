@@ -9,12 +9,19 @@ import (
 	"runtime/pprof"
 	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/projectdump"
 )
 
 // dartSDK is the SDK to analyze against: --sdk, DARTGO_SDK, or the one the dart on PATH belongs to.
 func dartSDK(flagValue string) string {
+	sdk := findDartSDK(flagValue)
+	formatcli.UseSDKAt(sdk) // the development commands also run on an unsupported SDK
+	return sdk
+}
+
+func findDartSDK(flagValue string) string {
 	if flagValue != "" {
 		return filepath.Clean(flagValue)
 	}

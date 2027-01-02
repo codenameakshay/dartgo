@@ -64,6 +64,13 @@ func (this *commentReferenceResolverObj) Resolve(commentReference CommentReferen
 		} else if rtIs[PropertyAccessImpl](expression) {
 			this.self._resolvePropertyAccessReference(expression.(PropertyAccessImpl))
 		}
+		if commentReference.NewKeyword() != nil { // parsed up to Dart 3.13
+			if id, ok := expression.(ASTSimpleIdentifierImpl); ok {
+				if element, ok := id.Element().(InterfaceElement); ok && element.UnnamedConstructor() != nil {
+					id.SetElement(element.UnnamedConstructor())
+				}
+			}
+		}
 	}()
 }
 

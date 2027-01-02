@@ -113,6 +113,7 @@ var importWarningBlockers = []diagnostic.DiagnosticCode{
 	diagnostic.MixinOfNonClass, diagnostic.NewWithNonType, diagnostic.NotAType, diagnostic.PrefixIdentifierNotFollowedByDot,
 	diagnostic.UndefinedClass, diagnostic.UndefinedFunction, diagnostic.UndefinedIdentifier,
 	diagnostic.UndefinedPrefixedName, diagnostic.DeprecatedExportUse,
+	diagnostic.UndefinedAnnotationCode, // before Dart 3.14
 }
 
 func init() { libanalyzer.RegisterProvider(registerSteps) }
@@ -125,7 +126,9 @@ func registerSteps() {
 		s := state(lib)
 		v := NewErrorVerifier(f.Reporter, lib.Element, f.Fragment, lib.Element.TypeProvider().(TypeProviderImpl), inheritanceOf(lib), s.context, s.options, s.operations)
 		f.Unit.Accept(v)
-		VerifyJsInterop(f.Unit, f.Reporter)
+		if !before314() {
+			VerifyJsInterop(f.Unit, f.Reporter)
+		}
 	})
 	fileStep("FfiVerifier", libanalyzer.OrderFfiVerifier, false, func(lib *libanalyzer.Library, f *libanalyzer.File) {
 		f.Unit.Accept(NewFfiVerifier(lib.Element.TypeSystem().(TypeSystemImpl), f.Reporter, state(lib).options.StrictCasts()))

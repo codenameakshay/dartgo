@@ -16,6 +16,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/replay"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -122,9 +123,15 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
-	if v, _ := os.ReadFile(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
+	if version, _ := env.Version["frameworkVersion"].(string); version == "3.41.0" {
+		// Flutter 3.41.0 pins test_core 0.6.14 (3.41.1+ pins 0.6.15, which suppressed skip reasons in compact).
+		return handOff(cfg, "Flutter 3.41.0 (test_core 0.6.14) is handed off to flutter test", stderr)
 	}
+	if !formatcli.UseSDKAt(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")) {
+		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs(), stderr)
+	}
+	// Flutter < 3.50 (Dart < 3.14) uses addOption for --tags/--exclude-tags: last wins.
+	applyTagRulesForSDK(&cfg)
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
 	in.Add(env.FlutterRoot)
 	in.AddLinks(env.FlutterRoot) // tests see where they lead as FLUTTER_ROOT
@@ -399,6 +406,17 @@ func Run(args []string, stdout, stderr io.Writer) int {
 		return 79
 	}
 	return 0
+}
+
+func applyTagRulesForSDK(cfg *Config) {
+	if sdkver.Before(3, 14, 0) {
+		if len(cfg.Tags) > 1 {
+			cfg.Tags = cfg.Tags[len(cfg.Tags)-1:]
+		}
+		if len(cfg.ExcludeTags) > 1 {
+			cfg.ExcludeTags = cfg.ExcludeTags[len(cfg.ExcludeTags)-1:]
+		}
+	}
 }
 
 func idleTimeout(cfg Config) time.Duration {

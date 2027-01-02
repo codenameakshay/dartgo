@@ -760,6 +760,9 @@ func (this *ffiVerifierObj) _isLeaf(args NodeList[Argument]) bool {
 		}(), FfiVerifier__isLeafParamName) {
 			continue
 		}
+		if before314() {
+			return olderBoolConstValue(arg.(NamedArgument).ArgumentExpression())
+		}
 		result := computeConstantValue(arg.(NamedArgument).ArgumentExpression())
 		if result != nil && result.Value() != nil {
 			value := dartObjectToBoolValue(result.Value())
@@ -1736,7 +1739,15 @@ func (this *ffiVerifierObj) _validateNativeCallable(node InstanceCreationExpress
 	}
 	var f ArgumentImpl
 	var exceptionalReturn NamedArgument
-	for _, argument := range node.ArgumentList().Arguments().Slice() {
+	for i, argument := range node.ArgumentList().Arguments().Slice() {
+		if before314() { // took the arguments by position
+			if i == 0 {
+				f = argument
+			} else {
+				exceptionalReturn, _ = argument.(NamedArgument)
+			}
+			continue
+		}
 		if named, ok := argument.(NamedArgument); ok {
 			exceptionalReturn = named
 		} else if f == nil {
@@ -2526,7 +2537,7 @@ func ext10_isAbiSpecificIntegerSubtype(this ASTNamedType) bool {
 
 func ext10_isCompoundSubtype(this ASTNamedType) bool {
 	var element Element = this.Element()
-	if rtIs[InterfaceElement](element) {
+	if rtIs[InterfaceElement](element) && !(before314() && !rtIs[ClassElement](element)) {
 		return rtAny(element.(InterfaceElement).AllSupertypes(), func(e InterfaceType) bool {
 			return ext14_isCompound(e)
 		})

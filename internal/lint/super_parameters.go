@@ -6,11 +6,16 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerSuperParameters() {
 	define(codeUseSuperParametersSingle.Name, func(r *registry) {
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
+			// Before Dart 3.12, `new` constructor syntax was not supported.
+			if sdkver.Before(3, 12, 0) && n.TypeName() == nil && n.NewKeyword() != nil {
+				return
+			}
 			start := n.NewKeyword()
 			if t := n.TypeName(); t != nil {
 				start = t.Token()
@@ -23,19 +28,26 @@ func registerSuperParameters() {
 			}
 			end := start.End()
 			if t := n.Name(); t != nil {
+				if sdkver.Before(3, 12, 0) {
+					// Before Dart 3.12, named constructors reported only the constructor name, not TypeName.name.
+					start = t
+				}
 				end = t.End()
 			}
 			checkSuperParameters(c, n.Parameters(), n.Initializers().Slice(), n.Body(), start.Offset, end)
 		})
-		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if b := n.Body(); b != nil {
-				end := n.BeginToken().End()
-				if name := n.ConstructorName(); name != nil {
-					end = name.End()
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, primary constructors were not checked.
+			on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+				if b := n.Body(); b != nil {
+					end := n.BeginToken().End()
+					if name := n.ConstructorName(); name != nil {
+						end = name.End()
+					}
+					checkSuperParameters(c, n.FormalParameters(), b.Initializers().Slice(), b.Body(), n.Offset(), end)
 				}
-				checkSuperParameters(c, n.FormalParameters(), b.Initializers().Slice(), b.Body(), n.Offset(), end)
-			}
-		})
+			})
+		}
 	})
 }
 
@@ -63,11 +75,11 @@ func checkSuperParameters(c *context, list *ast.FormalParameterList, initializer
 	}
 	params := list.Parameters().Slice()
 	args := invocation.ArgumentList().Arguments().Slice()
-	names, valid := convertibleSuperPositionals(params, args, referenced)
+	sys := c.library.Element.TypeSystem()
+	names, valid := convertibleSuperPositionals(sys, params, args, referenced)
 	if !valid {
 		return
 	}
-	sys := c.library.Element.TypeSystem()
 	for _, p := range params {
 		if _, field := p.(*ast.FieldFormalParameter); field || p.Name() == nil || p.DeclaredFragment() == nil || !p.IsNamed() {
 			continue
@@ -113,12 +125,14 @@ func checkSuperParameters(c *context, list *ast.FormalParameterList, initializer
 	}
 }
 
-func convertibleSuperPositionals(params []ast.FormalParameter, args []ast.Argument, referenced map[model.Element]bool) ([]string, bool) {
+func convertibleSuperPositionals(sys model.TypeSystem, params []ast.FormalParameter, args []ast.Argument, referenced map[model.Element]bool) ([]string, bool) {
+	// Before Dart 3.13, non-convertible positional args aborted named parameter reporting too.
+	bail := !sdkver.Before(3, 13, 0)
 	for _, a := range args {
 		switch a.(type) {
 		case *ast.NamedArgument, *ast.SimpleIdentifier:
 		default:
-			return nil, true
+			return nil, bail
 		}
 	}
 	seen := map[model.Element]bool{}
@@ -137,7 +151,7 @@ func convertibleSuperPositionals(params []ast.FormalParameter, args []ast.Argume
 		for i, p := range params {
 			switch p.(type) {
 			case *ast.FieldFormalParameter:
-				return nil, true
+				return nil, bail
 			case *ast.SuperFormalParameter:
 				return nil, false
 			}
@@ -146,14 +160,19 @@ func convertibleSuperPositionals(params []ast.FormalParameter, args []ast.Argume
 				return nil, false
 			}
 			if referenced[f.Element()] {
-				return nil, true
+				return nil, bail
 			}
 			if f.Element() == e {
+				if sdkver.Before(3, 13, 0) {
+					if pe, ok := f.Element().(model.FormalParameterElement); ok && !sys.IsSubtypeOf(pe.Type(), e.Type()) {
+						return nil, false
+					}
+				}
 				if p.Name() == nil {
 					return nil, false
 				}
 				if i < last {
-					return nil, true
+					return nil, bail
 				}
 				last = i
 				names = append(names, p.Name().Lexeme())

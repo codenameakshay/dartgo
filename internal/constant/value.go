@@ -4,6 +4,7 @@ package constant
 
 import (
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"math"
 	"strings"
 	"sync/atomic"
@@ -2242,11 +2243,12 @@ func NewInvalidConstant_forEntity(avoidReporting bool, entity SyntacticEntity, i
 
 func NewInvalidConstant_genericError(isUnresolved bool, node ASTAstNode) CInvalidConstant {
 	parent := node.Parent()
-	if named, ok := parent.(NamedArgument); ok {
+	older := sdkver.Before(3, 14, 0)
+	if named, ok := parent.(NamedArgument); ok && !older {
 		parent = named.Parent()
 	}
 	if arguments, ok := parent.(ArgumentList); ok {
-		if _, ok := arguments.Parent().(ASTAnnotation); ok {
+		if _, ok := arguments.Parent().(ASTAnnotation); ok && !older {
 			return NewInvalidConstant_forEntity(false, node, false, isUnresolved, ConstWithNonConstantArgument)
 		}
 		if invocation, ok := arguments.Parent().(InstanceCreationExpression); ok && invocation.IsConst() {

@@ -4,6 +4,7 @@ package format
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // TypeBuilder builds pieces for a class, enum, extension, extension type,
@@ -107,6 +108,11 @@ func (b *TypeBuilder) BuildEnum(node *ast.EnumDeclaration) {
 		case *ast.BlockEnumBody:
 			if body.Members().IsEmpty() {
 				_, primary := node.NamePart().(*ast.PrimaryConstructorDeclaration)
+				// dart_style 3.1.10 and older formatted enums with a primary constructor
+				// using the enhanced body builder (#1888, #1885).
+				if primary && sdkver.Before(3, 13, 2) {
+					return b.buildEnhancedBlockEnumBody(body)
+				}
 				return b.buildNormalBlockEnumBody(body, primary)
 			}
 			return b.buildEnhancedBlockEnumBody(body)
@@ -157,7 +163,8 @@ func (b *TypeBuilder) BuildMixinApplicationClass(equals *scanner.Token, supercla
 
 func (b *TypeBuilder) buildType(buildBody func() Piece, bodyType TypeBodyType) {
 	b.visitor.Pieces.WithMetadata(b.metadata.Slice(), func() {
-		if constructor, ok := b.namePart.(*ast.PrimaryConstructorDeclaration); ok {
+		// dart_style 3.1.4 used TypePiece + ClausePiece instead of PrimaryTypePiece.
+		if constructor, ok := b.namePart.(*ast.PrimaryConstructorDeclaration); ok && !sdkver.Before(3, 12, 0) {
 			header := b.visitor.Pieces.Build(func() {
 				b.buildHeader(false)
 			}, nil, false)
@@ -258,8 +265,11 @@ func (b *TypeBuilder) buildEnhancedBlockEnumBody(body *ast.BlockEnumBody) Piece 
 	builder := NewSequenceBuilder(b.visitor)
 	builder.LeftBracket(body.LeftBracket(), false)
 
-	preserveTrailingComma := b.visitor.Style.PreserveTrailingCommaAfterEnumValues() &&
-		HasCommaBefore(body.Semicolon())
+	preserveTrailingComma := b.visitor.Style.PreserveTrailingCommaAfterEnumValues()
+	// dart_style 3.1.4 did not check for a trailing comma before the semicolon.
+	if !sdkver.Before(3, 12, 0) {
+		preserveTrailingComma = preserveTrailingComma && HasCommaBefore(body.Semicolon())
+	}
 	constants := body.Constants()
 	for _, constant := range constants.Slice() {
 		isLast := constant == constants.Last()
@@ -283,6 +293,15 @@ func (b *TypeBuilder) buildEnhancedBlockEnumBody(body *ast.BlockEnumBody) Piece 
 
 	needsBlank := false
 	for _, member := range body.Members().Slice() {
+		// dart_style 3.1.6 and older added a blank line immediately after a member
+		// with a body, which also added a blank before a trailing comment (#1644).
+		if sdkver.Before(3, 13, 0) {
+			builder.Visit(member, IndentNone, false)
+			if HasNonEmptyBody(member) {
+				builder.AddBlank()
+			}
+			continue
+		}
 		if needsBlank {
 			builder.AddBlank()
 		}

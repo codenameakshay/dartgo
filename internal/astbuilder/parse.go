@@ -10,6 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/parser"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // Result is a parsed file: the tree, the diagnostics in report order and the language version.
@@ -131,14 +132,14 @@ func ParseStringWith(source string, version features.Version, flags []string) Re
 }
 
 func parseSource(source string, fs *features.FeatureSet) Result {
-	return parseWith(source, fs, fs, features.CurrentVersion, false, nil)
+	return parseWith(source, fs, fs, features.CurrentVersion, parseOptions{scannerErrorsFirst: sdkver.Before(3, 13, 0)}, nil)
 }
 
 // ParseFile parses source text like the analyzer's FileState.parseCode: forOverriding is
 // the feature set of the file, fs the same restricted to the package language version
 // pkg, and a `// @dart` comment restricts forOverriding to its version.
 func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
-	return parseWith(source, forOverriding, fs, pkg, false, nil)
+	return parseWith(source, forOverriding, fs, pkg, parseOptions{}, nil)
 }
 
 // ParseLink is ParseFile for linking: declaration-level block function bodies outside
@@ -146,10 +147,18 @@ func ParseFile(source string, forOverriding, fs *features.FeatureSet, pkg featur
 // Methods with super references and files with scanner errors are parsed in full.
 // Doc comments keep only their tokens, and their doc imports when they have any.
 func ParseLink(source string, forOverriding, fs *features.FeatureSet, pkg features.Version) Result {
-	return parseWith(source, forOverriding, fs, pkg, true, nil)
+	return parseWith(source, forOverriding, fs, pkg, parseOptions{link: true}, nil)
 }
 
-func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version, link bool, api *apiTokens) (res Result) {
+type parseOptions struct {
+	link bool // see ParseLink
+	// scannerErrorsFirst reports the scanner's errors before parsing, as the analyzer's
+	// parseString did before Dart 3.13. Otherwise the parser reports them where it is.
+	scannerErrorsFirst bool
+}
+
+func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg features.Version, opts parseOptions, api *apiTokens) (res Result) {
+	link := opts.link
 	res.Source = source
 	reporter := diagnostic.NewReporter()
 	defer func() {
@@ -194,7 +203,12 @@ func parseWith(source string, forOverriding, fs *features.FeatureSet, pkg featur
 		api.record(result.Tokens)
 		p.OnDeclarationBody(api.body)
 	}
-	p.ParseUnit(result.Tokens)
+	tokens := result.Tokens
+	for opts.scannerErrorsFirst && tokens.Type == scanner.TokenTypeBadInput {
+		translateErrorToken(tokens, func(l *diagnostic.Located) { reporter.Report(l) })
+		tokens = tokens.Next
+	}
+	p.ParseUnit(tokens)
 	res.Unit = cast[*ast.CompilationUnit](builder.Pop(nil))
 	return res
 }

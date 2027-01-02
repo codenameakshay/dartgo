@@ -6,6 +6,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 var clock = regexp.MustCompile(`(?m)^\d\d:\d\d `)
@@ -47,6 +49,12 @@ func TestForcedCompactStillUsesPlainTextWhenRedirected(t *testing.T) {
 			t.Fatal(err)
 		}
 	}
+	if prev, ok := os.LookupEnv("NO_COLOR"); ok {
+		os.Unsetenv("NO_COLOR")
+		t.Cleanup(func() { os.Setenv("NO_COLOR", prev) })
+	}
+	t.Setenv("TERM", "xterm")
+	t.Setenv("CLICOLOR", "1")
 	t.Setenv("FORCE_COLOR", "1")
 	t.Setenv("CLICOLOR", "1")
 	t.Setenv("TERM", "xterm")
@@ -227,5 +235,41 @@ func TestLiveReporterExplicitColorOption(t *testing.T) {
 	lOff.Finish(&Report{Results: []TestResult{{Result: "success"}}})
 	if strings.Contains(forcedOff.String(), "\x1b[") {
 		t.Fatalf("explicit Color=false emitted ANSI colors: %q", forcedOff.String())
+	}
+}
+
+func TestExpandedFailureSummaryAndColorsOlderTestCore(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	rep := &Report{Results: []TestResult{{File: "test/a_test.dart", Name: "boom", Result: "failure"}}}
+
+	sdkver.Set("3.11.1")
+	var out311 strings.Builder
+	newLiveReporter(&out311, "expanded", false, "", nil).Finish(rep)
+	if strings.Contains(out311.String(), "Failing tests:") {
+		t.Fatalf("3.11.1 (test_core 0.6.16) must not print Failing tests summary: %q", out311.String())
+	}
+
+	sdkver.Set("3.12.2")
+	var out312 strings.Builder
+	newLiveReporter(&out312, "expanded", false, "", nil).Finish(rep)
+	if !strings.Contains(out312.String(), "Failing tests:\n  test/a_test.dart: boom\n") {
+		t.Fatalf("3.12.2 (test_core 0.6.17) must print Failing tests summary: %q", out312.String())
+	}
+
+	if prev, ok := os.LookupEnv("NO_COLOR"); ok {
+		os.Unsetenv("NO_COLOR")
+		t.Cleanup(func() { os.Setenv("NO_COLOR", prev) })
+	}
+	t.Setenv("TERM", "xterm")
+	t.Setenv("CLICOLOR", "1")
+	t.Setenv("FORCE_COLOR", "1")
+	var buf strings.Builder
+	sdkver.Set("3.12.2")
+	if useTerminalColors(&buf) {
+		t.Fatal("3.12.2 (test_core 0.6.17) must ignore FORCE_COLOR on non-TTY")
+	}
+	sdkver.Set("3.13.7")
+	if !useTerminalColors(&buf) {
+		t.Fatal("3.13.7 (test_core 0.6.18) must honor FORCE_COLOR")
 	}
 }

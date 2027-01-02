@@ -4,6 +4,7 @@ package model
 
 import (
 	"github.com/codenameakshay/dartgo/internal/flow"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"sync"
 )
 
@@ -1398,7 +1399,7 @@ func (this *typeSystemImplObj) TryPromoteToType(to TypeImpl, from TypeImpl) Type
 }
 
 func (this *typeSystemImplObj) UnionFreeType(type_ TypeImpl) TypeImpl {
-	if type_ == UnknownInferredType_instance {
+	if type_ == UnknownInferredType_instance || sdkver.Before(3, 13, 0) { // new in Dart 3.13
 		return type_
 	}
 	if type_.NullabilitySuffix() != NullabilitySuffix_none {

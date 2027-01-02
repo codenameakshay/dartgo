@@ -4,6 +4,7 @@ package model
 
 import (
 	"github.com/codenameakshay/dartgo/internal/flow"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strings"
 	"sync"
 	"sync/atomic"
@@ -788,6 +789,9 @@ func (this *constructorElementImplObj) DisplayName() string {
 		}
 		return "<null>"
 	}()
+	if name == "new" && sdkver.Before(3, 14, 0) {
+		return className
+	}
 	return className + "." + name
 }
 
@@ -1163,6 +1167,9 @@ func (this *constructorFragmentImplObj) DisplayName() string {
 		return "<null>"
 	}()
 	var name string = (*this.self.Name())
+	if name == "new" && sdkver.Before(3, 14, 0) {
+		return className
+	}
 	return className + "." + name
 }
 
@@ -1921,7 +1928,7 @@ func (this *elementAnnotationImplObj) IsFactory() bool {
 }
 
 func (this *elementAnnotationImplObj) IsImmutable() bool {
-	return this.self._isPackageMetaGetter(ElementAnnotationImpl__immutableVariableName) || this.self._isPackageMetaConstructor(ElementAnnotationImpl__immutableClassName)
+	return this.self._isPackageMetaGetter(ElementAnnotationImpl__immutableVariableName) || !sdkver.Before(3, 13, 0) && this.self._isPackageMetaConstructor(ElementAnnotationImpl__immutableClassName)
 }
 
 func (this *elementAnnotationImplObj) IsInternal() bool {
@@ -1937,7 +1944,7 @@ func (this *elementAnnotationImplObj) IsIsTestGroup() bool {
 }
 
 func (this *elementAnnotationImplObj) IsJS() bool {
-	return this.self._isConstructor(ElementAnnotationImpl__jsClassName, rtPtr(ElementAnnotationImpl__jsLibName), nil) || this.self._isConstructor(ElementAnnotationImpl__jsClassName, nil, rtPtr(ElementAnnotationImpl__jsInteropLibUri))
+	return this.self._isConstructor(ElementAnnotationImpl__jsClassName, rtPtr(ElementAnnotationImpl__jsLibName), nil) || !sdkver.Before(3, 13, 0) && this.self._isConstructor(ElementAnnotationImpl__jsClassName, nil, rtPtr(ElementAnnotationImpl__jsInteropLibUri))
 }
 
 func (this *elementAnnotationImplObj) IsLiteral() bool {

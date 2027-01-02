@@ -34,6 +34,12 @@ type Feature struct {
 	ReleaseVersion             *Version
 }
 
+// Released says whether the feature is on without a flag in CurrentVersion. The table is the
+// newest SDK's, so an older one treats the features released after it as experiments.
+func (f *Feature) Released() bool {
+	return f.ReleaseVersion != nil && f.ReleaseVersion.Compare(CurrentVersion) <= 0
+}
+
 // FeatureSet is the set of language features enabled for a file.
 type FeatureSet struct {
 	flags    []bool
@@ -90,7 +96,7 @@ func restrictFlags(sdk Version, enabled, disabled []bool, version Version) []boo
 		if disabled[f.Index] {
 			continue
 		}
-		if f.ReleaseVersion != nil && version.Compare(*f.ReleaseVersion) >= 0 {
+		if f.Released() && version.Compare(*f.ReleaseVersion) >= 0 {
 			decoded[f.Index] = true
 		}
 		if enabled[f.Index] {

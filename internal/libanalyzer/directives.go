@@ -9,6 +9,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func toLower(s string) string { return strings.ToLower(s) }
@@ -81,6 +82,9 @@ func reportDirectiveDiagnostics(lib *Library, f *File, seen map[*libgraph.File]b
 			if f.State.Kind != libgraph.Library {
 				fs := lib.Files[0].State.Features
 				if fs == nil || !fs.IsEnabled(features.FeatureEnhanced_parts) {
+					if sdkver.Before(3, 14, 0) {
+						return // older SDKs read only the library's doc imports
+					}
 					for _, imp := range c.DocImports() {
 						r.Report(diagnostic.DocImportInPartFile.At(imp.Import.Uri()))
 					}

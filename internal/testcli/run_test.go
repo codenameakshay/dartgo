@@ -11,6 +11,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
 
@@ -366,8 +367,63 @@ func TestReporterEnvironment(t *testing.T) {
 	}
 }
 
+func TestReporterEnvironmentIgnoredBefore314(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	root := t.TempDir()
+	t.Setenv("DART_TEST_CONFIG", filepath.Join(root, "no-global-config"))
+	t.Setenv("DART_TEST_REPORTER", "unknown")
+	sdkver.Set("3.13.7")
+	if got, reason := loadTestConfig(root); reason != "" || got.Reporter != "" {
+		t.Fatalf("3.13.7 must ignore DART_TEST_REPORTER, got (%+v, %q)", got, reason)
+	}
+	sdkver.Set("3.14.0")
+	if got := unsupportedTestConfig(root); got != "DART_TEST_REPORTER environment configuration" {
+		t.Fatalf("3.14.0 must honor DART_TEST_REPORTER, got %q", got)
+	}
+}
+
+func TestRunHandsOffFlutter3410(t *testing.T) {
+	calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
+	root := os.Getenv("FLUTTER_ROOT")
+	if err := os.WriteFile(filepath.Join(root, "bin/cache/dart-sdk/version"), []byte("3.11.0\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(root, "bin/cache/flutter.version.json"), []byte(`{"frameworkVersion":"3.41.0","dartSdkVersion":"3.11.0"}`), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	inDir(t, t.TempDir())
+	if err := os.WriteFile("pubspec.yaml", []byte("name: x\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("smoke_test.dart", []byte("void main() {}\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	var out, stderr bytes.Buffer
+	code := Run([]string{"--no-pub", "smoke_test.dart"}, &out, &stderr)
+	want := "dartgo test: handing the run to flutter test: Flutter 3.41.0 (test_core 0.6.14) is handed off to flutter test\n"
+	if code != 42 || out.Len() != 0 || stderr.String() != want || len(*calls) != 1 {
+		t.Fatalf("code %d, stdout %q, stderr %q, calls %v", code, out.String(), stderr.String(), *calls)
+	}
+}
+
+func TestRepeatedTagsBefore314(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	sdkver.Set("3.13.7")
+	cfg := Config{Tags: []string{"a", "b"}, ExcludeTags: []string{"x", "y"}}
+	applyTagRulesForSDK(&cfg)
+	if !reflect.DeepEqual(cfg.Tags, []string{"b"}) || !reflect.DeepEqual(cfg.ExcludeTags, []string{"y"}) {
+		t.Fatalf("3.13.7 should keep last tag selector, got tags=%v exclude=%v", cfg.Tags, cfg.ExcludeTags)
+	}
+	sdkver.Set("3.14.4")
+	cfg = Config{Tags: []string{"a", "b"}, ExcludeTags: []string{"x", "y"}}
+	applyTagRulesForSDK(&cfg)
+	if !reflect.DeepEqual(cfg.Tags, []string{"a", "b"}) || !reflect.DeepEqual(cfg.ExcludeTags, []string{"x", "y"}) {
+		t.Fatalf("3.14.4 should keep repeated tag selectors, got tags=%v exclude=%v", cfg.Tags, cfg.ExcludeTags)
+	}
+}
+
 func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
-	for _, version := range []string{"", "3.13.7", "3.14.5", "3.15.0"} {
+	for _, version := range []string{"", "3.10.9", "3.15.0"} {
 		t.Run(version, func(t *testing.T) {
 			calls := fakeFlutterForSetup(t, "echo unexpected pub get; exit 99\n")
 			path := filepath.Join(os.Getenv("FLUTTER_ROOT"), "bin/cache/dart-sdk/version")
@@ -389,7 +445,7 @@ func TestRunHandsOffUnsupportedSDKBeforePub(t *testing.T) {
 			var out, stderr bytes.Buffer
 			args := []string{"smoke_test.dart"}
 			code := Run(args, &out, &stderr)
-			want := "dartgo test: handing the run to flutter test: the Dart SDK is not " + formatcli.SupportedSDKs + "\n"
+			want := "dartgo test: handing the run to flutter test: the Dart SDK is not " + formatcli.SupportedSDKs() + "\n"
 			if code != 42 || out.Len() != 0 || stderr.String() != want || len(*calls) != 1 {
 				t.Fatalf("code %d, stdout %q, stderr %q, calls %v", code, out.String(), stderr.String(), *calls)
 			}

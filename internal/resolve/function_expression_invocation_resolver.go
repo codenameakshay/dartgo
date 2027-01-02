@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type FunctionExpressionInvocationResolver interface {
@@ -90,7 +91,7 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 	}
 	var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, false, MethodElement_CALL_METHOD_NAME, function, nil, function, function, receiverType)
 	var callElement InternalExecutableElement = result.Getter2()
-	if result.RecordField() != nil {
+	if result.RecordField() != nil && !sdkver.Before(3, 13, 0) {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		this.self._unresolved(node, InvalidTypeImpl_instance, whyNotPromotedArguments, contextType)
 		return
@@ -121,7 +122,11 @@ func (this *functionExpressionInvocationResolverObj) _checkForUseOfVoidResult(ex
 	if !(rtIs[VoidTypeImpl](type_)) {
 		return false
 	}
-	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(expression))
+	var errorNode SyntacticEntity = expression
+	if invocation, ok := expression.(MethodInvocation); ok && sdkver.Before(3, 14, 0) {
+		errorNode = invocation.MethodName()
+	}
+	LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UseOfVoidResult.At(errorNode))
 	return true
 }
 
