@@ -105,11 +105,17 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
-	term, stopTerm := signal.NotifyContext(context.Background(), append(hangUpSignals(), syscall.SIGTERM)...)
+	hangUp, stopHangUp := hangUpContext()
+	defer stopHangUp()
+	term, stopTerm := signal.NotifyContext(hangUp, syscall.SIGTERM)
 	defer stopTerm()
 	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
 	defer cancel()
 	interrupted := func() int {
+		if hangUp.Err() != nil {
+			fmt.Fprintln(stderr, "dartgo test: terminated")
+			return 129
+		}
 		if term.Err() != nil {
 			fmt.Fprintln(stderr, "dartgo test: terminated")
 			return 143

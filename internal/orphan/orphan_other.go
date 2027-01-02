@@ -2,6 +2,6 @@
 
 package orphan
 
-// ponytail: nothing outside Unix. Windows needs a job object for this.
+// Outside Unix no process is watched yet. Windows would need a job object.
 func watch(int)   {}
 func unwatch(int) {}

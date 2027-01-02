@@ -9,6 +9,8 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"slices"
+	"strings"
 	"syscall"
 	"testing"
 	"time"
@@ -16,6 +18,11 @@ import (
 
 // TestMain is also the process that the test kills: it starts two groups and waits for one.
 func TestMain(m *testing.M) {
+	if os.Getenv("ORPHAN_TEST_IGNORED") != "" { // in its own process, whose children would inherit it
+		signal.Ignore(syscall.SIGHUP)
+		fmt.Print(Handled(syscall.SIGTERM, syscall.SIGHUP), Handled(syscall.SIGHUP))
+		os.Exit(0)
+	}
 	if os.Getenv("ORPHAN_TEST_PARENT") == "" {
 		os.Exit(m.Run())
 	}
@@ -70,9 +77,22 @@ func TestKilledParentTakesItsGroupsAlong(t *testing.T) {
 }
 
 func TestHandledLeavesIgnoredSignalsAlone(t *testing.T) {
-	signal.Ignore(syscall.SIGHUP)
-	defer signal.Reset(syscall.SIGHUP)
-	if got := Handled(syscall.SIGTERM, syscall.SIGHUP); len(got) != 1 || got[0] != syscall.SIGTERM {
-		t.Errorf("got %v, want only SIGTERM", got)
+	cmd := exec.Command(os.Args[0])
+	cmd.Env = append(os.Environ(), "ORPHAN_TEST_IGNORED=1")
+	if out, err := cmd.Output(); err != nil || string(out) != "[terminated] []" {
+		t.Errorf("got %q, want only SIGTERM, and then nothing (%v)", out, err)
+	}
+}
+
+func TestReaperIgnoresGroupsItDoesNotKnow(t *testing.T) {
+	script := strings.Replace(reaper, `kill -s KILL -- "-$pid"`, `echo "$pid"`, 1)
+	if script == reaper {
+		t.Fatal("the reaper has no kill command to replace")
+	}
+	cmd := exec.Command("/bin/sh", "-c", script)
+	cmd.Stdin = strings.NewReader("- 7\n+ 11\n+ 12\n+ 13\n- 9\n- 12\n- 1\n")
+	out, err := cmd.Output()
+	if got := strings.Fields(string(out)); err != nil || !slices.Equal(got, []string{"11", "13"}) {
+		t.Errorf("killed %v, want 11 and 13 once each (%v)", got, err)
 	}
 }

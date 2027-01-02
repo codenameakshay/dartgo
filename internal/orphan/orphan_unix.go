@@ -17,7 +17,7 @@ live=' '
 while read -r op pid; do
   case $op in
     +) live="$live$pid " ;;
-    -) live="${live%% $pid *} ${live#* $pid }" ;;
+    -) case $live in *" $pid "*) live="${live%% $pid *} ${live#* $pid }" ;; esac ;;
   esac
 done
 for pid in $live; do kill -s KILL -- "-$pid"; done 2>/dev/null`
@@ -36,9 +36,13 @@ func watch(pid int) {
 		cmd := exec.Command("/bin/sh", "-c", reaper)
 		cmd.SysProcAttr = &syscall.SysProcAttr{Setsid: true} // out of reach of what kills dartgo
 		cmd.Dir = "/"
-		if in, err := cmd.StdinPipe(); err == nil && cmd.Start() == nil {
-			pipe = in
-			go func() { _ = cmd.Wait() }()
+		if in, err := cmd.StdinPipe(); err == nil {
+			if cmd.Start() == nil {
+				pipe = in
+				go func() { _ = cmd.Wait() }()
+			} else {
+				_ = in.Close()
+			}
 		}
 	}
 	if pipe != nil {
