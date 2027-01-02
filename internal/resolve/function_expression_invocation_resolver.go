@@ -91,7 +91,7 @@ func (this *functionExpressionInvocationResolverObj) Resolve(node FunctionExpres
 	}
 	var result ResolutionResult = this.f__typePropertyResolver.Resolve(true, false, MethodElement_CALL_METHOD_NAME, function, nil, function, function, receiverType)
 	var callElement InternalExecutableElement = result.Getter2()
-	if result.RecordField() != nil {
+	if result.RecordField() != nil && !sdkver.Before(3, 13, 0) {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvocationOfNonFunctionExpression.At(function))
 		this.self._unresolved(node, InvalidTypeImpl_instance, whyNotPromotedArguments, contextType)
 		return

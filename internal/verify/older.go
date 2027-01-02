@@ -8,6 +8,9 @@ import (
 // before314 reports whether the target SDK is older than Dart 3.14.
 func before314() bool { return sdkver.Before(3, 14, 0) }
 
+// before313 reports whether the target SDK is older than Dart 3.13.
+func before313() bool { return sdkver.Before(3, 13, 0) }
+
 // constructorNameAsWritten is the constructor's name with its import prefix and without type
 // arguments, which Dart 3.13 and older print where later ones print the display name.
 func constructorNameAsWritten(name ConstructorName) string {
@@ -97,4 +100,19 @@ func olderMaybeBoolConstValue(expr ASTExpression) *bool {
 		}
 	}
 	return nil
+}
+
+// olderFutureThenOnError checks the onError handler of Future.then up to Dart 3.12, which did not
+// check what it returns.
+func (this *errorHandlerVerifierObj) olderFutureThenOnError(argument NamedArgument) {
+	callback := argument.ArgumentExpression()
+	if t, ok := callback.StaticType().(FunctionTypeImpl); ok {
+		this.self._checkErrorHandlerFunctionType(argument, callback, t, this.f__typeProvider.VoidType().(VoidTypeImpl), rtIs[FunctionExpression](callback))
+	}
+}
+
+func (this *errorHandlerVerifierObj) olderCheckReturnType(expectedType, returnType TypeImpl, callback ASTExpression) {
+	if !this.f__typeSystem.IsAssignableTo(returnType, expectedType, this.f__strictCasts) {
+		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, ReturnTypeInvalidForCatchError.WithArguments()(returnType, expectedType).At(callback))
+	}
 }

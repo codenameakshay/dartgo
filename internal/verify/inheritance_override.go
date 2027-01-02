@@ -784,7 +784,7 @@ func (this *_classVerifierObj) _checkMixinOfEnum(namedType ASTNamedType) bool {
 		return false
 	}
 	if rtEvery(interfaceElement.Fields(), func(e FieldElement) bool {
-		return e.IsStatic() || e.IsOriginGetterSetter() || e.IsAbstract() || e.IsExternal()
+		return e.IsStatic() || e.IsOriginGetterSetter() || !before313() && (e.IsAbstract() || e.IsExternal())
 	}) {
 		return false
 	}

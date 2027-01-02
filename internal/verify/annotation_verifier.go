@@ -3,6 +3,8 @@
 package verify
 
 import (
+	"slices"
+
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -524,6 +526,9 @@ func (this *annotationVerifierObj) _checkInternal(node ASTAnnotation) {
 
 func (this *annotationVerifierObj) _checkKinds(node ASTAnnotation, parent ASTAstNode, element ElementAnnotation) {
 	var kinds *rtOrderedSet[TargetKind] = ElementAnnotationTargetKinds_targetKinds(element)
+	if before313() && kinds != nil && slices.Equal(kinds.Items(), []TargetKind{TargetKind_importDirective}) {
+		return // that kind is new in Dart 3.13
+	}
 	if kinds != nil && (kinds.Len() > 0) {
 		if !this.self._isValidTarget(parent, kinds) {
 			var invokedElement Element = element.Element()

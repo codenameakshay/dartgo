@@ -1928,7 +1928,7 @@ func (this *elementAnnotationImplObj) IsFactory() bool {
 }
 
 func (this *elementAnnotationImplObj) IsImmutable() bool {
-	return this.self._isPackageMetaGetter(ElementAnnotationImpl__immutableVariableName) || this.self._isPackageMetaConstructor(ElementAnnotationImpl__immutableClassName)
+	return this.self._isPackageMetaGetter(ElementAnnotationImpl__immutableVariableName) || !sdkver.Before(3, 13, 0) && this.self._isPackageMetaConstructor(ElementAnnotationImpl__immutableClassName)
 }
 
 func (this *elementAnnotationImplObj) IsInternal() bool {
@@ -1944,7 +1944,7 @@ func (this *elementAnnotationImplObj) IsIsTestGroup() bool {
 }
 
 func (this *elementAnnotationImplObj) IsJS() bool {
-	return this.self._isConstructor(ElementAnnotationImpl__jsClassName, rtPtr(ElementAnnotationImpl__jsLibName), nil) || this.self._isConstructor(ElementAnnotationImpl__jsClassName, nil, rtPtr(ElementAnnotationImpl__jsInteropLibUri))
+	return this.self._isConstructor(ElementAnnotationImpl__jsClassName, rtPtr(ElementAnnotationImpl__jsLibName), nil) || !sdkver.Before(3, 13, 0) && this.self._isConstructor(ElementAnnotationImpl__jsClassName, nil, rtPtr(ElementAnnotationImpl__jsInteropLibUri))
 }
 
 func (this *elementAnnotationImplObj) IsLiteral() bool {

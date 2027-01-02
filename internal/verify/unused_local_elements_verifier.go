@@ -111,7 +111,7 @@ func NewGatherUsedLocalElementsVisitor(enclosingLibrary LibraryElement) GatherUs
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitAnnotation(node ASTAnnotation) {
 	var arguments ArgumentList = node.Arguments()
-	if arguments != nil {
+	if arguments != nil && !before313() {
 		this.self._addParametersForArguments(arguments)
 	}
 	node.VisitChildren(this.self)
@@ -119,7 +119,13 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitAnnotation(node ASTAnnotatio
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitAssignmentExpression(node AssignmentExpression) {
 	var element MethodElement = node.Element()
-	this.f_usedElements.AddMember(element)
+	if before313() { // without looking through generic substitutions
+		if element != nil {
+			rtSetAdd[Element](this.f_usedElements.Members(), element)
+		}
+	} else {
+		this.f_usedElements.AddMember(element)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -1074,7 +1080,7 @@ func (this *unusedLocalElementsVerifierObj) _overriddenElements(element Element)
 	var enclosingElement Element = element.EnclosingElement()
 	if rtIs[InterfaceElement](enclosingElement) {
 		var elementName *string = element.Name()
-		if rtIs[SetterElement](element) {
+		if rtIs[SetterElement](element) && !before313() {
 			elementName = rtPtr(rtStr(elementName) + "=")
 		}
 		if elementName != nil {
@@ -1098,7 +1104,7 @@ func (this *unusedLocalElementsVerifierObj) _overriddenElements(element Element)
 
 func (this *unusedLocalElementsVerifierObj) _overridesUsedElement(element Element) bool {
 	return rtAny(this.self._overriddenElements(element), func(e ExecutableElement) bool {
-		return rtSetHas[Element](this.f__usedElements.Members(), e) || rtSetHas[Element](this.f__usedElements.Elements(), e) || this.self._overridesUsedElement(e)
+		return rtSetHas[Element](this.f__usedElements.Members(), e) || !before313() && rtSetHas[Element](this.f__usedElements.Elements(), e) || this.self._overridesUsedElement(e)
 	})
 }
 
@@ -1184,7 +1190,7 @@ func (this *unusedLocalElementsVerifierObj) _visitLocalVariableElement(element L
 	}
 	if this.f__usedElements.IsCatchException(element) && !this.self._isNamedWildcard(element) {
 		this.self._reportDiagnosticForElement(UnusedCatchClause.WithArguments()(element.DisplayName()), element)
-	} else if this.f__usedElements.IsCatchStackTrace(element) {
+	} else if this.f__usedElements.IsCatchStackTrace(element) && !(before313() && this.self._isNamedWildcard(element)) {
 		this.self._reportDiagnosticForElement(UnusedCatchStack.WithArguments()(element.DisplayName()), element)
 	} else if !this.self._isNamedWildcard(element) {
 		this.self._reportDiagnosticForElement(UnusedLocalVariable.WithArguments()(element.DisplayName()), element)

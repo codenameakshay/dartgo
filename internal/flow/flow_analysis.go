@@ -3425,6 +3425,9 @@ func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) SsaNode
 }
 
 func (this *_flowAnalysisImplObj[Node, Statement, Expression, Variable]) Suspension(node Node) {
+	if sdkver.Before(3, 13, 0) { // an await or yield in a closure kept the promotions
+		return
+	}
 	{
 		_s74 := this.f__enclosingFunctionExpressionInfoStack
 		_ = _s74

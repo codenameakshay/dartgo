@@ -632,6 +632,9 @@ func analyzeRootsWithCache(found *discovery, cache *analyzecache.Store, worker *
 			if r == nil {
 				return nil, nil, fmt.Errorf("no analysis result for %s", path)
 			}
+			if code := recoveryDiffers(r); code != "" {
+				return nil, nil, fmt.Errorf("Dart %s reports code with the error %s differently", sdkver.String(), code)
+			}
 			items = append(items, finalItems(r, path)...)
 		}
 	}

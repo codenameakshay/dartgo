@@ -44,6 +44,21 @@ func severityLevel(s diagnostic.Severity) int {
 	return 2
 }
 
+// recoveryDiffers returns an error in r's file after which the target SDK, when it is older
+// than the one dartgo is ported from, can report something else than dartgo does. Only code
+// that does not compile has one.
+func recoveryDiffers(r *diagsFile) string {
+	if !sdkver.Before(3, 14, 0) {
+		return ""
+	}
+	for _, d := range r.diagnostics {
+		if d.Code.Severity() == diagnostic.SeverityError && !d.Code.SameInOlderSDKs() {
+			return strings.ToLower(d.Code.Name)
+		}
+	}
+	return ""
+}
+
 // finalItems applies the analysis options' `errors:` processors to a file's
 // diagnostics and drops TODOs and ignored codes, as the oracle's runFinal does.
 func finalItems(r *diagsFile, rel string) []finalItem {

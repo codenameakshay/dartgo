@@ -82,6 +82,10 @@ func (this *errorHandlerVerifierObj) VerifyMethodInvocation(node MethodInvocatio
 		if callback == nil {
 			return
 		}
+		if before313() {
+			this.olderFutureThenOnError(callback)
+			return
+		}
 		this.self._checkFutureThenOnError(node, callback.ArgumentExpression())
 		return
 	}
@@ -176,10 +180,10 @@ func (this *errorHandlerVerifierObj) _checkFutureCatchErrorOnError(target ASTExp
 	if rtIs[FunctionExpressionImpl](callback) {
 		var callbackType FunctionTypeImpl = rtAsNil[TypeImpl](callback.(FunctionExpressionImpl).StaticType()).(FunctionTypeImpl)
 		this.self._checkErrorHandlerFunctionType(callback.(FunctionExpressionImpl), callback.(FunctionExpressionImpl), callbackType, expectedReturnType, true)
-		if rtIs[VoidType](targetFutureType) {
+		if rtIs[VoidType](targetFutureType) && !before313() {
 			return
 		}
-		if rtIs[VoidType](callbackType.ReturnType().(TypeImpl)) && ErrorHandlerVerifier__isVoidOrDynamic(targetFutureType) {
+		if rtIs[VoidType](callbackType.ReturnType().(TypeImpl)) && !before313() && ErrorHandlerVerifier__isVoidOrDynamic(targetFutureType) {
 			return
 		}
 		var catchErrorOnErrorExecutable EnclosingExecutableContext = NewEnclosingExecutableContext(rtAsNil[ExecutableFragmentImpl](callback.(FunctionExpressionImpl).DeclaredFragment()).Element().(ExecutableElementImpl), expectedReturnType, true, false, nil)
@@ -189,7 +193,11 @@ func (this *errorHandlerVerifierObj) _checkFutureCatchErrorOnError(target ASTExp
 	} else {
 		var callbackType DartType = callback.StaticType()
 		if rtIs[FunctionTypeImpl](callbackType) {
-			this.self._checkReturnType(targetFutureType, callbackType.(FunctionTypeImpl).ReturnType().(TypeImpl), callback, ReturnTypeInvalidForCatchError)
+			if before313() { // void was not special
+				this.olderCheckReturnType(expectedReturnType, callbackType.(FunctionTypeImpl).ReturnType().(TypeImpl), callback)
+			} else {
+				this.self._checkReturnType(targetFutureType, callbackType.(FunctionTypeImpl).ReturnType().(TypeImpl), callback, ReturnTypeInvalidForCatchError)
+			}
 			this.self._checkErrorHandlerFunctionType(callback, callback, callbackType.(FunctionTypeImpl), expectedReturnType, true)
 		} else {
 		}

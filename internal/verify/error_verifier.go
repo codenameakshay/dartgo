@@ -2413,7 +2413,7 @@ func (this *errorVerifierObj) _checkForAllMixinErrorCodes(declarationFragment In
 				currentMixinIndex = mixinTypeIndex
 				mixinTypeIndex++
 			}
-			if this.self._checkForExtendsOrImplementsDisallowedClass(mixinName) && !mixinType.(InterfaceType).IsDartCoreEnum() {
+			if this.self._checkForExtendsOrImplementsDisallowedClass(mixinName) && (before313() || !mixinType.(InterfaceType).IsDartCoreEnum()) {
 				problemReported = true
 			} else {
 				var mixinElement InterfaceElement = mixinType.(InterfaceType).Element().(InterfaceElement)
@@ -3789,7 +3789,7 @@ func (this *errorVerifierObj) _checkForExtensionDeclaresAbstractMember(node Meth
 	if this.f__enclosingExtension == nil {
 		return
 	}
-	if node.IsStatic() {
+	if node.IsStatic() && !before313() { // the parser reported it for static members too
 		return
 	}
 	if !node.IsComplete() {
@@ -5042,7 +5042,7 @@ func (this *errorVerifierObj) _checkForNonFinalFieldInEnum(fieldDeclaration Fiel
 	}
 	if fieldDeclaration != nil {
 		if !fieldDeclaration.IsStatic() {
-			if fieldDeclaration.ExternalKeyword() == nil && !(fieldDeclaration.AbstractKeyword() != nil && this.f__currentLibrary.FeatureSet().IsEnabled(Feature_augmentations)) {
+			if (fieldDeclaration.ExternalKeyword() == nil || before313()) && !(fieldDeclaration.AbstractKeyword() != nil && this.f__currentLibrary.FeatureSet().IsEnabled(Feature_augmentations)) {
 				var variableList VariableDeclarationList = fieldDeclaration.Fields()
 				if !variableList.IsFinal() {
 					LiterateDiagnosticReporter_report(this.f_diagnosticReporter, NonFinalFieldInEnum.At(rtFirst(variableList.Variables().Slice()).Name()))
@@ -6183,7 +6183,9 @@ func (this *errorVerifierObj) _reportForMultipleCombinators(node NamespaceDirect
 }
 
 func (this *errorVerifierObj) _reportMissingAwaitInTryBlock(node ReturnStatement) {
-	node.Accept(this.f__asyncReturnVisitor)
+	if !before313() {
+		node.Accept(this.f__asyncReturnVisitor)
+	}
 }
 
 func (this *errorVerifierObj) _reportUnawaitedReturnInTryBlock(token ASTToken) Diagnostic {

@@ -232,7 +232,9 @@ func NewBestPracticesVerifier(diagnosticReporter DiagnosticReporter, typeProvide
 func (this *bestPracticesVerifierObj) VisitAnnotation(node ASTAnnotation) {
 	this.f__annotationVerifier.CheckAnnotation(node)
 	this.f__widgetPreviewVerifier.CheckAnnotation(node)
-	this.f__elementUsageFrontierDetector.Annotation(node)
+	if !before313() {
+		this.f__elementUsageFrontierDetector.Annotation(node)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -685,7 +687,9 @@ func (this *bestPracticesVerifierObj) VisitMixinDeclaration(node MixinDeclaratio
 }
 
 func (this *bestPracticesVerifierObj) VisitNamedArgument(node NamedArgument) {
-	this.f__invalidAccessVerifier.VerifyNamedArgument(node)
+	if !before313() {
+		this.f__invalidAccessVerifier.VerifyNamedArgument(node)
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -1307,7 +1311,7 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 	for _, parameter := range implicitlyTypedParameters {
 		var element FormalParameterElement = parameter.DeclaredFragment().Element().(FormalParameterElement)
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InferenceFailureOnUntypedParameter.WithArguments()(element.DisplayName()).At(func() SyntacticEntity {
-			if _v119 := parameter.Name(); _v119 != nil {
+			if _v119 := parameter.Name(); _v119 != nil && !before313() {
 				return _v119
 			}
 			return parameter
