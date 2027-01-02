@@ -22,6 +22,7 @@ import (
 	"testing"
 	"unicode/utf16"
 
+	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
@@ -424,8 +425,9 @@ func TestOlderFixtures(t *testing.T) {
 		{"3.1.4", "e8190bf2242654daee7ebf21fd6d8c8046989822", "3.11.1", Version{3, 10}},
 	}
 	origSDK := sdkver.String()
-	origLatest := LatestLanguageVersion
+	origLatest, origCurrent := LatestLanguageVersion, features.CurrentVersion
 	t.Cleanup(func() {
+		features.CurrentVersion = origCurrent
 		sdkver.Set(origSDK)
 		LatestLanguageVersion = origLatest
 	})
@@ -441,6 +443,8 @@ func TestOlderFixtures(t *testing.T) {
 				t.Fatalf("exporting %s: %v\n%s", tc.rev, err, out)
 			}
 			sdkver.Set(tc.sdk)
+			major, minor := sdkver.Language()
+			features.CurrentVersion = features.Version{Major: major, Minor: minor}
 			LatestLanguageVersion = tc.latestVer
 			runFixtures(t, dir, "tall", tc.latestVer)
 			runFixtures(t, dir, "short", tc.latestVer)
