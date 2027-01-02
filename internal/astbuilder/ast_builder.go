@@ -10,6 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/parser"
 	"github.com/codenameakshay/dartgo/internal/parser/diag"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"strconv"
 	"strings"
 )
@@ -1058,7 +1059,7 @@ func (this *AstBuilder) EndFormalParameter(varOrFinal *scanner.Token, thisKeywor
 		if _v := func() *scanner.Token {
 			if _v := func() *scanner.Token {
 				if _v := func() *scanner.Token {
-					if _t := modifiers; _t != nil {
+					if _t := modifiers; _t != nil && !sdkver.Before(3, 12, 0) {
 						return _t.BeginToken()
 					}
 					return nil

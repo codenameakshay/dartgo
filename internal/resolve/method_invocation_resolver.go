@@ -5,6 +5,7 @@ package resolve
 import (
 	. "github.com/codenameakshay/dartgo/internal/flow"
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type MethodInvocationResolver interface {
@@ -500,6 +501,9 @@ func (this *methodInvocationResolverObj) _resolveReceiverNull(node MethodInvocat
 					return (*receiverType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Name())
 				case FunctionType:
 					_ = tsv
+					if sdkver.Before(3, 14, 0) {
+						return "Function"
+					}
 					return receiverType.GetDisplayString(false, false, true)
 				default:
 					_ = tsv
@@ -625,6 +629,20 @@ func (this *methodInvocationResolverObj) _resolveReceiverType(contextType TypeIm
 		return
 	}
 	receiverClassName := receiverType.GetDisplayString(false, false, true)
+	if sdkver.Before(3, 14, 0) {
+		switch t := receiverType.(type) {
+		case InterfaceTypeImpl:
+			elementName := t.Element().Name()
+			if elementName == nil {
+				return
+			}
+			receiverClassName = *elementName
+		case FunctionType:
+			receiverClassName = "Function"
+		default:
+			receiverClassName = "<unknown>"
+		}
+	}
 	if !nameNode.IsSynthetic() {
 		LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(name, receiverClassName).At(nameNode))
 	}

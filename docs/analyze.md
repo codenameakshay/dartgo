@@ -158,7 +158,7 @@ Diagnostic texts, code names and the list of lint rules per release are in
 
 Most of what changed between releases is how the analyzer recovers from code that does not
 compile. dartgo does not reproduce all of that. `internal/diagnostic/older_errors.go` lists the
-541 errors that give the same diagnostics in every release. After any other error on an older
+546 errors that give the same diagnostics in every release. After any other error on an older
 SDK, dartgo hands the run to `flutter analyze`. Code that compiles is not affected.
 
 In a few rare cases, an older SDK reports an error in code that Dart 3.14 accepts, and dartgo
