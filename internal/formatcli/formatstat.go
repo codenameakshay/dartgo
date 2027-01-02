@@ -28,15 +28,20 @@ const (
 )
 
 var (
-	statEnvHashOnce sync.Once
-	statEnvHashVal  [32]byte
-	onStatIndexHit  func(path string) // test hook; nil in production
+	statEnvHashMu  sync.Mutex
+	statEnvHashKey [2]string
+	statEnvHashVal [32]byte
+	onStatIndexHit func(path string) // test hook; nil in production
 )
 
 func statIndexEnvHash() [32]byte {
-	statEnvHashOnce.Do(func() {
+	key := [2]string{sdkver.String(), DartStyleVersion}
+	statEnvHashMu.Lock()
+	defer statEnvHashMu.Unlock()
+	if statEnvHashKey != key {
 		statEnvHashVal = computeStatIndexEnvHash()
-	})
+		statEnvHashKey = key
+	}
 	return statEnvHashVal
 }
 

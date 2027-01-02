@@ -374,3 +374,30 @@ func TestFormatStatIndexDisabledOnExplicitOverrideAndUntrustedLocations(t *testi
 		}
 	})
 }
+
+func TestFormatStatIndexEnvHashFollowsSDKVersion(t *testing.T) {
+	t.Cleanup(func() { UseSDK(DartSDKVersion) })
+
+	if !UseSDK("3.14.4") {
+		t.Fatal("UseSDK(3.14.4) failed")
+	}
+	h314 := statIndexEnvHash()
+
+	if !UseSDK("3.12.2") {
+		t.Fatal("UseSDK(3.12.2) failed")
+	}
+	h312 := statIndexEnvHash()
+	if h312 == h314 {
+		t.Fatalf("statIndexEnvHash() stayed cached across SDK switch 3.14.4 -> 3.12.2")
+	}
+	if want := computeStatIndexEnvHash(); h312 != want {
+		t.Fatalf("statIndexEnvHash() for 3.12.2 = %x, want %x", h312, want)
+	}
+
+	if !UseSDK("3.14.4") {
+		t.Fatal("UseSDK(3.14.4) restore failed")
+	}
+	if got := statIndexEnvHash(); got != h314 {
+		t.Fatalf("statIndexEnvHash() after restoring 3.14.4 = %x, want %x", got, h314)
+	}
+}

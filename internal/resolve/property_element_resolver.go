@@ -551,7 +551,9 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 			}
 		} else {
 			if resolvingDotShorthand {
-				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), (*typeReference.Name())).At(propertyName))
+				if name := typeReference.Name(); name != nil {
+					LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), DotShorthandUndefinedGetter.WithArguments()(propertyName.Name(), *name).At(propertyName))
+				}
 			} else {
 				var code DiagnosticWithArguments[func(string, any) LocatableDiagnostic] = func() DiagnosticWithArguments[func(string, any) LocatableDiagnostic] {
 					if rtIs[EnumElement](typeReference) {
@@ -561,7 +563,9 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 				}()
 				var typeName any = typeReference.ThisType().(InterfaceType)
 				if sdkver.Before(3, 12, 0) {
-					typeName = *typeReference.Name()
+					if name := typeReference.Name(); name != nil {
+						typeName = *name
+					}
 				}
 				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), code.WithArguments()(propertyName.Name(), typeName).At(propertyName))
 			}

@@ -59,7 +59,17 @@ func recoveryDiffers(r *diagsFile) string {
 	if !sdkver.Before(3, 14, 0) {
 		return ""
 	}
-	for _, d := range r.diagnostics {
+	if r.recoveryError != "" {
+		return r.recoveryError
+	}
+	return recoveryDiffersIn(r.diagnostics)
+}
+
+func recoveryDiffersIn(ds []*diagnostic.Diagnostic) string {
+	if !sdkver.Before(3, 14, 0) {
+		return ""
+	}
+	for _, d := range ds {
 		if d.Code.Severity() == diagnostic.SeverityError && !d.Code.SameInOlderSDKs() {
 			return strings.ToLower(d.Code.Name)
 		}

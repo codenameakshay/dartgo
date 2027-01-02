@@ -28,6 +28,8 @@ type diagsFile struct {
 	options     *project.Options
 	// evaluated: the library has a diagnostic at a diagnostic.Diagnostic.Evaluated position.
 	evaluated bool
+	// recoveryError: a pre-ignore compile-time error whose recovery can differ on older SDKs.
+	recoveryError string
 }
 
 // diagsMain is oracle/bin/diags.dart: `hash <root>` prints one line per analyzed file

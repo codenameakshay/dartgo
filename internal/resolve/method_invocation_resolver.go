@@ -494,22 +494,25 @@ func (this *methodInvocationResolverObj) _resolveReceiverNull(node MethodInvocat
 		if noGetterIsPossible {
 			nameNode.SetElement(element)
 			this.self._setInvalidTypeResolution(node, contextType, false, whyNotPromotedArguments)
-			var receiverTypeName string = func() string {
-				switch tsv := any(receiverType).(type) {
-				case InterfaceTypeImpl:
-					_ = tsv
-					return (*receiverType.(InterfaceTypeImpl).Element().(InterfaceElementImpl).Name())
-				case FunctionType:
-					_ = tsv
-					if sdkver.Before(3, 14, 0) {
-						return "Function"
-					}
-					return receiverType.GetDisplayString(false, false, true)
-				default:
-					_ = tsv
-					return "<unknown>"
+			var receiverTypeName string
+			switch tsv := any(receiverType).(type) {
+			case InterfaceTypeImpl:
+				elementName := tsv.Element().(InterfaceElementImpl).Name()
+				if elementName == nil {
+					return
 				}
-			}()
+				receiverTypeName = *elementName
+			case FunctionType:
+				_ = tsv
+				if sdkver.Before(3, 14, 0) {
+					receiverTypeName = "Function"
+				} else {
+					receiverTypeName = receiverType.GetDisplayString(false, false, true)
+				}
+			default:
+				_ = tsv
+				receiverTypeName = "<unknown>"
+			}
 			LiterateDiagnosticReporter_report(this.f__resolver.DiagnosticReporter(), UndefinedMethod.WithArguments()(name, receiverTypeName).At(nameNode))
 			return
 		}
@@ -628,15 +631,14 @@ func (this *methodInvocationResolverObj) _resolveReceiverType(contextType TypeIm
 	if !result.NeedsGetterError() {
 		return
 	}
+	if t, ok := receiverType.(InterfaceTypeImpl); ok && t.Element().Name() == nil {
+		return
+	}
 	receiverClassName := receiverType.GetDisplayString(false, false, true)
 	if sdkver.Before(3, 14, 0) {
 		switch t := receiverType.(type) {
 		case InterfaceTypeImpl:
-			elementName := t.Element().Name()
-			if elementName == nil {
-				return
-			}
-			receiverClassName = *elementName
+			receiverClassName = *t.Element().Name()
 		case FunctionType:
 			receiverClassName = "Function"
 		default:

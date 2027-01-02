@@ -307,6 +307,12 @@ func (s *diagsSession) analyze(dr diagsRoot, timing io.Writer) (map[string]*diag
 				if results[i].err != nil {
 					continue
 				}
+				// Do not cache a library that triggers an older-SDK hand-off:
+				// CachedLibFile stores only post-ignore diagnostics, so a silenced
+				// differing error would be lost on the next run.
+				if slices.ContainsFunc(results[i].files, func(f *diagsFile) bool { return recoveryDiffers(f) != "" }) {
+					continue
+				}
 				var exact *[32]byte
 				if evaluated(i) {
 					exact = &exactKeys()[i]
@@ -362,7 +368,14 @@ func (s *diagsSession) analyzeLibrary(g *libgraph.Graph, res *link.Result, lib *
 	evaluated := slices.ContainsFunc(analysis.Files, func(f *libanalyzer.File) bool { return f.Reporter.Evaluated })
 	out := make([]*diagsFile, 0, len(files))
 	for _, f := range analysis.Files {
-		out = append(out, &diagsFile{path: f.Path, diagnostics: byFile[f], lineStarts: f.Unit.LineInfo().LineStarts, options: g.Ctx.OptionsFor(f.Path), evaluated: evaluated})
+		out = append(out, &diagsFile{
+			path:          f.Path,
+			diagnostics:   byFile[f],
+			lineStarts:    f.Unit.LineInfo().LineStarts,
+			options:       g.Ctx.OptionsFor(f.Path),
+			evaluated:     evaluated,
+			recoveryError: recoveryDiffersIn(f.Reporter.Diagnostics),
+		})
 	}
 	return out, nil
 }
