@@ -31,10 +31,28 @@ import (
 // checkout. build_runner then checks the files of this checkout, as it always does.
 
 const (
-	scriptName = "build.dart"
-	depsFile   = "deps.json" // the depfile of an entry: portable names, in order
-	digestFile = "digest"
+	scriptName   = "build.dart"
+	manifestFile = "dartgo.json"
 )
+
+// manifest describes an entry. Another process can replace the entry between two reads, and a
+// disk can damage it, so it has the hashes of the files that belong to it.
+type manifest struct {
+	Digest string   `json:"digest"` // as build_runner wrote it
+	Inputs []string `json:"inputs"` // of the depfile, in order: names of dircache.Paths
+	Script string   `json:"script"` // the SHA-256 of build.dart
+	Output string   `json:"output"` // and of what it was compiled to
+}
+
+// readEntry returns the manifest of an entry, or nil if there is none.
+func readEntry(entry string) *manifest {
+	b, err := os.ReadFile(filepath.Join(entry, manifestFile))
+	var m manifest
+	if err != nil || json.Unmarshal(b, &m) != nil || m.Digest == "" || m.Script == "" || m.Output == "" {
+		return nil
+	}
+	return &m
+}
 
 // kinds are the ways build_runner compiles the script: to machine code, or with --force-jit and
 // for builders that use dart:mirrors, to kernel.
@@ -72,7 +90,7 @@ func openCheckout(store, root, outputRoot, config, dart, sdkVersion string, args
 	c := &checkout{
 		store: store,
 		dir:   filepath.Join(outputRoot, ".dart_tool", "build", "entrypoint"),
-		paths: dircache.Paths{Workspace: workspace, Packages: map[string]string{}},
+		paths: dircache.Paths{Checkout: dircache.CheckoutOf(workspace), Packages: map[string]string{}},
 	}
 	for _, p := range pc.Pkgs {
 		c.paths.Packages[p.Name] = p.Root
@@ -89,8 +107,10 @@ func openCheckout(store, root, outputRoot, config, dart, sdkVersion string, args
 	put("v1", runtime.GOOS, runtime.GOARCH, sdkVersion, dircache.RealPath(dart), filepath.ToSlash(rel))
 	put("config", dircache.Sum(config), dircache.Sum(filepath.Join(workspace, "pubspec.lock")))
 	put("build.yaml", dircache.Sum(filepath.Join(root, "build.yaml")))
-	for _, a := range args {
-		if strings.HasPrefix(a, "--enable-experiment") {
+	for i, a := range args {
+		if a == "--enable-experiment" && i+1 < len(args) {
+			put(a + "=" + args[i+1])
+		} else if strings.HasPrefix(a, "--enable-experiment=") {
 			put(a)
 		}
 	}
@@ -156,18 +176,23 @@ func digest(paths []string, scriptPath string, script []byte) (string, error) {
 	return base64.StdEncoding.EncodeToString(h.Sum(nil)), nil
 }
 
-// parseDepfile returns the inputs of a depfile, each one once: `output: input input`, with a
-// backslash before spaces and backslashes in a path.
+// parseDepfile returns the inputs of a depfile, each one once: `output: input input`.
 func parseDepfile(text string) []string {
 	var out []string
 	seen := map[string]bool{}
-	items := strings.Split(strings.ReplaceAll(strings.ReplaceAll(strings.TrimSuffix(text, "\n"), `\ `, "\x00"), `\\`, `\`), " ")
-	for _, item := range items[1:] {
-		p := strings.ReplaceAll(item, "\x00", " ")
+	items := dircache.SplitDepfile(text)
+	if len(items) == 0 {
+		return nil
+	}
+	for _, p := range items[1:] {
 		if u, err := url.Parse(p); err == nil && u.Scheme == "file" {
-			p = filepath.FromSlash(u.Path)
+			p = u.Path
+			if len(p) > 2 && p[0] == '/' && p[2] == ':' { // file:///C:/x.dart
+				p = p[1:]
+			}
+			p = filepath.FromSlash(p)
 		}
-		if p != "" && !seen[p] {
+		if !seen[p] {
 			seen[p] = true
 			out = append(out, p)
 		}
@@ -206,25 +231,17 @@ func (c *checkout) fresh(kind string) bool {
 // build_runner would use here.
 func (c *checkout) restore(kind string) (ok bool, err error) {
 	entry := c.entry(kind)
-	want, err := os.ReadFile(filepath.Join(entry, digestFile))
-	if err != nil {
+	m := readEntry(entry)
+	if m == nil {
 		return false, nil
 	}
 	script, err := os.ReadFile(filepath.Join(entry, scriptName))
-	if err != nil {
-		return false, nil
-	}
-	b, err := os.ReadFile(filepath.Join(entry, depsFile))
-	if err != nil {
-		return false, nil
-	}
-	var names []string
-	if err := json.Unmarshal(b, &names); err != nil {
-		return false, nil
+	if sum := sha256.Sum256(script); err != nil || hex.EncodeToString(sum[:]) != m.Script {
+		return false, fmt.Errorf("damaged cache entry %s", entry)
 	}
 	scriptPath := filepath.Join(c.dir, scriptName)
-	inputs := make([]string, len(names))
-	for i, name := range names {
+	inputs := make([]string, len(m.Inputs))
+	for i, name := range m.Inputs {
 		if inputs[i], ok = c.paths.Resolve(name); !ok {
 			return false, nil
 		}
@@ -232,40 +249,45 @@ func (c *checkout) restore(kind string) (ok bool, err error) {
 			inputs[i] = scriptPath
 		}
 	}
-	if got, err := digest(inputs, scriptPath, script); err != nil || got != string(want) {
+	if got, err := digest(inputs, scriptPath, script); err != nil || got != m.Digest {
 		return false, err
 	}
 
 	if err := os.MkdirAll(c.dir, 0o755); err != nil {
 		return false, err
 	}
-	// Without a digest build_runner compiles, so one that stops in between does no harm.
-	if err := os.Remove(c.file(kind, ".digest")); err != nil && !errors.Is(err, fs.ErrNotExist) {
-		return false, err
-	}
-	for _, f := range []struct {
+	// Write new files and then move them in place: a process may still run the old script. The
+	// digest goes last, because without one build_runner compiles.
+	files := []struct {
 		path string
 		fill func(tmp string) error
 	}{
 		{scriptPath, func(tmp string) error { return os.WriteFile(tmp, script, 0o644) }},
 		{c.file(kind, ""), func(tmp string) error {
-			_, err := dircache.Copy(tmp, filepath.Join(entry, scriptName+"."+kind))
+			sum, err := dircache.Copy(tmp, filepath.Join(entry, scriptName+"."+kind))
+			if err == nil && sum != m.Output {
+				err = fmt.Errorf("damaged cache entry %s", entry)
+			}
 			return err
 		}},
 		{c.file(kind, ".deps"), func(tmp string) error { return os.WriteFile(tmp, depfile(c.file(kind, ""), inputs), 0o644) }},
 		// build_runner compiles when an input changed after the stamp and before the digest.
 		// Nothing was compiled here, so both are from now.
 		{c.file(kind, ".digest.stamp"), func(tmp string) error { return os.WriteFile(tmp, nil, 0o644) }},
-		{c.file(kind, ".digest"), func(tmp string) error { return os.WriteFile(tmp, want, 0o644) }},
-	} {
-		// A new file each time: a process may still run the old script.
-		tmp := f.path + ".dartgo"
-		err := f.fill(tmp)
-		if err == nil {
-			err = os.Rename(tmp, f.path)
+		{c.file(kind, ".digest"), func(tmp string) error { return os.WriteFile(tmp, []byte(m.Digest), 0o644) }},
+	}
+	const tmpSuffix = ".dartgo"
+	for _, f := range files {
+		defer os.Remove(f.path + tmpSuffix)
+		if err := f.fill(f.path + tmpSuffix); err != nil {
+			return false, err
 		}
-		if err != nil {
-			_ = os.Remove(tmp)
+	}
+	if err := os.Remove(c.file(kind, ".digest")); err != nil && !errors.Is(err, fs.ErrNotExist) {
+		return false, err
+	}
+	for _, f := range files {
+		if err := os.Rename(f.path+tmpSuffix, f.path); err != nil {
 			return false, err
 		}
 	}
@@ -287,7 +309,8 @@ func (c *checkout) save(kind string) (saved bool, err error) {
 		return false, nil // not compiled this way, or by a build_runner before 2.9
 	}
 	entry := c.entry(kind)
-	if have, err := os.ReadFile(filepath.Join(entry, digestFile)); err == nil && string(have) == string(want) {
+	if m := readEntry(entry); m != nil && m.Digest == string(want) &&
+		dircache.Sum(filepath.Join(entry, scriptName)) == m.Script && dircache.Sum(filepath.Join(entry, scriptName+"."+kind)) == m.Output {
 		dircache.Used(entry)
 		return false, nil
 	}
@@ -312,19 +335,18 @@ func (c *checkout) save(kind string) (saved bool, err error) {
 		}
 	}
 	err = dircache.Replace(entry, func(stage string) error {
-		for _, name := range []string{scriptName, scriptName + "." + kind} {
-			if _, err := dircache.Copy(filepath.Join(stage, name), filepath.Join(c.dir, name)); err != nil {
+		m := manifest{Digest: string(want), Inputs: names}
+		for name, sum := range map[string]*string{scriptName: &m.Script, scriptName + "." + kind: &m.Output} {
+			var err error
+			if *sum, err = dircache.Copy(filepath.Join(stage, name), filepath.Join(c.dir, name)); err != nil {
 				return err
 			}
 		}
-		b, err := json.Marshal(names)
+		b, err := json.Marshal(m)
 		if err != nil {
 			return err
 		}
-		if err := os.WriteFile(filepath.Join(stage, depsFile), b, 0o644); err != nil {
-			return err
-		}
-		if err := os.WriteFile(filepath.Join(stage, digestFile), want, 0o644); err != nil {
+		if err := os.WriteFile(filepath.Join(stage, manifestFile), b, 0o644); err != nil {
 			return err
 		}
 		if after, err := c.compiled(kind, inputs); err != nil || after != before {

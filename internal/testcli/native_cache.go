@@ -46,6 +46,8 @@ type nativeCache struct {
 	hookPkgs []string
 	store    string // the folder of all entries
 	key      string
+
+	flutterRoot string
 }
 
 // nativeEntry is the file nativeEntryFile of an entry.
@@ -65,7 +67,7 @@ func openNativeCache(env testrunner.Env, root, config string, allPkgs, closure [
 	if store == "" || config == "" || len(hookPkgs) == 0 {
 		return nil
 	}
-	c := &nativeCache{root: root, config: config, pkgs: allPkgs, hookPkgs: hookPkgs, store: store}
+	c := &nativeCache{root: root, config: config, pkgs: allPkgs, hookPkgs: hookPkgs, store: store, flutterRoot: env.FlutterRoot}
 	c.key = c.computeKey(env, closure)
 	if c.key == "" {
 		return nil
@@ -108,7 +110,11 @@ func (c *nativeCache) computeKey(env testrunner.Env, closure []packageEntry) str
 				return err
 			}
 			rel, err := filepath.Rel(dir, path)
-			put(filepath.ToSlash(rel), dircache.Sum(path))
+			sum := dircache.Sum(path)
+			if err == nil && sum == "" {
+				err = fmt.Errorf("cannot read %s", path)
+			}
+			put(filepath.ToSlash(rel), sum)
 			return err
 		})
 		if err != nil {
@@ -171,11 +177,28 @@ func yamlText(n *project.Node) string {
 
 // paths says where the files of this checkout are.
 func (c *nativeCache) paths() dircache.Paths {
-	p := dircache.Paths{Workspace: filepath.Dir(c.workspacePubspec()), Packages: map[string]string{}}
+	p := dircache.Paths{Checkout: dircache.CheckoutOf(filepath.Dir(c.workspacePubspec())), Packages: map[string]string{}}
 	for _, pkg := range c.pkgs {
 		p.Packages[pkg.Name] = pkg.RootURI
 	}
 	return p
+}
+
+// localRoots are the folders whose absolute paths mean nothing in another checkout: this
+// checkout, the workspace and every package that is neither hosted nor part of Flutter.
+func (c *nativeCache) localRoots() []string {
+	workspace := filepath.Dir(c.workspacePubspec())
+	roots := []string{c.root, workspace, dircache.CheckoutOf(workspace)}
+	for _, p := range c.pkgs {
+		if p.RootURI != "" && !isUnder(pubCacheDir(), p.RootURI) && !isUnder(c.flutterRoot, p.RootURI) {
+			roots = append(roots, p.RootURI)
+		}
+	}
+	for _, r := range slices.Clone(roots) {
+		roots = append(roots, dircache.RealPath(r))
+	}
+	slices.Sort(roots)
+	return slices.Compact(roots)
 }
 
 // hookInputHash hashes a file, or the names in a folder, as Flutter's hook runner does.
@@ -205,8 +228,8 @@ func (c *nativeCache) lookup() *nativeEntry {
 	if json.Unmarshal(b, &e) != nil || e.Files[nativeAssetsListFile] == "" {
 		return nil
 	}
-	for name := range e.Files {
-		if name != filepath.Base(name) || name == ".." {
+	for name, sum := range e.Files {
+		if name != filepath.Base(name) || name == ".." || sum == "" {
 			return nil
 		}
 	}
@@ -318,7 +341,11 @@ func (c *nativeCache) save(began time.Time) error {
 		if st, err := os.Stat(p); err == nil && !st.IsDir() && !st.ModTime().Before(began) {
 			return fmt.Errorf("%s changed during the build", p)
 		}
-		e.Inputs[where.Portable(p)] = hookInputHash(p)
+		sum := hookInputHash(p)
+		if sum == "" {
+			return fmt.Errorf("cannot read %s", p)
+		}
+		e.Inputs[where.Portable(p)] = sum
 	}
 
 	dir := c.installDir()
@@ -330,7 +357,8 @@ func (c *nativeCache) save(began time.Time) error {
 	for _, d := range []string{dir, filepath.Join(c.root, nativeInstallRel())} {
 		list = bytes.ReplaceAll(list, jsonPath(d), []byte(nativeInstallDir))
 	}
-	for _, r := range []string{dircache.RealPath(c.root), c.root} {
+	roots := c.localRoots()
+	for _, r := range roots {
 		if bytes.Contains(list, jsonPath(r+string(filepath.Separator))) {
 			return fmt.Errorf("%s names a file outside its folder", nativeAssetsListFile)
 		}
@@ -340,6 +368,7 @@ func (c *nativeCache) save(began time.Time) error {
 		return err
 	}
 	err = dircache.Replace(c.entryDir(), func(stage string) error {
+		missing := list
 		for _, f := range names {
 			if f.Name() == nativeAssetsListFile || f.Name() == ".DS_Store" {
 				continue
@@ -348,15 +377,20 @@ func (c *nativeCache) save(began time.Time) error {
 			if !f.Type().IsRegular() {
 				return fmt.Errorf("%s is not a file", src)
 			}
-			if !bytes.Contains(list, []byte(nativeInstallDir+string(jsonPath(string(filepath.Separator)+f.Name())))) {
+			inList := []byte(`"` + nativeInstallDir + string(jsonPath(string(filepath.Separator)+f.Name())) + `"`)
+			if !bytes.Contains(list, inList) {
 				continue // left by an earlier build
 			}
-			if err := loadsNothingFrom(src, c.root); err != nil {
+			missing = bytes.ReplaceAll(missing, inList, nil)
+			if err := loadsNothingFrom(src, roots); err != nil {
 				return err
 			}
 			if e.Files[f.Name()], err = dircache.Copy(filepath.Join(stage, f.Name()), src); err != nil {
 				return err
 			}
+		}
+		if bytes.Contains(missing, []byte(nativeInstallDir)) {
+			return fmt.Errorf("%s names a library that is not there", nativeAssetsListFile)
 		}
 		sum := sha256.Sum256(list)
 		e.Files[nativeAssetsListFile] = hex.EncodeToString(sum[:])
@@ -403,9 +437,9 @@ func onlyCodeAssets(runner string) error {
 }
 
 // loadsNothingFrom returns an error if the library at path loads another one by an absolute
-// path in root. Flutter writes such paths on macOS when one native asset uses another. Its own
+// path in one of roots. Flutter writes such paths on macOS when one native asset uses another. Its own
 // path is in there too, but nothing reads that when a library is opened by its path.
-func loadsNothingFrom(path, root string) error {
+func loadsNothingFrom(path string, roots []string) error {
 	var needs []string
 	switch runtime.GOOS {
 	case "darwin":
@@ -443,7 +477,7 @@ func loadsNothingFrom(path, root string) error {
 		}
 	}
 	for _, n := range needs {
-		if filepath.IsAbs(n) && (isUnder(root, n) || isUnder(dircache.RealPath(root), n)) {
+		if filepath.IsAbs(n) && slices.ContainsFunc(roots, func(r string) bool { return isUnder(r, n) }) {
 			return fmt.Errorf("%s loads %s", path, n)
 		}
 	}
@@ -498,29 +532,26 @@ func buildHookAssets(
 	if cache == nil {
 		return probe()
 	}
-	// fromCache reports done when nothing is left for Flutter to build.
-	fromCache := func() (digest string, done bool, err error) {
-		list, ok := cache.install()
-		if !ok {
-			return "", false, nil
-		}
+	// withLibraries makes the bundle for the cached libraries that list names.
+	withLibraries := func(list []byte) (digest string, err error) {
 		note("native assets come from the cache (%s)", cache.entryDir())
 		have, _ := os.ReadFile(filepath.Join(bundle, nativeAssetsManifestFile))
 		if bytes.Equal(have, list) && bundleFresh(root, versionKey, pubCacheDir(), env.FlutterRoot, config, allPkgs, closure) {
 			if computeDigest {
 				digest, err = hashBundleDir(bundle)
 			}
-			return digest, true, err
+			return digest, err
 		}
 		digest, err = buildBundle(ctx, env, root, appName, allPkgs, closure, versionKey, list, computeDigest)
 		if errors.Is(err, errFallbackToProbe) {
+			// Only the bundle is Flutter's work here. The libraries are in the cache already.
 			note("falling back to flutter asset probe (%v)", err)
-			return "", false, nil
+			return probe()
 		}
-		return digest, true, err
-	}
-	if digest, done, err := fromCache(); done {
 		return digest, err
+	}
+	if list, ok := cache.install(); ok {
+		return withLibraries(list)
 	}
 	// The run that builds keeps the lock, so that others wait for its libraries instead of
 	// building them too. Without the lock a run builds its own, as it would without a cache.
@@ -533,10 +564,11 @@ func buildHookAssets(
 		return "", ctx.Err()
 	}
 	if err == nil {
-		defer unlock()
-		if digest, done, err := fromCache(); done {
-			return digest, err
+		if list, ok := cache.install(); ok {
+			unlock()
+			return withLibraries(list)
 		}
+		defer unlock()
 	}
 	began := time.Now()
 	digest, err := probe()

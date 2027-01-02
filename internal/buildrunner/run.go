@@ -68,12 +68,15 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return run()
 	}
 
-	config, _ := testrunner.FindPackageConfig(root)
-	outputRoot := root
-	if config != "" && slices.Contains(args, "--workspace") {
-		outputRoot = filepath.Dir(filepath.Dir(config))
+	// outputRoot is the folder that build_runner keeps its state in.
+	outputRoot := func(config string) string {
+		if config != "" && slices.Contains(args, "--workspace") {
+			return filepath.Dir(filepath.Dir(config))
+		}
+		return root
 	}
-	lock := filepath.Join(outputRoot, ".dart_tool", "dartgo_build_runner.lock")
+	config, _ := testrunner.FindPackageConfig(root)
+	lock := filepath.Join(outputRoot(config), ".dart_tool", "dartgo_build_runner.lock")
 	unlock, err := dircache.Lock(context.Background(), lock, func() {
 		fmt.Fprintln(stderr, "dartgo build-runner: waiting for another build_runner command in this folder")
 	})
@@ -94,7 +97,8 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		return run()
 	}
 
-	// `dart run` gets the packages when there is no package config yet, so look again later.
+	// `dart run` gets the packages when there is no package config yet, or only that of a folder
+	// above. So this looks for it again after the run.
 	open := func() *checkout {
 		config, err := testrunner.FindPackageConfig(root)
 		if err == nil && config == "" {
@@ -102,7 +106,7 @@ func Run(args []string, stdin io.Reader, stdout, stderr io.Writer) int {
 		}
 		if err == nil {
 			var c *checkout
-			if c, err = openCheckout(store, root, outputRoot, config, dart, sdkVersion, args); err == nil {
+			if c, err = openCheckout(store, root, outputRoot(config), config, dart, sdkVersion, args); err == nil {
 				return c
 			}
 		}
@@ -154,8 +158,10 @@ func execute(dart string, args []string, stdin io.Reader, stdout, stderr io.Writ
 	// Stay until build_runner has ended, to return its exit code. Ctrl-C in a terminal goes to
 	// build_runner too. Any other signal only came here, so pass it on.
 	signals := make(chan os.Signal, 4)
-	signal.Notify(signals, orphan.Handled(os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)...)
-	defer signal.Stop(signals)
+	if handled := orphan.Handled(os.Interrupt, syscall.SIGTERM, syscall.SIGHUP); len(handled) > 0 {
+		signal.Notify(signals, handled...)
+		defer signal.Stop(signals)
+	}
 	if err := cmd.Start(); err != nil {
 		fmt.Fprintln(stderr, "dartgo build-runner:", err)
 		return 2

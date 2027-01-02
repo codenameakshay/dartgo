@@ -6,7 +6,10 @@ import (
 	"fmt"
 	"os"
 	"path/filepath"
+	"runtime"
+	"slices"
 	"sync"
+	"sync/atomic"
 	"testing"
 	"time"
 )
@@ -48,6 +51,9 @@ func TestLockExcludesAndFollowsTheContext(t *testing.T) {
 // Writers replace one folder at the same time as readers open it. A reader can find no
 // folder for a moment, but never one with files of two writers or without all its files.
 func TestReplaceIsNeverSeenHalfDone(t *testing.T) {
+	if runtime.GOOS == "windows" {
+		t.Skip("Windows does not rename a folder that another process reads; Replace then returns an error")
+	}
 	dir := filepath.Join(t.TempDir(), "entry")
 	var wg sync.WaitGroup
 	stop := make(chan struct{})
@@ -132,8 +138,14 @@ func TestPruneKeepsUsedEntries(t *testing.T) {
 }
 
 func TestPathsMoveBetweenCheckouts(t *testing.T) {
+	abs := func(path string) string {
+		if runtime.GOOS == "windows" {
+			path = "C:" + path
+		}
+		return filepath.FromSlash(path)
+	}
 	at := func(root string) Paths {
-		return Paths{Workspace: root, Packages: map[string]string{"app": root + "/app", "gen": root + "/app/gen", "io": "/cache/io-1.1.0"}}
+		return Paths{Checkout: abs(root), Packages: map[string]string{"app": abs(root + "/app"), "gen": abs(root + "/app/gen"), "io": abs("/cache/io-1.1.0"), "empty": ""}}
 	}
 	a, b := at("/a"), at("/b")
 	for from, want := range map[string]string{
@@ -143,14 +155,118 @@ func TestPathsMoveBetweenCheckouts(t *testing.T) {
 		"/cache/io-1.1.0/lib/io.dart":       "/cache/io-1.1.0/lib/io.dart",
 		"/usr/include/stdio.h":              "/usr/include/stdio.h",
 	} {
-		if got, ok := b.Resolve(a.Portable(from)); !ok || got != want {
+		if got, ok := b.Resolve(a.Portable(abs(from))); !ok || got != abs(want) {
 			t.Errorf("%s became %q, %v; want %s", from, got, ok, want)
 		}
 	}
-	for _, bad := range []string{"package:gone|lib/x.dart", "package:app|../../secret", "relative"} {
+	for _, bad := range []string{"package:gone|lib/x.dart", "package:app|../../secret", "package:empty|lib/x.dart", "relative"} {
 		if got, ok := b.Resolve(bad); ok {
 			t.Errorf("Resolve(%q) = %q, want no path", bad, got)
 		}
+	}
+}
+
+func TestPathsWithoutACheckout(t *testing.T) {
+	if got, ok := (Paths{}).Resolve("checkout:|lib/x.dart"); ok {
+		t.Errorf("Resolve = %q, want no path", got)
+	}
+}
+
+func TestCheckoutOf(t *testing.T) {
+	dir := t.TempDir()
+	sub := filepath.Join(dir, "packages", "app")
+	if err := os.MkdirAll(sub, 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(dir, ".git"), nil, 0o644); err != nil { // a file in a worktree
+		t.Fatal(err)
+	}
+	if got := CheckoutOf(sub); got != dir {
+		t.Errorf("CheckoutOf = %s, want %s", got, dir)
+	}
+}
+
+func TestPruneLockFiles(t *testing.T) {
+	root := t.TempDir()
+	past := time.Now().Add(-2 * maxAge)
+	lock := func(name string) func() {
+		unlock, ok := TryLock(filepath.Join(root, name))
+		if !ok {
+			t.Fatal("no lock")
+		}
+		return unlock
+	}
+	lock("new.lock")()
+	lock("old.lock")()
+	held := lock("held.lock")
+	defer held()
+	for _, n := range []string{"old.lock", "held.lock"} {
+		if err := os.Chtimes(filepath.Join(root, n), past, past); err != nil && runtime.GOOS != "windows" {
+			t.Fatal(err)
+		}
+	}
+	Prune(root)
+	var left []string
+	entries, _ := os.ReadDir(root)
+	for _, e := range entries {
+		left = append(left, e.Name())
+	}
+	if !slices.Equal(left, []string{"held.lock", "new.lock"}) {
+		t.Errorf("left: %v", left)
+	}
+}
+
+// A process can wait for a lock file that Prune deletes. It must not end up with a lock on the
+// deleted file, next to another process with one on the new file.
+func TestPruneDoesNotSplitALock(t *testing.T) {
+	root := t.TempDir()
+	path := filepath.Join(root, "x.lock")
+	stop := make(chan struct{})
+	pruned := make(chan struct{})
+	go func() {
+		defer close(pruned)
+		past := time.Now().Add(-2 * maxAge)
+		for {
+			select {
+			case <-stop:
+				return
+			default:
+				_ = os.Chtimes(path, past, past)
+				Prune(root)
+			}
+		}
+	}()
+	var holders, taken atomic.Int32
+	var wg sync.WaitGroup
+	for range 8 {
+		wg.Add(1)
+		go func() {
+			defer wg.Done()
+			for range 2000 {
+				if unlock, ok := TryLock(path); ok {
+					if holders.Add(1) != 1 {
+						t.Error("two holders")
+					}
+					taken.Add(1)
+					holders.Add(-1)
+					unlock()
+				}
+			}
+		}()
+	}
+	wg.Wait()
+	close(stop)
+	<-pruned
+	if taken.Load() == 0 {
+		t.Error("nobody got the lock")
+	}
+}
+
+func TestSplitDepfile(t *testing.T) {
+	// The backslash before the last space belongs to the path, which ends in one.
+	got := SplitDepfile(`out: /a\ b.dart C:\\x\\y.dart dir\\ c` + "\r\n")
+	if want := []string{"out:", "/a b.dart", `C:\x\y.dart`, `dir\`, "c"}; !slices.Equal(got, want) {
+		t.Errorf("got %q, want %q", got, want)
 	}
 }
 

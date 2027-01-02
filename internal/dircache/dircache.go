@@ -152,15 +152,22 @@ func Used(dir string) {
 	_ = os.Chtimes(dir, now, now)
 }
 
-// Prune removes the entries of root that nobody used for 30 days.
+// Prune removes the entries of root, and the lock files, that nobody used for 30 days.
 func Prune(root string) {
 	entries, err := os.ReadDir(root)
 	if err != nil {
 		return
 	}
 	for _, e := range entries {
-		if info, err := e.Info(); err == nil && e.IsDir() && time.Since(info.ModTime()) > maxAge {
-			_ = os.RemoveAll(filepath.Join(root, e.Name()))
+		info, err := e.Info()
+		if err != nil || time.Since(info.ModTime()) <= maxAge {
+			continue
+		}
+		path := filepath.Join(root, e.Name())
+		if e.IsDir() {
+			_ = os.RemoveAll(path)
+		} else if strings.HasSuffix(path, ".lock") {
+			removeLock(path)
 		}
 	}
 }

@@ -2,7 +2,9 @@ package dircache
 
 import (
 	"errors"
+	"os"
 	"syscall"
+	"time"
 )
 
 // tryLock opens the file so that nobody else can open it. Windows closes it when the
@@ -18,5 +20,10 @@ func tryLock(path string) (unlock func(), busy bool, err error) {
 		const sharingViolation = syscall.Errno(32)
 		return nil, errors.Is(err, sharingViolation), err
 	}
+	now := syscall.NsecToFiletime(time.Now().UnixNano())
+	_ = syscall.SetFileTime(h, nil, &now, &now) // for Prune
 	return func() { _ = syscall.CloseHandle(h) }, false, nil
 }
+
+// removeLock deletes a lock file that no process holds: Windows does not delete an open one.
+func removeLock(path string) { _ = os.Remove(path) }

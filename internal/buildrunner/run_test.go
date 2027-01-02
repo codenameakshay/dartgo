@@ -9,8 +9,10 @@ import (
 	"fmt"
 	"os"
 	"os/exec"
+	"os/signal"
 	"path/filepath"
 	"reflect"
+	"slices"
 	"strconv"
 	"strings"
 	"syscall"
@@ -24,6 +26,9 @@ func TestMain(m *testing.M) {
 	case "dart":
 		os.Exit(fakeDart(os.Args[1:]))
 	case "dartgo":
+		if os.Getenv("BR_IGNORE") != "" {
+			signal.Ignore(os.Interrupt, syscall.SIGTERM, syscall.SIGHUP)
+		}
 		os.Exit(Run(os.Args[1:], os.Stdin, os.Stdout, os.Stderr))
 	}
 	os.Exit(m.Run())
@@ -53,10 +58,26 @@ func fakeDart(args []string) int {
 		time.Sleep(50 * time.Millisecond)
 	}
 	if args[0] == "hang" || args[0] == "watch" && os.Getenv("BR_HANG") != "" {
-		fmt.Println("hanging")
+		unasked := make(chan os.Signal, 1)
+		signal.Notify(unasked, syscall.SIGUSR1)
+		go func() { <-unasked; os.Exit(5) }()
+		fmt.Println(os.Getpid())
 		time.Sleep(time.Minute)
 	}
 	root, _ := os.Getwd()
+	if os.Getenv("BR_PUB_GET") != "" { // the packages of a workspace, in the folder above
+		config := filepath.Join(root, "../.dart_tool/package_config.json")
+		if _, err := os.Stat(config); err != nil {
+			_ = os.MkdirAll(filepath.Dir(config), 0o755)
+			_ = os.WriteFile(config, []byte(`{"configVersion":2,"packages":[
+				{"name":"all","rootUri":"../","packageUri":"lib/"},
+				{"name":"app","rootUri":"../app","packageUri":"lib/"},
+				{"name":"my_builder","rootUri":"../my%20builder","packageUri":"lib/"}]}`), 0o644)
+		}
+	}
+	if slices.Contains(args, "--workspace") {
+		root = filepath.Dir(root)
+	}
 	dir := filepath.Join(root, ".dart_tool/build/entrypoint")
 	script := filepath.Join(dir, "build.dart")
 	_ = os.MkdirAll(dir, 0o755)
@@ -149,6 +170,15 @@ func build(t *testing.T, app string, args ...string) (stdout, stderr string, cod
 	return strings.TrimSpace(out.String()), errOut.String(), code
 }
 
+func read(t *testing.T, path string) string {
+	t.Helper()
+	b, err := os.ReadFile(path)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return string(b)
+}
+
 func expect(t *testing.T, app, want, why string) {
 	t.Helper()
 	if out, errOut, code := build(t, app); out != want || code != 0 {
@@ -209,8 +239,17 @@ func TestDamagedOrDoubtfulScriptsAreNotShared(t *testing.T) {
 	if len(entries) != 1 {
 		t.Fatalf("entries: %v", entries)
 	}
-	put(t, filepath.Join(entries[0], depsFile), `["package:app|../../x"]`)
-	expect(t, worktree(t), "compiled", "an entry with a broken list")
+	for _, file := range []string{"build.dart.aot", "build.dart", manifestFile} {
+		put(t, filepath.Join(entries[0], file), "{}")
+		app := worktree(t)
+		expect(t, app, "compiled", "an entry with a damaged "+file)
+		if got, _ := os.ReadFile(filepath.Join(app, ".dart_tool/build/entrypoint/build.dart.aot")); string(got) != "program" {
+			t.Errorf("the damaged %s reached the checkout: %q", file, got)
+		}
+		expect(t, worktree(t), "fresh", "the entry after a build replaced the damaged "+file)
+	}
+	put(t, filepath.Join(entries[0], manifestFile), strings.Replace(read(t, filepath.Join(entries[0], manifestFile)), "package:app|", "package:app|../../", 1))
+	expect(t, worktree(t), "compiled", "an entry that names a file outside the package")
 
 	// A builder that changed during the compile: the digest matches, the program may not.
 	t.Setenv("DARTGO_BUILD_RUNNER_CACHE", t.TempDir())
@@ -272,7 +311,7 @@ func TestWatchDoesNotBlockOthersAndGetsSignals(t *testing.T) {
 		t.Fatal(err)
 	}
 	defer watch.Process.Kill()
-	if _, err := fmt.Fscan(out, new(string)); err != nil {
+	if _, err := fmt.Fscan(out, new(int)); err != nil {
 		t.Fatal(err)
 	}
 	expect(t, app, "compiled", "a build next to watch")
@@ -283,12 +322,91 @@ func TestWatchDoesNotBlockOthersAndGetsSignals(t *testing.T) {
 	}
 }
 
+// signal.Notify without signals means all of them, and dartgo would pass each one on.
+func TestOnlyTheAskedSignalsAreTaken(t *testing.T) {
+	setup(t)
+	t.Setenv("BR_HANG", "1")
+	t.Setenv("BR_IGNORE", "1")
+	watch := dartgo(worktree(t), "watch")
+	out, err := watch.StdoutPipe()
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := watch.Start(); err != nil {
+		t.Fatal(err)
+	}
+	defer watch.Process.Kill()
+	var dart int
+	if _, err := fmt.Fscan(out, &dart); err != nil {
+		t.Fatal(err)
+	}
+	defer syscall.Kill(dart, syscall.SIGKILL)
+	_ = watch.Process.Signal(syscall.SIGUSR1)
+	time.Sleep(300 * time.Millisecond)
+	_ = syscall.Kill(dart, syscall.SIGKILL)
+	_ = watch.Wait()
+	if code := watch.ProcessState.ExitCode(); code != 128+int(syscall.SIGKILL) {
+		t.Errorf("exit %d: build_runner got a signal that was not meant for it", code)
+	}
+}
+
+func TestWorkspaceBuildBeforePubGet(t *testing.T) {
+	setup(t)
+	t.Setenv("BR_PUB_GET", "1")
+	member := func() string {
+		app := worktree(t)
+		if err := os.RemoveAll(filepath.Join(app, ".dart_tool")); err != nil {
+			t.Fatal(err)
+		}
+		return app
+	}
+	out, errOut, code := build(t, member(), "build", "--workspace")
+	if out != "compiled" || code != 0 || !strings.Contains(errOut, "build script cached") {
+		t.Fatalf("out %q, exit %d, want a cached script\n%s", out, code, errOut)
+	}
+	b := member()
+	if out, errOut, _ := build(t, b, "build", "--workspace"); out != "compiled" {
+		t.Fatalf("out %q without a package config\n%s", out, errOut)
+	}
+	if err := os.RemoveAll(filepath.Join(b, "../.dart_tool/build")); err != nil {
+		t.Fatal(err)
+	}
+	if out, errOut, _ := build(t, b, "build", "--workspace"); out != "fresh" {
+		t.Errorf("out %q, want the cached script\n%s", out, errOut)
+	}
+}
+
+func TestExperimentsAreInTheKey(t *testing.T) {
+	app := worktree(t)
+	key := func(args ...string) string {
+		t.Helper()
+		c, err := openCheckout(t.TempDir(), app, app, filepath.Join(app, ".dart_tool/package_config.json"), "/dart", "3.14.0", args)
+		if err != nil {
+			t.Fatal(err)
+		}
+		return c.key
+	}
+	a, b := key("build", "--enable-experiment", "a"), key("build", "--enable-experiment", "b")
+	if a == b || a == key("build") {
+		t.Error("an experiment in its own argument is not in the key")
+	}
+	if a != key("build", "--enable-experiment=a") {
+		t.Error("the two ways to name an experiment have different keys")
+	}
+}
+
 func TestDepfile(t *testing.T) {
 	paths := []string{"/a b/c.dart", `C:\x\y.dart`, "/d.dart"}
 	if got := parseDepfile(string(depfile("/o ut.aot", paths))); !reflect.DeepEqual(got, paths) {
 		t.Errorf("got %q", got)
 	}
-	if got := parseDepfile("out: file:///a%20b.dart /c /c\n"); !reflect.DeepEqual(got, []string{"/a b.dart", "/c"}) {
-		t.Errorf("got %q", got)
+	for text, want := range map[string][]string{
+		"out: file:///a%20b.dart /c /c\n":                  {"/a b.dart", "/c"},
+		"out: file:///C:/a%20b.dart C:\\\\x\\\\y.dart\r\n": {"C:/a b.dart", `C:\x\y.dart`},
+		"": nil,
+	} {
+		if got := parseDepfile(text); !reflect.DeepEqual(got, want) {
+			t.Errorf("parseDepfile(%q) = %q, want %q", text, got, want)
+		}
 	}
 }

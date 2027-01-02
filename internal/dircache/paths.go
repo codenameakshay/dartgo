@@ -1,18 +1,19 @@
 package dircache
 
 import (
+	"os"
 	"path/filepath"
 	"strings"
 )
 
 // Paths names files so that another checkout finds its own copy of them.
 type Paths struct {
-	Workspace string            // the folder of .dart_tool/package_config.json
-	Packages  map[string]string // the root of each package, by name
+	Checkout string            // the root of the checkout, see CheckoutOf
+	Packages map[string]string // the root of each package, by name
 }
 
 // Portable returns the package path is in and the path inside it, or the path in the
-// workspace. Any other path stays as it is.
+// checkout. Any other path stays as it is.
 func (p Paths) Portable(path string) string {
 	if name := p.portable(path); name != path {
 		return name
@@ -37,7 +38,7 @@ func (p Paths) portable(path string) string {
 		try(root, "package:"+n)
 	}
 	if best == "" {
-		try(p.Workspace, "workspace:")
+		try(p.Checkout, "checkout:")
 	}
 	if best == "" {
 		return path
@@ -54,13 +55,25 @@ func (p Paths) Resolve(name string) (path string, ok bool) {
 	owner, rel, found := strings.Cut(name, "|")
 	rel = filepath.FromSlash(rel)
 	if n, isPackage := strings.CutPrefix(owner, "package:"); found && isPackage {
-		root, ok := p.Packages[n]
-		return filepath.Join(root, rel), ok && filepath.IsLocal(rel)
+		root := p.Packages[n]
+		return filepath.Join(root, rel), root != "" && filepath.IsLocal(rel)
 	}
-	if found && owner == "workspace:" {
-		return filepath.Join(p.Workspace, rel), filepath.IsLocal(rel)
+	if found && owner == "checkout:" {
+		return filepath.Join(p.Checkout, rel), p.Checkout != "" && filepath.IsLocal(rel)
 	}
 	return name, filepath.IsAbs(name)
+}
+
+// CheckoutOf is the folder at or above dir that has a .git, or dir if there is none.
+func CheckoutOf(dir string) string {
+	for d := dir; ; d = filepath.Dir(d) {
+		if _, err := os.Lstat(filepath.Join(d, ".git")); err == nil {
+			return d
+		}
+		if d == filepath.Dir(d) {
+			return dir
+		}
+	}
 }
 
 // RealPath is path without symbolic links, or path if it does not exist.
