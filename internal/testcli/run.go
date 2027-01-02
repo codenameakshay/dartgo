@@ -105,7 +105,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
-	term, stopTerm := signal.NotifyContext(context.Background(), syscall.SIGTERM)
+	term, stopTerm := signal.NotifyContext(context.Background(), append(hangUpSignals(), syscall.SIGTERM)...)
 	defer stopTerm()
 	ctx, cancel := signal.NotifyContext(term, os.Interrupt)
 	defer cancel()

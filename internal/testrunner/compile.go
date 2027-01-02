@@ -356,7 +356,7 @@ func (e Env) compileAttemptWithDeps(ctx context.Context, dir, packages, script, 
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &out
-	runErr := cmd.Run()
+	runErr := runWatched(cmd)
 	// The frontend can report diagnostic errors and still exit 0.
 	killProcessGroup(cmd)
 	diag, _, deps, n, framed := parseFrontendOutputWithDeps(out.String(), dill)

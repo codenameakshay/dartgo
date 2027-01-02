@@ -22,7 +22,7 @@ func prepCommand(ctx context.Context, flutter string, args ...string) *exec.Cmd 
 
 func runPrep(cmd *exec.Cmd) error {
 	defer killPrepGroup(cmd)
-	return cmd.Run()
+	return runWatched(cmd)
 }
 
 func killPrepGroup(cmd *exec.Cmd) {
