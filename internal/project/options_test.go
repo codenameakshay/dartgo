@@ -27,10 +27,10 @@ func TestOptionsIncludesMergeAndCycle(t *testing.T) {
 	if want := []string{"annotate_overrides", "camel_case_types"}; !reflect.DeepEqual(o.LintRules, want) {
 		t.Errorf("lint rules %v, want %v", o.LintRules, want)
 	}
-	if want := []string{"x/**", "y/**"}; !reflect.DeepEqual(o.Excludes, want) {
+	if want := []string{"y/**", "x/**"}; !reflect.DeepEqual(o.Excludes, want) {
 		t.Errorf("excludes %v, want %v", o.Excludes, want)
 	}
-	if want := []ErrorProc{{"unused_import", ""}, {"dead_code", "info"}}; !reflect.DeepEqual(o.ErrorProcessors, want) {
+	if want := []ErrorProc{{"dead_code", "info"}, {"unused_import", ""}}; !reflect.DeepEqual(o.ErrorProcessors, want) {
 		t.Errorf("error processors %v, want %v", o.ErrorProcessors, want)
 	}
 	if !o.StrictCasts || o.StrictRawTypes || o.PageWidth != 100 || !o.Lint {

@@ -183,6 +183,13 @@ func (v optionsValidator) lintValue(n *Node, rule string) {
 
 func (v optionsValidator) lintLifecycle(node *Node, name, spelling, sdkMin string) {
 	meta := lintDiagnostics()[name]
+	if sdkver.Before(3, 13, 0) {
+		// These three rules were deprecated starting in Dart 3.13.0.
+		switch name {
+		case "avoid_private_typedef_functions", "one_member_abstracts", "unnecessary_await_in_return":
+			return
+		}
+	}
 	if meta.since != "" && (sdkMin == "" || compareVersions(sdkMin, meta.since) < 0) {
 		return
 	}

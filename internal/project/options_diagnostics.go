@@ -2,6 +2,7 @@ package project
 
 import (
 	"fmt"
+	"path/filepath"
 	"slices"
 	"strings"
 	"sync"
@@ -68,6 +69,24 @@ func (w *optionsWalk) walk(file *optionsNode, site *Node) optionsSemantics {
 		case inc.node == w.initial:
 			w.report.Report(diag.RecursiveIncludeFile.WithArguments()(uri, file.path).At(first))
 		default:
+			if sdkver.Before(3, 12, 0) {
+				// Dart 3.11.1 cleared includeChain only at top-level includes, stored the
+				// included file (not the including file), never popped entries after recursing,
+				// and passed span.length instead of end.offset - 1.
+				if site == nil {
+					clear(w.chain)
+				}
+				if pos := w.chain[inc.node]; pos != nil {
+					w.report.Report(diag.IncludedFileWarning.WithArguments()(pos.Length(), inc.node.path, pos.Offset(), "The file includes itself recursively.").At(first))
+				} else {
+					w.chain[inc.node] = inc.site
+					child := w.walk(inc.node, first)
+					included = append(included, includedRules{inc.site, child.rules})
+					inherited.rules.merge(child.rules)
+					inherited.legacy = mergeLegacy(inherited.legacy, child.legacy)
+				}
+				continue
+			}
 			w.chain[file] = inc.site
 			if pos := w.chain[inc.node]; pos != nil {
 				w.includedWarning(first, inc.node.path, pos.Offset(), pos.Length(), "The file includes itself recursively.")
@@ -153,20 +172,41 @@ func quotedList(ss []string, conjunction string) string {
 	return strings.Join(quoted[:len(quoted)-1], ", ") + separator + conjunction + " " + quoted[len(quoted)-1]
 }
 
-var diagnosticNames = sync.OnceValue(func() map[string]bool {
+var (
+	diagnosticNamesMu     sync.Mutex
+	diagnosticNamesVer    string
+	diagnosticNamesCached map[string]bool
+)
+
+func diagnosticNames() map[string]bool {
+	ver := sdkver.String()
+	diagnosticNamesMu.Lock()
+	defer diagnosticNamesMu.Unlock()
+	if diagnosticNamesCached != nil && diagnosticNamesVer == ver {
+		return diagnosticNamesCached
+	}
 	out := diag.Names()
 	out["missing_return"] = true
 	for name := range LintRules() {
 		out[name] = true
 	}
+	diagnosticNamesVer = ver
+	diagnosticNamesCached = out
 	return out
-})
+}
 
-var processorActions = []string{"ignore", "false", "true", "false", "error", "info", "warning"}
+func processorActions() []string {
+	if sdkver.Before(3, 13, 0) {
+		// Before Dart 3.13.0, _ErrorFilterOptionValidator used includeSynonyms ('include', 'true').
+		return []string{"ignore", "false", "include", "true", "error", "info", "warning"}
+	}
+	return []string{"ignore", "false", "true", "false", "error", "info", "warning"}
+}
 
 func (v optionsValidator) processorAction(n *Node, section string) {
-	if !slices.Contains(processorActions, strings.ToLower(n.DartString())) {
-		v.unsupported(n, section, processorActions...)
+	actions := processorActions()
+	if !slices.Contains(actions, strings.ToLower(n.DartString())) {
+		v.unsupported(n, section, actions...)
 	}
 }
 
@@ -197,6 +237,28 @@ func (v optionsValidator) analyzer(n *Node) {
 		case "cannot-ignore", "exclude", "enable-experiment":
 			v.analyzerList(name, value)
 		case "errors":
+			if sdkver.Before(3, 13, 0) {
+				// Before Dart 3.13.0, _ErrorFilterOptionValidator passed 'enable-experiment'
+				// as the sectionName for invalid_section_format and ignored non-scalar keys.
+				if value.Kind != MapNode {
+					v.invalid(value, "enable-experiment")
+					break
+				}
+				for j, k := range value.Keys {
+					if k.Kind == ScalarNode {
+						s, ok := k.String()
+						if !ok || !diagnosticNames()[strings.ToLower(s)] {
+							v.add(k, diag.UnrecognizedErrorCode.WithArguments()(k.DartString()))
+						}
+					}
+					if val := value.Vals[j]; val.Kind != ScalarNode {
+						v.invalid(val, "enable-experiment")
+					} else {
+						v.processorAction(val, name)
+					}
+				}
+				break
+			}
 			v.mapSection(value, name, false, func(m *Node) {
 				for j, k := range m.Keys {
 					s, ok := k.String()
@@ -220,14 +282,27 @@ func (v optionsValidator) analyzer(n *Node) {
 		case "language", "strong-mode":
 			legal := []string{"strict-casts", "strict-inference", "strict-raw-types"}
 			if name == "strong-mode" {
-				legal = []string{"implicit-casts", "implicit-dynamic"}
+				if sdkver.Before(3, 13, 0) {
+					// Before Dart 3.13.0, strong-mode listed declaration-casts as a supported key
+					// that always reported unsupported_value.
+					legal = []string{"declaration-casts", "implicit-casts", "implicit-dynamic"}
+				} else {
+					legal = []string{"implicit-casts", "implicit-dynamic"}
+				}
 			}
 			v.mapSection(value, name, name == "language", func(m *Node) {
 				for j, k := range m.Keys {
 					if k.Kind != ScalarNode {
 						continue
 					}
-					if s, ok := k.String(); ok && slices.Contains(legal, s) {
+					s, ok := k.String()
+					if ok && name == "strong-mode" && s == "declaration-casts" && sdkver.Before(3, 13, 0) {
+						v.unsupportedValue(m.Vals[j], "strong-mode", "'true' and 'false'")
+					} else if ok && slices.Contains(legal, s) {
+						if sdkver.Before(3, 13, 0) && m.Vals[j].Kind != ScalarNode {
+							// Before Dart 3.13.0, non-scalar values in language/strong-mode were ignored.
+							continue
+						}
 						v.boolOption(m.Vals[j], s)
 					} else {
 						v.unsupported(k, name, legal...)
@@ -247,6 +322,10 @@ func (v optionsValidator) analyzer(n *Node) {
 }
 
 func (v optionsValidator) analyzerList(name string, n *Node) {
+	if name == "exclude" && sdkver.Before(3, 13, 0) {
+		// Dart 3.13.0 introduced _ParsedExcludesData validation for analyzer.exclude.
+		return
+	}
 	if n.Kind != ListNode {
 		v.invalid(n, name)
 		return
@@ -267,18 +346,50 @@ func (v optionsValidator) analyzerList(name string, n *Node) {
 	v.experiments(flags)
 }
 
+func experimentKnown(name string) bool {
+	if slices.IndexFunc(features.Features, func(f *features.Feature) bool { return f.EnableString == name }) == -1 {
+		return false
+	}
+	// Flags added after older releases (pkg/analyzer/lib/src/dart/analysis/experiments.g.dart).
+	switch name {
+	case "promotion-chain-intersection-join", "receiver-type-inference", "single-combinators":
+		return !sdkver.Before(3, 14, 0)
+	case "this-promotion":
+		return !sdkver.Before(3, 13, 0)
+	}
+	return true
+}
+
+func experimentExpired(name string) (enabled, expired bool) {
+	enabled, expired = expiredExperiments()[name]
+	if !expired {
+		return false, false
+	}
+	// Flags that expired after older releases (experiments.g.dart).
+	switch name {
+	case "private-named-parameters":
+		if sdkver.Before(3, 13, 0) {
+			return false, false
+		}
+	case "dot-shorthands":
+		if sdkver.Before(3, 12, 0) {
+			return false, false
+		}
+	}
+	return enabled, true
+}
+
 func (v optionsValidator) experiments(flags []*Node) {
 	previous := map[string]string{}
 	for _, n := range flags {
 		flag, _ := n.String()
 		name, negated := strings.CutPrefix(flag, "no-")
-		f := slices.IndexFunc(features.Features, func(f *features.Feature) bool { return f.EnableString == name })
-		if f == -1 {
+		if !experimentKnown(name) {
 			v.unsupported(n, "enable-experiment")
 			continue
 		}
 		var message string
-		if enabled, expired := expiredExperiments()[name]; expired {
+		if enabled, expired := experimentExpired(name); expired {
 			state := "disabled"
 			if enabled {
 				state = "enabled"
@@ -304,7 +415,11 @@ func (v optionsValidator) optionalChecks(n *Node) {
 	scope := quotedList(keys, "or")
 	switch n.Kind {
 	case ScalarNode:
-		if s, _ := n.String(); !slices.Contains(keys, s) {
+		s, _ := n.String()
+		if sdkver.Before(3, 13, 0) {
+			s = strings.ToLower(s)
+		}
+		if !slices.Contains(keys, s) {
 			v.unsupported(n, scope, keys...)
 		}
 	case MapNode:
@@ -313,13 +428,24 @@ func (v optionsValidator) optionalChecks(n *Node) {
 				continue
 			}
 			if s, _ := k.String(); slices.Contains(keys, s) {
-				v.boolOption(n.Vals[i], s)
+				if sdkver.Before(3, 13, 0) && n.Vals[i].Kind != ScalarNode {
+					// Before Dart 3.13.0, _OptionalChecksValueValidator reported unsupported_value
+					// for non-scalar values instead of invalid_section_format.
+					v.unsupportedValue(n.Vals[i], s, "'true' and 'false'")
+				} else {
+					v.boolOption(n.Vals[i], s)
+				}
 			} else {
 				v.unsupported(k, scope, keys...)
 			}
 		}
 	default:
-		v.invalid(n, "optional-checks")
+		section := "optional-checks"
+		if sdkver.Before(3, 13, 0) {
+			// Before Dart 3.13.0, _OptionalChecksValueValidator passed 'enable-experiment'.
+			section = "enable-experiment"
+		}
+		v.invalid(n, section)
 	}
 }
 
@@ -358,6 +484,15 @@ func (v optionsValidator) formatter(n *Node) {
 
 func (v optionsValidator) plugins(n *Node, file, root string, initial bool) {
 	v.mapSection(n, "plugins", true, func(m *Node) {
+		if sdkver.Before(3, 14, 0) && initial && filepath.Dir(file) != root {
+			// Dart 3.14.0 removed plugins_in_inner_options.
+			v.add(m, diag.NewLocatable(diag.PluginsInInnerOptions, []any{root}, nil))
+		}
+		if sdkver.Before(3, 13, 0) {
+			// In Dart 3.11 and 3.12, _PluginsOptionsValidator checked `pluginName is! String`
+			// against YamlMap.nodes keys (which are YamlScalars), so plugin entries were never validated.
+			return
+		}
 		for i, key := range m.Keys {
 			s, ok := key.String()
 			if !ok {

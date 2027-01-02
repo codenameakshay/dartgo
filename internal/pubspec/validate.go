@@ -10,6 +10,7 @@ import (
 	diag "github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/lint"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // Validate runs the built-in pubspec validators. The caller applies analysis
@@ -239,16 +240,19 @@ func (v validator) workspace(n *project.Node) {
 			v.add(entry, diag.WorkspaceValueNotSubdirectory.WithArguments()(v.dir))
 			continue
 		}
-		parts := strings.Split(p, "/")
-		for i, part := range parts {
-			// Characters escaped by package:glob's Glob.quote.
-			if strings.ContainsAny(part, `*?[]{}\\,-()`) {
-				if i == 0 {
-					p = "."
-				} else {
-					p = strings.Join(parts[:i], "/")
+		if !sdkver.Before(3, 12, 0) {
+			// Dart 3.12.0 added glob base-path handling in workspace_validator.dart.
+			parts := strings.Split(p, "/")
+			for i, part := range parts {
+				// Characters escaped by package:glob's Glob.quote.
+				if strings.ContainsAny(part, `*?[]{}\\,-()`) {
+					if i == 0 {
+						p = "."
+					} else {
+						p = strings.Join(parts[:i], "/")
+					}
+					break
 				}
-				break
 			}
 		}
 		if !project.IsDir(v.path(p)) {
