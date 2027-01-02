@@ -2,6 +2,7 @@ package cli
 
 import (
 	"cmp"
+	"fmt"
 	"io"
 	"os"
 	"path/filepath"
@@ -42,6 +43,13 @@ func severityLevel(s diagnostic.Severity) int {
 		return 1
 	}
 	return 2
+}
+
+// olderSDKError hands a run off because of an error that recoveryDiffers found.
+type olderSDKError struct{ code string }
+
+func (e *olderSDKError) Error() string {
+	return fmt.Sprintf("the code has the error %s, which Dart %s can report differently", e.code, sdkver.String())
 }
 
 // recoveryDiffers returns an error in r's file after which the target SDK, when it is older

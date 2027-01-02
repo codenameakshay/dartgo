@@ -404,6 +404,9 @@ func collectAnalyzeLocal(targetItems []string, sdk string, usePlugins bool, stor
 	}
 	items, loadedFiles, err := analyzeRootsWithCache(found, store, worker)
 	if err != nil {
+		if older := (*olderSDKError)(nil); errors.As(err, &older) {
+			return nil, older
+		}
 		return nil, fmt.Errorf("dartgo failed: %w", err)
 	}
 	if store != nil && found.snap != nil {
@@ -633,7 +636,7 @@ func analyzeRootsWithCache(found *discovery, cache *analyzecache.Store, worker *
 				return nil, nil, fmt.Errorf("no analysis result for %s", path)
 			}
 			if code := recoveryDiffers(r); code != "" {
-				return nil, nil, fmt.Errorf("Dart %s reports code with the error %s differently", sdkver.String(), code)
+				return nil, nil, &olderSDKError{code}
 			}
 			items = append(items, finalItems(r, path)...)
 		}
