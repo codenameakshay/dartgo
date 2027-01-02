@@ -14,6 +14,8 @@ import (
 	"sync"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // Stock's error after each failed compile, verbatim from a flutter 3.50.1 run.
@@ -896,4 +898,19 @@ func TestCompileExitEdgeStatesAndPathForms(t *testing.T) {
 			t.Fatalf("CheckSelection did not stay sorted: %v", err)
 		}
 	})
+}
+
+func TestCompilerExitStackForSDK(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	for _, tc := range []struct{ ver, want string }{
+		{"3.11.1", "package:flutter_tools/src/compile.dart 939:11"},
+		{"3.12.2", "package:flutter_tools/src/compile.dart 1009:11"},
+		{"3.13.7", "package:flutter_tools/src/compile.dart 1024:11"},
+		{"3.14.4", "package:flutter_tools/src/compile.dart 1029:11"},
+	} {
+		sdkver.Set(tc.ver)
+		if got := compilerExitStackForSDK(); !strings.Contains(got, tc.want) {
+			t.Errorf("%s: stack missing %q:\n%s", tc.ver, tc.want, got)
+		}
+	}
 }

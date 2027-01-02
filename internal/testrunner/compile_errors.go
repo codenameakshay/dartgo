@@ -13,6 +13,8 @@ import (
 	"strings"
 	"sync"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type chunkCompileResult struct {
@@ -831,7 +833,74 @@ const (
 		"dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop\n" +
 		"dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback\n" +
 		"dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage\n"
+	// Flutter 3.47.8 (Dart 3.13.7)
+	compilerExitStack313 = "package:flutter_tools/src/base/common.dart 34:3  throwToolExit\n" +
+		"package:flutter_tools/src/compile.dart 1024:11   DefaultResidentCompiler._compile.<fn>\n" +
+		"dart:async/zone_root.dart 48:47                  _rootRunUnary\n" +
+		"dart:async/zone.dart 816:35                      _CustomZone.runUnary\n" +
+		"dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback\n" +
+		"dart:async/future_impl.dart 977:13               Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 862:9                Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 720:5                Future._completeWithValue\n" +
+		"dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>\n" +
+		"dart:async/zone_root.dart 35:13                  _rootRun\n" +
+		"dart:async/zone.dart 810:35                      _CustomZone.run\n" +
+		"dart:async/zone.dart 702:7                       _CustomZone.runGuarded\n" +
+		"dart:async/zone.dart 743:23                      _CustomZone.bindCallbackGuarded.<fn>\n" +
+		"dart:async/schedule_microtask.dart 40:35         _microtaskLoop\n" +
+		"dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop\n" +
+		"dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback\n" +
+		"dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage\n"
+	// Flutter 3.44.4 (Dart 3.12.2)
+	compilerExitStack312 = "package:flutter_tools/src/base/common.dart 34:3  throwToolExit\n" +
+		"package:flutter_tools/src/compile.dart 1009:11   DefaultResidentCompiler._compile.<fn>\n" +
+		"dart:async/zone_root.dart 48:47                  _rootRunUnary\n" +
+		"dart:async/zone.dart 733:19                      _CustomZone.runUnary\n" +
+		"dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback\n" +
+		"dart:async/future_impl.dart 977:13               Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 862:9                Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 720:5                Future._completeWithValue\n" +
+		"dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>\n" +
+		"dart:async/zone_root.dart 35:13                  _rootRun\n" +
+		"dart:async/zone.dart 726:19                      _CustomZone.run\n" +
+		"dart:async/zone.dart 625:7                       _CustomZone.runGuarded\n" +
+		"dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>\n" +
+		"dart:async/schedule_microtask.dart 40:35         _microtaskLoop\n" +
+		"dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop\n" +
+		"dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback\n" +
+		"dart:isolate-patch/isolate_patch.dart 193:5      _RawReceivePort._handleMessage\n"
+	// Flutter 3.41.4 (Dart 3.11.1)
+	compilerExitStack311 = "package:flutter_tools/src/base/common.dart 34:3  throwToolExit\n" +
+		"package:flutter_tools/src/compile.dart 939:11    DefaultResidentCompiler._compile.<fn>\n" +
+		"dart:async/zone_root.dart 48:47                  _rootRunUnary\n" +
+		"dart:async/zone.dart 733:19                      _CustomZone.runUnary\n" +
+		"dart:async/future_impl.dart 948:45               Future._propagateToListeners.handleValueCallback\n" +
+		"dart:async/future_impl.dart 977:13               Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 862:9                Future._propagateToListeners\n" +
+		"dart:async/future_impl.dart 720:5                Future._completeWithValue\n" +
+		"dart:async/future_impl.dart 804:7                Future._asyncCompleteWithValue.<fn>\n" +
+		"dart:async/zone_root.dart 35:13                  _rootRun\n" +
+		"dart:async/zone.dart 726:19                      _CustomZone.run\n" +
+		"dart:async/zone.dart 625:7                       _CustomZone.runGuarded\n" +
+		"dart:async/zone.dart 666:23                      _CustomZone.bindCallbackGuarded.<fn>\n" +
+		"dart:async/schedule_microtask.dart 40:35         _microtaskLoop\n" +
+		"dart:async/schedule_microtask.dart 49:5          _startMicrotaskLoop\n" +
+		"dart:isolate-patch/isolate_patch.dart 127:13     _runPendingImmediateCallback\n" +
+		"dart:isolate-patch/isolate_patch.dart 194:5      _RawReceivePort._handleMessage\n"
 )
+
+func compilerExitStackForSDK() string {
+	switch {
+	case sdkver.Before(3, 12, 0):
+		return compilerExitStack311
+	case sdkver.Before(3, 13, 0):
+		return compilerExitStack312
+	case sdkver.Before(3, 14, 0):
+		return compilerExitStack313
+	default:
+		return compilerExitStack
+	}
+}
 
 // noteCompilerExit records f's diagnostics for stderr and reports stock's
 // "compiler exited unexpectedly" errors. flutter_tools' TestCompiler runs every
@@ -886,10 +955,11 @@ func (r *runner) emitCompilerExit(load *compileLoad) {
 	if !r.startedAt.IsZero() {
 		nowMs = time.Since(r.startedAt).Milliseconds()
 	}
+	stack := compilerExitStackForSDK()
 	line, err := json.Marshal(map[string]any{
 		"testID":     1,
 		"error":      compilerExitError,
-		"stackTrace": compilerExitStack,
+		"stackTrace": stack,
 		"isFailure":  false,
 		"type":       "error",
 		"time":       nowMs,
@@ -911,7 +981,7 @@ func (r *runner) emitCompilerExit(load *compileLoad) {
 	for _, i := range r.resultIndex[groupKey{file: load.path, name: "loading " + load.path}] {
 		t := &r.report.Results[i]
 		t.errorAfterCompletion = true
-		t.Errors = append(t.Errors, TestError{Message: compilerExitError, Stack: compilerExitStack})
+		t.Errors = append(t.Errors, TestError{Message: compilerExitError, Stack: stack})
 	}
 }
 

@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func TestGitHubReporterMatchesPackageTest(t *testing.T) {
@@ -263,5 +265,45 @@ func TestGitHubEmptyRun(t *testing.T) {
 	l.Finish(&Report{})
 	if out.String() != "\n\n🎉 0 tests passed.\n" {
 		t.Fatalf("empty run: %q", out.String())
+	}
+}
+
+func TestGitHubReporterOlderTestCore(t *testing.T) {
+	defer sdkver.Set("3.14.4")
+	run := func(v string) string {
+		sdkver.Set(v)
+		var out strings.Builder
+		l := newLiveReporter(&out, "github", false, "", nil)
+		for _, e := range []string{
+			`{"type":"suite","suite":{"id":0,"path":"test/a_test.dart"}}`,
+			`{"type":"testStart","test":{"id":1,"name":"passes","suiteID":0,"groupIDs":[]}}`,
+			`{"type":"testDone","testID":1,"result":"success"}`,
+			`{"type":"testStart","test":{"id":2,"name":"prints","suiteID":0,"groupIDs":[]}}`,
+			`{"type":"print","testID":2,"messageType":"print","message":"hello"}`,
+			`{"type":"testDone","testID":2,"result":"success"}`,
+			`{"type":"testStart","test":{"id":3,"name":"skips","suiteID":0,"groupIDs":[]}}`,
+			`{"type":"print","testID":3,"messageType":"skip","message":"Skip: later"}`,
+			`{"type":"testDone","testID":3,"result":"success","skipped":true}`,
+		} {
+			l.Feed(0, []byte(e))
+		}
+		l.Finish(&Report{Results: []TestResult{
+			{File: "test/a_test.dart", Name: "passes", Result: "success"},
+			{File: "test/a_test.dart", Name: "prints", Result: "success"},
+			{File: "test/a_test.dart", Name: "skips", Result: "success", Skipped: true},
+		}})
+		return out.String()
+	}
+	want312 := "\n✅ passes\n::group::✅ prints\nhello\n::endgroup::\n::group::❎ skips (skipped)\nSkip: later\n::endgroup::\n\n🎉 2 tests passed, 1 skipped.\n"
+	if got := run("3.12.2"); got != want312 {
+		t.Fatalf("3.12.2 got:\n%q\nwant:\n%q", got, want312)
+	}
+	want313 := "\n::group::✅ Passing tests\n✅ passes\n::endgroup::\n::group::✅ prints\nhello\n::endgroup::\n::group::⏭️ Skipped tests\n⏭️ skips (skipped)\nSkip: later\n::endgroup::\n\n🎉 2 tests passed, 1 skipped.\n"
+	if got := run("3.13.7"); got != want313 {
+		t.Fatalf("3.13.7 got:\n%q\nwant:\n%q", got, want313)
+	}
+	want314 := "\n::group::✅ Passing tests\n✅ passes\n✅ prints\nhello\n::endgroup::\n::group::⏭️ Skipped tests\n⏭️ skips (skipped)\nSkip: later\n::endgroup::\n\n🎉 2 tests passed, 1 skipped.\n"
+	if got := run("3.14.4"); got != want314 {
+		t.Fatalf("3.14.4 got:\n%q\nwant:\n%q", got, want314)
 	}
 }
