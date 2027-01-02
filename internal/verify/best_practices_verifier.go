@@ -961,7 +961,7 @@ func (this *bestPracticesVerifierObj) _checkForInternalExport(node ExportDirecti
 	}
 	var exportNamespace Namespace = NewNamespaceBuilder().CreateExportNamespaceForDirective2(libraryExport)
 	exportNamespace.DefinedNames2().ForEach(func(name string, element Element) {
-		if Element2Extension_isInternal(element) {
+		if Element2Extension_isInternal(element) && (!before312() || element.Metadata().HasInternal()) {
 			var errorNode SyntacticEntity = node
 			for _, combinator := range node.Combinators().Slice() {
 				if show, ok := combinator.(ShowCombinator); ok && !before314() {
@@ -1313,6 +1313,9 @@ func (this *bestPracticesVerifierObj) _checkStrictInferenceInParameters(paramete
 		LiterateDiagnosticReporter_report(this.f__diagnosticReporter, InferenceFailureOnUntypedParameter.WithArguments()(element.DisplayName()).At(func() SyntacticEntity {
 			if _v119 := parameter.Name(); _v119 != nil && !before313() {
 				return _v119
+			}
+			if _v119 := parameter.Name(); _v119 != nil { // the parameter without its default value
+				return NewSourceRange(parameter.Offset(), _v119.End()-parameter.Offset())
 			}
 			return parameter
 		}()))

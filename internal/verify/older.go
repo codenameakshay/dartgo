@@ -11,6 +11,9 @@ func before314() bool { return sdkver.Before(3, 14, 0) }
 // before313 reports whether the target SDK is older than Dart 3.13.
 func before313() bool { return sdkver.Before(3, 13, 0) }
 
+// before312 reports whether the target SDK is older than Dart 3.12.
+func before312() bool { return sdkver.Before(3, 12, 0) }
+
 // constructorNameAsWritten is the constructor's name with its import prefix and without type
 // arguments, which Dart 3.13 and older print where later ones print the display name.
 func constructorNameAsWritten(name ConstructorName) string {

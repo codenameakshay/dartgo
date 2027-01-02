@@ -144,7 +144,7 @@ func (this *annotationVerifierObj) _checkAwaitNotRequired(node ASTAnnotation) {
 				}
 				return nil
 			}()
-			if rtIs[FunctionType](type_) {
+			if rtIs[FunctionType](type_) && !before312() {
 				checkType(type_.ReturnType(), nil)
 			}
 		} else {
@@ -528,6 +528,11 @@ func (this *annotationVerifierObj) _checkKinds(node ASTAnnotation, parent ASTAst
 	var kinds *rtOrderedSet[TargetKind] = ElementAnnotationTargetKinds_targetKinds(element)
 	if before313() && kinds != nil && slices.Equal(kinds.Items(), []TargetKind{TargetKind_importDirective}) {
 		return // that kind is new in Dart 3.13
+	}
+	if before312() && (element.IsOverride() || kinds != nil && !slices.ContainsFunc(kinds.Items(), func(k TargetKind) bool {
+		return k != TargetKind_importDirective && k != TargetKind_exportDirective && k != TargetKind_partOfDirective
+	})) {
+		return // and those, and the check of @override, in Dart 3.12
 	}
 	if kinds != nil && (kinds.Len() > 0) {
 		if !this.self._isValidTarget(parent, kinds) {

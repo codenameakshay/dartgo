@@ -253,7 +253,7 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandConstructorInvocation(
 			return nil
 		}()
 		_ = _s220
-		if _s220 != nil {
+		if _s220 != nil && !before312() {
 			var interfaceElement InterfaceElement = _s220
 			this.self.CheckUsage(interfaceElement, node)
 		}
@@ -270,7 +270,7 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandInvocation(node DotSho
 			return nil
 		}()
 		_ = _s222
-		if _s222 != nil {
+		if _s222 != nil && !before312() {
 			var interfaceElement Element = _s222
 			this.self.CheckUsage(interfaceElement, node)
 		}
@@ -287,7 +287,7 @@ func (this *elementUsageDetectorObj[TagInfo]) DotShorthandPropertyAccess(node Do
 			return nil
 		}()
 		_ = _s224
-		if _s224 != nil {
+		if _s224 != nil && !before312() {
 			var interfaceElement Element = _s224
 			this.self.CheckUsage(interfaceElement, node)
 		}

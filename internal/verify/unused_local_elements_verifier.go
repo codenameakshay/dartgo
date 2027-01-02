@@ -204,6 +204,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitConstructorDeclaration(node 
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvocation(node DotShorthandConstructorInvocation) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() InterfaceElement {
 		if _t353 := node.Element(); _t353 != nil {
 			return rtAsNil[InterfaceElement](_t353.EnclosingElement())
@@ -215,6 +219,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandConstructorInvoc
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node DotShorthandInvocation) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() Element {
 		if _t354 := node.MemberName().Element(); _t354 != nil {
 			return _t354.EnclosingElement()
@@ -226,6 +234,10 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandInvocation(node 
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitDotShorthandPropertyAccess(node DotShorthandPropertyAccess) {
+	if before312() {
+		node.VisitChildren(this.self)
+		return
+	}
 	this.f_usedElements.AddElement(func() Element {
 		if _t355 := node.PropertyName().Element(); _t355 != nil {
 			return _t355.EnclosingElement()
@@ -353,7 +365,18 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitMethodInvocation(node Method
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitNamedType(node ASTNamedType) {
-	this.self._useIdentifierElement(node.Element())
+	skip := false
+	if before312() && rtIs[InterfaceElement](node.Element()) {
+		// The type of a variable did not count as a use, except for a field.
+		if list := this.f__enclosingVariableDeclaration; list != nil {
+			skip = !rtIs[FieldDeclaration](list.Parent())
+		} else {
+			skip = this.f__insideIsExpression
+		}
+	}
+	if !skip {
+		this.self._useIdentifierElement(node.Element())
+	}
 	node.VisitChildren(this.self)
 }
 
@@ -514,7 +537,7 @@ func (this *gatherUsedLocalElementsVisitorObj) _useIdentifierElement(element Ele
 	if element == this.f__enclosingExec {
 		return
 	}
-	if !(rtIs[TypeAliasElement](element)) && this.f__insideIsExpression {
+	if !(rtIs[TypeAliasElement](element)) && this.f__insideIsExpression && !before312() {
 		return
 	}
 	this.f_usedElements.AddElement(element)
@@ -1321,7 +1344,7 @@ func (this *usedLocalElementsObj) AddElement(element Element) {
 	} else if element != nil {
 		rtSetAdd[Element](this.f_elements, element)
 		var enclosingElement Element = element.EnclosingElement()
-		if rtIs[ConstructorElementImpl](element) && rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsMixinApplication() {
+		if rtIs[ConstructorElementImpl](element) && rtIs[ClassElementImpl](enclosingElement) && enclosingElement.(ClassElementImpl).IsMixinApplication() && !before312() {
 			this.self.AddElement(rtAsNil[InternalConstructorElement](element.(ConstructorElementImpl).SuperConstructor()))
 		}
 	}

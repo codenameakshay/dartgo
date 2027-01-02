@@ -6561,6 +6561,9 @@ func (this _NullAwareKind) LocatableDiagnostic(becauseOfShortCircuiting bool) Lo
 		replacement = ".."
 	case _NullAwareKind_spread:
 		operator = "?..."
+		if before312() {
+			operator = "...?"
+		}
 		replacement = "..."
 	}
 	return (func() DiagnosticWithArguments[func(string, string) LocatableDiagnostic] {

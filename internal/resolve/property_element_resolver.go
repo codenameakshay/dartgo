@@ -557,7 +557,11 @@ func (this *propertyElementResolverObj) _resolveTargetInterfaceElement(hasRead b
 					}
 					return UndefinedGetter
 				}()
-				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), code.WithArguments()(propertyName.Name(), typeReference.ThisType().(InterfaceType)).At(propertyName))
+				var typeName any = typeReference.ThisType().(InterfaceType)
+				if sdkver.Before(3, 12, 0) {
+					typeName = *typeReference.Name()
+				}
+				LiterateDiagnosticReporter_report(this.self.DiagnosticReporter(), code.WithArguments()(propertyName.Name(), typeName).At(propertyName))
 			}
 		}
 	}
