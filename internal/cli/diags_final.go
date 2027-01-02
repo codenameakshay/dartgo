@@ -25,6 +25,7 @@ type finalItem struct {
 	line, column  int
 	severity      diagnostic.Severity
 	message, code string
+	diag          *diagnostic.Diagnostic // nil for an item from the cache
 }
 
 // fragment is WrittenError.messageSentenceFragment.
@@ -109,7 +110,7 @@ func finalItems(r *diagsFile, rel string) []finalItem {
 		if d.Correction != "" && !sdkver.Before(3, 12, 0) {
 			message += "\n" + d.Correction
 		}
-		out = append(out, finalItem{rel, line, column, severity, message, name})
+		out = append(out, finalItem{rel, line, column, severity, message, name, d})
 	}
 	return out
 }

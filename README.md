@@ -135,6 +135,10 @@ command hands the run to the stock command, so it stays correct but is no faster
 `dartgo test` also does that on Flutter 3.41.0.
 `dartgo version` prints the range it supports.
 
+**Dart without Flutter.** On a machine that has a Dart SDK and no Flutter, `dartgo format` works
+the same, `dartgo analyze` prints what `dart analyze` prints, and `dartgo test` runs
+`dart test`. The Dart SDK must be one of the versions above, or the run goes to the stock command.
+
 ## Use it in CI
 
 ### GitHub Actions

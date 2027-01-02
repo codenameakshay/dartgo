@@ -46,6 +46,10 @@ func flutterBinary() string {
 
 // handOff runs the real flutter test with the original arguments.
 func handOff(cfg Config, reason string, stderr io.Writer) int {
+	if dart := DartWithoutFlutter(); dart != "" {
+		fmt.Fprintln(stderr, "dartgo test: no Flutter SDK: handing the run to dart test")
+		return execFlutter(dart, append([]string{dart, "test"}, cfg.Flutter...))
+	}
 	first, detail, _ := strings.Cut(reason, "\n")
 	fmt.Fprintf(stderr, "dartgo test: handing the run to flutter test: %s\n", first)
 	if cfg.Verbose && strings.TrimSpace(detail) != "" {

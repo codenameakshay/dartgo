@@ -173,6 +173,9 @@ func unsupportedOptionsWithPlugins(o *project.Options, usePlugins bool) string {
 }
 
 func runAnalyze(args []string, stdout, stderr io.Writer) int {
+	if dart := testcli.DartWithoutFlutter(); dart != "" {
+		return runDartAnalyze(dart, args, stdout, stderr)
+	}
 	cfg, reason := parseAnalyze(args)
 	if reason != "" {
 		return analyzeHandOff(args, reason, stderr)
