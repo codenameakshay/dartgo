@@ -1,0 +1,2 @@
+# Help texts are embedded in the program and fixtures test line endings: never convert them.
+* -text

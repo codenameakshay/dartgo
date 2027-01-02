@@ -14,6 +14,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func TestFormatCacheKeyInvalidation(t *testing.T) {
@@ -257,6 +258,9 @@ func TestFormatCacheCorruptAndUnwritableRecovery(t *testing.T) {
 }
 
 func TestFormatCacheConcurrentSaves(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows can skip a save while the file is open, and formats those files again")
+	}
 	cacheFile := filepath.Join(t.TempDir(), "format-v1.bin")
 	const workers = 12
 	const perWorker = 40
