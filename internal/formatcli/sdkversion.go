@@ -140,21 +140,51 @@ func settledFlutterRoot(wrapper string) string {
 
 // settledFlutterRootBat is settledFlutterRoot for bin\dart.bat. Its bin\internal\shared.bat can
 // rebuild the tool first, which does not change the Dart SDK. It only downloads another SDK when
-// bin\cache\engine-dart-sdk.stamp is not the engine version of the checkout.
+// bin\cache\engine-dart-sdk.stamp is not the engine version of the checkout, and it fails before
+// running dart.exe if PowerShell, git, or the git checkout is missing or on 32-bit Windows.
 func settledFlutterRootBat(wrapper string) string {
-	if !strings.EqualFold(filepath.Base(wrapper), "dart.bat") || !strings.Contains(string(readHead(wrapper, 4096)), "shared.bat") {
+	if !strings.EqualFold(filepath.Base(wrapper), "dart.bat") || !strings.EqualFold(filepath.Base(filepath.Dir(wrapper)), "bin") {
+		return ""
+	}
+	if !strings.Contains(string(readHead(wrapper, 4096)), "shared.bat") {
 		return ""
 	}
 	root := filepath.Dir(filepath.Dir(wrapper))
+	if _, err := os.Stat(filepath.Join(root, "bin", "internal", "shared.bat")); err != nil {
+		return ""
+	}
 	if _, err := os.Lstat(filepath.Join(root, "bin", "internal", "bootstrap.bat")); !os.IsNotExist(err) {
 		return ""
 	}
 	if os.Getenv("FLUTTER_PREBUILT_ENGINE_VERSION") != "" {
 		return ""
 	}
+	if strings.EqualFold(os.Getenv("PROCESSOR_ARCHITECTURE"), "x86") && os.Getenv("PROCESSOR_ARCHITEW6432") == "" {
+		return ""
+	}
+	// update_engine_version.ps1 runs git -C "$flutterRoot" ls-files bin/internal/engine.version;
+	// without git or a git checkout it falls back to content_aware_hash.ps1 and fails.
+	if _, err := exec.LookPath("git"); err != nil {
+		return ""
+	}
+	if proc.Windows {
+		if _, err := exec.LookPath("pwsh"); err != nil {
+			if _, err := exec.LookPath("PowerShell.exe"); err != nil {
+				return ""
+			}
+		}
+	}
+	if gitHead(filepath.Join(root, ".git")) == "" {
+		return ""
+	}
 	want, err1 := os.ReadFile(filepath.Join(root, "bin", "internal", "engine.version"))
-	have, err2 := os.ReadFile(filepath.Join(root, "bin", "cache", "engine-dart-sdk.stamp"))
-	if err1 != nil || err2 != nil || len(bytes.TrimSpace(want)) == 0 || !bytes.Equal(bytes.TrimSpace(want), bytes.TrimSpace(have)) {
+	stamp, err2 := os.ReadFile(filepath.Join(root, "bin", "cache", "engine.stamp"))
+	have, err3 := os.ReadFile(filepath.Join(root, "bin", "cache", "engine-dart-sdk.stamp"))
+	w := bytes.TrimSpace(want)
+	if err1 != nil || err2 != nil || err3 != nil || len(w) == 0 || bytes.ContainsAny(w, " \t\r\n") {
+		return ""
+	}
+	if !bytes.Equal(w, bytes.TrimSpace(stamp)) || !bytes.Equal(w, bytes.TrimSpace(have)) {
 		return ""
 	}
 	return root

@@ -43,8 +43,12 @@ runs:
           [ -n "$VERSION" ] || { echo "::error::latest release has no tag"; exit 1; }
         fi
         dir="$RUNNER_TOOL_CACHE/dartgo/$VERSION-$os-$arch"
-        [ $os != windows ] || dir=$(cygpath -u "$dir")
-        if [ ! -x "$dir/dartgo" ]; then
+        exe=
+        if [ $os = windows ]; then
+          dir=$(cygpath -u "$dir")
+          exe=.exe
+        fi
+        if [ ! -x "$dir/dartgo$exe" ]; then
           tmp=$(mktemp -d)
           trap 'rm -rf "$tmp"' EXIT
           gh release download "$VERSION" -R "$REPO" -p "dartgo-$os-$arch.tar.gz" -p checksums.txt -D "$tmp"
@@ -55,10 +59,10 @@ runs:
           rm -rf "$dir"
           mv "$tmp/install" "$dir"
         fi
-        version=$("$dir/dartgo" --version)
+        version=$("$dir/dartgo$exe" --version)
         if [ $os = windows ]; then cygpath -w "$dir"; else echo "$dir"; fi >> "$GITHUB_PATH"
         echo "version=$version" >> "$GITHUB_OUTPUT"
-        "$dir/dartgo" --version
+        "$dir/dartgo$exe" --version
     # dartgo's global cache directory lives under $XDG_CACHE_HOME/dartgo (or
     # ~/.cache/dartgo on Linux, and ~/Library/Caches/dartgo + ~/.cache/dartgo on
     # macOS), and per-package test caches live under **/.dart_tool/dartgo_test.
@@ -74,13 +78,15 @@ runs:
         set -euo pipefail
         dg_ver=$(printf '%s\n' "$DARTGO_VERSION_LINE" | shasum -a 256 | cut -c1-16)
         sdk_raw=""
+        exe=
+        [ "$RUNNER_OS" != Windows ] || exe=.exe
         if command -v dart >/dev/null 2>&1; then
           # Warm up Flutter's dart wrapper before hashing stdout only (avoid noisy
           # stderr progress or lock messages making the cache key unstable).
           dart --version >/dev/null 2>&1 || true
           sdk_raw=$(dart --version 2>/dev/null || true)
-        elif [ -n "${FLUTTER_ROOT:-}" ] && [ -x "$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" ]; then
-          sdk_raw=$("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart" --version 2>/dev/null || true)
+        elif [ -n "${FLUTTER_ROOT:-}" ] && [ -x "$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart$exe" ]; then
+          sdk_raw=$("$FLUTTER_ROOT/bin/cache/dart-sdk/bin/dart$exe" --version 2>/dev/null || true)
         fi
         flutter_meta=""
         if [ -n "${FLUTTER_ROOT:-}" ] && [ -f "$FLUTTER_ROOT/bin/cache/flutter.version.json" ]; then

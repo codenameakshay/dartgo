@@ -106,9 +106,6 @@ func pinned(key string) string {
 	panic("dart_style.pin has no " + key)
 }
 
-// LocateDart is locateDart for the other commands.
-func LocateDart() string { return locateDart() }
-
 const dartChildEnv = "DARTGO_FORMAT_CHILD"
 
 // locateDart finds the executable a hand-off would run, or "" if none is installed.

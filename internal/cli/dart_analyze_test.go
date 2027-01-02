@@ -7,6 +7,7 @@ import (
 	"strings"
 	"testing"
 
+	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
@@ -66,6 +67,55 @@ warning - lib/a.dart:1:8 - Unused import: 'dart:io'. Try removing the import dir
 	}
 	if code, out := run("lib"); code != 7 || out != "" || strings.Join(handedOff, " ") != "analyze lib" {
 		t.Errorf("exit %d, hand-off %v, output %q", code, handedOff, out)
+	}
+	// Empty path must hand off so dart analyze reports "Directory or file doesn't exist:".
+	if code, out := run(""); code != 7 || out != "" || len(handedOff) != 2 || handedOff[0] != "analyze" || handedOff[1] != "" {
+		t.Errorf("empty path: exit %d, hand-off %q, output %q", code, handedOff, out)
+	}
+	// incompatible_lint is a warning with context lines in dart analyze, so it must hand off.
+	if err := os.Remove("lib/b.dart"); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile("analysis_options.yaml", []byte("linter:\n  rules:\n    - prefer_final_locals\n    - unnecessary_final\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if code, out := run(); code != 7 || out != "" || strings.Join(handedOff, " ") != "analyze" {
+		t.Errorf("incompatible_lint: exit %d, hand-off %v, output %q", code, handedOff, out)
+	}
+	// Restore analysis_options.yaml and check symlinked directory and cross-directory symlinked file targets.
+	if err := os.WriteFile("analysis_options.yaml", []byte("linter:\n  rules: [avoid_print]\n"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "lib"), filepath.Join(dir, "liblink")); err != nil {
+		t.Fatal(err)
+	}
+	wantLinkDir := strings.NewReplacer("lib/", "", "Analyzing app", "Analyzing liblink").Replace(want)
+	if code, out := run("liblink"); code != 2 || out != wantLinkDir || handedOff != nil {
+		t.Errorf("liblink: exit %d, hand-off %v, output\n%s\nwant\n%s", code, handedOff, out, wantLinkDir)
+	}
+	if err := os.MkdirAll(filepath.Join(dir, "sub"), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.Symlink(filepath.Join(dir, "lib", "a.dart"), filepath.Join(dir, "sub", "link.dart")); err != nil {
+		t.Fatal(err)
+	}
+	wantLinkFile := strings.NewReplacer("lib/a.dart", filepath.Join("..", "lib", "a.dart"), "Analyzing app", "Analyzing link.dart").Replace(want)
+	if code, out := run(filepath.Join("sub", "link.dart")); code != 2 || out != wantLinkFile || handedOff != nil {
+		t.Errorf("sub/link.dart: exit %d, hand-off %v, output\n%s\nwant\n%s", code, handedOff, out, wantLinkFile)
+	}
+}
+
+func TestCompareDartItemsUsesProblemMessage(t *testing.T) {
+	a := finalItem{
+		file: "a.dart", line: 1, column: 1, severity: diagnostic.SeverityWarning,
+		message: "Alpha\nZebra", diag: &diagnostic.Diagnostic{Message: "Alpha", Correction: "Zebra"},
+	}
+	b := finalItem{
+		file: "a.dart", line: 1, column: 1, severity: diagnostic.SeverityWarning,
+		message: "Alpha\nApple", diag: &diagnostic.Diagnostic{Message: "Alpha", Correction: "Apple"},
+	}
+	if got := compareDartItems(a, b); got != 0 {
+		t.Errorf("compareDartItems compared correction messages: got %d, want 0", got)
 	}
 }
 

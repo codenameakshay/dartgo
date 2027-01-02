@@ -22,6 +22,6 @@ curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt"
 tar -xzf "$tmp/$name" -C "$tmp"
 mkdir -p "$bin"
 mv "$tmp/dartgo-$os-$arch/dartgo$exe" "$bin/dartgo$exe"
-version=$("$bin/dartgo" --version)
-echo "installed $version to $bin/dartgo"
+version=$("$bin/dartgo$exe" --version)
+echo "installed $version to $bin/dartgo$exe"
 case ":$PATH:" in *":$bin:"*) ;; *) echo "add $bin to your PATH" ;; esac

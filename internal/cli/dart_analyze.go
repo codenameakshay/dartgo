@@ -63,22 +63,31 @@ func runDartAnalyze(dart string, args []string, stdout, stderr io.Writer) int {
 	targets, names, from := []string{cwd}, []string{filepath.Base(cwd)}, cwd
 	if len(paths) > 0 {
 		targets, names = nil, nil
+		var singleOrig string
+		var singleIsDir bool
 		for _, p := range paths {
-			target := project.JoinPath(cwd, p)
-			if _, err := os.Stat(target); err != nil {
+			if p == "" {
 				return handOff("path does not exist")
+			}
+			orig := project.JoinPath(cwd, p)
+			st, err := os.Stat(orig)
+			if err != nil {
+				return handOff("path does not exist")
+			}
+			target, err := filepath.EvalSymlinks(orig)
+			if err != nil {
+				return handOff(err.Error())
 			}
 			if !slices.Contains(targets, target) {
 				targets = append(targets, target)
 			}
 			names = append(names, filepath.Base(p))
+			singleOrig, singleIsDir = orig, st.IsDir()
 		}
 		if len(paths) == 1 {
-			from = targets[0]
-			if !project.IsDir(from) {
-				from = filepath.Dir(from)
-			}
-			if from, err = filepath.EvalSymlinks(from); err != nil {
+			if singleIsDir {
+				from = targets[0]
+			} else if from, err = filepath.EvalSymlinks(filepath.Dir(singleOrig)); err != nil {
 				return handOff(err.Error())
 			}
 		}
@@ -92,8 +101,8 @@ func runDartAnalyze(dart string, args []string, stdout, stderr io.Writer) int {
 	}
 	items, _ = splitCustomLint(items)
 	for _, e := range items {
-		// dart analyze explains some errors with more lines, which the port does not compute.
-		if e.diag == nil || e.diag.Code.Severity() == diagnostic.SeverityError || len(e.diag.ContextMessages) > 0 {
+		// dart analyze explains some errors (and incompatible_lint) with more lines, which the port does not compute.
+		if e.diag == nil || e.diag.Code.Severity() == diagnostic.SeverityError || len(e.diag.ContextMessages) > 0 || e.code == "incompatible_lint" {
 			return handOff("the code has the error " + e.code)
 		}
 	}
@@ -148,8 +157,15 @@ func runDartAnalyze(dart string, args []string, stdout, stderr io.Writer) int {
 }
 
 func compareDartItems(a, b finalItem) int {
+	am, bm := a.message, b.message
+	if a.diag != nil {
+		am = a.diag.Message
+	}
+	if b.diag != nil {
+		bm = b.diag.Message
+	}
 	return cmp.Or(cmp.Compare(severityLevel(a.severity), severityLevel(b.severity)), project.CompareDartStrings(a.file, b.file),
-		cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column), project.CompareDartStrings(a.message, b.message))
+		cmp.Compare(a.line, b.line), cmp.Compare(a.column, b.column), project.CompareDartStrings(am, bm))
 }
 
 // dartOutput prints like dartdev's logger.

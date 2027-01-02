@@ -5,7 +5,9 @@ import (
 	"os"
 	"os/exec"
 	"os/signal"
+	"path/filepath"
 	"strconv"
+	"strings"
 	"syscall"
 	"unsafe"
 )
@@ -15,7 +17,26 @@ import (
 func Exec(path string, argv []string) (int, error) {
 	// The console sends Ctrl-C to the child too, and the child decides what to do.
 	signal.Ignore(os.Interrupt)
-	cmd := exec.Command(path, argv[1:]...)
+	defer signal.Reset(os.Interrupt)
+	var args []string
+	if len(argv) > 1 {
+		args = argv[1:]
+	}
+	var cmd *exec.Cmd
+	if ext := filepath.Ext(path); strings.EqualFold(ext, ".bat") || strings.EqualFold(ext, ".cmd") {
+		comspec := os.Getenv("COMSPEC")
+		if comspec == "" {
+			comspec = "cmd.exe"
+		}
+		line, err := batCmdLine(comspec, path, args)
+		if err != nil {
+			return 2, err
+		}
+		cmd = exec.Command(comspec)
+		cmd.SysProcAttr = &syscall.SysProcAttr{CmdLine: line}
+	} else {
+		cmd = exec.Command(path, args...)
+	}
 	cmd.Stdin, cmd.Stdout, cmd.Stderr = os.Stdin, os.Stdout, os.Stderr
 	err := cmd.Run()
 	var exit *exec.ExitError
