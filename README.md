@@ -118,6 +118,7 @@ It is a port of Dart 3.14.4 that also knows what the analyzer, linter, formatter
 `flutter test` of the older releases did differently. It reads the version of your SDK and
 prints what that SDK prints; there is nothing to configure. With any other Dart SDK, every
 command hands the run to the stock command, so it stays correct but is no faster.
+`dartgo test` also does that on Flutter 3.41.0.
 `dartgo version` prints the range it supports.
 
 ## Use it in CI
