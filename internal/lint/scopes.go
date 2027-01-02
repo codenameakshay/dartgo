@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/resolve"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func lookup(n ast.Node, name string) (getter, setter model.Element) {
@@ -144,20 +145,42 @@ func registerScopes() {
 		on(r, func(c *context, n *ast.FunctionDeclarationStatement) {
 			check(c, n, n.FunctionDeclaration().FunctionExpression().TypeParameters())
 		})
-		on(r, func(c *context, n *ast.FunctionExpression) {
-			if _, decl := n.Parent().(*ast.FunctionDeclaration); !decl {
-				check(c, n, n.TypeParameters())
-			}
-		})
-		on(r, func(c *context, n *ast.GenericFunctionType) { check(c, n, n.TypeParameters()) })
+		if sdkver.Before(3, 13, 0) {
+			// Before Dart 3.13, GenericTypeAlias checked its function type's type parameters directly.
+			on(r, func(c *context, n *ast.GenericTypeAlias) {
+				outer := n.TypeParameters()
+				fn, ok := n.Type().(*ast.GenericFunctionType)
+				if outer == nil || !ok || fn.TypeParameters() == nil {
+					return
+				}
+				shadowed := map[string]bool{}
+				for _, tp := range outer.TypeParameters().Slice() {
+					shadowed[tp.Name().Lexeme()] = true
+				}
+				for _, tp := range fn.TypeParameters().TypeParameters().Slice() {
+					name := tp.Name().Lexeme()
+					if shadowed[name] && !(name == "_" && c.feature(features.FeatureWildcard_variables)) {
+						c.report(codeAvoidShadowingTypeParameters, tp, name, "typedef")
+					}
+				}
+			})
+		} else {
+			// Before Dart 3.13, function expressions, generic function types, and function-typed parameters were not checked.
+			on(r, func(c *context, n *ast.FunctionExpression) {
+				if _, decl := n.Parent().(*ast.FunctionDeclaration); !decl {
+					check(c, n, n.TypeParameters())
+				}
+			})
+			on(r, func(c *context, n *ast.GenericFunctionType) { check(c, n, n.TypeParameters()) })
+			on(r, func(c *context, n *ast.RegularFormalParameter) {
+				if s := n.FunctionTypedSuffix(); s != nil {
+					check(c, n, s.TypeParameters())
+				}
+			})
+		}
 		on(r, func(c *context, n *ast.MethodDeclaration) {
 			if !n.IsStatic() {
 				check(c, n, n.TypeParameters())
-			}
-		})
-		on(r, func(c *context, n *ast.RegularFormalParameter) {
-			if s := n.FunctionTypedSuffix(); s != nil {
-				check(c, n, s.TypeParameters())
 			}
 		})
 	})
@@ -179,16 +202,20 @@ func typeParametersOf(p ast.Node) (*ast.TypeParameterList, string) {
 		return p.TypeParameters(), "mixin"
 	case *ast.FunctionDeclaration:
 		return p.FunctionExpression().TypeParameters(), "function"
-	case *ast.RegularFormalParameter:
-		if s := p.FunctionTypedSuffix(); s != nil {
-			return s.TypeParameters(), "parameter"
+	}
+	if !sdkver.Before(3, 13, 0) {
+		switch p := p.(type) {
+		case *ast.RegularFormalParameter:
+			if s := p.FunctionTypedSuffix(); s != nil {
+				return s.TypeParameters(), "parameter"
+			}
+		case *ast.GenericFunctionType:
+			return p.TypeParameters(), "function"
+		case *ast.GenericTypeAlias:
+			return p.TypeParameters(), "typedef"
+		case *ast.FunctionExpression:
+			return p.TypeParameters(), "function"
 		}
-	case *ast.GenericFunctionType:
-		return p.TypeParameters(), "function"
-	case *ast.GenericTypeAlias:
-		return p.TypeParameters(), "typedef"
-	case *ast.FunctionExpression:
-		return p.TypeParameters(), "function"
 	}
 	return nil, ""
 }

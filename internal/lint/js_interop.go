@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const jsInteropURI = "dart:js_interop"
@@ -16,11 +17,14 @@ func registerJsInterop() {
 		on(r, func(c *context, n *ast.AsExpression) {
 			checkInterop(c, n, n.Expression().StaticType(), n.Type().Type(), false)
 		})
-		on(r, func(c *context, n *ast.CatchClause) {
-			if t := n.ExceptionType(); t != nil && containsInterop(t.Type(), map[model.Element]bool{}) {
-				c.report(codeInvalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType, t, t.Type().GetDisplayString(false, false, true))
-			}
-		})
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, catch clauses were not checked for JS interop types.
+			on(r, func(c *context, n *ast.CatchClause) {
+				if t := n.ExceptionType(); t != nil && containsInterop(t.Type(), map[model.Element]bool{}) {
+					c.report(codeInvalidRuntimeCheckWithJsInteropTypesCatchClauseJsInteropType, t, t.Type().GetDisplayString(false, false, true))
+				}
+			})
+		}
 	})
 }
 
@@ -172,6 +176,10 @@ func eraseInterop(t model.TypeImpl, keepUser bool) model.TypeImpl {
 		k := interopType(i, map[model.Element]bool{})
 		if k == sdkInterop || keepUser && k == userInterop {
 			e := i.Element().(model.InterfaceElementImpl)
+			if sdkver.Before(3, 13, 0) {
+				// Before Dart 3.13, interop types were erased to their raw thisType.
+				return e.ThisType().(model.TypeImpl)
+			}
 			var args []model.TypeImpl
 			for _, p := range e.TypeParameters() {
 				b, _ := p.Bound().(model.TypeImpl)

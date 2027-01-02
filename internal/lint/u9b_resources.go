@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bResources() {
@@ -48,18 +49,21 @@ func registerU9bResources() {
 				checkList(c, n.Variables(), ancestor[ast.FunctionBody](n), false)
 			})
 			on(r, func(c *context, n *ast.FieldDeclaration) { checkList(c, n.Fields(), c.file.Unit, true) })
-			on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-				if _, ext := n.Parent().(*ast.ExtensionTypeDeclaration); ext {
-					return
-				}
-				for _, p := range n.FormalParameters().Parameters().Slice() {
-					if f := p.DeclaredFragment(); f != nil {
-						if e, ok := f.Element().(model.FieldFormalParameterElement); ok && e.IsDeclaring() && e.Field() != nil {
-							check(c, p, e.Field(), c.file.Unit, true)
+			if !sdkver.Before(3, 12, 0) {
+				// Before Dart 3.12, primary constructors were not checked.
+				on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+					if _, ext := n.Parent().(*ast.ExtensionTypeDeclaration); ext {
+						return
+					}
+					for _, p := range n.FormalParameters().Parameters().Slice() {
+						if f := p.DeclaredFragment(); f != nil {
+							if e, ok := f.Element().(model.FieldFormalParameterElement); ok && e.IsDeclaring() && e.Field() != nil {
+								check(c, p, e.Field(), c.file.Unit, true)
+							}
 						}
 					}
-				}
-			})
+				})
+			}
 		})
 	}
 }

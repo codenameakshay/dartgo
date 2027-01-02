@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
@@ -32,7 +33,9 @@ func registerConstants() {
 				return
 			}
 			e := n.ConstructorName().Element()
-			if hasExplicitTypeVariable(n) {
+			// Before Dart 3.12, constructor declarations did not provide approximateContextType, so
+			// explicit type variables inside constructor bodies were still reported as prefer_const_constructors.
+			if !sdkver.Before(3, 12, 0) && hasExplicitTypeVariable(n) {
 				return
 			}
 			if e != nil && typ.TypeArguments() == nil {
@@ -84,8 +87,11 @@ func registerConstants() {
 			return
 		}
 		lib := c.library.Element
-		if t := n.MatchedValueType(); t != nil && lib.TypeSystem().IsSubtypeOf(t, lib.TypeProvider().TypeType()) {
-			return
+		if !sdkver.Before(3, 13, 0) {
+			// Before Dart 3.13, raw type literals were reported even when matched against Type.
+			if t := n.MatchedValueType(); t != nil && lib.TypeSystem().IsSubtypeOf(t, lib.TypeProvider().TypeType()) {
+				return
+			}
 		}
 		if t := n.Expression().StaticType(); t != nil && t.IsDartCoreType() {
 			c.report(codeTypeLiteralInConstantPattern, n)
@@ -151,7 +157,7 @@ func contextType(n ast.Expression) model.DartType {
 		}
 		return model.InvalidTypeImpl_instance
 	case *ast.BinaryExpression:
-		if p.Operator().Lexeme() == "??" {
+		if !sdkver.Before(3, 14, 0) && p.Operator().Lexeme() == "??" {
 			return contextType(p)
 		}
 	case *ast.ConditionalExpression:
@@ -176,8 +182,11 @@ func contextType(n ast.Expression) model.DartType {
 				return ft.ReturnType()
 			}
 		case *ast.ConstructorDeclaration:
-			if fr := f.DeclaredFragment(); fr != nil {
-				return fr.Element().(model.ExecutableElement).ReturnType()
+			// Before Dart 3.12, constructor declarations did not provide approximateContextType.
+			if !sdkver.Before(3, 12, 0) {
+				if fr := f.DeclaredFragment(); fr != nil {
+					return fr.Element().(model.ExecutableElement).ReturnType()
+				}
 			}
 		case *ast.FunctionDeclaration:
 			return annotationType(f.ReturnType())

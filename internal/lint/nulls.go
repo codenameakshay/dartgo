@@ -5,6 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
@@ -38,7 +39,7 @@ func registerNulls() {
 		var element model.Element
 		if expr, equals := nullComparison(n.Expression(), false); expr != nil && !equals {
 			element = accessElement(expr)
-		} else if clause := n.CaseClause(); clause != nil && clause.GuardedPattern().WhenClause() == nil {
+		} else if clause := n.CaseClause(); clause != nil && (sdkver.Before(3, 12, 0) || clause.GuardedPattern().WhenClause() == nil) {
 			if nc, ok := clause.GuardedPattern().Pattern().(*ast.NullCheckPattern); ok {
 				if v, ok := nc.Pattern().(*ast.DeclaredVariablePattern); ok && v.DeclaredFragment() != nil {
 					element = v.DeclaredFragment().Element()
@@ -68,7 +69,10 @@ func registerNulls() {
 		case *ast.MapLiteralEntry:
 			found = matches(e.Key()) || matches(e.Value())
 		case *ast.SpreadElement:
-			found = matches(e.Expression())
+			// Before Dart 3.12, spread elements were not reported by use_null_aware_elements.
+			if !sdkver.Before(3, 12, 0) {
+				found = matches(e.Expression())
+			}
 		default:
 			found = matches(e)
 		}
@@ -198,7 +202,8 @@ func nullCheckExpectedType(n *ast.PostfixExpression, allowPromotable bool) model
 			lhs, leftID := p.LeftHandSide().(ast.Identifier)
 			rhs, rightID := n.Operand().(ast.Identifier)
 			if !leftID || !rightID || lhs.Name() != rhs.Name() {
-				if !allowPromotable && leftID {
+				// Before Dart 3.13, promotable assignment targets were not excluded.
+				if !sdkver.Before(3, 13, 0) && !allowPromotable && leftID {
 					switch e := canonical(p.WriteElement()).(type) {
 					case model.LocalVariableElement, model.FormalParameterElement:
 						return nil

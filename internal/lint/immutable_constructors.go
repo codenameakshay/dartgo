@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/constant"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerImmutableConstructors() {
@@ -14,22 +15,34 @@ func registerImmutableConstructors() {
 				c.report(codePreferConstConstructorsInImmutables, n.FirstTokenAfterCommentAndMetadata())
 			}
 		})
-		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			var initializers []ast.ConstructorInitializer
-			if b := n.Body(); b != nil {
-				if _, empty := b.Body().(*ast.EmptyFunctionBody); b.Body() != nil && !empty {
-					return
+		if sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, only extension type primary constructors (not class primary constructors)
+			// were checked, reporting on the extension type's primary constructor type name.
+			on(r, func(c *context, n *ast.ExtensionTypeDeclaration) {
+				if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.ConstKeyword() == nil && n.DeclaredFragment() != nil {
+					if e := n.DeclaredFragment().Element(); e != nil && e.Metadata().HasImmutable() {
+						c.report(codePreferConstConstructorsInImmutables, p.TypeName())
+					}
 				}
-				initializers = b.Initializers().Slice()
-			}
-			if constInImmutable(n, n.DeclaredFragment(), initializers, true) {
-				end := n.BeginToken().End()
-				if name := n.ConstructorName(); name != nil {
-					end = name.End()
+			})
+		} else {
+			on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+				var initializers []ast.ConstructorInitializer
+				if b := n.Body(); b != nil {
+					if _, empty := b.Body().(*ast.EmptyFunctionBody); b.Body() != nil && !empty {
+						return
+					}
+					initializers = b.Initializers().Slice()
 				}
-				c.reportSpan(codePreferConstConstructorsInImmutables, n.Offset(), end)
-			}
-		})
+				if constInImmutable(n, n.DeclaredFragment(), initializers, true) {
+					end := n.BeginToken().End()
+					if name := n.ConstructorName(); name != nil {
+						end = name.End()
+					}
+					c.reportSpan(codePreferConstConstructorsInImmutables, n.Offset(), end)
+				}
+			})
+		}
 	})
 }
 

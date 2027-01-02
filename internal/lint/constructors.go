@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerConstructors() {
@@ -20,7 +21,7 @@ func registerConstructors() {
 		})
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
 			name := n.Name()
-			if name == nil || name.Lexeme() != "new" || duplicateUnnamedConstructor(n.DeclaredFragment()) {
+			if name == nil || name.Lexeme() != "new" || !sdkver.Before(3, 12, 0) && duplicateUnnamedConstructor(n.DeclaredFragment()) {
 				return
 			}
 			if ext := ancestor[*ast.ExtensionTypeDeclaration](n); ext != nil {
@@ -40,20 +41,22 @@ func registerConstructors() {
 		on(r, func(c *context, n *ast.ClassDeclaration) {
 			if fr := n.DeclaredFragment(); fr != nil {
 				if e, ok := fr.Element().(model.ClassElement); ok && e.IsPublic() &&
-					!e.Metadata().HasVisibleForTesting() && extendsWidget(e) {
+					(sdkver.Before(3, 13, 0) || !e.Metadata().HasVisibleForTesting()) && extendsWidget(e) {
 					for _, ctor := range e.Constructors() {
 						if ctor.IsOriginDeclaration() {
 							return
 						}
 					}
-					if !superLacksKey(e) {
+					// Before Dart 3.14, super constructor Key parameter presence was not checked.
+					if sdkver.Before(3, 14, 0) || !superLacksKey(e) {
 						c.report(codeUseKeyInWidgetConstructors, n.NamePart().TypeName())
 					}
 				}
 			}
 		})
 		on(r, func(c *context, n *ast.ConstructorDeclaration) {
-			if augmented(n) || n.DeclaredFragment() == nil {
+			// Before Dart 3.12, `new` constructor declarations were not supported.
+			if augmented(n) || n.DeclaredFragment() == nil || sdkver.Before(3, 12, 0) && n.TypeName() == nil && n.NewKeyword() != nil {
 				return
 			}
 			var at any
@@ -70,7 +73,8 @@ func registerConstructors() {
 			checkWidgetConstructor(c, n.DeclaredFragment().Element(), n.Parameters(), n.Initializers().Slice(), at)
 		})
 		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if augmented(n) || n.DeclaredFragment() == nil {
+			// Before Dart 3.12, primary constructors were not checked.
+			if sdkver.Before(3, 12, 0) || augmented(n) || n.DeclaredFragment() == nil {
 				return
 			}
 			at := n.TypeName()
@@ -120,11 +124,11 @@ func extendsWidget(e model.InterfaceElement) bool {
 
 func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalParameterList, initializers []ast.ConstructorInitializer, at any) {
 	e, ok := elem.(model.ConstructorElement)
-	if !ok || e.IsPrivate() || e.IsFactory() || e.Metadata().HasVisibleForTesting() {
+	if !ok || e.IsPrivate() || e.IsFactory() || !sdkver.Before(3, 13, 0) && e.Metadata().HasVisibleForTesting() {
 		return
 	}
 	owner, ok := e.EnclosingElement().(model.ClassElement)
-	if !ok || owner.IsPrivate() || owner.Metadata().HasVisibleForTesting() ||
+	if !ok || owner.IsPrivate() || !sdkver.Before(3, 13, 0) && owner.Metadata().HasVisibleForTesting() ||
 		elementIs(owner, "Widget", flutterFramework) || !extendsWidget(owner) {
 		return
 	}
@@ -167,7 +171,7 @@ func checkWidgetConstructor(c *context, elem model.Element, params *ast.FormalPa
 			}
 		}
 	}
-	if !explicit && superLacksKey(owner) {
+	if !sdkver.Before(3, 14, 0) && !explicit && superLacksKey(owner) {
 		return
 	}
 	c.report(codeUseKeyInWidgetConstructors, at)

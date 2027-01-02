@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bReachability() {
@@ -75,9 +76,12 @@ func checkReachabilityFromMain(c *context) {
 			reachabilityAnnotation(d.node, false) {
 			continue
 		}
-		if parent := ancestor[ast.Declaration](d.node); parent != nil {
-			if i, ok := nodeIndices[parent]; ok && !used[i] {
-				continue
+		if !sdkver.Before(3, 13, 0) {
+			// Before Dart 3.13, unused members inside an unused enclosing declaration were still reported.
+			if parent := ancestor[ast.Declaration](d.node); parent != nil {
+				if i, ok := nodeIndices[parent]; ok && !used[i] {
+					continue
+				}
 			}
 		}
 		file := *c
@@ -341,7 +345,8 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 			case model.TypeAliasElement, model.ExtensionTypeElement:
 				addType(n)
 			default:
-				if _, literal := n.Parent().(*ast.TypeLiteral); literal || ancestor[*ast.TypeArgumentList](n) != nil ||
+				_, literal := n.Parent().(*ast.TypeLiteral)
+				if (!sdkver.Before(3, 12, 0) && literal) || ancestor[*ast.TypeArgumentList](n) != nil ||
 					reachabilityExternalType(n) {
 					addType(n)
 				}
@@ -349,18 +354,26 @@ func reachabilityReferences(root ast.Declaration, add func(model.Element)) {
 		case *ast.PatternField:
 			add(n.Element())
 		case *ast.BinaryExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 		case *ast.IndexExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 		case *ast.AssignmentExpression:
 			add(n.ReadElement())
 			add(n.WriteElement())
 		case *ast.PrefixExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 			add(n.ReadElement())
 			add(n.WriteElement())
 		case *ast.PostfixExpression:
-			add(n.Element())
+			if !sdkver.Before(3, 13, 0) {
+				add(n.Element())
+			}
 			add(n.ReadElement())
 			add(n.WriteElement())
 		}

@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bEnumLate() {
@@ -36,7 +37,7 @@ func checkEnumClass(c *context, n *ast.ClassDeclaration) {
 		e := n.ConstructorName().Element()
 		return e != nil && !e.IsFactory() && e.EnclosingElement() == class
 	}
-	if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok {
+	if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok && !sdkver.Before(3, 12, 0) {
 		var name *scanner.Token
 		if named := p.ConstructorName(); named != nil {
 			name = named.Name()
@@ -118,6 +119,12 @@ func checkPrivateNullableVariables(c *context) {
 				return false
 			case *ast.ClassDeclaration:
 				if n.DeclaredFragment() != nil {
+					// Before Dart 3.12, classes with a const primary constructor were not skipped.
+					if sdkver.Before(3, 12, 0) {
+						if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.ConstKeyword() != nil {
+							return true
+						}
+					}
 					e := n.DeclaredFragment().Element().(model.ClassElement)
 					return !slices.ContainsFunc(e.Constructors(), model.ConstructorElement.IsConst)
 				}
@@ -126,9 +133,12 @@ func checkPrivateNullableVariables(c *context) {
 					nullableUse[canonical(n.WriteElement())] = true
 				}
 			case *ast.FieldFormalParameter:
-				if f := n.DeclaredFragment(); f != nil {
-					if e, ok := f.Element().(model.FieldFormalParameterElement); ok {
-						nullableUse[canonical(e.Field())] = true
+				// Before Dart 3.13, field formal parameters were not treated as nullable assignments.
+				if !sdkver.Before(3, 13, 0) {
+					if f := n.DeclaredFragment(); f != nil {
+						if e, ok := f.Element().(model.FieldFormalParameterElement); ok {
+							nullableUse[canonical(e.Field())] = true
+						}
 					}
 				}
 			case *ast.SimpleIdentifier:
@@ -167,6 +177,12 @@ func checkPrivateNullableVariables(c *context) {
 				return false
 			case *ast.ClassDeclaration:
 				if n.DeclaredFragment() != nil {
+					// Before Dart 3.12, classes with a const primary constructor were not skipped.
+					if sdkver.Before(3, 12, 0) {
+						if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.ConstKeyword() != nil {
+							return true
+						}
+					}
 					e := n.DeclaredFragment().Element().(model.ClassElement)
 					return !slices.ContainsFunc(e.Constructors(), model.ConstructorElement.IsConst)
 				}

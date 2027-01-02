@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerPrivateApi() {
@@ -70,6 +71,10 @@ func checkPublicAPI(c *context, n ast.Node) {
 		}
 	case *ast.ClassTypeAlias:
 		if !privateAPIToken(n.Name()) {
+			// Before Dart 3.13, the superclass of a class type alias was also checked.
+			if sdkver.Before(3, 13, 0) {
+				visit(n.Superclass())
+			}
 			visit(n.TypeParameters())
 		}
 	case *ast.ConstructorDeclaration:

@@ -5,6 +5,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bAsync() {
@@ -46,7 +47,15 @@ func registerU9bAsync() {
 					return
 				}
 				t := e.StaticType()
-				if !futureLike(t, c.library.Element.TypeProvider(), true) || awaitNotRequired(e) {
+				// Before Dart 3.14, unawaited_futures only matched interface types implementing Future
+				// (ignoring FutureOr and type parameter bounds).
+				var match bool
+				if async && sdkver.Before(3, 14, 0) {
+					match = isOrImplementsFuture(t, false)
+				} else {
+					match = futureLike(t, c.library.Element.TypeProvider(), true)
+				}
+				if !match || awaitNotRequired(e) {
 					return
 				}
 
@@ -80,7 +89,7 @@ func registerU9bAsync() {
 					at = e.PropertyName()
 				}
 				reportCode := code
-				if t.IsDartAsyncFutureOr() {
+				if !sdkver.Before(3, 14, 0) && t.IsDartAsyncFutureOr() {
 					if async {
 						reportCode = codeUnawaitedFutureOr
 					} else {
@@ -123,8 +132,31 @@ func registerU9bAsync() {
 	})
 }
 
+func isOrImplementsFuture(t model.DartType, futureOr bool) bool {
+	it, ok := t.(model.InterfaceType)
+	if !ok {
+		return false
+	}
+	if it.IsDartAsyncFuture() || futureOr && it.IsDartAsyncFutureOr() {
+		return true
+	}
+	for _, super := range it.Element().(model.InterfaceElement).AllSupertypes() {
+		if super.IsDartAsyncFuture() {
+			return true
+		}
+	}
+	return false
+}
+
 func futureLike(t model.DartType, p model.TypeProvider, futureOr bool) bool {
-	return t != nil && (t.AsInstanceOf(p.FutureElement()) != nil || futureOr && t.AsInstanceOf(p.FutureOrElement()) != nil)
+	if t == nil {
+		return false
+	}
+	if sdkver.Before(3, 13, 0) {
+		// Before Dart 3.13, only direct Future/FutureOr and interface supertypes matched (not type parameter bounds).
+		return isOrImplementsFuture(t, futureOr)
+	}
+	return t.AsInstanceOf(p.FutureElement()) != nil || futureOr && t.AsInstanceOf(p.FutureOrElement()) != nil
 }
 
 func lintBodyReturnType(body ast.FunctionBody) model.DartType {
@@ -153,9 +185,11 @@ func futureExpressionElement(e ast.Expression) model.Element {
 }
 
 func awaitNotRequired(e ast.Expression) bool {
-	if n, ok := e.(*ast.FunctionExpressionInvocation); ok {
-		if t := n.Function().StaticType(); t != nil && t.Alias() != nil && t.Alias().Element().Metadata().HasAwaitNotRequired() {
-			return true
+	if !sdkver.Before(3, 12, 0) {
+		if n, ok := e.(*ast.FunctionExpressionInvocation); ok {
+			if t := n.Function().StaticType(); t != nil && t.Alias() != nil && t.Alias().Element().Metadata().HasAwaitNotRequired() {
+				return true
+			}
 		}
 	}
 	if _, simple := e.(*ast.SimpleIdentifier); simple {
@@ -228,7 +262,7 @@ func checkUnnecessaryAsync(c *context, body ast.FunctionBody, t model.DartType) 
 		}
 		return !hasAwait
 	})
-	if !hasAwait && (t == nil || isVoidType(t) || dynamicType(t) || t.IsDartCoreObject() || t.IsDartAsyncFutureOr() ||
+	if !hasAwait && (t == nil || isVoidType(t) || !sdkver.Before(3, 13, 0) && (dynamicType(t) || t.IsDartCoreObject()) || t.IsDartAsyncFutureOr() ||
 		t.IsDartAsyncFuture() && !ctx.MayCompleteNormally() && onlyFutures) {
 		c.report(codeUnnecessaryAsync, body.Keyword())
 	}

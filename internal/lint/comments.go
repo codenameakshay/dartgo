@@ -5,6 +5,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerComments() {
@@ -80,7 +81,10 @@ func registerComments() {
 		on(r, func(c *context, n *ast.GenericTypeAlias) { check(c, n) })
 		on(r, func(c *context, n *ast.MethodDeclaration) { check(c, n) })
 		on(r, func(c *context, n *ast.MixinDeclaration) { check(c, n) })
-		on(r, func(c *context, n *ast.PrimaryConstructorBody) { check(c, n) })
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, primary constructor bodies were not checked.
+			on(r, func(c *context, n *ast.PrimaryConstructorBody) { check(c, n) })
+		}
 		on(r, func(c *context, n *ast.TopLevelVariableDeclaration) { check(c, n) })
 	})
 	defineNode(codeLibraryAnnotations, func(c *context, n *ast.CompilationUnit) {

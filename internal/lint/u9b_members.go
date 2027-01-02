@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bMembers() {
@@ -48,7 +49,12 @@ func registerU9bMembers() {
 			}
 		}
 		if len(e.Methods()) > 0 || slices.ContainsFunc(e.Fields(), func(field model.FieldElement) bool { return !field.IsConst() }) {
-			c.report(codeAvoidClassesWithOnlyStaticMembers, n.NamePart().TypeName())
+			if sdkver.Before(3, 12, 0) {
+				// Before Dart 3.12, the entire class declaration was reported instead of just its name.
+				c.report(codeAvoidClassesWithOnlyStaticMembers, n)
+			} else {
+				c.report(codeAvoidClassesWithOnlyStaticMembers, n.NamePart().TypeName())
+			}
 		}
 	})
 	defineNode(codeAvoidEqualsAndHashCodeOnMutableClasses, func(c *context, n *ast.MethodDeclaration) {
@@ -74,6 +80,10 @@ func registerU9bMembers() {
 					constructor, _ = f.Element().(model.ConstructorElement)
 				}
 			case *ast.PrimaryConstructorBody:
+				// Before Dart 3.12, primary constructor bodies were not checked.
+				if sdkver.Before(3, 12, 0) {
+					return
+				}
 				constructor = primaryBodyElement(p)
 			}
 			if constructor == nil || !constructor.IsConst() {
@@ -92,9 +102,11 @@ func registerU9bMembers() {
 				slices.ContainsFunc(class.DeclaredFragment().Element().(model.ClassElement).Constructors(), model.ConstructorElement.IsConst) {
 				for _, variable := range n.Fields().Variables().Slice() {
 					if variable.Initializer() != nil {
-						if p, ok := class.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.DeclaredFragment() != nil {
-							if ctor, ok := p.DeclaredFragment().Element().(model.ConstructorElement); ok && referencesConstructorParameter(variable.Initializer(), ctor) {
-								continue
+						if !sdkver.Before(3, 14, 0) {
+							if p, ok := class.NamePart().(*ast.PrimaryConstructorDeclaration); ok && p.DeclaredFragment() != nil {
+								if ctor, ok := p.DeclaredFragment().Element().(model.ConstructorElement); ok && referencesConstructorParameter(variable.Initializer(), ctor) {
+									continue
+								}
 							}
 						}
 						c.report(codeAvoidFieldInitializersInConstClasses, variable)
@@ -143,6 +155,26 @@ func registerU9bMembers() {
 		}
 	})
 	defineNode(codeAvoidSlowAsyncIo, func(c *context, n *ast.MethodInvocation) {
+		if sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, only 0-arg File/Directory methods and static FileSystemEntity calls were checked.
+			name := n.MethodName().Name()
+			if n.ArgumentList().Arguments().IsEmpty() {
+				var t model.DartType
+				if n.Target() != nil {
+					t = n.Target().StaticType()
+				}
+				if extendsClass(t, "File", "dart.io") && slices.Contains([]string{"lastModified", "exists", "stat"}, name) ||
+					extendsClass(t, "Directory", "dart.io") && slices.Contains([]string{"exists", "stat"}, name) {
+					c.report(codeAvoidSlowAsyncIo, n)
+				}
+			} else if target, ok := n.Target().(ast.Identifier); ok {
+				if owner, ok := elementOf(target).(model.ClassElement); ok && owner.Name() != nil && *owner.Name() == "FileSystemEntity" &&
+					slices.Contains([]string{"exists", "isDirectory", "isFile", "isLink", "type"}, name) {
+					c.report(codeAvoidSlowAsyncIo, n)
+				}
+			}
+			return
+		}
 		e, ok := n.MethodName().Element().(model.MethodElement)
 		if !ok {
 			return
@@ -204,10 +236,19 @@ func registerU9bMembers() {
 			for _, m := range members {
 				switch n := m.(type) {
 				case *ast.ConstructorDeclaration:
+					if sdkver.Before(3, 12, 0) && n.TypeName() == nil && n.NewKeyword() != nil {
+						other = true
+						continue
+					}
 					if other {
 						reportConstructorOrder(c, codeSortConstructorsFirst, n)
 					}
 				case *ast.PrimaryConstructorBody:
+					// Before Dart 3.12, primary constructor bodies were not treated as constructors here.
+					if sdkver.Before(3, 12, 0) {
+						other = true
+						continue
+					}
 					if other {
 						c.report(codeSortConstructorsFirst, n.ThisKeyword())
 					}
@@ -222,7 +263,11 @@ func registerU9bMembers() {
 			named := false
 			for _, m := range members {
 				if n, ok := m.(*ast.ConstructorDeclaration); ok {
-					if name := n.Name(); name != nil && name.Lexeme() != "new" {
+					// Before Dart 3.12, `new` constructor syntax was not supported.
+					if sdkver.Before(3, 12, 0) && n.TypeName() == nil && n.NewKeyword() != nil {
+						continue
+					}
+					if name := n.Name(); name != nil && (sdkver.Before(3, 12, 0) || name.Lexeme() != "new") {
 						named = true
 					} else if named {
 						reportConstructorOrder(c, codeSortUnnamedConstructorsFirst, n)
@@ -264,6 +309,13 @@ func onClassMembers(r *registry, check func(*context, []ast.ClassMember)) {
 }
 
 func reportConstructorOrder(c *context, code *diagnostic.Code, n *ast.ConstructorDeclaration) {
+	if sdkver.Before(3, 12, 0) {
+		// Before Dart 3.12, only the constructor's typeName node was reported.
+		if name := n.TypeName(); name != nil {
+			c.report(code, name)
+		}
+		return
+	}
 	start := n.NewKeyword()
 	if name := n.TypeName(); name != nil {
 		start = name.Token()
