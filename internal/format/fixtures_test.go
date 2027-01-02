@@ -12,6 +12,7 @@ package format
 import (
 	"fmt"
 	"os"
+	"os/exec"
 	"path/filepath"
 	"regexp"
 	"sort"
@@ -20,6 +21,8 @@ import (
 	"sync/atomic"
 	"testing"
 	"unicode/utf16"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // ---- parser begin (kept free of package format types so it can be built standalone)
@@ -29,7 +32,7 @@ var (
 	fxExperimentRe = regexp.MustCompile(`\(experiment ([a-z-]+)\)`)
 	fxPreserveRe   = regexp.MustCompile(`\(trailing_commas preserve\)`)
 	fxUnescapeRe   = regexp.MustCompile(`×([0-9a-fA-F]{2,4})`)
-	fxOutputRe     = regexp.MustCompile(`<<<\s*(\d+)\.(\d+)(.*)`)
+	fxOutputRe     = regexp.MustCompile(`<<<(?: (\d+)\.(\d+))?(.*)`)
 )
 
 const fxUnsupportedMarker = "(unsupported)"
@@ -90,6 +93,7 @@ type fxTest struct {
 	options     fxOptions
 	input       fxEntry
 	outputs     map[fxVersion]fxEntry
+	unversioned *fxEntry
 	unsupported *fxVersion
 	selection   bool // input or any output used ‹ › markers
 }
@@ -229,12 +233,16 @@ func fxParseFile(rel string, data string) (f *fxFile, err error) {
 			if m == nil {
 				return nil, fail("bad output header")
 			}
-			major, _ := strconv.Atoi(m[1])
-			minor, _ := strconv.Atoi(m[2])
-			ver := fxVersion{major, minor}
+			hasVersion := m[1] != ""
+			var ver fxVersion
+			if hasVersion {
+				major, _ := strconv.Atoi(m[1])
+				minor, _ := strconv.Atoi(m[2])
+				ver = fxVersion{major, minor}
+			}
 			outDesc := strings.TrimSpace(m[3])
 
-			if strings.HasSuffix(outDesc, fxUnsupportedMarker) {
+			if hasVersion && strings.HasSuffix(outDesc, fxUnsupportedMarker) {
 				v := ver
 				t.unsupported = &v
 				if i < len(lines) && !strings.HasPrefix(lines[i], ">>>") && !strings.HasPrefix(lines[i], "<<<") {
@@ -257,13 +265,24 @@ func fxParseFile(rel string, data string) (f *fxFile, err error) {
 			outText, outSel := fxExtractSelection(fxUnescape(outText))
 			selection = selection || outSel != nil
 
+			entry := fxEntry{outDesc, outText, outSel}
+			if !hasVersion {
+				if t.unversioned != nil {
+					return nil, fail("Test can't have multiple unversioned outputs.")
+				}
+				t.unversioned = &entry
+				continue
+			}
 			if _, dup := t.outputs[ver]; dup {
 				return nil, fail(fmt.Sprintf("Multiple outputs with the same version %s.", ver))
 			}
-			t.outputs[ver] = fxEntry{outDesc, outText, outSel}
+			t.outputs[ver] = entry
 		}
-		if len(t.outputs) == 0 {
+		if len(t.outputs) == 0 && t.unversioned == nil {
 			return nil, fail("Test must have at least one output.")
+		}
+		if len(t.outputs) > 0 && t.unversioned != nil {
+			return nil, fail("Test can't have both versioned and unversioned outputs.")
 		}
 		t.selection = selection
 		f.tests = append(f.tests, t)
@@ -381,9 +400,53 @@ func fxStyleDir() string {
 	return filepath.Join(home, ".cache", "dartgo", "dart_style")
 }
 
-func TestFixtures(t *testing.T) { runFixtures(t, "tall") }
+func TestFixtures(t *testing.T) { runFixtures(t, fxStyleDir(), "tall", LatestLanguageVersion) }
 
-func TestShortFixtures(t *testing.T) { runFixtures(t, "short") }
+func TestShortFixtures(t *testing.T) { runFixtures(t, fxStyleDir(), "short", LatestLanguageVersion) }
+
+// TestOlderFixtures runs the tall and short fixtures from the older dart_style
+// revisions shipped in supported Dart SDKs when the dart_style git repo is present.
+func TestOlderFixtures(t *testing.T) {
+	repo := fxStyleDir()
+	if st, err := os.Stat(filepath.Join(repo, ".git")); err != nil || !st.IsDir() {
+		t.Skipf("dart_style git repo not found at %s", repo)
+	}
+	revs := []struct {
+		name      string
+		rev       string
+		sdk       string
+		latestVer Version
+	}{
+		{"3.1.13", "39edc2d946a5d7bd1caf6f1695f366b00f7b873c", "3.13.7", Version{3, 13}},
+		{"3.1.10", "dfdf6420c7ea923d28edef3f11e89b4ff23d03bf", "3.13.1", Version{3, 13}},
+		{"3.1.6-20ab", "20ab21773a526f480ca5948f32cf8c77e37d0dc9", "3.12.2", Version{3, 13}},
+		{"3.1.6-9b30", "9b302dd20b4b38979352f21cf515b44617d344ce", "3.12.1", Version{3, 13}},
+		{"3.1.4", "e8190bf2242654daee7ebf21fd6d8c8046989822", "3.11.1", Version{3, 10}},
+	}
+	origSDK := sdkver.String()
+	origLatest := LatestLanguageVersion
+	t.Cleanup(func() {
+		sdkver.Set(origSDK)
+		LatestLanguageVersion = origLatest
+	})
+
+	for _, tc := range revs {
+		t.Run(tc.name, func(t *testing.T) {
+			if err := exec.Command("git", "-C", repo, "cat-file", "-e", tc.rev+"^{commit}").Run(); err != nil {
+				t.Skipf("revision %s not available in %s", tc.rev, repo)
+			}
+			dir := t.TempDir()
+			cmd := exec.Command("sh", "-c", `git -C "$1" archive "$2" test | tar -x -C "$3"`, "_", repo, tc.rev, dir)
+			if out, err := cmd.CombinedOutput(); err != nil {
+				t.Fatalf("exporting %s: %v\n%s", tc.rev, err, out)
+			}
+			sdkver.Set(tc.sdk)
+			LatestLanguageVersion = tc.latestVer
+			runFixtures(t, dir, "tall", tc.latestVer)
+			runFixtures(t, dir, "short", tc.latestVer)
+		})
+	}
+}
 
 // TestShortBenchmarks mirrors testBenchmarks in test/utils.dart for the short style.
 func TestShortBenchmarks(t *testing.T) {
@@ -429,8 +492,7 @@ func TestShortBenchmarks(t *testing.T) {
 }
 
 // runFixtures runs the fixtures in the style's directory of dart_style's tests.
-func runFixtures(t *testing.T, style string) {
-	root := fxStyleDir()
+func runFixtures(t *testing.T, root, style string, latestVer Version) {
 	testDir := filepath.Join(root, "test")
 	styleDir := filepath.Join(testDir, style)
 	if st, err := os.Stat(styleDir); err != nil || !st.IsDir() {
@@ -480,7 +542,7 @@ func runFixtures(t *testing.T, style string) {
 						selection.Add(1)
 					}
 					t.Run(ft.label(), func(t *testing.T) {
-						if runFixtureCase(t, f, ft) {
+						if runFixtureCase(t, f, ft, latestVer) {
 							pass.Add(1)
 						}
 					})
@@ -498,16 +560,34 @@ func runFixtures(t *testing.T, style string) {
 
 // runFixtureCase runs one case at every version the dart_style harness tests
 // and checks idempotency too. Returns true when everything passed.
-func runFixtureCase(t *testing.T, f *fxFile, ft fxTest) bool {
-	upper, err := fxUpperBound(f, ft)
-	if err != nil {
-		t.Errorf("%v", err)
-		return false
-	}
-	tested, err := fxVersionedEntries(ft.outputs, upper)
-	if err != nil {
-		t.Errorf("%v", err)
-		return false
+func runFixtureCase(t *testing.T, f *fxFile, ft fxTest, latestVer Version) bool {
+	var tested map[fxVersion]fxEntry
+	if ft.unversioned != nil {
+		if strings.HasPrefix(f.path, "short/") {
+			tested = map[fxVersion]fxEntry{fxLatestShortStyle: *ft.unversioned}
+		} else {
+			tested = map[fxVersion]fxEntry{
+				{3, 7}:                             *ft.unversioned,
+				{latestVer.Major, latestVer.Minor}: *ft.unversioned,
+			}
+		}
+	} else if strings.HasPrefix(f.path, "short/") {
+		tested = ft.outputs
+	} else {
+		upper := fxVersion{latestVer.Major, latestVer.Minor}
+		if ft.unsupported != nil {
+			var err error
+			if upper, err = fxBefore(*ft.unsupported); err != nil {
+				t.Errorf("%v", err)
+				return false
+			}
+		}
+		var err error
+		tested, err = fxVersionedEntries(ft.outputs, upper)
+		if err != nil {
+			t.Errorf("%v", err)
+			return false
+		}
 	}
 	versions := make([]fxVersion, 0, len(tested))
 	for v := range tested {

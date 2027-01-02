@@ -23,9 +23,23 @@ go build -o out/dartgo ./cmd/dartgo || exit 1
 GO=$repo/out/dartgo
 
 pin=$(sed -n 's/^dart_style=//p' internal/formatcli/dart_style.pin)
+older=$(sed -n 's/^dart_sdk_older=//p' internal/formatcli/dart_style.pin | tr ' ' '\n' | cut -d: -f1 | tr '\n' ' ')
 have=$("$DART" format --version 2>/dev/null)
-[ "$have" = "$pin" ] || { echo "format-cli-parity: dart format is $have, the pinned dart_style is $pin" >&2; exit 1; }
+case " $pin $older " in
+  *" $have "*) ;;
+  *) echo "format-cli-parity: dart format is $have, supported dart_style versions are $pin $older" >&2; exit 1 ;;
+esac
 grep -q "$pin" docs/format.md || { echo "format-cli-parity: docs/format.md does not mention the pinned dart_style $pin" >&2; exit 1; }
+dart_ver=$("$DART" --version 2>&1 | sed -n 's/^Dart SDK version: \([0-9.]*\).*/\1/p')
+before_3_12_2=0
+if [ -n "$dart_ver" ]; then
+  dmaj=$(echo "$dart_ver" | cut -d. -f1)
+  dmin=$(echo "$dart_ver" | cut -d. -f2)
+  dpat=$(echo "$dart_ver" | cut -d. -f3)
+  if [ "$dmaj" -lt 3 ] || { [ "$dmaj" -eq 3 ] && [ "$dmin" -lt 12 ]; } || { [ "$dmaj" -eq 3 ] && [ "$dmin" -eq 12 ] && [ "$dpat" -lt 2 ]; }; then
+    before_3_12_2=1
+  fi
+fi
 
 rm -rf "$work"
 mkdir -p "$work/in"
@@ -372,11 +386,21 @@ t cfg_options_null_value base_opts_null 'fmt -o show c.dart'
 t cfg_options_tricky_yaml base_opts_yaml_tricky 'fmt -o show c.dart'
 t cfg_include base_opts_include 'fmt -o show c.dart'
 t cfg_include_list base_opts_include_list 'fmt -o show c.dart'
-t cfg_include_missing base_opts_include_missing 'fmt -o show c.dart'
-t cfg_include_missing_twice base_opts_include_missing 'fmt -o show c.dart sub/b.dart'
+if [ $before_3_12_2 = 1 ]; then
+  t cfg_include_missing base_opts_include_missing 'fmt -o show c.dart' handoff stack
+  t cfg_include_missing_twice base_opts_include_missing 'fmt -o show c.dart sub/b.dart' handoff stack
+else
+  t cfg_include_missing base_opts_include_missing 'fmt -o show c.dart'
+  t cfg_include_missing_twice base_opts_include_missing 'fmt -o show c.dart sub/b.dart'
+fi
 t cfg_include_badtype base_opts_include_badtype 'fmt -o show c.dart'
-t cfg_include_badlist base_opts_include_badlist 'fmt -o show c.dart'
-t cfg_include_package base_opts_pkg 'fmt -o show c.dart'
+if [ $before_3_12_2 = 1 ]; then
+  t cfg_include_badlist base_opts_include_badlist 'fmt -o show c.dart' handoff stack
+  t cfg_include_package base_opts_pkg 'fmt -o show c.dart' handoff stack
+else
+  t cfg_include_badlist base_opts_include_badlist 'fmt -o show c.dart'
+  t cfg_include_package base_opts_pkg 'fmt -o show c.dart'
+fi
 t cfg_include_package_missing base_opts_pkg_missing 'fmt -o show c.dart'
 t cfg_yaml_invalid base_opts_yaml_invalid 'fmt -o show c.dart' handoff stack
 t cfg_yaml_duplicate_key base_opts_yaml_dupkey 'fmt -o show c.dart' handoff stack
@@ -386,7 +410,11 @@ t cfg_yaml_directive_warning_stdin base_opts_yaml_unknown_directive 'fmt --stdin
 t cfg_yaml_empty base_opts_yaml_empty 'fmt -o show c.dart'
 t cfg_yaml_scalar base_opts_yaml_scalar 'fmt -o show c.dart'
 t cfg_yaml_bom base_opts_bom 'fmt -o show c.dart'
-t cfg_yaml_latin1 base_opts_latin1 'fmt -o show c.dart'
+if [ $before_3_12_2 = 1 ]; then
+  t cfg_yaml_latin1 base_opts_latin1 'fmt -o show c.dart' handoff stack
+else
+  t cfg_yaml_latin1 base_opts_latin1 'fmt -o show c.dart'
+fi
 t cfg_options_is_dir base_opts_dir 'fmt -o show c.dart'
 t cfg_options_parent base_opts_parent 'fmt -o show proj/lib/deep/x.dart'
 t cfg_options_parent_stdin base_opts_parent 'fmt --stdin-name=proj/lib/deep/y.dart < "$IN/comma.dart"'
@@ -517,11 +545,11 @@ fi
 exec "$DART" "\$@"
 EOF
 chmod +x "$fake/bin/cache/dart-sdk/bin/dart"
-t guard_other_sdk_files base 'fmt .' handoff "FLUTTER_ROOT=$fake"
-t guard_other_sdk_stdin base 'fmt < "$U"' handoff "FLUTTER_ROOT=$fake"
-t guard_other_sdk_help base 'fmt --help' handoff "FLUTTER_ROOT=$fake"
-t guard_other_sdk_version base 'fmt --version' handoff "FLUTTER_ROOT=$fake"
-t guard_other_sdk_usage_error base 'fmt --bogus' handoff "FLUTTER_ROOT=$fake"
+t guard_other_sdk_files base 'fmt .' handoff "DARTGO_DART= FLUTTER_ROOT=$fake"
+t guard_other_sdk_stdin base 'fmt < "$U"' handoff "DARTGO_DART= FLUTTER_ROOT=$fake"
+t guard_other_sdk_help base 'fmt --help' handoff "DARTGO_DART= FLUTTER_ROOT=$fake"
+t guard_other_sdk_version base 'fmt --version' handoff "DARTGO_DART= FLUTTER_ROOT=$fake"
+t guard_other_sdk_usage_error base 'fmt --bogus' handoff "DARTGO_DART= FLUTTER_ROOT=$fake"
 pin_sdk=$(sed -n 's/^dart_sdk=//p' internal/formatcli/dart_style.pin)
 cat >"$fake/bin/cache/dart-sdk/bin/dart" <<EOF
 #!/bin/sh
@@ -531,7 +559,7 @@ if [ "\$1" = --version ]; then
 fi
 exit 99
 EOF
-t guard_same_sdk_native base 'fmt .' "FLUTTER_ROOT=$fake"
+t guard_same_sdk_native base 'fmt .' "DARTGO_DART= FLUTTER_ROOT=$fake"
 
 echo
 echo "format-cli-parity: $PASS passed, $FAIL failed"
