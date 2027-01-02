@@ -9,6 +9,9 @@ import (
 	"sort"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func TestPlanJobsCoversEveryFileOnceAndIsolatesSolo(t *testing.T) {
@@ -279,19 +282,23 @@ func TestReadEvents(t *testing.T) {
 }
 
 func TestGenerateChildWrapsConfigOncePerFile(t *testing.T) {
+	dir := "/p/test"
+	if proc.Windows {
+		dir = "C:" + dir
+	}
 	src, err := GenerateChild([]TestFile{
-		{Path: "/p/test/a_test.dart", Config: "/p/test/flutter_test_config.dart"},
-		{Path: "/p/test/b_test.dart", Config: "/p/test/flutter_test_config.dart"},
-		{Path: "/p/test/c_test.dart"},
+		{Path: dir + "/a_test.dart", Config: dir + "/flutter_test_config.dart"},
+		{Path: dir + "/b_test.dart", Config: dir + "/flutter_test_config.dart"},
+		{Path: dir + "/c_test.dart"},
 	}, true, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	if n := strings.Count(src, "import 'file:///p/test/flutter_test_config.dart'"); n != 1 {
+	if n := strings.Count(src, "import '"+project.FileURL(dir+"/flutter_test_config.dart").String()+"'"); n != 1 {
 		t.Fatalf("config imported %d times", n)
 	}
 	for _, want := range []string{"cfg0.testExecutable(test0.main)", "cfg0.testExecutable(test1.main)",
-		"createChannelAndConnect('/p/test/c_test.dart', route, test2.main)", "autoUpdateGoldenFiles = true"} {
+		"createChannelAndConnect('" + dir + "/c_test.dart', route, test2.main)", "autoUpdateGoldenFiles = true"} {
 		if !strings.Contains(src, want) {
 			t.Errorf("missing %q", want)
 		}
@@ -341,7 +348,7 @@ func TestMergePackageConfigAbsolutizesAndPicksNewerClosure(t *testing.T) {
 		t.Errorf("not sorted: %v", names)
 	}
 	want := map[string]string{
-		"app":       "file://" + filepath.Join(dir, "app") + "/",
+		"app":       project.FileURL(filepath.Join(dir, "app")).String() + "/",
 		"analyzer":  "file:///c/hosted/pub.dev/analyzer-10.1.0/",
 		"meta":      "file:///c/hosted/pub.dev/meta-1.19.0/",
 		"other":     "file:///c/hosted/pub.dev/other-1.0.0/",

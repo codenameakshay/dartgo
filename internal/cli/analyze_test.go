@@ -13,6 +13,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -23,12 +24,12 @@ func mockAnalyzeFlutter(t *testing.T, want []string) {
 	t.Setenv("FLUTTER_ROOT", root)
 	engine := testrunner.HostEngineDir(runtime.GOOS, runtime.GOARCH)
 	for path, content := range map[string]string{
-		"bin/flutter":                           "#!/bin/sh\nprintf 'standalone pub ran\\n'\nexit 42\n",
-		"bin/cache/dart-sdk/version":            formatcli.DartSDKVersion,
-		"bin/cache/dart-sdk/bin/dartaotruntime": "",
-		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot": "",
-		"bin/cache/artifacts/engine/common/flutter_patched_sdk/.keep":        "",
-		"bin/cache/artifacts/engine/" + engine + "/flutter_tester":           "",
+		"bin/flutter":                "#!/bin/sh\nprintf 'standalone pub ran\\n'\nexit 42\n",
+		"bin/cache/dart-sdk/version": formatcli.DartSDKVersion,
+		proc.Exe("bin/cache/dart-sdk/bin/dartaotruntime"):                         "",
+		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot":      "",
+		"bin/cache/artifacts/engine/common/flutter_patched_sdk/.keep":             "",
+		"bin/cache/artifacts/engine/" + engine + "/" + proc.Exe("flutter_tester"): "",
 	} {
 		p := filepath.Join(root, path)
 		if err := os.MkdirAll(filepath.Dir(p), 0755); err != nil {
@@ -39,6 +40,12 @@ func mockAnalyzeFlutter(t *testing.T, want []string) {
 		}
 	}
 	bin := filepath.Join(root, "bin", "flutter")
+	if proc.Windows { // runs the script with the sh of Git Bash
+		if err := os.WriteFile(bin+".bat", []byte("@sh \"%~dpn0\" %*\r\n"), 0755); err != nil {
+			t.Fatal(err)
+		}
+	}
+	bin = proc.Script(bin)
 	orig := execFlutter
 	t.Cleanup(func() { execFlutter = orig })
 	execFlutter = func(path string, argv []string) int {
