@@ -9,13 +9,19 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerBuildContext() {
 	define(codeUseBuildContextSynchronouslyAsyncUse.Name, func(r *registry) {
 		args := func(c *context, list *ast.ArgumentList) {
 			for _, a := range list.Arguments().Slice() {
-				checkBuildContextUse(c, a.ArgumentExpression())
+				var reportAt ast.Node
+				if sdkver.Before(3, 13, 0) {
+					// Before Dart 3.13, the full NamedArgument was reported instead of its expression.
+					reportAt = a
+				}
+				checkBuildContextUseAt(c, a.ArgumentExpression(), reportAt)
 			}
 		}
 		on(r, func(c *context, n *ast.MethodInvocation) {
@@ -72,6 +78,13 @@ func buildContextGetter(e ast.Expression) model.Element {
 }
 
 func checkBuildContextUse(c *context, n ast.Expression) {
+	checkBuildContextUseAt(c, n, nil)
+}
+
+func checkBuildContextUseAt(c *context, n ast.Expression, reportAt ast.Node) {
+	if reportAt == nil {
+		reportAt = n
+	}
 	if f := c.library.Files[0].State; f != nil && f.Package != nil &&
 		project.InTestDirectory(f.Package.Root, f.Package.Name, f.Path) {
 		return
@@ -84,7 +97,7 @@ func checkBuildContextUse(c *context, n ast.Expression) {
 	for child := ast.Node(n); child != nil; child = child.Parent() {
 		if _, body := child.(ast.FunctionBody); body {
 			if fn, ok := child.Parent().(*ast.FunctionExpression); ok && protectedContextCallback(fn) {
-				c.report(codeUseBuildContextSynchronouslyAsyncUse, n)
+				c.report(codeUseBuildContextSynchronouslyAsyncUse, reportAt)
 			}
 			return
 		}
@@ -102,7 +115,7 @@ func checkBuildContextUse(c *context, n ast.Expression) {
 			if tracker.wrong {
 				code = codeUseBuildContextSynchronouslyWrongMounted
 			}
-			c.report(code, n)
+			c.report(code, reportAt)
 			return
 		}
 	}

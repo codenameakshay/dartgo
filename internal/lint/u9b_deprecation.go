@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
@@ -23,6 +24,17 @@ func registerU9bDeprecation() {
 		onConstructors(r, func(c *context, n ast.Node, f model.ConstructorFragmentImpl, _ *ast.FormalParameterList, _ []ast.ConstructorInitializer) {
 			if f == nil {
 				return
+			}
+			// Before Dart 3.12, primary constructors and `new` constructor syntax were not checked.
+			if sdkver.Before(3, 12, 0) {
+				switch n := n.(type) {
+				case *ast.PrimaryConstructorDeclaration:
+					return
+				case *ast.ConstructorDeclaration:
+					if n.TypeName() == nil && n.NewKeyword() != nil {
+						return
+					}
+				}
 			}
 			e := f.Element()
 			if owner := e.EnclosingElement(); owner == nil || !owner.Metadata().HasDeprecated() || e.Metadata().HasDeprecated() {
@@ -56,15 +68,20 @@ func registerU9bDeprecation() {
 		})
 		on(r, func(c *context, n *ast.FieldFormalParameter) {
 			if f := n.DeclaredFragment(); f != nil {
-				if p, ok := f.Element().(model.FieldFormalParameterElement); ok && p.Field() != nil && !p.Field().IsPrivate() {
+				if p, ok := f.Element().(model.FieldFormalParameterElement); ok && p.Field() != nil && (sdkver.Before(3, 12, 0) || !p.Field().IsPrivate()) {
 					field := p.Field()
+					fieldCode, paramCode := codeDeprecatedConsistencyParameter, codeDeprecatedConsistencyField
+					if sdkver.Before(3, 12, 0) {
+						// Before Dart 3.12, private fields were checked and the field/parameter codes were swapped.
+						fieldCode, paramCode = codeDeprecatedConsistencyField, codeDeprecatedConsistencyParameter
+					}
 					switch dep, param := field.Metadata().HasDeprecated(), p.Metadata().HasDeprecated(); {
 					case dep && !param:
-						c.report(codeDeprecatedConsistencyParameter, n)
+						c.report(fieldCode, n)
 					case !dep && param:
 						fragment := field.FirstFragment()
 						if offset, name := fragment.NameOffset(), fragment.Name(); offset != nil && name != nil {
-							c.reportSpan(codeDeprecatedConsistencyField, *offset, *offset+len(utf16.Encode([]rune(*name))))
+							c.reportSpan(paramCode, *offset, *offset+len(utf16.Encode([]rune(*name))))
 						}
 					}
 				}

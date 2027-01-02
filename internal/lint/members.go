@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerMembers() {
@@ -38,7 +39,8 @@ func registerMembers() {
 			}
 		})
 		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
-			if augmented(n) {
+			// Before Dart 3.12, primary constructors were not checked.
+			if sdkver.Before(3, 12, 0) || augmented(n) {
 				return
 			}
 			switch n.Parent().(type) {
@@ -113,6 +115,10 @@ func registerMembers() {
 			}
 		})
 		on(r, func(c *context, n *ast.PrimaryConstructorDeclaration) {
+			// Before Dart 3.12, primary constructors were not checked.
+			if sdkver.Before(3, 12, 0) {
+				return
+			}
 			for _, p := range n.FormalParameters().Parameters().Slice() {
 				if _, field := p.(*ast.FieldFormalParameter); field || p.DeclaredFragment() == nil {
 					continue

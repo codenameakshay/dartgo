@@ -10,6 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/tosource"
 )
 
@@ -27,7 +28,10 @@ func registerDeclarations() {
 				emptyConstructorBody(c, n.Body())
 			}
 		})
-		on(r, func(c *context, n *ast.PrimaryConstructorBody) { emptyConstructorBody(c, n.Body()) })
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, primary constructor bodies were not checked.
+			on(r, func(c *context, n *ast.PrimaryConstructorBody) { emptyConstructorBody(c, n.Body()) })
+		}
 	})
 	defineNode(codeProvideDeprecationMessage, func(c *context, n *ast.Annotation) {
 		if a := n.ElementAnnotation(); a != nil && a.IsDeprecated() && n.Arguments() == nil {
@@ -86,7 +90,8 @@ func registerDeclarations() {
 	defineNode(codeNoLeadingUnderscoresForLibraryPrefixes, func(c *context, n *ast.ImportDirective) {
 		if p := n.Prefix(); p != nil && !wildcardPrefix(c, p) && strings.HasPrefix(p.Name(), "_") {
 			code := codeNoLeadingUnderscoresForLibraryPrefixes
-			if lintRenameShadows(n, p.Element(), strings.TrimPrefix(p.Name(), "_")) {
+			// Before Dart 3.14, shadowed library prefixes used the single code.
+			if !sdkver.Before(3, 14, 0) && lintRenameShadows(n, p.Element(), strings.TrimPrefix(p.Name(), "_")) {
 				code = codeNoLeadingUnderscoresForLibraryPrefixesShadowed
 			}
 			c.report(code, p, p.Name())
@@ -117,6 +122,10 @@ func registerDeclarations() {
 	})
 	define(codeUseFunctionTypeSyntaxForParameters.Name, func(r *registry) {
 		onParameters(r, func(c *context, n ast.FormalParameter) {
+			if _, regular := n.(*ast.RegularFormalParameter); !regular && sdkver.Before(3, 13, 0) {
+				// Before Dart 3.13, only FunctionTypedFormalParameter (regular parameters) were checked.
+				return
+			}
 			if n.FunctionTypedSuffix() != nil {
 				name := ""
 				if t := n.Name(); t != nil {

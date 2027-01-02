@@ -10,6 +10,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bFlutter() {
@@ -32,7 +33,8 @@ func registerU9bFlutter() {
 			}
 			properties = append(properties, token)
 		}
-		if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok {
+		// Before Dart 3.12, primary constructors were not checked.
+		if p, ok := n.NamePart().(*ast.PrimaryConstructorDeclaration); ok && !sdkver.Before(3, 12, 0) {
 			for _, a := range p.FormalParameters().Parameters().Slice() {
 				if f := a.DeclaredFragment(); f != nil {
 					if e, ok := f.Element().(model.FieldFormalParameterElement); ok && e.IsDeclaring() && e.Field() != nil {

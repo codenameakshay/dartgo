@@ -6,6 +6,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bConstructorRules() {
@@ -123,10 +124,16 @@ func registerU9bConstructorRules() {
 				check(c, e, n.Body())
 			}
 		})
-		on(r, func(c *context, n *ast.PrimaryConstructorBody) { check(c, primaryBodyElement(n), n.Body()) })
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, primary constructor bodies were not checked.
+			on(r, func(c *context, n *ast.PrimaryConstructorBody) { check(c, primaryBodyElement(n), n.Body()) })
+		}
 	})
 	define(codeTightenTypeOfInitializingFormals.Name, func(r *registry) {
-		onConstructors(r, func(c *context, _ ast.Node, _ model.ConstructorFragmentImpl, list *ast.FormalParameterList, init []ast.ConstructorInitializer) {
+		onConstructors(r, func(c *context, n ast.Node, _ model.ConstructorFragmentImpl, list *ast.FormalParameterList, init []ast.ConstructorInitializer) {
+			if _, primary := n.(*ast.PrimaryConstructorDeclaration); primary && sdkver.Before(3, 12, 0) {
+				return
+			}
 			for _, initializer := range init {
 				a, ok := initializer.(*ast.AssertInitializer)
 				if !ok || c.library.Element == nil {
@@ -140,7 +147,8 @@ func registerU9bConstructorRules() {
 				e := expressionReference(id)
 				switch p := e.(type) {
 				case model.FieldFormalParameterElement:
-					if p.IsDeclaring() {
+					// Before Dart 3.12, declaring parameters were also reported.
+					if !sdkver.Before(3, 12, 0) && p.IsDeclaring() {
 						continue
 					}
 				case model.SuperFormalParameterElement:
@@ -157,7 +165,10 @@ func registerU9bConstructorRules() {
 		})
 	})
 	define(codeMatchingSuperParameters.Name, func(r *registry) {
-		onConstructors(r, func(c *context, _ ast.Node, f model.ConstructorFragmentImpl, list *ast.FormalParameterList, init []ast.ConstructorInitializer) {
+		onConstructors(r, func(c *context, n ast.Node, f model.ConstructorFragmentImpl, list *ast.FormalParameterList, init []ast.ConstructorInitializer) {
+			if _, primary := n.(*ast.PrimaryConstructorDeclaration); primary && sdkver.Before(3, 12, 0) {
+				return
+			}
 			var positional []*ast.SuperFormalParameter
 			for _, p := range list.Parameters().Slice() {
 				if p, ok := p.(*ast.SuperFormalParameter); ok && p.IsPositional() {
@@ -209,6 +220,9 @@ func registerU9bConstructorRules() {
 				}
 				body = n.Body()
 			case *ast.PrimaryConstructorDeclaration:
+				if sdkver.Before(3, 12, 0) {
+					return
+				}
 				if b := n.Body(); b != nil {
 					body = b.Body()
 				}
@@ -249,11 +263,14 @@ func registerU9bConstructorRules() {
 			for _, i := range init {
 				ast.Walk(i, visit)
 			}
-			for _, m := range members {
-				if f, ok := m.(*ast.FieldDeclaration); ok {
-					for _, v := range f.Fields().Variables().Slice() {
-						if e := v.Initializer(); e != nil {
-							ast.Walk(e, visit)
+			// Before Dart 3.13, field initializers were not searched for primary constructor parameter uses.
+			if !sdkver.Before(3, 13, 0) {
+				for _, m := range members {
+					if f, ok := m.(*ast.FieldDeclaration); ok {
+						for _, v := range f.Fields().Variables().Slice() {
+							if e := v.Initializer(); e != nil {
+								ast.Walk(e, visit)
+							}
 						}
 					}
 				}

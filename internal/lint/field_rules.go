@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerFieldRules() {
@@ -164,6 +165,10 @@ func registerFieldRules() {
 						}
 					}
 				case *ast.PrimaryConstructorDeclaration:
+					// Before Dart 3.12, declaring parameters in primary constructors were not checked.
+					if sdkver.Before(3, 12, 0) {
+						return true
+					}
 					switch n.Parent().(type) {
 					case *ast.EnumDeclaration, *ast.ExtensionTypeDeclaration:
 						return true
