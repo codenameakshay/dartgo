@@ -6,6 +6,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // visit visits node. A nil interface is ignored, but not a nil pointer in one. Node
@@ -1517,7 +1518,47 @@ func (v *SourceVisitor) visitExtensionTypeDeclaration(node *ast.ExtensionTypeDec
 	v.token(node.TypeKeyword())
 
 	v.space()
-	v.visit(node.NamePart())
+	// dart_style 3.1.4 nested typeParameters and representation under the type name.
+	if pcd, ok := node.NamePart().(*ast.PrimaryConstructorDeclaration); ok && sdkver.Before(3, 12, 0) {
+		v.modifier(pcd.ConstKeyword())
+		v.token(pcd.TypeName())
+		v.nestExpression()
+		v.visitTypeParameters(pcd.TypeParameters())
+		if pcd.ConstructorName() != nil {
+			v.visit(pcd.ConstructorName())
+		}
+		params := pcd.FormalParameters()
+		if params.Parameters().Len() == 1 {
+			if rep, ok := params.Parameters().At(0).(*ast.RegularFormalParameter); ok && rep.FunctionTypedSuffix() == nil {
+				v.token(params.LeftParenthesis())
+				rule := v.memory.NewPositionalRule(nil, 1, 0, 0)
+				v.builder.startRule(rule)
+				rule.beforeArgument(v.zeroSplit())
+				v.builder.startBlockArgumentNesting()
+				v.builder.startSpan(CostNormal)
+				v.visitParameterMetadata(rep.Metadata(), func() {
+					v.builder.startLazyRule(v.memory.NewRule(CostParameterType))
+					v.nestExpression()
+					v.visit(rep.Type())
+					v.separatorBetweenTypeAndVariable(rep.Type(), false)
+					v.token(rep.Name())
+					v.unnest()
+					v.builder.endRule()
+				})
+				v.builder.endBlockArgumentNesting()
+				v.builder.endSpan()
+				v.builder.endRule()
+				v.token(params.RightParenthesis())
+			} else {
+				v.visitFormalParameterList(params, false)
+			}
+		} else {
+			v.visitFormalParameterList(params, false)
+		}
+		v.unnest()
+	} else {
+		v.visit(node.NamePart())
+	}
 
 	v.visitClauses(nil, node.ImplementsClause())
 

@@ -1,6 +1,8 @@
 // Port of piece/list.dart.
 package format
 
+import "github.com/codenameakshay/dartgo/internal/sdkver"
+
 // ListElementPieceAppendComma is ListElementPiece._appendComma.
 var ListElementPieceAppendComma = NewState(1, 0)
 
@@ -166,6 +168,39 @@ func (p *ListPiece) ForEachChild(callback func(Piece)) {
 
 func (p *ListPiece) FixedStateForPageWidth(pageWidth int) *State {
 	split := StateSplit
+	// dart_style 3.1.6 and older used the old eager splitting calculation (#1809).
+	if sdkver.Before(3, 13, 0) {
+		totalLength := 0
+		if p.Before != nil {
+			if p.Before.ContainsHardNewline() {
+				return &split
+			}
+			totalLength += p.Before.TotalCharacters()
+		}
+
+		for _, element := range p.Elements {
+			if element.AllowNewlinesWhenUnsplit {
+				continue
+			}
+			if element.ContainsHardNewline() {
+				return &split
+			}
+			totalLength += element.TotalCharacters()
+			if totalLength > pageWidth {
+				break
+			}
+		}
+
+		if p.After != nil {
+			totalLength += p.After.TotalCharacters()
+		}
+
+		if totalLength >= pageWidth {
+			return &split
+		}
+		return nil
+	}
+
 	surroundingLength := 0
 	if p.Before != nil {
 		if p.Before.ContainsHardNewline() {

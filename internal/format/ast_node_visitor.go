@@ -6,6 +6,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // AstNodeVisitor visits every token of the AST and produces a tree of Pieces
@@ -115,6 +116,19 @@ func (v *AstNodeVisitor) Run(source *SourceCode, node ast.Node) *SourceCode {
 				if _, ok := d.Body().(*ast.BlockClassBody); ok && v.Style.BlankLineAroundMixinAndExtensionTypes() {
 					addBlankLines = true
 				}
+			}
+
+			// dart_style 3.1.6 and older added blank lines directly before and after
+			// declarations, which also added a blank before a trailing comment (#1644).
+			if sdkver.Before(3, 13, 0) {
+				if addBlankLines {
+					sequence.AddBlank()
+				}
+				sequence.Visit(declaration, IndentNone, false)
+				if addBlankLines || HasNonEmptyBody(declaration) {
+					sequence.AddBlank()
+				}
+				continue
 			}
 
 			sequence.Visit(declaration, IndentNone, needsBlank || addBlankLines)
@@ -1094,15 +1108,14 @@ func (v *AstNodeVisitor) VisitFormalParameterList(node *ast.FormalParameterList)
 
 	// Extension type representation clauses prior to Dart 3.13 don't allow a
 	// trailing comma.
+	var grandparent ast.Node
+	if parent := node.Parent(); parent != nil {
+		grandparent = parent.Parent()
+	}
+	_, isExtensionTypeRep := grandparent.(*ast.ExtensionTypeDeclaration)
 	listStyle := pfDefaultListStyle()
-	if !v.Style.AllowTrailingCommaInRepresentationClause() {
-		var grandparent ast.Node
-		if parent := node.Parent(); parent != nil {
-			grandparent = parent.Parent()
-		}
-		if _, ok := grandparent.(*ast.ExtensionTypeDeclaration); ok {
-			listStyle = NewListStyle(CommasNonTrailing, 1, false)
-		}
+	if !v.Style.AllowTrailingCommaInRepresentationClause() && isExtensionTypeRep {
+		listStyle = NewListStyle(CommasNonTrailing, 1, false)
 	}
 
 	builder := NewDelimitedListBuilder(v, listStyle)
@@ -1117,13 +1130,24 @@ func (v *AstNodeVisitor) VisitFormalParameterList(node *ast.FormalParameterList)
 		}, nil, false),
 	)
 
-	for i := 0; i < len(parameters); i++ {
-		// If this is the first optional parameter, put the delimiter before it.
-		if firstOptional > 0 && i == firstOptional {
-			builder.LeftDelimiter(node.LeftDelimiter())
+	if isExtensionTypeRep && sdkver.Before(3, 12, 0) {
+		// dart_style 3.1.4's visitRepresentationDeclaration added the parameter piece
+		// directly without calling AddCommentsBefore, so comments right after `(`
+		// attach to `(` instead of leading the parameter metadata.
+		for _, param := range parameters {
+			builder.Add(v.Pieces.Build(func() {
+				v.Pieces.Visit(param, false, false, NodeContextNone)
+			}, nil, false))
 		}
+	} else {
+		for i := 0; i < len(parameters); i++ {
+			// If this is the first optional parameter, put the delimiter before it.
+			if firstOptional > 0 && i == firstOptional {
+				builder.LeftDelimiter(node.LeftDelimiter())
+			}
 
-		builder.Visit(parameters[i])
+			builder.Visit(parameters[i])
+		}
 	}
 
 	builder.RightBracket(node.RightParenthesis(), node.RightDelimiter(), nil)
@@ -1131,12 +1155,22 @@ func (v *AstNodeVisitor) VisitFormalParameterList(node *ast.FormalParameterList)
 	if rightBracket == nil {
 		rightBracket = node.RightParenthesis()
 	}
-	v.Pieces.Add(
-		builder.Build(
-			v.Style.PreserveTrailingCommaBefore(rightBracket),
-			v.Style.BlockFormatParameterLists(),
-		),
-	)
+	forceSplit := v.Style.PreserveTrailingCommaBefore(rightBracket)
+	blockShaped := v.Style.BlockFormatParameterLists()
+	if sdkver.Before(3, 13, 0) {
+		if sdkver.Before(3, 12, 0) {
+			// dart_style 3.1.4 built extension type representation clauses with
+			// DelimitedListBuilder.build() defaults (forceSplit: false, blockShaped: true).
+			blockShaped = isExtensionTypeRep
+			if isExtensionTypeRep {
+				forceSplit = false
+			}
+		} else {
+			// dart_style 3.1.6 only block-shaped primary constructor parameter lists.
+			_, blockShaped = node.Parent().(*ast.PrimaryConstructorDeclaration)
+		}
+	}
+	v.Pieces.Add(builder.Build(forceSplit, blockShaped))
 }
 
 func (v *AstNodeVisitor) VisitForElement(node *ast.ForElement) {

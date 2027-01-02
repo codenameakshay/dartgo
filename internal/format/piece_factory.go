@@ -6,6 +6,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 // BinaryOperation is a destructured binary operator-like syntactic construct.
@@ -151,6 +152,15 @@ func (v *AstNodeVisitor) WriteBody(leftBracket *scanner.Token, contents []ast.No
 
 	needsBlank := false
 	for _, node := range contents {
+		// dart_style 3.1.6 and older added a blank line immediately after a node
+		// with a body, which also added a blank before a trailing comment (#1644).
+		if sdkver.Before(3, 13, 0) {
+			sequence.Visit(node, IndentNone, false)
+			if HasNonEmptyBody(node) {
+				sequence.AddBlank()
+			}
+			continue
+		}
 		sequence.Visit(node, IndentNone, needsBlank)
 
 		// If the node has a non-empty braced body, then require a blank line

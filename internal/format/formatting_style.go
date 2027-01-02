@@ -1,7 +1,10 @@
 // Port of front_end/formatting_style.dart.
 package format
 
-import "github.com/codenameakshay/dartgo/internal/scanner"
+import (
+	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
+)
 
 // Version is a Dart language version.
 type Version struct{ Major, Minor int }
@@ -47,35 +50,48 @@ func (s *FormattingStyle) PreserveTrailingCommaAfterEnumValues() bool {
 }
 
 func (s *FormattingStyle) AvoidSplittingSingleElementCallChainTargets() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.6 and older did not have this 3.13 style rule.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
 func (s *FormattingStyle) BlankLineAroundMixinAndExtensionTypes() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.4 did not have this 3.13 style rule (added in 3.1.6).
+	return !sdkver.Before(3, 12, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
 func (s *FormattingStyle) BlockFormatParameterLists() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.6 and older only block-formatted primary constructor parameter lists.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
-func (s *FormattingStyle) BlockFormatTypeTest() bool { return s.languageVersion.AtLeast(version3Dot13) }
+func (s *FormattingStyle) BlockFormatTypeTest() bool {
+	// dart_style 3.1.6 and older did not have this 3.13 style rule.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
+}
 
 func (s *FormattingStyle) BlockFormatIfCaseWithGuard() bool {
-	return s.languageVersion.Compare(version3Dot13) < 0
+	// dart_style 3.1.6 and older always allowed block-formatting patterns with guards.
+	return sdkver.Before(3, 13, 0) || s.languageVersion.Compare(version3Dot13) < 0
 }
 
-func (s *FormattingStyle) UseSoftOverflow() bool { return s.languageVersion.AtLeast(version3Dot13) }
+func (s *FormattingStyle) UseSoftOverflow() bool {
+	// dart_style 3.1.6 and older did not have soft overflow.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
+}
 
 func (s *FormattingStyle) SeparateDirectiveSections() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.6 and older did not separate directive sections.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
 func (s *FormattingStyle) PinStateByPageWidthBeforeSolving() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.6 and older did not pin states by page width before solving.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
 func (s *FormattingStyle) AllowTrailingCommaInRepresentationClause() bool {
-	return s.languageVersion.AtLeast(version3Dot13)
+	// dart_style 3.1.6 and older never allowed trailing commas in representation clauses.
+	return !sdkver.Before(3, 13, 0) && s.languageVersion.AtLeast(version3Dot13)
 }
 
 // PreserveTrailingCommaBefore is preserveTrailingCommaBefore(rightBracket); the
