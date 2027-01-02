@@ -66,3 +66,31 @@ func dumpDiags(t *testing.T, text string) string {
 	}
 	return strings.TrimPrefix(out.String(), "// file: lib/a.dart\n")
 }
+
+// What Dart 3.14 changed: a property access on a nullable receiver names the expression around
+// it, a type test on an undefined getter always succeeds, and a doc comment does not use the
+// deprecated elements it names.
+func TestDart314Messages(t *testing.T) {
+	t.Cleanup(func() { sdkver.Set("3.14.4") })
+	text := `class S { int n = 0; }
+class B { S? q; }
+/// See [old].
+void f(B b, List<int> l) {
+  b.q.n + 1;
+  -b.q.n;
+  l[b.q.n];
+  print(b.q.n);
+  if (b.zork is int) { print(1); } else { print(2); }
+}
+@deprecated
+int old = 0;
+`
+	for v, want := range map[string][4]int{"3.14.4": {1, 2, 1, 1}, "3.13.7": {0, 0, 4, 0}} {
+		sdkver.Set(v)
+		got := dumpDiags(t, text)
+		counts := [4]int{strings.Count(got, "operator 'n'"), strings.Count(got, "method 'n'"), strings.Count(got, "property 'n'"), strings.Count(got, "dead_code")}
+		if counts != want || strings.Contains(got, "deprecated") {
+			t.Errorf("%s: counts %v, want %v in %s", v, counts, want, got)
+		}
+	}
+}

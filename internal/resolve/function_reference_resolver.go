@@ -4,6 +4,7 @@ package resolve
 
 import (
 	. "github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 type FunctionReferenceResolver interface {
@@ -168,7 +169,7 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 		rawType = rtAsNil[TypeImpl](rawType.(TypeParameterTypeImpl).Element().(TypeParameterElementImpl).Bound())
 	}
 	if rtIs[FunctionType](rawType) {
-		if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() {
+		if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() && !sdkver.Before(3, 14, 0) {
 			setPseudoExpressionStaticType(operand, this.f__resolver.TypeSystem().PromoteToNonNull(rawType))
 		}
 		if rtIs[ConstructorReference](node.Function().(ASTExpressionImpl)) {
@@ -180,7 +181,7 @@ func (this *functionReferenceResolverObj) _resolve(name *string, node FunctionRe
 			} else {
 				var typeArgumentTypes []TypeImpl = this.self._checkTypeArguments(typeArguments, name, rawType.(FunctionType).TypeParameters(), target)
 				var invokeType FunctionType = rawType.(FunctionType).Instantiate(rtConvSlice[DartType, TypeImpl](typeArgumentTypes))
-				if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() {
+				if operand, ok := node.Function().(PropertyAccessImpl); ok && operand.IsNullAware() && !sdkver.Before(3, 14, 0) {
 					invokeType = this.f__resolver.TypeSystem().PromoteToNonNull(invokeType).(FunctionType)
 				}
 				node.SetTypeArgumentTypes(typeArgumentTypes)
@@ -359,6 +360,9 @@ func (this *functionReferenceResolverObj) _resolvePropertyAccessFunction(node Fu
 		}
 		recordStaticType(node, InvalidTypeImpl_instance, this.f__resolver)
 		return
+	}
+	if function.IsNullAware() && !sdkver.Before(3, 14, 0) {
+		targetType = this.f__resolver.TypeSystem().PromoteToNonNull(targetType).(TypeImpl)
 	}
 	var propertyElement InternalExecutableElement = this.f__resolver.TypePropertyResolver().Resolve(true, false, function.PropertyName().Name(), function, nil, function.PropertyName(), function.RealTarget().(ASTExpressionImpl), targetType).Getter2()
 	this.self._resolve(func() *string {

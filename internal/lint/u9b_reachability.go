@@ -53,16 +53,32 @@ func checkReachabilityFromMain(c *context) {
 		nodeIndices[d.node] = i
 	}
 	used := make([]bool, len(declarations))
+	use := func(e model.Element) {
+		if i, ok := indices[e.BaseElement()]; ok && !used[i] {
+			used[i] = true
+			pending = append(pending, i)
+		}
+	}
+	// add marks the top-level declaration around e, and e itself if it is a public member. It
+	// does not mark a member because of something declared inside it, such as a parameter.
 	add := func(e model.Element) {
-		for e != nil {
-			if i, ok := indices[e.BaseElement()]; ok && !used[i] {
-				used[i] = true
-				pending = append(pending, i)
-			}
-			e = e.EnclosingElement()
-			if _, library := e.(model.LibraryElement); library {
+		if e == nil {
+			return
+		}
+		top, enclosing := e, e.EnclosingElement()
+		for p := enclosing; p != nil; p = p.EnclosingElement() {
+			if _, library := p.(model.LibraryElement); library {
 				break
 			}
+			top = p
+		}
+		use(top)
+		if enclosing == nil || e.IsPrivate() || enclosing.IsPrivate() {
+			return
+		}
+		switch enclosing.(type) {
+		case model.InterfaceElement, model.ExtensionElement:
+			use(e)
 		}
 	}
 	for len(pending) > 0 {

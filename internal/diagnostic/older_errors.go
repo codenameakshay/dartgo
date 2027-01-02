@@ -511,6 +511,7 @@ var sameInOlderSDKs = sync.OnceValue(func() map[string]bool {
 		"unchecked_use_of_nullable_value_as_iterator":                             true,
 		"unchecked_use_of_nullable_value_in_spread":                               true,
 		"unchecked_use_of_nullable_value_in_yield_each":                           true,
+		"unchecked_property_access_of_nullable_value":                             true,
 		"undefined_class":                                                         true,
 		"undefined_class_boolean":                                                 true,
 		"undefined_enum_constant":                                                 true,

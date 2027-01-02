@@ -1422,7 +1422,7 @@ func (this *resolverVisitorObj) ResolveForWrite(hasRead bool, node ASTExpression
 		return this.f__propertyElementResolver.ResolvePropertyAccess(hasRead, true, node.(PropertyAccessImpl), nil)
 	} else if rtIs[ASTSimpleIdentifierImpl](node) {
 		var result PropertyElementResolverResult = this.f__propertyElementResolver.ResolveSimpleIdentifier(hasRead, true, node.(ASTSimpleIdentifierImpl))
-		if hasRead && result.ReadElementRequested2() == nil {
+		if hasRead && result.ReadElementRequested2() == nil && (!node.(ASTSimpleIdentifierImpl).IsSynthetic() || sdkver.Before(3, 14, 0)) {
 			LiterateDiagnosticReporter_report(this.f_diagnosticReporter, UndefinedIdentifier.WithArguments()(node.(ASTSimpleIdentifierImpl).Name()).At(node.(ASTSimpleIdentifierImpl)))
 		}
 		return result

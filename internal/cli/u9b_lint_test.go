@@ -784,3 +784,13 @@ func TestLintVersionGates(t *testing.T) {
 		})
 	}
 }
+
+// A reference to a member's own parameter does not reach the member.
+func TestLintUnreachableFromMainMemberUsesItsParameter(t *testing.T) {
+	checkU9bLintSpans(t, "unreachable_from_main", `void main() { Api.used(1); }
+class Api {
+  static int used(int x) => x;
+  static int unused(int x) => x + 1;
+}
+`, "unused")
+}

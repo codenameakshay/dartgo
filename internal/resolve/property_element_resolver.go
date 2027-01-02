@@ -397,7 +397,9 @@ func (this *propertyElementResolverObj) _resolve(hasRead bool, hasWrite bool, is
 		{
 			_s254 := this.f__resolver.FlowAnalysis().Flow()
 			_ = _s254
-			if _s254 != nil {
+			// Since Dart 3.14, a read that finds no getter is not a property that can be promoted.
+			found := result.Getter2() != nil || result.RecordField() != nil
+			if _s254 != nil && (found || isCascaded || sdkver.Before(3, 14, 0)) {
 				var flow FlowAnalysis[ASTAstNodeImpl, StatementImpl, ASTExpressionImpl, PromotableElementImpl] = _s254
 				_d255 := flow.PropertyGet(func() PropertyTarget[ASTExpressionImpl] {
 					if isCascaded {

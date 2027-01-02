@@ -327,10 +327,11 @@ func (this *bestPracticesVerifierObj) VisitCommentReference(node CommentReferenc
 		if newKeyword := node.NewKeyword(); newKeyword != nil && this.f__currentLibrary.FeatureSet().IsEnabled(Feature_constructor_tearoffs) {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.DeprecatedNewInCommentReference.At(newKeyword))
 		}
+		node.VisitChildren(this.self)
 	} else {
+		// Since Dart 3.14, a reference in a comment is not a use of the element.
 		checkCommentReference(this.f__diagnosticReporter, node)
 	}
-	node.VisitChildren(this.self)
 }
 
 func (this *bestPracticesVerifierObj) VisitConstantPattern(node ConstantPattern) {

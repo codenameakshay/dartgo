@@ -21,6 +21,10 @@ JOBS = int(os.environ.get('JOBS', '2'))
 # Codes that differ only in their internal name.
 SAME = [('multiple_combinators_deprecated', 'multiple_combinators'), ('undefined_method_on_type_literal', 'undefined_method')]
 
+# Common errors to trust although a rare fixture differs: `c?.m<int>.call(0)` has a second error
+# before Dart 3.14.
+TRUSTED = {'unchecked_property_access_of_nullable_value'}
+
 
 class Sweep:
     def __init__(self, tag, pattern=''):
@@ -142,10 +146,11 @@ def errors(tags):
                 blamed.update(codes)
                 failing.append(codes)
     rejected = set()
+    failing = [codes - TRUSTED for codes in failing if not codes & TRUSTED]
     for code in sorted(blamed, key=lambda c: (-blamed[c] / seen[c], c)):
         if any(code in codes and not codes & rejected for codes in failing):
             rejected.add(code)
-    for code in sorted(seen.keys() - rejected):
+    for code in sorted(seen.keys() - (rejected - TRUSTED)):
         print(f'\t"{code}": true,')
 
 
