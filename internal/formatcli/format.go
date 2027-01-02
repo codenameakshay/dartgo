@@ -79,122 +79,32 @@ func prettyName(name string) string {
 }
 
 func prettyPath(path string) string {
-	isRootRel := proc.Windows && !filepath.IsAbs(path) && strings.HasPrefix(path, `\`)
-	if !filepath.IsAbs(path) && !isRootRel {
-		return path
-	}
 	wd, err := os.Getwd()
 	if err != nil {
 		return path
 	}
-	if !proc.Windows {
+	if !proc.Windows { // Getwd can return $PWD, which can go through links
 		if real, err := filepath.EvalSymlinks(wd); err == nil {
 			wd = real
 		}
 	}
-	return prettyPathFrom(path, wd, proc.Windows)
+	return prettyPathFrom(path, wd)
 }
 
-func prettyPathFrom(path, wd string, windows bool) string {
-	pathRoot, pathParts := splitCleanPath(path, windows)
-	if pathRoot == "" {
+func prettyPathFrom(path, wd string) string {
+	full := path
+	if proc.Windows && filepath.VolumeName(path) == "" && strings.HasPrefix(path, `\`) {
+		full = filepath.VolumeName(wd) + path
+	}
+	rel, err := filepath.Rel(wd, full)
+	if err != nil || !filepath.IsAbs(full) {
 		return path
 	}
-	wdRoot, wdParts := splitCleanPath(wd, windows)
-	if wdRoot == "" {
+	sep := string(filepath.Separator)
+	if strings.Count(rel, sep) > strings.Count(path[len(filepath.VolumeName(path)):], sep) {
 		return path
 	}
-	targetRoot := pathRoot
-	if windows && pathRoot == `\` {
-		targetRoot = wdRoot
-	}
-	if !pathPartEqual(wdRoot, targetRoot, windows) {
-		return path
-	}
-	common := 0
-	for common < len(wdParts) && common < len(pathParts) && pathPartEqual(wdParts[common], pathParts[common], windows) {
-		common++
-	}
-	up := len(wdParts) - common
-	down := pathParts[common:]
-	relLen := up + len(down)
-	if relLen == 0 {
-		relLen = 1
-	}
-	if relLen > 1+len(pathParts) {
-		return path
-	}
-	if up == 0 && len(down) == 0 {
-		return "."
-	}
-	sep := "/"
-	if windows {
-		sep = `\`
-	}
-	rel := make([]string, 0, up+len(down))
-	for range up {
-		rel = append(rel, "..")
-	}
-	rel = append(rel, down...)
-	return strings.Join(rel, sep)
-}
-
-func splitCleanPath(p string, windows bool) (root string, parts []string) {
-	if !windows {
-		if !strings.HasPrefix(p, "/") {
-			return "", nil
-		}
-		rest := p[1:]
-		if rest == "" {
-			return "/", nil
-		}
-		return "/", strings.Split(rest, "/")
-	}
-	var rest string
-	switch {
-	case strings.HasPrefix(p, `\\`):
-		after := p[2:]
-		i := strings.IndexByte(after, '\\')
-		if i < 0 {
-			return p, nil
-		}
-		j := strings.IndexByte(after[i+1:], '\\')
-		if j < 0 {
-			return p, nil
-		}
-		end := 2 + i + 1 + j
-		root, rest = p[:end], p[end+1:]
-	case len(p) >= 3 && (p[0]|0x20) >= 'a' && (p[0]|0x20) <= 'z' && p[1] == ':' && p[2] == '\\':
-		root, rest = p[:3], p[3:]
-	case strings.HasPrefix(p, `\`):
-		root, rest = `\`, p[1:]
-	default:
-		return "", nil
-	}
-	if rest == "" {
-		return root, nil
-	}
-	return root, strings.Split(rest, `\`)
-}
-
-func pathPartEqual(a, b string, windows bool) bool {
-	if !windows {
-		return a == b
-	}
-	if len(a) != len(b) {
-		return false
-	}
-	for i := range len(a) {
-		ca, cb := a[i], b[i]
-		if ca == cb {
-			continue
-		}
-		if ca|0x20 == cb|0x20 && ca|0x20 >= 'a' && ca|0x20 <= 'z' {
-			continue
-		}
-		return false
-	}
-	return true
+	return rel
 }
 
 // jsonString is dart:convert's jsonEncode of a string: only quotes, backslashes and

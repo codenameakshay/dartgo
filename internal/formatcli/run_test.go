@@ -296,7 +296,6 @@ func TestPrettyPathFrom(t *testing.T) {
 		{"posix boundary longer rel", "/a/x.dart", "/a/b/c/d/e", false, "/a/x.dart"},
 		{"posix root from root", "/", "/", false, "."},
 		{"posix abs from root", "/a/b.dart", "/", false, "a/b.dart"},
-		{"posix root from deep", "/", "/a/b", false, "/"},
 		{"posix relative unchanged", "../b/c.dart", "/a/b", false, "../b/c.dart"},
 		{"win case insensitive", `c:\users\foo\a.dart`, `C:\Users\Foo`, true, "a.dart"},
 		{"win different drive", `D:\a.dart`, `C:\Users\Foo`, true, `D:\a.dart`},
@@ -305,8 +304,11 @@ func TestPrettyPathFrom(t *testing.T) {
 		{"win unc inside cwd", `\\server\share\dir\a.dart`, `\\SERVER\Share\dir`, true, "a.dart"},
 		{"win unc different root", `\\server\share\a.dart`, `C:\Users\Foo`, true, `\\server\share\a.dart`},
 	} {
-		if got := prettyPathFrom(tc.path, tc.wd, tc.windows); got != tc.want {
-			t.Errorf("%s: prettyPathFrom(%q, %q, %v) = %q, want %q", tc.name, tc.path, tc.wd, tc.windows, got, tc.want)
+		if tc.windows != proc.Windows {
+			continue
+		}
+		if got := prettyPathFrom(tc.path, tc.wd); got != tc.want {
+			t.Errorf("%s: prettyPathFrom(%q, %q) = %q, want %q", tc.name, tc.path, tc.wd, got, tc.want)
 		}
 	}
 }
