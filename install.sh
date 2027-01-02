@@ -5,7 +5,8 @@
 set -eu
 repo=codenameakshay/dartgo
 bin=${DARTGO_BIN:-$HOME/.local/bin}
-case "$(uname -s)" in Linux) os=linux ;; Darwin) os=darwin ;; *) echo "dartgo supports Linux and macOS" >&2; exit 1 ;; esac
+exe=
+case "$(uname -s)" in Linux) os=linux ;; Darwin) os=darwin ;; MINGW* | MSYS*) os=windows exe=.exe ;; *) echo "dartgo supports Linux, macOS and Windows" >&2; exit 1 ;; esac
 case "$(uname -m)" in x86_64 | amd64) arch=amd64 ;; arm64 | aarch64) arch=arm64 ;; *) echo "unsupported architecture $(uname -m)" >&2; exit 1 ;; esac
 if [ -n "${DARTGO_VERSION:-}" ]; then
   base=https://github.com/$repo/releases/download/$DARTGO_VERSION
@@ -20,7 +21,7 @@ curl -fsSL -o "$tmp/checksums.txt" "$base/checksums.txt"
 (cd "$tmp" && grep " $name\$" checksums.txt | shasum -a 256 -c - >/dev/null)
 tar -xzf "$tmp/$name" -C "$tmp"
 mkdir -p "$bin"
-mv "$tmp/dartgo-$os-$arch/dartgo" "$bin/dartgo"
+mv "$tmp/dartgo-$os-$arch/dartgo$exe" "$bin/dartgo$exe"
 version=$("$bin/dartgo" --version)
 echo "installed $version to $bin/dartgo"
 case ":$PATH:" in *":$bin:"*) ;; *) echo "add $bin to your PATH" ;; esac

@@ -144,7 +144,7 @@ func runDiagsIn(session *diagsSession, w io.Writer, mode, target, sdk string, de
 		return strings.ReplaceAll(s, home, "$HOME")
 	}
 	rel := func(path string) string {
-		if strings.HasPrefix(path, root+"/") {
+		if strings.HasPrefix(path, root+string(filepath.Separator)) {
 			return path[len(root)+1:]
 		}
 		return scrub(path)
@@ -235,7 +235,7 @@ func locateDiags(root, onlyPath, sdk string, declared map[string]string, final b
 	// target still reports the fix_data of the (deepest) root that holds it.
 	holder := ""
 	for _, cr := range roots {
-		if onlyPath != "" && strings.HasPrefix(onlyPath, cr.Root+"/") && len(cr.Root) > len(holder) {
+		if onlyPath != "" && project.Within(cr.Root, onlyPath) && len(cr.Root) > len(holder) {
 			holder = cr.Root
 		}
 	}

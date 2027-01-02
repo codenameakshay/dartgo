@@ -1,14 +1,13 @@
 package cli
 
 import (
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"strings"
-	"syscall"
 	"time"
 	"unicode/utf16"
 	"unicode/utf8"
-	"unsafe"
 )
 
 // Terminal output of `flutter analyze` (flutter_tools 3.50.1): the progress
@@ -27,23 +26,22 @@ var analyzeTerm = detectTerm
 
 // detectTerm mirrors stdout.hasTerminal (isatty), stdout.terminalColumns,
 // Platform.stdoutSupportsAnsi and the NO_COLOR check of AnsiTerminal.supportsColor.
-// ponytail: a window of 0 columns is used as is, like Dart; Windows is not supported.
+// ponytail: a window of 0 columns is used as is, like Dart.
 func detectTerm(w io.Writer) *termInfo {
 	f, ok := w.(*os.File)
 	if !ok {
 		return nil
 	}
-	var ws [4]uint16 // struct winsize: rows, cols, xpixel, ypixel
-	if _, _, e := syscall.Syscall(syscall.SYS_IOCTL, f.Fd(), syscall.TIOCGWINSZ, uintptr(unsafe.Pointer(&ws))); e != 0 {
+	columns, ok := proc.TermColumns(f)
+	if !ok {
 		return nil
 	}
-	// ponytail: Dart's native check is assumed to be "TERM is set and is not dumb".
-	termEnv, hasTerm := os.LookupEnv("TERM")
 	_, noColor := os.LookupEnv("NO_COLOR")
+	_, windowsTerminal := os.LookupEnv("WT_SESSION")
 	return &termInfo{
-		color:   hasTerm && termEnv != "dumb" && !noColor,
-		columns: int(ws[1]),
-		emoji:   true,
+		color:   proc.EnableANSI(f) && !noColor,
+		columns: columns,
+		emoji:   !proc.Windows || windowsTerminal,
 		style:   preferredStyle(time.Now()),
 	}
 }

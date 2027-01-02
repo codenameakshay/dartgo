@@ -10,6 +10,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"math"
 	"net/url"
@@ -1069,7 +1070,7 @@ func planNativeAssets(
 	}
 	hasShaders := len(shaderPaths) > 0
 	if hasShaders {
-		if !isExecutable(impellerc) {
+		if !proc.IsExecutable(impellerc) {
 			return nil, fmt.Errorf("%w: impellerc missing at %s", errFallbackToProbe, impellerc)
 		}
 		addFile(impellerc)

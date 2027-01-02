@@ -3,6 +3,7 @@ package cli
 import (
 	"cmp"
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"io"
 	"os"
 	"path/filepath"
@@ -181,7 +182,11 @@ func finalLine(e finalItem) string {
 	if name == "" {
 		name = "info"
 	}
-	return strings.Repeat(" ", 7-len(name)) + name + " • " + e.fragment() + " • " + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + " • " + e.code + "\n"
+	sep := " • "
+	if proc.Windows {
+		sep = " - "
+	}
+	return strings.Repeat(" ", 7-len(name)) + name + sep + e.fragment() + sep + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + sep + e.code + "\n"
 }
 
 func writeFinal(w io.Writer, items []finalItem) error {

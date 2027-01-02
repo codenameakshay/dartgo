@@ -106,7 +106,8 @@ func (f *SourceFactory) PathToURI(path string) URI {
 	}
 	var generatedPkg, generatedPath string
 	if f.generatedDir != "" {
-		if rel, ok := strings.CutPrefix(path, f.generatedDir+"/"); ok {
+		if rel, ok := strings.CutPrefix(path, f.generatedDir+string(filepath.Separator)); ok {
+			rel = filepath.ToSlash(rel)
 			generatedPkg, generatedPath, _ = strings.Cut(rel, "/")
 			if libPath, ok := strings.CutPrefix(generatedPath, "lib/"); ok {
 				if u, err := ParseURI("package:" + generatedPkg + "/" + libPath); err == nil {
@@ -118,12 +119,12 @@ func (f *SourceFactory) PathToURI(path string) URI {
 	bestName, bestLen := "", -1
 	for _, name := range f.pkgNames {
 		lib := f.pkgLibs[name]
-		if len(path) >= len(lib)+1 && strings.HasPrefix(path, lib) && path[len(lib)] == '/' && len(lib) > bestLen {
+		if len(path) >= len(lib)+1 && strings.HasPrefix(path, lib) && path[len(lib)] == filepath.Separator && len(lib) > bestLen {
 			bestName, bestLen = name, len(lib)
 		}
 	}
 	if bestLen >= 0 {
-		if u, err := ParseURI("package:" + bestName + "/" + path[bestLen+1:]); err == nil {
+		if u, err := ParseURI("package:" + bestName + "/" + filepath.ToSlash(path[bestLen+1:])); err == nil {
 			return u
 		}
 	}

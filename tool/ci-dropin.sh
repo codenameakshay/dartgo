@@ -6,6 +6,8 @@
 # usage: tool/ci-dropin.sh [package dir]      needs dartgo and flutter on PATH
 set -uo pipefail
 work=$(mktemp -d)
+# Git Bash on Windows: a path that programs outside it can read too.
+if command -v cygpath >/dev/null; then windows=1; work=$(cygpath -m "$work"); else windows=; fi
 if [ $# -gt 0 ]; then
   pkg=$(cd "$1" && pwd) || exit 1
 else
@@ -164,8 +166,10 @@ DART
 
 check clean
 if [ $# -eq 0 ]; then
-  check_result_cache
-  check_result_cache_files
+  if [ -z "$windows" ]; then # dartgo has no result cache on Windows
+    check_result_cache
+    check_result_cache_files
+  fi
   # CI often checks formatting after the tests: dartgo test must leave nothing behind
   # that dart format or flutter analyze would see.
   if dart format --output=none --set-exit-if-changed . >"$work/after-test.out" 2>&1; then

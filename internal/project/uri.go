@@ -3,6 +3,8 @@ package project
 import (
 	"errors"
 	"net/netip"
+	"net/url"
+	"path/filepath"
 	"strconv"
 	"strings"
 )
@@ -407,11 +409,41 @@ func EncodePath(p string) string {
 
 // FileURI is the file: URI of an absolute path.
 func FileURI(path string) URI {
-	return URI{Scheme: "file", HasAuthority: true, Path: EncodePath(path)}
+	if filepath.Separator == '/' {
+		return URI{Scheme: "file", HasAuthority: true, Path: EncodePath(path)}
+	}
+	path = filepath.ToSlash(path)
+	if share, ok := strings.CutPrefix(path, "//"); ok {
+		server, rest, _ := strings.Cut(share, "/")
+		return URI{Scheme: "file", HasAuthority: true, Authority: server, Path: "/" + EncodePath(rest)}
+	}
+	return URI{Scheme: "file", HasAuthority: true, Path: "/" + EncodePath(path)}
+}
+
+// PathOfURL is the file path of a file: URL or of a relative reference.
+func PathOfURL(u *url.URL) string { return pathOfURI(u.Host, u.Path) }
+
+// FileURL is the file: URL of an absolute path.
+func FileURL(path string) *url.URL {
+	u := FileURI(path)
+	return &url.URL{Scheme: "file", Host: u.Authority, Path: PercentDecode(u.Path)}
 }
 
 // FilePath is Uri.toFilePath for a file: URI.
-func (u URI) FilePath() string { return PercentDecode(u.Path) }
+func (u URI) FilePath() string { return pathOfURI(u.Authority, PercentDecode(u.Path)) }
+
+func pathOfURI(host, path string) string {
+	if filepath.Separator == '/' {
+		return path
+	}
+	switch {
+	case host != "":
+		path = "//" + host + path
+	case len(path) > 2 && path[0] == '/' && path[2] == ':':
+		path = path[1:]
+	}
+	return filepath.FromSlash(path)
+}
 
 func mergePaths(base, ref string) string {
 	backCount, refStart := 0, 0

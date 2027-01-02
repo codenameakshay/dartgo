@@ -221,7 +221,7 @@ func (s *SDK) MapDartURI(dartURI string) string {
 	if s.Embedder {
 		srcPath := lib.Path
 		if relativePath != "" {
-			i := strings.LastIndexByte(lib.Path, '/')
+			i := strings.LastIndexByte(lib.Path, filepath.Separator)
 			if i == -1 {
 				return ""
 			}
@@ -246,19 +246,19 @@ func (s *SDK) PathToURI(path string) string {
 	for _, lib := range s.Libs {
 		if filepath.IsAbs(lib.Path) {
 			if rel, ok := relativePathIfInside(lib.Path, path, false); ok {
-				return lib.ShortName + "/" + rel
+				return lib.ShortName + "/" + filepath.ToSlash(rel)
 			}
 		}
 	}
 	var filePath string
 	if s.Embedder {
-		filePath = path
+		filePath = filepath.ToSlash(path)
 	} else {
-		prefix := s.libDir() + "/"
+		prefix := s.libDir() + string(filepath.Separator)
 		if !strings.HasPrefix(path, prefix) {
 			return ""
 		}
-		filePath = path[len(prefix):]
+		filePath = filepath.ToSlash(path[len(prefix):])
 	}
 	for _, lib := range s.Libs {
 		if lib.Path == filePath {

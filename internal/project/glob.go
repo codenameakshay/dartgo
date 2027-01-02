@@ -4,6 +4,7 @@ import (
 	"fmt"
 	"os"
 	"path"
+	"path/filepath"
 	"strings"
 	"unicode/utf8"
 )
@@ -224,6 +225,7 @@ func canRel(n gnode) bool {
 func (g *Glob) Matches(p string) bool {
 	if g.root.canMatchAbsolute() {
 		wd, err := os.Getwd()
+		wd = filepath.ToSlash(wd)
 		if err == nil {
 			abs := p
 			if !strings.HasPrefix(p, "/") {

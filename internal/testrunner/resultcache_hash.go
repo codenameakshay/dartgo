@@ -1991,7 +1991,7 @@ func newDartClosureHasher(idx *fileIndex, pkgImports map[string]*url.URL, projec
 	libDirs := make(map[string]bool, len(pkgImports))
 	for _, u := range pkgImports {
 		if u != nil && u.Scheme == "file" {
-			libDirs[filepath.Clean(filepath.FromSlash(u.Path))] = true
+			libDirs[filepath.Clean(project.PathOfURL(u))] = true
 		}
 	}
 	return &dartClosureHasher{

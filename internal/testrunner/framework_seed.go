@@ -5,8 +5,8 @@ import (
 	"crypto/sha256"
 	"encoding/hex"
 	"encoding/json"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"io"
-	"net/url"
 	"os"
 	"path/filepath"
 	"sort"
@@ -426,7 +426,7 @@ func (p *frameworkSeedPlan) emitMissing(ctx context.Context, rc *residentCompile
 		stagePath := stageFile.Name()
 		_ = stageFile.Close()
 
-		srcURI := (&url.URL{Scheme: "file", Path: srcPath}).String()
+		srcURI := project.FileURL(srcPath).String()
 		_, err = rc.recompileInvalidating(ctx, srcPath, stagePath, []string{srcURI})
 		_ = os.Remove(srcPath)
 		if err != nil {

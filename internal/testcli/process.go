@@ -2,8 +2,8 @@ package testcli
 
 import (
 	"context"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"os/exec"
-	"syscall"
 	"time"
 )
 
@@ -11,7 +11,7 @@ import (
 // process groups separate so cancellation reaches all of them.
 func prepCommand(ctx context.Context, flutter string, args ...string) *exec.Cmd {
 	cmd := exec.CommandContext(ctx, flutter, args...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Cancel = func() error {
 		killPrepGroup(cmd)
 		return nil
@@ -26,7 +26,5 @@ func runPrep(cmd *exec.Cmd) error {
 }
 
 func killPrepGroup(cmd *exec.Cmd) {
-	if cmd.Process != nil {
-		_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
-	}
+	proc.KillGroup(cmd)
 }

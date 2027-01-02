@@ -7,8 +7,9 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 	"io"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -17,7 +18,6 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 )
 
@@ -386,7 +386,8 @@ func Run(ctx context.Context, opts Options) (*Report, error) {
 	}
 	var cachedFiles []cachedEntry
 	dirty := runnable
-	if !opts.CompileOnly {
+	// The result cache trusts Unix file metadata.
+	if !proc.Windows && !opts.CompileOnly {
 		r.resCache = openResultCache(env, opts, r.dir, projectConfig, fixtureDepRoots, runnable)
 		defer r.resCache.close()
 		if r.resCache != nil {
@@ -1459,7 +1460,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 	cmdArgs = append(cmdArgs, r.rootDillPath())
 	childSrc := filepath.Join(r.dir, fmt.Sprintf("child%d.dart", j.Chunk))
 	cmd := exec.Command(r.env.Tester, cmdArgs...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Dir = r.opts.Root
 	cmd.Stdout, cmd.Stderr = logf, logf
 	flutterTest := "true"
@@ -1472,7 +1473,7 @@ func (r *runner) execute(ctx context.Context, id int, j Job, st *ShardState) job
 		"APP_NAME="+r.opts.AppName,
 		"DARTGO_TEST_SPEC="+spec,
 		"DARTGO_CHILD_DILL="+r.dills[j.Chunk],
-		"DARTGO_CHILD_URI="+(&url.URL{Scheme: "file", Path: childSrc}).String(),
+		"DARTGO_CHILD_URI="+project.FileURL(childSrc).String(),
 	)
 	if r.assets != "" {
 		cmd.Env = append(cmd.Env, "UNIT_TEST_ASSETS="+r.assets)
@@ -1544,10 +1545,7 @@ func processExitCode(err error) int {
 }
 
 func killProcessGroup(cmd *exec.Cmd) {
-	if cmd == nil || cmd.Process == nil {
-		return
-	}
-	_ = syscall.Kill(-cmd.Process.Pid, syscall.SIGKILL)
+	proc.KillGroup(cmd)
 }
 
 // tailer feeds complete lines appended to a file into a ShardState.

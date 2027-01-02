@@ -45,7 +45,7 @@ Dartgo options start with `--dartgo-`.
 | `--track-widget-creation`, `--dds`, `--no-dds` | Accepted natively (`--no-track-widget-creation` hands off). |
 | `--dartgo-verbose` | Prints dartgo setup and timing details. Flutter's `-v` and `--verbose` hand off. |
 | `--dartgo-no-cache` | Bypass persistent compiler caches (global `root.dill`, global framework seed dills, chunk dill caches, error-partition caches) and opt-in result replay (`--dartgo-result-cache`). Equivalent to `DARTGO_NO_CACHE=1` or `DARTGO_NO_CACHE=true`. Leaves test asset, shader, and timing caches in use. |
-| `--dartgo-result-cache` | Opt-in cache of the results of passing test files. Equivalent to `DARTGO_RESULT_CACHE=1` or `DARTGO_RESULT_CACHE=true` (overridden by `--dartgo-no-cache` / `DARTGO_NO_CACHE`). See [Result cache](#result-cache). |
+| `--dartgo-result-cache` | Opt-in cache of the results of passing test files. Equivalent to `DARTGO_RESULT_CACHE=1` or `DARTGO_RESULT_CACHE=true` (overridden by `--dartgo-no-cache` / `DARTGO_NO_CACHE`). Does nothing on Windows. See [Result cache](#result-cache). |
 | `--dartgo-idle-timeout` | Override the tester idle watchdog, for example `4m`. Use `0s` to turn it off. |
 
 `dartgo test-normalize EVENTS.jsonl` prints the sorted `file`, `name`, `result`, `skipped` lines of a package:test JSON
@@ -90,7 +90,7 @@ a raw or secure socket class, `InternetAddress.lookup`, `NetworkInterface`, `Iso
 other than by a name written in the code.
 
 `DynamicLibrary.open('ole32.dll')`, a `.dll` name written in the code without a folder, does not
-count: that is code for Windows, where dartgo does not run.
+count: that is code for Windows, where dartgo has no result cache.
 
 **Not noticed, so the test can get an old result:** what a hosted package does with a process,
 a raw socket, native code or the environment, and a file that a `lib/` library opens in

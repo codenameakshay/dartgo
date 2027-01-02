@@ -153,7 +153,7 @@ func readPackageConfig(path string, strict bool) (*PackageConfig, error) {
 		if err != nil {
 			return nil, fmt.Errorf("FormatException: bad rootUri %q", rootURI)
 		}
-		root := filepath.FromSlash(u.Path)
+		root := PathOfURL(u)
 		if u.Scheme == "" && !filepath.IsAbs(root) {
 			root = filepath.Join(base, root)
 		}
