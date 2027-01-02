@@ -123,6 +123,10 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
+	if version, _ := env.Version["frameworkVersion"].(string); version == "3.41.0" {
+		// Flutter 3.41.0 pins test_core 0.6.14 (3.41.1+ pins 0.6.15, which suppressed skip reasons in compact).
+		return handOff(cfg, "Flutter 3.41.0 (test_core 0.6.14) is handed off to flutter test", stderr)
+	}
 	if !formatcli.UseSDKAt(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")) {
 		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs(), stderr)
 	}
