@@ -113,6 +113,7 @@ var importWarningBlockers = []diagnostic.DiagnosticCode{
 	diagnostic.MixinOfNonClass, diagnostic.NewWithNonType, diagnostic.NotAType, diagnostic.PrefixIdentifierNotFollowedByDot,
 	diagnostic.UndefinedClass, diagnostic.UndefinedFunction, diagnostic.UndefinedIdentifier,
 	diagnostic.UndefinedPrefixedName, diagnostic.DeprecatedExportUse,
+	diagnostic.UndefinedAnnotationCode, // before Dart 3.14
 }
 
 func init() { libanalyzer.RegisterProvider(registerSteps) }

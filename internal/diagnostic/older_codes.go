@@ -10,9 +10,9 @@ var DocImportCannotHavePrefix = &Code{Name: "doc_import_cannot_have_prefix", Pro
 
 var NonConstantAnnotationConstructor = &Code{Name: "non_constant_annotation_constructor", Problem: "Annotation creation can only call a const constructor.", Type: TypeCompileTimeError, HasPublishedDocs: true}
 
-var undefinedAnnotation = &Code{Name: "undefined_annotation", Problem: "Undefined name '{0}' used as an annotation.", Correction: "Try defining the name or importing it from another library.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true, IsUnresolvedIdentifier: true}
+var UndefinedAnnotationCode = &Code{Name: "undefined_annotation", Problem: "Undefined name '{0}' used as an annotation.", Correction: "Try defining the name or importing it from another library.", Type: TypeCompileTimeError, NumParameters: 1, HasPublishedDocs: true, IsUnresolvedIdentifier: true}
 
 // UndefinedAnnotation takes the undefined name.
 func UndefinedAnnotation(name string) LocatableDiagnostic {
-	return newLocatable(undefinedAnnotation, []any{name})
+	return newLocatable(UndefinedAnnotationCode, []any{name})
 }

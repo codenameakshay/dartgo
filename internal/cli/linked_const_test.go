@@ -94,3 +94,31 @@ int old = 0;
 		}
 	}
 }
+
+// Names of an import that does not resolve, such as a package before `flutter pub get`.
+func TestUnresolvedImportNames(t *testing.T) {
+	t.Cleanup(func() { sdkver.Set("3.14.4") })
+	text := `import 'dart:math' as p;
+import 'package:zork/zork.dart' show Foo, GenerateMocks, immutable;
+@immutable
+@GenerateMocks([Foo])
+@p.nope
+void f() { _a(); }
+Foo _a() => throw 1;
+`
+	for v, want := range map[string][]string{
+		"3.14.4": {"uri_does_not_exist", "const_with_non_type", "undefined_prefixed_name", "unused_element"},
+		"3.13.7": {"uri_does_not_exist", "undefined_annotation", "undefined_annotation", "undefined_annotation", "non_constant_list_element"},
+	} {
+		sdkver.Set(v)
+		got := dumpDiags(t, text)
+		if n := strings.Count(got, "\n"); n != len(want) {
+			t.Errorf("%s: %d diagnostics, want %d: %s", v, n, len(want), got)
+		}
+		for _, w := range want {
+			if !strings.Contains(got, w) {
+				t.Errorf("%s: no %s in %s", v, w, got)
+			}
+		}
+	}
+}

@@ -3,6 +3,7 @@
 package verify
 
 import (
+	"github.com/codenameakshay/dartgo/internal/ast"
 	. "github.com/codenameakshay/dartgo/internal/model"
 )
 
@@ -357,6 +358,11 @@ func (this *gatherUsedLocalElementsVisitorObj) VisitMethodDeclaration(node Metho
 }
 
 func (this *gatherUsedLocalElementsVisitorObj) VisitMethodInvocation(node MethodInvocation) {
+	if !before314() && rtIs[InvalidType](node.StaticType()) {
+		// Since Dart 3.14, a call with an invalid type does not use the function.
+		ast.VisitChildrenExcept(node, this.self, node.MethodName())
+		return
+	}
 	var function Element = node.MethodName().Element()
 	if rtIs[LocalFunctionElement](function) || rtIs[MethodElement](function) || rtIs[TopLevelFunctionElement](function) {
 		this.self._addParametersForArguments(node.ArgumentList())

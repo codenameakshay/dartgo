@@ -188,7 +188,7 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), diagnostic.UndefinedAnnotation(name1.Name()).At(node))
 		} else if argumentList != nil && name2 == nil {
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name1.Name()).At(name1))
-		} else {
+		} else if argumentList != nil || !this.f__resolver.LibraryFragment().ShouldIgnoreUndefined(name1.Name(), nil) {
 			LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedIdentifier.WithArguments()(name1.Name()).At(node.Name()))
 		}
 		this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())
@@ -245,7 +245,7 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 				} else if !name2.IsSynthetic() {
 					if argumentList != nil {
 						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name2.Name()).At(name2))
-					} else {
+					} else if prefix := name1.Name(); !this.f__resolver.LibraryFragment().ShouldIgnoreUndefined(name2.Name(), &prefix) {
 						LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), UndefinedPrefixedName.WithArguments()(name1.Name(), name2.Name()).At(name2))
 					}
 				}
@@ -277,7 +277,9 @@ func (this *annotationResolverObj) _resolve(node ASTAnnotationImpl, whyNotPromot
 		this.self._localVariable(node, element1.(VariableElement), whyNotPromotedArguments)
 		return
 	}
-	if !rtIs[MultiplyDefinedElement](element1) || sdkver.Before(3, 14, 0) {
+	if argumentList != nil && name2 == nil && rtIs[TopLevelFunctionElement](element1) && !sdkver.Before(3, 14, 0) {
+		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), ConstWithNonType.WithArguments()(name1.Name()).At(name1))
+	} else if !rtIs[MultiplyDefinedElement](element1) || sdkver.Before(3, 14, 0) {
 		LiterateDiagnosticReporter_report(this.self._diagnosticReporter(), InvalidAnnotation.At(node))
 	}
 	this.self._visitArguments(node, whyNotPromotedArguments, this.f__resolver.InferenceHelper().DataForTesting())

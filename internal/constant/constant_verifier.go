@@ -184,7 +184,8 @@ func (this *constantVerifierObj) VisitAnnotation(node ASTAnnotation) {
 			LiterateDiagnosticReporter_report(this.f__diagnosticReporter, diagnostic.ConstDeferredClass.At(sourceRange{name.Offset(), end - name.Offset()}))
 		}
 		this.self._validateConstructorInvocation(node, element.(InternalConstructorElement), argumentList)
-	} else {
+	} else if node.Arguments() == nil {
+		// The arguments of an unresolved constructor are not checked.
 		node.VisitChildren(this.self)
 	}
 }

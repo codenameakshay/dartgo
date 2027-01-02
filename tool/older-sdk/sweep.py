@@ -22,8 +22,8 @@ JOBS = int(os.environ.get('JOBS', '2'))
 SAME = [('multiple_combinators_deprecated', 'multiple_combinators'), ('undefined_method_on_type_literal', 'undefined_method')]
 
 # Common errors to trust although a rare fixture differs: `c?.m<int>.call(0)` has a second error
-# before Dart 3.14.
-TRUSTED = {'unchecked_property_access_of_nullable_value'}
+# before Dart 3.14, and an ambiguous extension member orders its names differently in Dart 3.11.
+TRUSTED = {'unchecked_property_access_of_nullable_value', 'non_type_as_type_argument'}
 
 
 class Sweep:
@@ -146,7 +146,7 @@ def errors(tags):
                 blamed.update(codes)
                 failing.append(codes)
     rejected = set()
-    failing = [codes - TRUSTED for codes in failing if not codes & TRUSTED]
+    failing = [codes - TRUSTED for codes in failing if codes - TRUSTED]
     for code in sorted(blamed, key=lambda c: (-blamed[c] / seen[c], c)):
         if any(code in codes and not codes & rejected for codes in failing):
             rejected.add(code)
