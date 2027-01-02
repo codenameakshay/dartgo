@@ -201,8 +201,8 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	recordEnv(rec.Inputs(), env)
 	recordTargets(rec.Inputs(), cwd, targetItems, cfg.pub && cfg.currentPackage, env)
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
-	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
+	if !formatcli.UseSDKAt(sdk) {
+		return analyzeHandOff(args, "the Dart SDK is not "+formatcli.SupportedSDKs(), stderr)
 	}
 	if path := unsupportedFlutterManifest(cwd); path != "" {
 		return analyzeHandOff(args, "Flutter manifest checks are needed for "+path, stderr)

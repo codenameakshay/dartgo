@@ -84,7 +84,7 @@ func skipUnlessPinnedSDKCheckout(t *testing.T, sdk string) {
 	t.Helper()
 	version, err := exec.Command("git", "-C", sdk, "describe", "--tags", "--exact-match", "HEAD").Output()
 	if err != nil || !formatcli.SupportsSDK(strings.TrimSpace(string(version))) {
-		t.Skipf("Dart SDK checkout is not a supported version (%s; tag %q, error %v)", formatcli.SupportedSDKs, strings.TrimSpace(string(version)), err)
+		t.Skipf("Dart SDK checkout is not a supported version (%s; tag %q, error %v)", formatcli.SupportedSDKs(), strings.TrimSpace(string(version)), err)
 	}
 }
 
@@ -157,7 +157,8 @@ func TestSkipUnlessPinnedSDKCheckoutAcceptsSupportedSDK(t *testing.T) {
 	}{
 		{"3.14.0", true},
 		{"3.14.4", true},
-		{"3.14.5", false},
+		{"3.14.5", true},
+		{"3.10.9", false},
 	} {
 		gitRun("tag", "-f", tc.tag)
 		called := false

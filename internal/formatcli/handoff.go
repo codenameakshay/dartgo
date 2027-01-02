@@ -5,12 +5,19 @@ import (
 	"errors"
 	"fmt"
 	"io"
+	"maps"
 	"os"
 	"os/exec"
 	"path/filepath"
 	"slices"
+	"strconv"
 	"strings"
+	"sync"
 	"syscall"
+
+	"github.com/codenameakshay/dartgo/internal/features"
+	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 //go:embed dart_style.pin
@@ -18,25 +25,76 @@ var pinFile string
 
 // DartStyleVersion and DartSDKVersion are the releases the output is byte-compared
 // against. They come from dart_style.pin, which tool/ scripts and docs read too.
+// UseSDK changes DartStyleVersion to the one an older SDK ships.
 var DartStyleVersion, DartSDKVersion = pinned("dart_style"), pinned("dart_sdk")
 
-// sameSDKs are the patch releases whose analyzer, linter and dart_style sources are
-// identical to DartSDKVersion's, oldest first. docs/analyze.md says how to check one.
-var sameSDKs = strings.Fields(pinned("dart_sdk_same"))
+// sdkStyles maps every supported Dart SDK to the dart_style it ships. docs/analyze.md says
+// how to check a new one.
+var sdkStyles = sync.OnceValue(func() map[string]string {
+	style := pinned("dart_style")
+	m := map[string]string{DartSDKVersion: style}
+	for _, v := range strings.Fields(pinned("dart_sdk_same")) {
+		m[v] = style
+	}
+	for _, group := range strings.Fields(pinned("dart_sdk_older")) {
+		style, sdks, _ := strings.Cut(group, ":")
+		for _, v := range strings.Split(sdks, ",") {
+			m[v] = style
+		}
+	}
+	return m
+})
 
 // SupportedSDKs names the supported releases in messages.
-var SupportedSDKs = supportedSDKsLabel(DartSDKVersion, sameSDKs)
+func SupportedSDKs() string { return supportedSDKsLabel(slices.Collect(maps.Keys(sdkStyles()))) }
 
-func supportedSDKsLabel(sdk string, same []string) string {
-	if len(same) == 0 {
-		return sdk
+func supportedSDKsLabel(sdks []string) string {
+	oldest := slices.MinFunc(sdks, compareSDKs)
+	newest := slices.MaxFunc(sdks, compareSDKs)
+	if oldest == newest {
+		return oldest
 	}
-	return same[0] + " to " + sdk
+	return oldest + " to " + newest
+}
+
+func compareSDKs(a, b string) int {
+	return slices.Compare(releaseParts(a), releaseParts(b))
+}
+
+func releaseParts(v string) []int {
+	var parts []int
+	for _, p := range strings.Split(v, ".") {
+		n, _ := strconv.Atoi(p)
+		parts = append(parts, n)
+	}
+	return parts
 }
 
 // SupportsSDK reports whether dartgo's output is the same as that of Dart SDK version.
-func SupportsSDK(version string) bool {
-	return version == DartSDKVersion || slices.Contains(sameSDKs, version)
+func SupportsSDK(version string) bool { return sdkStyles()[version] != "" }
+
+// UseSDK makes this process print what Dart SDK version prints, and reports whether it can.
+// Call it once, before any parsing.
+func UseSDK(version string) bool {
+	style := sdkStyles()[version]
+	if style == "" {
+		return false
+	}
+	sdkver.Set(version)
+	DartStyleVersion = style
+	major, minor := sdkver.Language()
+	features.CurrentVersion = features.Version{Major: major, Minor: minor}
+	format.LatestLanguageVersion = format.Version{Major: 3, Minor: 13}
+	if sdkver.Before(3, 12, 0) {
+		format.LatestLanguageVersion.Minor = 10
+	}
+	return true
+}
+
+// UseSDKAt is UseSDK for the SDK in dir.
+func UseSDKAt(dir string) bool {
+	v, _ := os.ReadFile(filepath.Join(dir, "version"))
+	return UseSDK(strings.TrimSpace(string(v)))
 }
 
 func pinned(key string) string {
@@ -124,8 +182,8 @@ func versionGuard(dart string) string {
 	switch {
 	case version == "":
 		return fmt.Sprintf("cannot read the version of the Dart SDK of %s", dart)
-	case !SupportsSDK(version):
-		return fmt.Sprintf("Dart SDK %s is not the pinned %s (dart_style %s)", version, SupportedSDKs, DartStyleVersion)
+	case !UseSDK(version):
+		return fmt.Sprintf("Dart SDK %s is not %s", version, SupportedSDKs())
 	}
 	return ""
 }

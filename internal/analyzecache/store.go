@@ -22,8 +22,8 @@ import (
 	"sync/atomic"
 	"time"
 
-	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const (
@@ -247,7 +247,7 @@ func sdkFingerprint(sdkDir string) ([32]byte, bool) {
 	h := sha256.New()
 	writeHashString(h, "sdk-v1")
 	writeHashString(h, sdkDir)
-	writeHashString(h, formatcli.DartSDKVersion)
+	writeHashString(h, sdkver.String())
 
 	hashOptional := func(p string) bool {
 		writeHashString(h, p)

@@ -43,9 +43,6 @@ var (
 	helpVerboseText string
 )
 
-// latestVersion is the newest language version (dart_version_history.dart).
-var latestVersion = format.LatestLanguageVersion
-
 type spec struct {
 	name, abbr string
 	flag       bool
@@ -327,7 +324,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	}
 	if p.flags["version"] {
 		if p.flags["verbose"] {
-			fmt.Fprintf(r.out, "dart_style %s supporting Dart language versions 2.12 through %d.%d\n", DartStyleVersion, latestVersion.Major, latestVersion.Minor)
+			fmt.Fprintf(r.out, "dart_style %s supporting Dart language versions 2.12 through %d.%d\n", DartStyleVersion, format.LatestLanguageVersion.Major, format.LatestLanguageVersion.Minor)
 		} else {
 			fmt.Fprintln(r.out, DartStyleVersion)
 		}
@@ -355,7 +352,7 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 	if p.was("language-version") {
 		v := p.opt("language-version", "")
 		if v == "latest" {
-			o.langVersion = &latestVersion
+			o.langVersion = &format.LatestLanguageVersion
 		} else if m := languageVersionPattern().FindStringSubmatch(v); m != nil {
 			if len(m[1]) > 18 || len(m[2]) > 18 {
 				return r.handoffRun("language version too large", stdin)
@@ -484,7 +481,7 @@ func isTerminal(f *os.File) bool {
 
 // resolve combines the command line with the package config and analysis options.
 func (r *runner) resolve(file, display string) format.Options {
-	fo := format.Options{LanguageVersion: latestVersion, LanguageVersionSet: true, Indent: r.o.indent, PageWidth: r.o.pageWidth, ExperimentFlags: r.o.experiments}
+	fo := format.Options{LanguageVersion: format.LatestLanguageVersion, LanguageVersionSet: true, Indent: r.o.indent, PageWidth: r.o.pageWidth, ExperimentFlags: r.o.experiments}
 	if file != "" {
 		if r.o.langVersion != nil {
 			fo.LanguageVersion = *r.o.langVersion

@@ -20,6 +20,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const (
@@ -494,7 +495,7 @@ func formatOptionsHash(fo format.Options) [32]byte {
 	binary.LittleEndian.PutUint32(numBuf[:4], formatCacheSchemaVersion)
 	h.Write(numBuf[:4])
 
-	appendHashString(h, DartSDKVersion)
+	appendHashString(h, sdkver.String())
 	appendHashString(h, DartStyleVersion)
 	appendHashString(h, binaryFingerprint())
 

@@ -122,8 +122,8 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	if err != nil {
 		return handOff(cfg, err.Error(), stderr)
 	}
-	if v, _ := os.ReadFile(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk", "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs, stderr)
+	if !formatcli.UseSDKAt(filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")) {
+		return handOff(cfg, "the Dart SDK is not "+formatcli.SupportedSDKs(), stderr)
 	}
 	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
 	in.Add(env.FlutterRoot)

@@ -109,8 +109,8 @@ func runCustomLint(args []string, stdout, stderr io.Writer) int {
 	recordEnv(rec.Inputs(), env)
 	recordTargets(rec.Inputs(), cwd, []string{cwd}, false, env)
 	sdk := filepath.Join(env.FlutterRoot, "bin", "cache", "dart-sdk")
-	if v, _ := os.ReadFile(filepath.Join(sdk, "version")); !formatcli.SupportsSDK(strings.TrimSpace(string(v))) {
-		return handOff("the Dart SDK is not " + formatcli.SupportedSDKs)
+	if !formatcli.UseSDKAt(sdk) {
+		return handOff("the Dart SDK is not " + formatcli.SupportedSDKs())
 	}
 	for _, path := range customLint.Inputs {
 		recordInput(rec.Inputs(), filepath.Join(cwd, path))

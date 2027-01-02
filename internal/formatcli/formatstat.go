@@ -13,6 +13,8 @@ import (
 	"sync"
 	"sync/atomic"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 const (
@@ -47,7 +49,7 @@ func computeStatIndexEnvHash() [32]byte {
 	var numBuf [8]byte
 	binary.LittleEndian.PutUint32(numBuf[:4], formatStatSchemaVersion)
 	h.Write(numBuf[:4])
-	appendHashString(h, DartSDKVersion)
+	appendHashString(h, sdkver.String())
 	appendHashString(h, DartStyleVersion)
 	appendHashString(h, binaryFingerprint())
 	// Bind stat entries to effective caller identity as defense-in-depth alongside
