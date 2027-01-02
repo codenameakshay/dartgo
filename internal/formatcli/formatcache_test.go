@@ -621,11 +621,17 @@ exec %q "$@"`, optsPath, realDart))
 		t.Fatalf("got %q (%v), want %q", got, err, want)
 	}
 
-	// Verify syntax errors under staged zero page_width still report the original file path.
+	// Verify syntax errors under staged zero page_width still report the original file path,
+	// including when cwd is the temp dir so dart format shortens the staged path.
 	t.Setenv("DARTGO_DART", realDart)
-	_, err = formatWithDart("// @dart=3.6\nvoid bad( {\n", shortPath, options)
-	if err == nil || !strings.Contains(err.Error(), prettyName(shortPath)) || strings.Contains(err.Error(), "dartgo-short-opt-") {
-		t.Fatalf("syntax error path mismatch: %v", err)
+	for _, dir := range []string{"", os.TempDir()} {
+		if dir != "" {
+			t.Chdir(dir)
+		}
+		_, err = formatWithDart("// @dart=3.6\nvoid bad( {\n", shortPath, options)
+		if err == nil || !strings.Contains(err.Error(), prettyName(shortPath)) || strings.Contains(err.Error(), "dartgo-short-opt-") {
+			t.Fatalf("cwd %q: syntax error path mismatch: %v", dir, err)
+		}
 	}
 }
 
