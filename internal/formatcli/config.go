@@ -13,6 +13,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/project"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 )
 
@@ -202,7 +203,12 @@ func (c *configCache) findFormatterOptions(file string) fmtOptions {
 	}, map[string]bool{})
 	if err != nil {
 		warnedOrErrored = true
-		c.stderr("Warning: Package resolution error when reading \"analysis_options.yaml\" file for \"%s\":\n%v\n", file, err)
+		// dart_style 3.1.6 and older omitted the file path in this warning.
+		if sdkver.Before(3, 13, 0) {
+			c.stderr("Warning: Package resolution error when reading \"analysis_options.yaml\" file:\n%v\n", err)
+		} else {
+			c.stderr("Warning: Package resolution error when reading \"analysis_options.yaml\" file for \"%s\":\n%v\n", file, err)
+		}
 	} else if f := opts.ValueAt("formatter"); f != nil && f.Kind == project.MapNode {
 		if w := f.ValueAt("page_width"); w != nil && w.Kind == project.ScalarNode {
 			if n, ok := w.Value.(int); ok {
@@ -290,6 +296,11 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 		err = errors.New("invalid UTF-8")
 	}
 	if err != nil {
+		// dart_style before the Dart 3.12.2 cherry-pick (#1840) crashes on unreadable files.
+		if sdkver.Before(3, 12, 2) {
+			c.needHandoff("unreadable analysis_options.yaml file " + path)
+			return emptyMap(), nil
+		}
 		if !c.failedReads[path] {
 			c.failedReads[path] = true
 			c.stderr("Warning: Couldn't read file \"%s\".\n", path)
@@ -315,6 +326,10 @@ func (c *configCache) readAnalysisOptions(path string, resolve func(string) stri
 		if len(include) >= 8 && strings.EqualFold(include[:8], "package:") {
 			p := resolve(include)
 			if p == "" {
+				// dart_style 3.1.4 omitted the options file path in this error.
+				if sdkver.Before(3, 12, 0) {
+					return nil, fmt.Errorf("Failed to resolve package URI \"%s\" in include.", include)
+				}
 				return nil, fmt.Errorf("Failed to resolve package URI \"%s\" in include at \"%s\".", include, path)
 			}
 			include = p

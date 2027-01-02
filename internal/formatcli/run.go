@@ -24,6 +24,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/format"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 var (
@@ -323,7 +324,8 @@ func Run(args []string, stdin *os.File, stdout, stderr io.Writer) int {
 		return 0
 	}
 	if p.flags["version"] {
-		if p.flags["verbose"] {
+		// dart_style 3.1.6 and older printed only the version number for --version --verbose.
+		if p.flags["verbose"] && !sdkver.Before(3, 13, 0) {
 			fmt.Fprintf(r.out, "dart_style %s supporting Dart language versions 2.12 through %d.%d\n", DartStyleVersion, format.LatestLanguageVersion.Major, format.LatestLanguageVersion.Minor)
 		} else {
 			fmt.Fprintln(r.out, DartStyleVersion)
