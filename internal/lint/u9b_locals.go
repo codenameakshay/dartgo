@@ -8,6 +8,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bLocals() {
@@ -45,9 +46,12 @@ func registerU9bLocals() {
 			if body == nil || finalKeyword(n.Keyword()) || ancestor[*ast.PatternVariableDeclaration](n) != nil {
 				return
 			}
-			for p := n.Parent(); p != nil && p != body; p = p.Parent() {
-				if _, ok := p.(*ast.SwitchExpressionCase); ok {
-					return
+			if !sdkver.Before(3, 14, 0) {
+				// Before Dart 3.14, final locals in switch expression cases were also reported.
+				for p := n.Parent(); p != nil && p != body; p = p.Parent() {
+					if _, ok := p.(*ast.SwitchExpressionCase); ok {
+						return
+					}
 				}
 			}
 			if loop := ancestor[*ast.ForEachPartsWithPattern](n); loop != nil {
@@ -58,7 +62,8 @@ func registerU9bLocals() {
 			}
 			if fr := n.DeclaredFragment(); fr != nil {
 				e := fr.Element().(model.PatternVariableElement)
-				if join := e.Join(); join != nil {
+				if join := e.Join(); join != nil && !sdkver.Before(3, 13, 0) {
+					// Before Dart 3.13, join pattern variables were checked individually with no context messages.
 					vars := join.Variables()
 					if len(vars) == 0 || e != vars[0] || isMutated(body, join) {
 						return
@@ -158,11 +163,12 @@ func registerU9bLocals() {
 				return
 			}
 		case *ast.IfElement:
-			if outer != p.ThenElement() && outer != p.ElseElement() {
+			// Before Dart 3.13, conditional expressions inside if/for elements were not reported.
+			if sdkver.Before(3, 13, 0) || outer != p.ThenElement() && outer != p.ElseElement() {
 				return
 			}
 		case *ast.ForElement:
-			if outer != p.Body() {
+			if sdkver.Before(3, 13, 0) || outer != p.Body() {
 				return
 			}
 		default:

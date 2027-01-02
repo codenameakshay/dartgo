@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerUnrelatedTypes() {
@@ -125,13 +126,16 @@ func unrelatedTypes(sys model.TypeSystem, a, b model.DartType) bool {
 }
 
 func compareUnrelatedTypes(sys model.TypeSystem, a, b model.DartType, bounds map[[2]model.Element]bool) bool {
-	a, b = a.ExtensionTypeErasure(), b.ExtensionTypeErasure()
+	if !sdkver.Before(3, 13, 0) {
+		// Before Dart 3.13, extension types were not erased and Null vs non-nullable was not treated as unrelated.
+		a, b = a.ExtensionTypeErasure(), b.ExtensionTypeErasure()
+	}
 	_, ad := a.(model.DynamicType)
 	_, bd := b.(model.DynamicType)
 	if ad || bd || a.IsBottom() || b.IsBottom() {
 		return false
 	}
-	if a.IsDartCoreNull() && sys.IsNonNullable(b) || b.IsDartCoreNull() && sys.IsNonNullable(a) {
+	if !sdkver.Before(3, 13, 0) && (a.IsDartCoreNull() && sys.IsNonNullable(b) || b.IsDartCoreNull() && sys.IsNonNullable(a)) {
 		return true
 	}
 	a, b = sys.PromoteToNonNull(a), sys.PromoteToNonNull(b)
@@ -157,7 +161,11 @@ func compareUnrelatedTypes(sys model.TypeSystem, a, b model.DartType, bounds map
 				return true
 			}
 			_, enum := xe.(model.EnumElement)
-			return enum || s.IsDartCoreObject() || elementIs(s.Element(), "ProtobufEnum", "package:protobuf/src/protobuf/protobuf_enum.dart")
+			if enum || s.IsDartCoreObject() {
+				return true
+			}
+			// Before Dart 3.12, ProtobufEnum subclasses were not special-cased as unrelated.
+			return !sdkver.Before(3, 12, 0) && elementIs(s.Element(), "ProtobufEnum", "package:protobuf/src/protobuf/protobuf_enum.dart")
 		}
 	}
 	if x, ok := a.(model.TypeParameterType); ok {

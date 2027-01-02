@@ -3,6 +3,7 @@ package lint
 import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
@@ -177,7 +178,8 @@ func literalOnly(e ast.Expression) bool {
 			return false
 		}
 		result := verify.ComputeConstantValue(n)
-		return result != nil && result.Value() != nil
+		// Before Dart 3.13, computeConstantValue() != null was checked instead of ?.value != null.
+		return result != nil && (sdkver.Before(3, 13, 0) || result.Value() != nil)
 	case ast.Literal:
 		return true
 	case *ast.PrefixExpression:

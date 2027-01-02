@@ -9,7 +9,11 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
+
+// Dart 3.12 and older reported both missing and extra trailing newlines under this single code.
+var codeEolAtEndOfFile = &diagnostic.Code{Name: "eol_at_end_of_file", UniqueName: "eol_at_end_of_file", Problem: "Missing a newline at the end of the file.", Correction: "Try adding a newline at the end of the file.", Type: diagnostic.TypeLint, NumParameters: 0, HasPublishedDocs: false}
 
 // Dart RegExp uses ECMAScript whitespace, not Go's ASCII-only \s.
 const dartRegexpSpace = `[\p{Zs}\t\n\v\f\r\x{2028}\x{2029}\x{FEFF}]`
@@ -42,10 +46,18 @@ func registerU9bText() {
 		switch {
 		case strings.HasSuffix(text, "\n\n"), strings.HasSuffix(text, "\r\r"), strings.HasSuffix(text, "\r\n\r\n"):
 			start := offset()
-			c.reportSpan(codeEolAtEndOfFileTooMany, start, start+1)
+			code := codeEolAtEndOfFileTooMany
+			if sdkver.Before(3, 13, 0) {
+				code = codeEolAtEndOfFile
+			}
+			c.reportSpan(code, start, start+1)
 		case !strings.HasSuffix(text, "\n") && !strings.HasSuffix(text, "\r"):
 			start := offset()
-			c.reportSpan(codeEolAtEndOfFileMissing, start, start+1)
+			code := codeEolAtEndOfFileMissing
+			if sdkver.Before(3, 13, 0) {
+				code = codeEolAtEndOfFile
+			}
+			c.reportSpan(code, start, start+1)
 		}
 	})
 	defineNode(codeFlutterStyleTodos, func(c *context, n *ast.CompilationUnit) {

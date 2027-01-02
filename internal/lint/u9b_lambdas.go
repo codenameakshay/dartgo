@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerU9bLambdas() {
@@ -44,8 +45,11 @@ func registerU9bLambdas() {
 			return
 		}
 		t := call.StaticInvokeType()
-		if t == nil || !ts.IsAssignableTo(t, e.Type(), false) && !lambdaCompatibleTypes(ts, t, e.Type()) {
-			return
+		if !sdkver.Before(3, 12, 0) {
+			// Before Dart 3.12, parameter assignability between the lambda and invoked callable was not checked.
+			if t == nil || !ts.IsAssignableTo(t, e.Type(), false) && !lambdaCompatibleTypes(ts, t, e.Type()) {
+				return
+			}
 		}
 		parameterElements := map[model.Element]bool{}
 		for _, p := range params {
@@ -72,7 +76,7 @@ func registerU9bLambdas() {
 					expected = f.Element().(model.VariableElement).Type()
 				}
 			}
-			if expected == nil || ts.IsSubtypeOf(t, expected) {
+			if expected == nil || t != nil && ts.IsSubtypeOf(t, expected) {
 				c.report(codeUnnecessaryLambdas, n)
 			}
 		}

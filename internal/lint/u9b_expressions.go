@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func interfaceCheckType(t model.DartType) model.DartType {
@@ -18,6 +19,10 @@ func interfaceCheckType(t model.DartType) model.DartType {
 			return interfaceCheckType(bound)
 		}
 		return interfaceCheckType(p.Bound())
+	}
+	if sdkver.Before(3, 12, 0) {
+		// Before Dart 3.12, typeForInterfaceCheck did not erase extension types.
+		return t
 	}
 	return t.ExtensionTypeErasure()
 }
@@ -142,7 +147,8 @@ func registerU9bExpressions() {
 		left, ok1 := n.LeftOperand().(*ast.BinaryExpression)
 		right, ok2 := n.RightOperand().(*ast.IntegerLiteral)
 		if !ok1 || !ok2 || left.Operator().Lexeme() != "%" ||
-			!coreInt(left.StaticType()) || !coreInt(right.StaticType()) || right.Value() == nil || (*right.Value() != 0 && *right.Value() != 1) {
+			!coreInt(left.StaticType()) || !coreInt(right.StaticType()) || right.Value() == nil ||
+			(!sdkver.Before(3, 14, 0) && *right.Value() != 0 && *right.Value() != 1) {
 			return
 		}
 		mod, ok := left.RightOperand().(*ast.IntegerLiteral)

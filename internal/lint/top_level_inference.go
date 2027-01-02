@@ -7,6 +7,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/features"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerTopLevelInference() {
@@ -19,7 +20,8 @@ func registerTopLevelInference() {
 		})
 		on(r, func(c *context, n *ast.FunctionDeclaration) {
 			if _, top := n.Parent().(*ast.CompilationUnit); top {
-				if n.ReturnType() == nil && !n.IsSetter() && n.Name().Type != scanner.TokenTypeIndexEq {
+				// Before Dart 3.13, operator []= was not excluded.
+				if n.ReturnType() == nil && !n.IsSetter() && (sdkver.Before(3, 13, 0) || n.Name().Type != scanner.TokenTypeIndexEq) {
 					reportInference(c, n.Name(), nil)
 				}
 				checkInferenceParameters(c, n.FunctionExpression().Parameters(), nil)
@@ -73,7 +75,8 @@ func checkInferenceParameters(c *context, list *ast.FormalParameterList, inherit
 		if !ok || p.FunctionTypedSuffix() != nil || p.Type() != nil {
 			return
 		}
-		if p.IsDeclaringFieldTypeInferred() {
+		// Before Dart 3.14, inferred declaring formal parameters were still reported.
+		if !sdkver.Before(3, 14, 0) && p.IsDeclaringFieldTypeInferred() {
 			continue
 		}
 		missing := inherited == nil
@@ -137,7 +140,7 @@ func checkMethodInference(c *context, n *ast.MethodDeclaration) {
 		}
 	}
 	name := n.Name()
-	if inherited == nil && n.ReturnType() == nil && name.Type != scanner.TokenTypeIndexEq &&
+	if inherited == nil && n.ReturnType() == nil && (sdkver.Before(3, 13, 0) || name.Type != scanner.TokenTypeIndexEq) &&
 		(!reflective || !strings.HasPrefix(name.Lexeme(), "test_") && !strings.HasPrefix(name.Lexeme(), "solo_test_")) {
 		reportInference(c, name, nil)
 	}

@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
 func registerExpressions() {
@@ -84,7 +85,8 @@ func registerExpressions() {
 		c.report(codeAwaitOnlyFutures, n.AwaitKeyword(), promoted)
 	})
 	defineNode(codeAvoidPrint, func(c *context, n *ast.MethodInvocation) {
-		if ancestor[*ast.CommentReference](n) != nil {
+		// Before Dart 3.13, print in comment references was also reported.
+		if !sdkver.Before(3, 13, 0) && ancestor[*ast.CommentReference](n) != nil {
 			return
 		}
 		id := n.MethodName()

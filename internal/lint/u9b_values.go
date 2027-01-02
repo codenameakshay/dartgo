@@ -4,6 +4,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/ast"
 	"github.com/codenameakshay/dartgo/internal/model"
 	"github.com/codenameakshay/dartgo/internal/scanner"
+	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/verify"
 )
 
@@ -15,16 +16,27 @@ func registerU9bValues() {
 		var redirect model.ConstructorElement
 		var ctor model.ConstructorElement
 		switch owner := n.Parent().(type) {
-		case *ast.MethodInvocation, *ast.FunctionExpressionInvocation, *ast.DotShorthandInvocation:
+		case *ast.MethodInvocation, *ast.FunctionExpressionInvocation:
+		case *ast.DotShorthandInvocation:
+			if sdkver.Before(3, 14, 0) {
+				return
+			}
 		case *ast.InstanceCreationExpression:
 			ctor = owner.ConstructorName().Element()
 		case *ast.DotShorthandConstructorInvocation:
+			if sdkver.Before(3, 14, 0) {
+				return
+			}
 			ctor = owner.Element()
 		case *ast.Annotation:
-			ctor, _ = owner.Element().(model.ConstructorElement)
+			if !sdkver.Before(3, 14, 0) {
+				ctor, _ = owner.Element().(model.ConstructorElement)
+			}
 		case *ast.EnumConstantArguments:
-			if decl, ok := owner.Parent().(*ast.EnumConstantDeclaration); ok {
-				ctor = decl.ConstructorElement()
+			if !sdkver.Before(3, 14, 0) {
+				if decl, ok := owner.Parent().(*ast.EnumConstantDeclaration); ok {
+					ctor = decl.ConstructorElement()
+				}
 			}
 		default:
 			return
@@ -54,7 +66,12 @@ func registerU9bValues() {
 				e := a.ArgumentExpression()
 				if r := verify.ComputeConstantValue(e); r != nil {
 					if actual, ok := r.Value().(knownConstant); ok && actual.HasKnownValue() && actual.Equal(value) {
-						c.report(codeAvoidRedundantArgumentValues, e)
+						var at ast.Node = e
+						// Before Dart 3.13, redirecting factory constructor calls reported the full NamedArgument.
+						if redirect != nil && sdkver.Before(3, 13, 0) {
+							at = a
+						}
+						c.report(codeAvoidRedundantArgumentValues, at)
 					}
 				}
 			}
@@ -77,7 +94,11 @@ func registerU9bValues() {
 				return
 			}
 			switch owner.(type) {
-			case model.ClassElement, model.ExtensionTypeElement:
+			case model.ClassElement:
+			case model.ExtensionTypeElement:
+				if sdkver.Before(3, 13, 0) {
+					return
+				}
 			default:
 				return
 			}
@@ -105,9 +126,12 @@ func registerU9bValues() {
 			if target == nil || op == nil || e == nil || c.library.Element == nil {
 				return
 			}
-			if _, override := target.(*ast.ExtensionOverride); !override {
-				if t := target.StaticType(); t == nil || t.NullabilitySuffix() != model.NullabilitySuffix_question {
-					return
+			// Before Dart 3.12, non-nullable targets were also reported here.
+			if !sdkver.Before(3, 12, 0) {
+				if _, override := target.(*ast.ExtensionOverride); !override {
+					if t := target.StaticType(); t == nil || t.NullabilitySuffix() != model.NullabilitySuffix_question {
+						return
+					}
 				}
 			}
 			if ext, ok := e.EnclosingElement().(model.ExtensionElement); ok && c.library.Element.TypeSystem().IsNullable(ext.ExtendedType()) {
