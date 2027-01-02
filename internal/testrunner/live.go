@@ -9,11 +9,10 @@ import (
 	"sort"
 	"strings"
 	"sync"
-	"syscall"
 	"time"
 	"unicode/utf8"
-	"unsafe"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
@@ -128,12 +127,11 @@ func useTerminalColors(w io.Writer) bool {
 }
 
 func termWidth(f *os.File) int {
-	var ws struct{ Row, Col, X, Y uint16 }
-	_, _, e := syscall.Syscall(syscall.SYS_IOCTL, f.Fd(), uintptr(syscall.TIOCGWINSZ), uintptr(unsafe.Pointer(&ws)))
-	if e != 0 {
+	columns, ok := proc.TermColumns(f)
+	if !ok {
 		return 0
 	}
-	return int(ws.Col)
+	return columns
 }
 
 // Feed folds one JSON event line from a tester.
@@ -533,7 +531,7 @@ func (l *liveReporter) stop() {
 }
 
 func (e Env) dartBinary() string {
-	return filepath.Join(e.FlutterRoot, "bin", "cache", "dart-sdk", "bin", "dart")
+	return proc.Exe(filepath.Join(e.FlutterRoot, "bin", "cache", "dart-sdk", "bin", "dart"))
 }
 
 func plural(noun string, n int) string {

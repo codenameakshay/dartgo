@@ -13,8 +13,9 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 type soloChild struct {
@@ -196,7 +197,7 @@ func (sc *soloControlServer) handleStart(w http.ResponseWriter, req *http.Reques
 	cmdArgs = append(cmdArgs, dill)
 
 	cmd := exec.Command(r.env.Tester, cmdArgs...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Dir = r.opts.Root
 	cmd.Stdout, cmd.Stderr = logf, logf
 	flutterTest := "true"
@@ -502,7 +503,7 @@ func (r *runner) executeSoloHost(ctx context.Context, id int, files []string, ct
 	cmdArgs = append(cmdArgs, r.rootDillPath())
 
 	cmd := exec.Command(r.env.Tester, cmdArgs...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Dir = r.opts.Root
 	cmd.Stdout, cmd.Stderr = logf, logf
 	cmd.Env = append(r.env.testerEnviron(),

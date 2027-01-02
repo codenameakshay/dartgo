@@ -1,6 +1,7 @@
 package lint
 
 import (
+	"path/filepath"
 	"strings"
 
 	"github.com/codenameakshay/dartgo/internal/ast"
@@ -14,7 +15,7 @@ import (
 func registerFieldRules() {
 	defineNode(codeAvoidRenamingMethodParameters, func(c *context, n *ast.MethodDeclaration) {
 		s := c.library.Files[0].State
-		if s == nil || s.Package == nil || !project.Within(s.Package.Root+"/lib", s.Path) ||
+		if s == nil || s.Package == nil || !project.Within(filepath.Join(s.Package.Root, "lib"), s.Path) ||
 			n.IsStatic() || n.DocumentationComment() != nil || n.Parameters() == nil || n.DeclaredFragment() == nil {
 			return
 		}

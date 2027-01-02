@@ -1,11 +1,13 @@
 package testrunner
 
 import (
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
@@ -27,7 +29,7 @@ func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(canonical, "test", "a_test.dart")
+	want := filepath.ToSlash(filepath.Join(canonical, "test", "a_test.dart"))
 	files, err := Discover(alias, nil)
 	if err != nil {
 		t.Fatal(err)
@@ -36,7 +38,7 @@ func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
 		t.Fatalf("discovery through root alias = %#v, want canonical path %q", files, want)
 	}
 
-	explicitAlias := filepath.Join(alias, "test", "a_test.dart")
+	explicitAlias := filepath.ToSlash(filepath.Join(alias, "test", "a_test.dart"))
 	files, err = Discover(canonical, []string{explicitAlias})
 	if err != nil {
 		t.Fatal(err)
@@ -47,12 +49,15 @@ func TestDiscoverResolvesSymlinkedRootAndExplicitPath(t *testing.T) {
 }
 
 func TestGenerateChildEncodesFileImportPathsAndUsesPathRoutes(t *testing.T) {
-	path := filepath.Join(string(filepath.Separator), "tmp", "café #50%", "smile-😀_test.dart")
+	path := "/tmp/café #50%/smile-😀_test.dart"
+	if proc.Windows {
+		path = "C:" + path
+	}
 	src, err := GenerateChild([]TestFile{{Path: path}}, false, false)
 	if err != nil {
 		t.Fatal(err)
 	}
-	uri := (&url.URL{Scheme: "file", Path: path}).String()
+	uri := project.FileURL(path).String()
 	if !strings.Contains(src, "import '"+uri+"' as ") {
 		t.Fatalf("generated import does not encode path as a file URI (%q):\n%s", uri, src)
 	}
@@ -119,7 +124,7 @@ func TestReadPackagesResolvesEncodedPubWorkspaceRootURI(t *testing.T) {
 		t.Fatal(err)
 	}
 	got := pkgs[0]["rootUri"].(string)
-	want := (&url.URL{Scheme: "file", Path: root + string(filepath.Separator)}).String()
+	want := project.FileURL(root).String() + "/"
 	if got != want {
 		t.Fatalf("resolved package root = %q, want %q", got, want)
 	}
@@ -145,11 +150,11 @@ func TestDiscoverDirectoryFileAndOutsideTestPaths(t *testing.T) {
 	c := write("tool/c_test.dart")
 
 	files, err := Discover(root, []string{"test/nested"})
-	if err != nil || len(files) != 1 || files[0].Path != b {
+	if err != nil || len(files) != 1 || files[0].Path != filepath.ToSlash(b) {
 		t.Fatalf("nested directory discovery = %#v, %v; want only %q", files, err, b)
 	}
 	files, err = Discover(root, []string{"test/a_test.dart", "tool/c_test.dart"})
-	if err != nil || len(files) != 2 || files[0].Path != a || files[1].Path != c {
+	if err != nil || len(files) != 2 || files[0].Path != filepath.ToSlash(a) || files[1].Path != filepath.ToSlash(c) {
 		t.Fatalf("explicit file discovery = %#v, %v; want %q and %q", files, err, a, c)
 	}
 }
@@ -162,7 +167,7 @@ func TestDiscoverMissingExplicitPathIsRepresentedForRuntime(t *testing.T) {
 	}
 	for _, selection := range []string{"test/gone_test.dart", "external/not_present", "test"} {
 		files, err := Discover(root, []string{selection})
-		if err != nil || len(files) != 1 || files[0].Path != filepath.Join(physical, selection) || !files[0].Missing {
+		if err != nil || len(files) != 1 || files[0].Path != filepath.ToSlash(filepath.Join(physical, selection)) || !files[0].Missing {
 			t.Errorf("missing explicit %q = %#v, %v; want one runtime-reportable missing path", selection, files, err)
 		}
 	}
@@ -201,7 +206,7 @@ func TestDiscoverExplicitSymlinkDirectoryPreservesSpellingAndSkipsChildSymlinkDi
 	if err != nil {
 		t.Fatal(err)
 	}
-	want := filepath.Join(alias, "nested", "a_test.dart")
+	want := filepath.ToSlash(filepath.Join(alias, "nested", "a_test.dart"))
 	if len(files) != 1 || files[0].Path != want {
 		t.Fatalf("explicit symlink directory discovery = %#v; want only alias path %q", files, want)
 	}
@@ -284,7 +289,7 @@ func TestUsesFontsFollowsSamePackageImportsAndParts(t *testing.T) {
 		}
 		return p
 	}
-	rootURI := (&url.URL{Scheme: "file", Path: root + string(filepath.Separator)}).String()
+	rootURI := project.FileURL(root).String() + "/"
 	write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"member","rootUri":"`+rootURI+`","packageUri":"lib/","languageVersion":"3.0"}]}`)
 	write("lib/src/font_helper.dart", "part 'font_helper_impl.dart';\n")
 	write("lib/src/font_helper_impl.dart", "void register() { FontLoader('test'); }\n")
@@ -310,7 +315,7 @@ func TestUsesFontsResolvesDartDirectiveURIs(t *testing.T) {
 	write(".dart_tool/package_config.json", `{"configVersion":2,"packages":[{"name":"member","rootUri":"../","packageUri":"lib/"}]}`)
 	font := write("lib/font helper.dart", "void register() { FontLoader('test'); }")
 	write("lib/empty.dart", "")
-	fontURI := (&url.URL{Scheme: "file", Path: font}).String()
+	fontURI := project.FileURL(font).String()
 	for name, source := range map[string]string{
 		"relative":    "import '../lib/font%20helper.dart';",
 		"package":     "import 'package:member/font%20helper.dart';",

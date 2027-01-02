@@ -5,6 +5,8 @@ import (
 	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func TestHostEngineDirFollowsFlutterTools(t *testing.T) {
@@ -32,9 +34,9 @@ func fakeSDK(t *testing.T, engine string) string {
 		t.Fatal(err)
 	}
 	for _, rel := range []string{
-		filepath.Join("dart-sdk", "bin", "dartaotruntime"),
+		filepath.Join("dart-sdk", "bin", proc.Exe("dartaotruntime")),
 		filepath.Join("dart-sdk", "bin", "snapshots", "frontend_server_aot.dart.snapshot"),
-		filepath.Join("artifacts", "engine", engine, "flutter_tester"),
+		filepath.Join("artifacts", "engine", engine, proc.Exe("flutter_tester")),
 		filepath.Join("artifacts", "engine", engine, "icudtl.dat"),
 	} {
 		p := filepath.Join(cache, rel)
@@ -66,7 +68,7 @@ func TestFindEnvUsesHostEngineDir(t *testing.T) {
 				t.Fatalf("findEnv: %v", err)
 			}
 			engine := filepath.Join(root, "bin", "cache", "artifacts", "engine", tc.layout)
-			if want := filepath.Join(engine, "flutter_tester"); env.Tester != want {
+			if want := filepath.Join(engine, proc.Exe("flutter_tester")); env.Tester != want {
 				t.Errorf("Tester = %q, want %q", env.Tester, want)
 			}
 			wantICU := ""
@@ -91,7 +93,7 @@ func TestFindEnvReportsSDKWithoutHostTester(t *testing.T) {
 			t.Setenv("FLUTTER_ROOT", fakeSDK(t, tc.layout))
 			_, err := findEnv("linux", tc.goarch)
 			if err == nil || !strings.Contains(err.Error(), "incomplete Flutter SDK") ||
-				!strings.Contains(err.Error(), filepath.Join(tc.missing, "flutter_tester")) {
+				!strings.Contains(err.Error(), filepath.Join(tc.missing, proc.Exe("flutter_tester"))) {
 				t.Fatalf("findEnv error = %v, want incomplete SDK missing %s/flutter_tester", err, tc.missing)
 			}
 		})

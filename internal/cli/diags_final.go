@@ -13,6 +13,7 @@ import (
 
 	"github.com/codenameakshay/dartgo/internal/diagnostic"
 	"github.com/codenameakshay/dartgo/internal/fixdata"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/pubspec"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
@@ -24,6 +25,7 @@ type finalItem struct {
 	line, column  int
 	severity      diagnostic.Severity
 	message, code string
+	diag          *diagnostic.Diagnostic // nil for an item from the cache
 }
 
 // fragment is WrittenError.messageSentenceFragment.
@@ -108,7 +110,7 @@ func finalItems(r *diagsFile, rel string) []finalItem {
 		if d.Correction != "" && !sdkver.Before(3, 12, 0) {
 			message += "\n" + d.Correction
 		}
-		out = append(out, finalItem{rel, line, column, severity, message, name})
+		out = append(out, finalItem{rel, line, column, severity, message, name, d})
 	}
 	return out
 }
@@ -181,7 +183,11 @@ func finalLine(e finalItem) string {
 	if name == "" {
 		name = "info"
 	}
-	return strings.Repeat(" ", 7-len(name)) + name + " • " + e.fragment() + " • " + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + " • " + e.code + "\n"
+	sep := " • "
+	if proc.Windows {
+		sep = " - "
+	}
+	return strings.Repeat(" ", 7-len(name)) + name + sep + e.fragment() + sep + e.file + ":" + strconv.Itoa(e.line) + ":" + strconv.Itoa(e.column) + sep + e.code + "\n"
 }
 
 func writeFinal(w io.Writer, items []finalItem) error {

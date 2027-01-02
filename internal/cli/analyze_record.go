@@ -6,6 +6,7 @@ import (
 	"path/filepath"
 
 	"github.com/codenameakshay/dartgo/internal/analyzecache"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 	"github.com/codenameakshay/dartgo/internal/testcli"
@@ -21,7 +22,7 @@ func recordEnv(in *stamp.Set, env testrunner.Env) {
 	cache := filepath.Join(env.FlutterRoot, "bin", "cache")
 	sdk := filepath.Join(cache, "dart-sdk")
 	for _, p := range []string{
-		filepath.Join(env.FlutterRoot, "bin", "flutter"),
+		proc.Script(filepath.Join(env.FlutterRoot, "bin", "flutter")),
 		env.DartAOT, env.Frontend, env.PlatformDir, env.Tester,
 		filepath.Join(cache, "flutter.version.json"),
 		filepath.Join(env.FlutterRoot, "bin", "internal", "engine.version"),

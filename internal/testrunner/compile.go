@@ -8,7 +8,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -18,6 +17,9 @@ import (
 	"syscall"
 	"time"
 	"unicode"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // Env locates the Flutter SDK pieces the runner drives directly.
@@ -39,6 +41,9 @@ type Env struct {
 // linux-x64, linux-arm64 or linux-riscv64, and flutter_tools takes any other
 // Linux host for arm64.
 func HostEngineDir(goos, goarch string) string {
+	if goos == "windows" {
+		return "windows-x64" // Flutter has no arm64 tester for Windows
+	}
 	if goos == "darwin" {
 		return "darwin-x64"
 	}
@@ -79,10 +84,10 @@ func findEnv(goos, goarch string) (Env, error) {
 	engine := HostEngineDir(goos, goarch)
 	e := Env{
 		FlutterRoot: root,
-		DartAOT:     filepath.Join(cache, "dart-sdk", "bin", "dartaotruntime"),
+		DartAOT:     proc.Exe(filepath.Join(cache, "dart-sdk", "bin", "dartaotruntime")),
 		Frontend:    filepath.Join(cache, "dart-sdk", "bin", "snapshots", "frontend_server_aot.dart.snapshot"),
 		PlatformDir: filepath.Join(cache, "artifacts", "engine", "common", "flutter_patched_sdk") + string(filepath.Separator),
-		Tester:      filepath.Join(cache, "artifacts", "engine", engine, "flutter_tester"),
+		Tester:      proc.Exe(filepath.Join(cache, "artifacts", "engine", engine, "flutter_tester")),
 		CacheDir:    filepath.Join(cache, "artifacts"),
 	}
 	if icu := filepath.Join(cache, "artifacts", "engine", engine, "icudtl.dat"); goos == "linux" {
@@ -345,14 +350,14 @@ func (e Env) compileAttempt(ctx context.Context, dir, packages, script, dill, in
 
 func (e Env) compileAttemptWithDeps(ctx context.Context, dir, packages, script, dill, initFrom string, defines []string, trackWidgetCreation bool) ([]string, error) {
 	cmd := exec.CommandContext(ctx, e.DartAOT, e.frontendArgsFor(packages, dill, initFrom, defines, trackWidgetCreation)...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Cancel = func() error {
 		killProcessGroup(cmd)
 		return nil
 	}
 	cmd.WaitDelay = 500 * time.Millisecond
 	cmd.Dir = dir
-	cmd.Stdin = strings.NewReader("compile " + (&url.URL{Scheme: "file", Path: script}).String() + "\nquit\n")
+	cmd.Stdin = strings.NewReader("compile " + project.FileURL(script).String() + "\nquit\n")
 	var out bytes.Buffer
 	cmd.Stdout = &out
 	cmd.Stderr = &out

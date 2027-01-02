@@ -15,6 +15,7 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/stamp"
@@ -23,14 +24,16 @@ import (
 
 // execFlutter replaces this process with flutter. Tests swap it out.
 var execFlutter = func(path string, argv []string) int {
-	err := syscall.Exec(path, argv, os.Environ())
-	fmt.Fprintln(os.Stderr, "dartgo test:", err)
-	return 2
+	code, err := proc.Exec(path, argv)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "dartgo test:", err)
+	}
+	return code
 }
 
 func flutterBinary() string {
 	if root := os.Getenv("FLUTTER_ROOT"); root != "" {
-		if p := filepath.Join(root, "bin", "flutter"); isExecutable(p) {
+		if p := proc.Script(filepath.Join(root, "bin", "flutter")); proc.IsExecutable(p) {
 			return p
 		}
 	}
@@ -41,13 +44,12 @@ func flutterBinary() string {
 	return p
 }
 
-func isExecutable(p string) bool {
-	st, err := os.Stat(p)
-	return err == nil && st.Mode().IsRegular() && st.Mode()&0o111 != 0
-}
-
 // handOff runs the real flutter test with the original arguments.
 func handOff(cfg Config, reason string, stderr io.Writer) int {
+	if dart := DartWithoutFlutter(); dart != "" {
+		fmt.Fprintln(stderr, "dartgo test: no Flutter SDK: handing the run to dart test")
+		return execFlutter(dart, append([]string{dart, "test"}, cfg.Flutter...))
+	}
 	first, detail, _ := strings.Cut(reason, "\n")
 	fmt.Fprintf(stderr, "dartgo test: handing the run to flutter test: %s\n", first)
 	if cfg.Verbose && strings.TrimSpace(detail) != "" {
@@ -132,7 +134,7 @@ func Run(args []string, stdout, stderr io.Writer) int {
 	}
 	// Flutter < 3.50 (Dart < 3.14) uses addOption for --tags/--exclude-tags: last wins.
 	applyTagRulesForSDK(&cfg)
-	flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+	flutter := proc.Script(filepath.Join(env.FlutterRoot, "bin", "flutter"))
 	in.Add(env.FlutterRoot)
 	in.AddLinks(env.FlutterRoot) // tests see where they lead as FLUTTER_ROOT
 	in.Add(flutter)

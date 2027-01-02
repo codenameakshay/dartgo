@@ -11,7 +11,6 @@ import (
 	"slices"
 	"strconv"
 	"strings"
-	"syscall"
 	"time"
 	"unicode/utf16"
 
@@ -21,6 +20,7 @@ import (
 	"github.com/codenameakshay/dartgo/internal/formatcli"
 	"github.com/codenameakshay/dartgo/internal/libgraph"
 	"github.com/codenameakshay/dartgo/internal/lint"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
@@ -36,9 +36,11 @@ func analyzeMain(args []string) int { return runAnalyze(args, os.Stdout, os.Stde
 
 // execFlutter replaces this process with flutter. Tests swap it out.
 var execFlutter = func(path string, argv []string) int {
-	err := syscall.Exec(path, argv, os.Environ())
-	fmt.Fprintln(os.Stderr, "dartgo analyze:", err)
-	return 2
+	code, err := proc.Exec(path, argv)
+	if err != nil {
+		fmt.Fprintln(os.Stderr, "dartgo analyze:", err)
+	}
+	return code
 }
 
 func analyzeHandOff(args []string, reason string, stderr io.Writer) int {
@@ -62,6 +64,19 @@ var runAnalyzePubGet = func(flutter, dir string, suppressAnalytics bool, stdout,
 	cmd.Dir = dir
 	cmd.Stdout, cmd.Stderr = stdout, stderr
 	return cmd.Run()
+}
+
+// shownPath is path.relative of package:path, as `flutter analyze` prints a file. On Windows that
+// gives a lower-case path from a drive root and for another drive.
+func shownPath(cwd, file string) string {
+	rel, err := filepath.Rel(cwd, file)
+	if proc.Windows && (err != nil || filepath.Dir(cwd) == cwd) {
+		return strings.ToLower(file)
+	}
+	if err != nil {
+		return file
+	}
+	return rel
 }
 
 type analyzeConfig struct {
@@ -158,6 +173,9 @@ func unsupportedOptionsWithPlugins(o *project.Options, usePlugins bool) string {
 }
 
 func runAnalyze(args []string, stdout, stderr io.Writer) int {
+	if dart := testcli.DartWithoutFlutter(); dart != "" {
+		return runDartAnalyze(dart, args, stdout, stderr)
+	}
 	cfg, reason := parseAnalyze(args)
 	if reason != "" {
 		return analyzeHandOff(args, reason, stderr)
@@ -222,7 +240,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	if cfg.pub && cfg.currentPackage && project.IsFile(filepath.Join(cwd, "pubspec.yaml")) {
 		version, _ := env.Version["frameworkVersion"].(string)
 		if testcli.PubGetNeeded(cwd, version) {
-			flutter := filepath.Join(env.FlutterRoot, "bin", "flutter")
+			flutter := proc.Script(filepath.Join(env.FlutterRoot, "bin", "flutter"))
 			rec.Inputs().Reject()
 			if err := runAnalyzePubGet(flutter, cwd, cfg.suppressAnalytics, rawOut, rawErr); err != nil {
 				var failure *exec.ExitError
@@ -270,7 +288,7 @@ func runAnalyze(args []string, stdout, stderr io.Writer) int {
 	}
 	var b strings.Builder
 	for _, e := range items {
-		e.file = project.Relative(cwd, e.file)
+		e.file = shownPath(cwd, e.file)
 		b.WriteString(term.diagnostic(e))
 	}
 	io.WriteString(stdout, b.String())

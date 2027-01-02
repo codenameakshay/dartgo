@@ -187,7 +187,7 @@ func (w *Workspace) PackageMap() map[string]string {
 }
 
 func isInThirdPartyDart(pubspec string) bool {
-	parts := strings.Split(pubspec, "/")
+	parts := strings.Split(filepath.ToSlash(pubspec), "/")
 	n := len(parts)
 	return n > 4 && parts[n-3] == "dart" && parts[n-4] == "third_party"
 }

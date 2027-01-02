@@ -17,6 +17,9 @@ import (
 	"strings"
 	"sync/atomic"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 type depFile struct {
@@ -135,6 +138,11 @@ func compileKeyHex(e Env, packages string, defines []string, trackWidgetCreation
 	return hex.EncodeToString(h.Sum(nil)), nil
 }
 
+func sameID(df depFile, st os.FileInfo) bool {
+	ctime, ino := fileID(df.Path, st)
+	return ctime == df.CtimeNs && ino == df.Ino && (ctime != 0 || !proc.Windows)
+}
+
 func depManifestPath(cachedDill string) string {
 	return cachedDill + ".deps.json"
 }
@@ -163,7 +171,7 @@ func verifyDepCache(cachedDill, expectedKey, expectedEntryHash string) bool {
 		if err != nil || !fst.Mode().IsRegular() {
 			return false
 		}
-		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs || ctimeNs(fst) != df.CtimeNs || inode(fst) != df.Ino {
+		if fst.Size() != df.Size || fst.ModTime().UnixNano() != df.MtimeNs || !sameID(df, fst) {
 			return false
 		}
 	}
@@ -216,7 +224,7 @@ func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDi
 			_ = os.Remove(manifestPath)
 			return
 		}
-		ctime := ctimeNs(st)
+		ctime, ino := fileID(p, st)
 		if !since.IsZero() && (!st.ModTime().Before(since) || ctime >= since.UnixNano()) {
 			_ = os.Remove(manifestPath)
 			return
@@ -226,7 +234,7 @@ func saveDepManifest(cachedDill, key, entryHash string, depURIs []string, skipDi
 			Size:    st.Size(),
 			MtimeNs: st.ModTime().UnixNano(),
 			CtimeNs: ctime,
-			Ino:     inode(st),
+			Ino:     ino,
 		})
 	}
 	m := depManifest{
@@ -249,7 +257,7 @@ func fileURIToPath(raw string) (string, bool) {
 	if err != nil || u.Scheme != "file" || (u.Host != "" && u.Host != "localhost") {
 		return "", false
 	}
-	return filepath.Clean(filepath.FromSlash(u.Path)), true
+	return filepath.Clean(project.PathOfURL(u)), true
 }
 
 func writeFileAtomic(path string, data []byte, perm os.FileMode) error {

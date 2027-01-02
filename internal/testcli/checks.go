@@ -503,14 +503,14 @@ func packageRoots(config string) []packageEntry {
 	if json.Unmarshal(b, &c) != nil {
 		return nil
 	}
-	base := &url.URL{Scheme: "file", Path: config}
+	base := project.FileURL(config)
 	for i, p := range c.Packages {
 		ref, err := url.Parse(p.RootURI)
 		if err != nil {
 			continue
 		}
 		u := base.ResolveReference(ref)
-		c.Packages[i].RootURI = filepath.Clean(filepath.FromSlash(u.Path))
+		c.Packages[i].RootURI = filepath.Clean(project.PathOfURL(u))
 	}
 	return c.Packages
 }

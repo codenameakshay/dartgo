@@ -90,14 +90,28 @@ reproduce them.
 
 ## Install
 
-dartgo runs on macOS and Linux (arm64 and x86-64). Windows is not supported yet.
+dartgo runs on macOS, Linux and Windows (arm64 and x86-64).
+
+On macOS and Linux:
 
 ```sh
 curl -fsSL https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.sh | sh
 ```
 
 The script installs the latest release into `~/.local/bin`. Set `DARTGO_VERSION=v0.8.3`
-to pin a release, or `DARTGO_BIN` to choose the directory. You can also download an
+to pin a release, or `DARTGO_BIN` to choose the directory.
+
+On Windows, in PowerShell:
+
+```powershell
+irm https://raw.githubusercontent.com/codenameakshay/dartgo/main/install.ps1 | iex
+```
+
+That script installs into `%LOCALAPPDATA%\Programs\dartgo` and adds the folder to your
+`PATH`. It reads the same two variables. Two speedups are not on Windows yet: the worker that
+keeps a project in memory between runs, and `dartgo test --dartgo-result-cache`.
+
+You can also download an
 archive from [Releases](https://github.com/codenameakshay/dartgo/releases), or build it
 from source with Go 1.27 or newer:
 
@@ -120,6 +134,10 @@ prints what that SDK prints; there is nothing to configure. With any other Dart 
 command hands the run to the stock command, so it stays correct but is no faster.
 `dartgo test` also does that on Flutter 3.41.0.
 `dartgo version` prints the range it supports.
+
+**Dart without Flutter.** On a machine that has a Dart SDK and no Flutter, `dartgo format` works
+the same, `dartgo analyze` prints what `dart analyze` prints, and `dartgo test` runs
+`dart test`. The Dart SDK must be one of the versions above, or the run goes to the stock command.
 
 ## Use it in CI
 

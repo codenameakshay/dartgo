@@ -264,7 +264,7 @@ func (c *configCache) findAnalysisOptions(dir string, resolve func(string) strin
 
 func emptyMap() *project.Node { return &project.Node{Kind: project.MapNode} }
 
-// dartJoin is package:path's join for a posix path: an absolute second part wins and
+// dartJoin is package:path's join: an absolute second part wins and
 // nothing is normalized.
 func dartJoin(dir, p string) string {
 	switch {
@@ -272,10 +272,10 @@ func dartJoin(dir, p string) string {
 		return p
 	case p == "":
 		return dir
-	case strings.HasSuffix(dir, "/"):
+	case strings.HasSuffix(dir, "/") || os.IsPathSeparator(dir[len(dir)-1]):
 		return dir + p
 	}
-	return dir + "/" + p
+	return dir + string(filepath.Separator) + p
 }
 
 func (c *configCache) readAnalysisOptions(path string, resolve func(string) string, active map[string]bool) (*project.Node, error) {

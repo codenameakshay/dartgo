@@ -68,10 +68,11 @@ func Children(dir string) (folders, files []string, err error) {
 
 // Within is Context.isWithin: path is strictly inside parent.
 func Within(parent, path string) bool {
-	if parent == "/" {
-		return path != "/" && strings.HasPrefix(path, "/")
+	if len(path) <= len(parent) || !strings.HasPrefix(path, parent) {
+		return false
 	}
-	return len(path) > len(parent) && strings.HasPrefix(path, parent) && path[len(parent)] == '/'
+	// Only a root folder, / or C:\, ends with a separator.
+	return path[len(parent)] == filepath.Separator || parent != "" && parent[len(parent)-1] == filepath.Separator
 }
 
 // OrWithin is parent == path or Within.
@@ -99,7 +100,7 @@ func Relative(parent, p string) string {
 
 // JoinPath is normalize(join(base, rel)): an absolute rel replaces base.
 func JoinPath(base, rel string) string {
-	if strings.HasPrefix(rel, "/") {
+	if filepath.IsAbs(rel) {
 		return filepath.Clean(rel)
 	}
 	return filepath.Clean(base + "/" + rel)

@@ -7,6 +7,8 @@ import (
 	"sync"
 )
 
+// ponytail: only locks within the process. Two processes that save at once can lose entries,
+// which formats those files again; use LockFileEx if that shows up.
 var formatCacheSaveMu sync.Mutex
 
 func openFormatCacheReadOnly(path string) (*os.File, error) {

@@ -149,6 +149,18 @@ it answers the runs already waiting and exits, and the next run starts a new wor
 | `DARTGO_DAEMON_IDLE=<duration>` | How long the worker waits for a request before it exits, such as `15s` (default `10m`, minimum `100ms`). A worker that is already running keeps the value it started with. |
 | `DARTGO_DAEMON_TIMEOUT=<duration>` | How long a client waits for the worker to reply, such as `2m` (default `5m` when unset or invalid). Set to `0` to disable the wait limit so clients wait their turn on the single worker. |
 
+## Without Flutter
+
+On a machine that has a Dart SDK and no Flutter (no `FLUTTER_ROOT`, and no `flutter` on
+`PATH`), `dartgo analyze` stands in for `dart analyze`: the same output and exit codes, with
+`--fatal-infos`, `--fatal-warnings`, `--no-fatal-warnings`, files and folders. It does not use the
+caches or the worker. It hands the run to `dart analyze` for any other option, and when the code
+has a compile-time error: `dart analyze` explains some errors with extra lines that dartgo does
+not compute.
+
+Known difference: under `strict-inference` on Dart 3.14, dartgo does not warn about a constructor
+tear-off whose type arguments cannot be inferred.
+
 ## Older SDKs
 
 dartgo is a port of Dart 3.14. Where the analyzer, the linter or `flutter analyze` of an older

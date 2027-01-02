@@ -12,6 +12,8 @@ import (
 	"strings"
 	"sync"
 	"unicode/utf8"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // TestFile is one discovered test file.
@@ -149,6 +151,7 @@ func stockPathsWithOrigin(root string, args []string) ([]string, map[string]bool
 		}
 	}
 	addFromDir := func(p string) {
+		p = filepath.ToSlash(p)
 		fromDir[p] = true
 		add(p)
 	}
@@ -157,7 +160,7 @@ func stockPathsWithOrigin(root string, args []string) ([]string, map[string]bool
 		if !filepath.IsAbs(p) {
 			p = filepath.Join(root, p)
 		}
-		p = filepath.Clean(p)
+		p = filepath.ToSlash(filepath.Clean(p)) // as package:test names it, also on Windows
 		st, err := os.Stat(p)
 		if err != nil {
 			if os.IsNotExist(err) {
@@ -209,7 +212,7 @@ func CheckSelection(root string, args []string) error {
 			}
 		}
 	}
-	integration := filepath.Join(root, "integration_test")
+	integration := filepath.ToSlash(filepath.Join(root, "integration_test"))
 	for _, path := range paths {
 		// Match Flutter's startsWith(), including siblings with that prefix.
 		if strings.HasPrefix(path, integration) {
@@ -395,7 +398,7 @@ func estimateColdWeight(src string, size int64) float64 {
 }
 
 func fontImportPath(from, ref string, packages map[string]*url.URL) string {
-	base := &url.URL{Scheme: "file", Path: from}
+	base := project.FileURL(from)
 	if packageRef, ok := strings.CutPrefix(ref, "package:"); ok {
 		name, path, found := strings.Cut(packageRef, "/")
 		base = packages[name]
@@ -412,7 +415,7 @@ func fontImportPath(from, ref string, packages map[string]*url.URL) string {
 	if uri.Scheme != "file" || (uri.Host != "" && uri.Host != "localhost") || !strings.HasSuffix(uri.Path, ".dart") {
 		return ""
 	}
-	return filepath.Clean(filepath.FromSlash(uri.Path))
+	return filepath.Clean(project.PathOfURL(uri))
 }
 
 // usesFonts walks the reference graph from path. cache holds one scan per file,

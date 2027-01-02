@@ -6,6 +6,8 @@ import (
 	"os"
 	"strings"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func isTTY(w io.Writer) bool {
@@ -14,7 +16,7 @@ func isTTY(w io.Writer) bool {
 		return false
 	}
 	st, err := f.Stat()
-	return err == nil && st.Mode()&os.ModeCharDevice != 0
+	return err == nil && st.Mode()&os.ModeCharDevice != 0 && (!proc.Windows || proc.EnableANSI(f))
 }
 
 func (r *runner) totals() Counts {

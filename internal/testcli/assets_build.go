@@ -24,6 +24,7 @@ import (
 	"sync"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
@@ -1069,7 +1070,7 @@ func planNativeAssets(
 	}
 	hasShaders := len(shaderPaths) > 0
 	if hasShaders {
-		if !isExecutable(impellerc) {
+		if !proc.IsExecutable(impellerc) {
 			return nil, fmt.Errorf("%w: impellerc missing at %s", errFallbackToProbe, impellerc)
 		}
 		addFile(impellerc)

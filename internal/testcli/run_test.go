@@ -11,9 +11,24 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/formatcli"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
+
+// writeScript writes an executable shell script. On Windows, a .bat file beside it runs it with
+// the sh of Git Bash.
+func writeScript(t *testing.T, path, script string) {
+	t.Helper()
+	if err := os.WriteFile(path, []byte("#!/bin/sh\n"+script), 0o755); err != nil {
+		t.Fatal(err)
+	}
+	if proc.Windows {
+		if err := os.WriteFile(path+".bat", []byte("@sh \"%~dpn0\" %*\r\n"), 0o755); err != nil {
+			t.Fatal(err)
+		}
+	}
+}
 
 func fakeFlutter(t *testing.T) (calls *[][]string) {
 	t.Helper()
@@ -22,9 +37,7 @@ func fakeFlutter(t *testing.T) (calls *[][]string) {
 	if err := os.MkdirAll(filepath.Dir(bin), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(bin, []byte("#!/bin/sh\n"), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	writeScript(t, bin, "")
 	t.Setenv("FLUTTER_ROOT", root)
 	calls = new([][]string)
 	old := execFlutter
@@ -128,9 +141,9 @@ func fakeFlutterForSetup(t *testing.T, source string) *[][]string {
 	root := os.Getenv("FLUTTER_ROOT")
 	engine := testrunner.HostEngineDir(runtime.GOOS, runtime.GOARCH)
 	for _, rel := range []string{
-		"bin/cache/dart-sdk/bin/dartaotruntime",
+		proc.Exe("bin/cache/dart-sdk/bin/dartaotruntime"),
 		"bin/cache/dart-sdk/bin/snapshots/frontend_server_aot.dart.snapshot",
-		"bin/cache/artifacts/engine/" + engine + "/flutter_tester",
+		"bin/cache/artifacts/engine/" + engine + "/" + proc.Exe("flutter_tester"),
 	} {
 		p := filepath.Join(root, rel)
 		if err := os.MkdirAll(filepath.Dir(p), 0o755); err != nil {
@@ -146,9 +159,7 @@ func fakeFlutterForSetup(t *testing.T, source string) *[][]string {
 	if err := os.MkdirAll(filepath.Join(root, "bin/cache/artifacts/engine/common/flutter_patched_sdk"), 0o755); err != nil {
 		t.Fatal(err)
 	}
-	if err := os.WriteFile(filepath.Join(root, "bin/flutter"), []byte("#!/bin/sh\n"+source), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	writeScript(t, filepath.Join(root, "bin/flutter"), source)
 	return calls
 }
 

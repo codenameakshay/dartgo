@@ -8,6 +8,7 @@ import (
 	"path/filepath"
 	"strings"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/project"
 	"github.com/codenameakshay/dartgo/internal/stamp"
 )
@@ -26,7 +27,7 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 	}
 	in.Add(filepath.Join(sdk, "bin", "cache", "flutter.version.json"))
 	in.Add(filepath.Join(sdk, "bin", "cache", "dart-sdk", "version"))
-	in.Add(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart"))
+	in.Add(proc.Exe(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart")))
 	in.Add(filepath.Join(sdk, "version"))
 	config := ""
 	for dir := root; ; dir = filepath.Dir(dir) {
@@ -84,7 +85,7 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 	}
 	cache := ""
 	if u, err := url.Parse(c.PubCache); err == nil && u.Scheme == "file" {
-		cache = u.Path
+		cache = project.PathOfURL(u)
 	}
 	for _, p := range c.Packages {
 		u, err := url.Parse(p.RootURI)
@@ -92,7 +93,7 @@ func AddPubInputs(in *stamp.Set, root, sdk string) {
 			in.Reject()
 			return
 		}
-		dir := u.Path
+		dir := project.PathOfURL(u)
 		if !filepath.IsAbs(dir) {
 			dir = filepath.Join(dartTool, dir)
 		}

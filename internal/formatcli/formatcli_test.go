@@ -125,7 +125,7 @@ func TestConfigResolution(t *testing.T) {
 	write(t, dir+"/pkg/lib/a.dart", "")
 	var warnings []string
 	c := newConfigCache(func(f string, a ...any) { warnings = append(warnings, f) })
-	file := dir + "/pkg/lib/a.dart"
+	file := filepath.Join(dir, "pkg", "lib", "a.dart")
 	if v := c.findLanguageVersion(file, file); v == nil || *v != (format.Version{Major: 3, Minor: 9}) {
 		t.Fatalf("version %v", v)
 	}
@@ -234,7 +234,7 @@ func TestListDartFiles(t *testing.T) {
 	os.Symlink(filepath.Join(dir, "a.dart"), filepath.Join(dir, "l.dart"))
 	rel := func(fs []string) (out []string) {
 		for _, f := range fs {
-			out = append(out, strings.TrimPrefix(f, dir+"/"))
+			out = append(out, filepath.ToSlash(f[len(dir)+1:]))
 		}
 		return
 	}

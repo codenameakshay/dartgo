@@ -10,6 +10,8 @@ import (
 	"sort"
 	"strings"
 	"sync"
+
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 func dartString(s string) string {
@@ -45,12 +47,12 @@ import 'package:test_api/backend.dart'; // flutter_ignore: test_api_import
 		// non-BMP characters differently from Go's regexp implementation).
 		r := fmt.Sprintf("test%d", i)
 		routes[f.Path] = r
-		uri := (&url.URL{Scheme: "file", Path: f.Path}).String()
+		uri := project.FileURL(f.Path).String()
 		fmt.Fprintf(&b, "import %s as %s;\n", dartString(uri), r)
 		if f.Config != "" {
 			if _, ok := cfgAlias[f.Config]; !ok {
 				cfgAlias[f.Config] = "cfg" + fmt.Sprint(len(cfgAlias))
-				configURI := (&url.URL{Scheme: "file", Path: f.Config}).String()
+				configURI := project.FileURL(f.Config).String()
 				fmt.Fprintf(&b, "import %s as %s;\n", dartString(configURI), cfgAlias[f.Config])
 			}
 		}
@@ -504,7 +506,7 @@ func readPackages(file string) ([]map[string]any, error) {
 	if err := json.Unmarshal(b, &c); err != nil {
 		return nil, fmt.Errorf("parsing %s: %w", file, err)
 	}
-	base := &url.URL{Scheme: "file", Path: file}
+	base := project.FileURL(file)
 	for _, p := range c.Packages {
 		name, nameOK := p["name"].(string)
 		root, rootOK := p["rootUri"].(string)

@@ -10,6 +10,7 @@ import (
 	"time"
 	"unicode/utf8"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
@@ -99,7 +100,7 @@ var resolutionUpToDate = func(root string) bool {
 	}
 	sdk := filepath.Dir(filepath.Dir(bin))
 	return stampedResolution(root, sdk, func() bool {
-		cmd := exec.Command(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart"),
+		cmd := exec.Command(proc.Exe(filepath.Join(sdk, "bin", "cache", "dart-sdk", "bin", "dart")),
 			"pub", "--suppress-analytics", "--directory", root, "check-resolution-up-to-date")
 		cmd.Dir = root
 		cmd.Env = append(os.Environ(), "FLUTTER_ROOT="+sdk)

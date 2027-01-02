@@ -13,6 +13,8 @@ import (
 	"time"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 type writerFunc func([]byte) (int, error)
@@ -72,6 +74,9 @@ func TestBatchBoundsLookaheadWhenResultsCannotBeEmitted(t *testing.T) {
 }
 
 func TestWriteReplacesCompleteFile(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows writes files in place")
+	}
 	path := filepath.Join(t.TempDir(), "input.dart")
 	const original = "\xef\xbb\xbfvoid  f() {}\r\n"
 	write(t, path, original)
@@ -216,13 +221,37 @@ func TestPathDiagnosticsFollowArgumentOrder(t *testing.T) {
 }
 
 func TestSyntaxErrorNamesInput(t *testing.T) {
-	path := filepath.Join(t.TempDir(), "syntax.dart")
+	work := t.TempDir()
+	if !proc.Windows {
+		if real, err := filepath.EvalSymlinks(work); err == nil {
+			work = real
+		}
+	}
+	t.Chdir(work)
+	path := filepath.Join(work, "syntax.dart")
+	subPath := filepath.Join(work, "sub", "a b.dart")
 	write(t, path, "void f(\n")
+	write(t, subPath, "void f(\n")
+	wantAbs := "syntax.dart"
+	if proc.Windows {
+		wantAbs = prettyName(path)
+	}
 	for _, tc := range []struct {
 		args []string
 		name string
 	}{
-		{[]string{path}, path},
+		{[]string{path}, wantAbs},
+		{[]string{"--stdin-name=" + project.FileURI(subPath).String()}, filepath.FromSlash("sub/a b.dart")},
+		{[]string{`--stdin-name=C:\a b\é.dart`}, "c:/a%20b/%C3%A9.dart"},
+		{[]string{"--stdin-name=file:///a/b%20c.dart"}, filepath.FromSlash("/a/b c.dart")},
+		{[]string{`--stdin-name=a\b.dart`}, filepath.FromSlash("a/b.dart")},
+		{[]string{`--stdin-name=a\..\b.dart`}, "b.dart"},
+		{[]string{"--stdin-name=a%ZZb.dart?x=1"}, "a%ZZb.dart"},
+		{[]string{"--stdin-name=a%20b%ZZc.dart"}, "a b%ZZc.dart"},
+		{[]string{"--stdin-name=a/b:c.dart"}, filepath.FromSlash("a/b:c.dart")},
+		{[]string{"--stdin-name=a:b c.dart"}, "a:b%20c.dart"},
+		{[]string{"--stdin-name=dir/café.dart?q=1#f"}, filepath.FromSlash("dir/café.dart")},
+		{[]string{"--stdin-name=.."}, ".."},
 		{[]string{"--stdin-name=./virtual.dart"}, "virtual.dart"},
 		{[]string{"--stdin-name="}, "."},
 	} {
@@ -236,6 +265,50 @@ func TestSyntaxErrorNamesInput(t *testing.T) {
 		want := "line 2, column 1 of " + tc.name + ": A function body must be provided."
 		if rc != 65 || !strings.Contains(stderr.String(), want) {
 			t.Errorf("args %q: exit %d, stderr %q, want %q", tc.args, rc, &stderr, want)
+		}
+	}
+
+	if !proc.Windows {
+		link := filepath.Join(t.TempDir(), "link")
+		if err := os.Symlink(work, link); err != nil {
+			t.Fatal(err)
+		}
+		t.Chdir(link)
+		t.Setenv("PWD", link)
+		if got := prettyName(filepath.Join(work, "syntax.dart")); got != "syntax.dart" {
+			t.Errorf("physical path inside symlinked cwd: got %q, want %q", got, "syntax.dart")
+		}
+	}
+}
+
+func TestPrettyPathFrom(t *testing.T) {
+	for _, tc := range []struct {
+		name    string
+		path    string
+		wd      string
+		windows bool
+		want    string
+	}{
+		{"posix inside cwd", "/a/b/c/d.dart", "/a/b", false, "c/d.dart"},
+		{"posix equal cwd", "/a/b", "/a/b", false, "."},
+		{"posix sibling", "/a/b-other/d.dart", "/a/b", false, "../b-other/d.dart"},
+		{"posix boundary equal len", "/a/b/x.dart", "/a/b/c/d/e", false, "../../../x.dart"},
+		{"posix boundary longer rel", "/a/x.dart", "/a/b/c/d/e", false, "/a/x.dart"},
+		{"posix root from root", "/", "/", false, "."},
+		{"posix abs from root", "/a/b.dart", "/", false, "a/b.dart"},
+		{"posix relative unchanged", "../b/c.dart", "/a/b", false, "../b/c.dart"},
+		{"win case insensitive", `c:\users\foo\a.dart`, `C:\Users\Foo`, true, "a.dart"},
+		{"win different drive", `D:\a.dart`, `C:\Users\Foo`, true, `D:\a.dart`},
+		{"win root-rel inside cwd", `\Users\Foo\a.dart`, `C:\Users\Foo`, true, "a.dart"},
+		{"win root-rel outside cwd", `\a\b c.dart`, `C:\Users\Foo`, true, `\a\b c.dart`},
+		{"win unc inside cwd", `\\server\share\dir\a.dart`, `\\SERVER\Share\dir`, true, "a.dart"},
+		{"win unc different root", `\\server\share\a.dart`, `C:\Users\Foo`, true, `\\server\share\a.dart`},
+	} {
+		if tc.windows != proc.Windows {
+			continue
+		}
+		if got := prettyPathFrom(tc.path, tc.wd); got != tc.want {
+			t.Errorf("%s: prettyPathFrom(%q, %q) = %q, want %q", tc.name, tc.path, tc.wd, got, tc.want)
 		}
 	}
 }

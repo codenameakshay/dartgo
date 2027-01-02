@@ -87,7 +87,7 @@ func runResolved(w io.Writer, mode, target, sdk string, declared map[string]stri
 		return strings.ReplaceAll(s, home, "$HOME")
 	}
 	rel := func(path string) string {
-		if strings.HasPrefix(path, root+"/") {
+		if strings.HasPrefix(path, root+string(filepath.Separator)) {
 			return path[len(root)+1:]
 		}
 		return scrubText(path)

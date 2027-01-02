@@ -17,6 +17,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 	"github.com/codenameakshay/dartgo/internal/testrunner"
 )
@@ -63,8 +64,7 @@ func TestAssetProbeRebuildsAndDoesNotStampAfterFailure(t *testing.T) {
 		t.Fatal(err)
 	}
 	flutter := filepath.Join(root, "flutter")
-	script := `#!/bin/sh
-test ! -e build/unit_test_assets/AssetManifest.bin || exit 90
+	script := `test ! -e build/unit_test_assets/AssetManifest.bin || exit 90
 if [ "$DARTGO_ASSET_FAIL" = yes ]; then
   echo "asset probe failed" >&2
   exit 1
@@ -72,9 +72,7 @@ fi
 printf fresh > build/unit_test_assets/AssetManifest.bin
 exit 79
 `
-	if err := os.WriteFile(flutter, []byte(script), 0o755); err != nil {
-		t.Fatal(err)
-	}
+	writeScript(t, flutter, script)
 	stamp := filepath.Join(root, "build", assetsStamp)
 	if err := os.WriteFile(stamp, []byte("same sdk"), 0o644); err != nil {
 		t.Fatal(err)
@@ -797,7 +795,7 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	if err := os.Chmod(impPath, 0o644); err != nil {
 		t.Fatal(err)
 	}
-	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil {
+	if _, _, err := resolveAssetInputPaths(env, root, "app", nil, nil); err == nil && !proc.Windows {
 		t.Fatalf("expected error on non-executable impellerc")
 	}
 	if err := os.Chmod(impPath, 0o755); err != nil {
@@ -868,6 +866,10 @@ func TestResolveAssetInputPathsFollowsSymlinksDartAssetsAndShaders(t *testing.T)
 	d2, err := hashBundleDir(bdir)
 	if err != nil || d1 == d2 {
 		t.Fatalf("tampering with bundled file must change hashBundleDir: d1=%s d2=%s err=%v", d1, d2, err)
+	}
+
+	if proc.Windows {
+		return // the rest runs scripts as impellerc
 	}
 
 	// compileOrCopyShader must NOT publish into global shader cache if an

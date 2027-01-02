@@ -20,10 +20,10 @@ func writeFile(t *testing.T, path, content string) {
 
 func TestOptionsIncludesMergeAndCycle(t *testing.T) {
 	dir := t.TempDir()
-	writeFile(t, dir+"/a.yaml", "include: [b.yaml, missing.yaml]\nanalyzer:\n  exclude: [x/**]\n  errors:\n    unused_import: ignore\n    dead_code: info\nlinter:\n  rules:\n    avoid_print: false\n    camel_case_types: true\n")
+	writeFile(t, filepath.Join(dir, "a.yaml"), "include: [b.yaml, missing.yaml]\nanalyzer:\n  exclude: [x/**]\n  errors:\n    unused_import: ignore\n    dead_code: info\nlinter:\n  rules:\n    avoid_print: false\n    camel_case_types: true\n")
 	writeFile(t, dir+"/b.yaml", "include: a.yaml\nanalyzer:\n  exclude: [y/**, x/**]\n  errors:\n    dead_code: error\n  language:\n    strict-casts: true\nlinter:\n  rules:\n    - avoid_print\n    - annotate_overrides\n    - no_such_lint_rule\nformatter:\n  page_width: 100\n")
 	sf := NewSourceFactory(NewBasicWorkspace(&Packages{}, dir), nil)
-	o := NewOptionsSession().Parse(sf, dir+"/a.yaml")
+	o := NewOptionsSession().Parse(sf, filepath.Join(dir, "a.yaml"))
 	if want := []string{"annotate_overrides", "camel_case_types"}; !reflect.DeepEqual(o.LintRules, want) {
 		t.Errorf("lint rules %v, want %v", o.LintRules, want)
 	}
@@ -81,11 +81,12 @@ func TestLocateWorkspaceMember(t *testing.T) {
 	writeFile(t, dir+"/pkgs/a/pubspec.yaml", "name: a\nresolution: workspace\n")
 	writeFile(t, dir+"/pkgs/a/lib/a.dart", "")
 	dir, _ = filepath.EvalSymlinks(dir)
-	roots := Locate(dir + "/pkgs/a")
-	if len(roots) != 1 || roots[0].Root != dir || !reflect.DeepEqual(roots[0].Included, []string{dir + "/pkgs/a"}) {
+	member := filepath.Join(dir, "pkgs", "a")
+	roots := Locate(member)
+	if len(roots) != 1 || roots[0].Root != dir || !reflect.DeepEqual(roots[0].Included, []string{member}) {
 		t.Fatalf("%+v", roots)
 	}
-	if got := roots[0].AnalyzedFiles(); !reflect.DeepEqual(got, []string{dir + "/pkgs/a/lib/a.dart", dir + "/pkgs/a/pubspec.yaml"}) {
+	if got := roots[0].AnalyzedFiles(); !reflect.DeepEqual(got, []string{filepath.Join(member, "lib", "a.dart"), filepath.Join(member, "pubspec.yaml")}) {
 		t.Fatalf("%v", got)
 	}
 }

@@ -5,13 +5,15 @@ import (
 	"path/filepath"
 	"testing"
 	"time"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // nativeDart writes a file that looks like an ELF executable but fails if run, so a
 // test proves the version came from the version file, not from running it.
 func nativeDart(t *testing.T, sdk, version string) string {
 	t.Helper()
-	dart := filepath.Join(sdk, "bin", "dart")
+	dart := proc.Exe(filepath.Join(sdk, "bin", "dart"))
 	write(t, dart, "\x7fELF not runnable")
 	if err := os.Chmod(dart, 0o755); err != nil {
 		t.Fatal(err)
@@ -28,7 +30,7 @@ func TestVersionFromFilesNativeDart(t *testing.T) {
 	if got := versionFromFiles(dart); got != "3.14.0" {
 		t.Fatalf("native dart: %q", got)
 	}
-	link := filepath.Join(dir, "link", "dart")
+	link := proc.Exe(filepath.Join(dir, "link", "dart"))
 	if err := os.MkdirAll(filepath.Dir(link), 0o755); err != nil {
 		t.Fatal(err)
 	}
@@ -71,6 +73,9 @@ func flutterCheckout(t *testing.T, root, cachedVersion, wrapperVersion string) s
 }
 
 func TestVersionFromFilesFlutterWrapper(t *testing.T) {
+	if proc.Windows {
+		t.Skip("see TestSettledFlutterRootBat")
+	}
 	t.Setenv("FLUTTER_TOOL_ARGS", "")
 	t.Setenv("GIT_DIR", "")
 	os.Unsetenv("GIT_DIR")

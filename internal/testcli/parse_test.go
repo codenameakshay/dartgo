@@ -8,6 +8,7 @@ import (
 	"testing"
 	"time"
 
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
 )
 
@@ -589,6 +590,9 @@ func TestRepeatableTagSelectors(t *testing.T) {
 }
 
 func TestPubResolutionUsesFlutterSDK(t *testing.T) {
+	if proc.Windows {
+		t.Skip("a script cannot stand in for dart.exe")
+	}
 	// Resolved, as the code resolves the flutter binary (macOS temp dirs are symlinks).
 	sdk, _ := filepath.EvalSymlinks(t.TempDir())
 	flutter := filepath.Join(sdk, "bin", "flutter")

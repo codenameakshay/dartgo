@@ -7,6 +7,8 @@ import (
 	"os"
 	"path/filepath"
 	"syscall"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 var (
@@ -70,6 +72,11 @@ func (s *fileSnapshot) replace(path, out string) error {
 		return err
 	}
 	defer f.Close()
+	if proc.Windows {
+		// Windows does not rename over an open file, and a new file would lose the access
+		// rights and streams of the old one.
+		return s.writeInPlace(f, path, out)
+	}
 	err = s.replaceAtomically(f, path, out)
 	if errors.Is(err, errUnsafeReplacement) || errors.Is(err, errCannotStage) {
 		// Dart writes the file in place; do the same when a new file cannot take its place.

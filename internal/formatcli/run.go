@@ -22,6 +22,7 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 	"github.com/codenameakshay/dartgo/internal/replay"
 	"github.com/codenameakshay/dartgo/internal/scanner"
 	"github.com/codenameakshay/dartgo/internal/sdkver"
@@ -931,6 +932,9 @@ func (r *runner) afterFile(j *job, snapshot *fileSnapshot, display, out string, 
 			}
 			text := errno.Error()
 			text = strings.ToUpper(text[:1]) + text[1:]
+			if proc.Windows {
+				text = strings.TrimSuffix(text, ".")
+			}
 			r.errf("Could not overwrite %s: %s (error code %d)\n", display, text, int(errno))
 		}
 	}
@@ -1128,8 +1132,8 @@ func listDartFiles(dir string, follow bool) []string {
 }
 
 func joinDirPath(cur, name string) string {
-	if strings.HasSuffix(cur, "/") {
+	if cur != "" && os.IsPathSeparator(cur[len(cur)-1]) {
 		return cur + name
 	}
-	return cur + "/" + name
+	return cur + string(filepath.Separator) + name
 }

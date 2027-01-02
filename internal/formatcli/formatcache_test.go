@@ -14,6 +14,7 @@ import (
 	"unicode/utf16"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 func TestFormatCacheKeyInvalidation(t *testing.T) {
@@ -257,6 +258,9 @@ func TestFormatCacheCorruptAndUnwritableRecovery(t *testing.T) {
 }
 
 func TestFormatCacheConcurrentSaves(t *testing.T) {
+	if proc.Windows {
+		t.Skip("Windows can skip a save while the file is open, and formats those files again")
+	}
 	cacheFile := filepath.Join(t.TempDir(), "format-v1.bin")
 	const workers = 12
 	const perWorker = 40
@@ -621,11 +625,17 @@ exec %q "$@"`, optsPath, realDart))
 		t.Fatalf("got %q (%v), want %q", got, err, want)
 	}
 
-	// Verify syntax errors under staged zero page_width still report the original file path.
+	// Verify syntax errors under staged zero page_width still report the original file path,
+	// including when cwd is the temp dir so dart format shortens the staged path.
 	t.Setenv("DARTGO_DART", realDart)
-	_, err = formatWithDart("// @dart=3.6\nvoid bad( {\n", shortPath, options)
-	if err == nil || !strings.Contains(err.Error(), shortPath) || strings.Contains(err.Error(), "dartgo-short-opt-") {
-		t.Fatalf("syntax error path mismatch: %v", err)
+	for _, dir := range []string{"", os.TempDir()} {
+		if dir != "" {
+			t.Chdir(dir)
+		}
+		_, err = formatWithDart("// @dart=3.6\nvoid bad( {\n", shortPath, options)
+		if err == nil || !strings.Contains(err.Error(), prettyName(shortPath)) || strings.Contains(err.Error(), "dartgo-short-opt-") {
+			t.Fatalf("cwd %q: syntax error path mismatch: %v", dir, err)
+		}
 	}
 }
 

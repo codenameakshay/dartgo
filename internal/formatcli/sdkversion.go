@@ -6,6 +6,8 @@ import (
 	"os/exec"
 	"path/filepath"
 	"strings"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
 )
 
 // versionFromFiles returns the Dart SDK version that `dart --version` would print,
@@ -28,10 +30,14 @@ func versionFromFiles(dart string) string {
 	if isNativeExecutable(head) {
 		return sdkVersionFile(filepath.Dir(filepath.Dir(real)), real)
 	}
-	if bytes.HasPrefix(head, []byte("#!")) {
-		if root := settledFlutterRoot(real); root != "" {
+	if script := bytes.HasPrefix(head, []byte("#!")); script || proc.Windows && strings.EqualFold(filepath.Ext(real), ".bat") {
+		settled := settledFlutterRoot
+		if !script {
+			settled = settledFlutterRootBat
+		}
+		if root := settled(real); root != "" {
 			sdk := filepath.Join(root, "bin", "cache", "dart-sdk")
-			bin := filepath.Join(sdk, "bin", "dart")
+			bin := proc.Exe(filepath.Join(sdk, "bin", "dart"))
 			if isNativeExecutable(readHead(bin, 4)) {
 				return sdkVersionFile(sdk, bin)
 			}
@@ -56,6 +62,7 @@ func isNativeExecutable(head []byte) bool {
 		{0x7f, 'E', 'L', 'F'},
 		{0xcf, 0xfa, 0xed, 0xfe}, {0xce, 0xfa, 0xed, 0xfe}, // Mach-O 64/32, little endian
 		{0xca, 0xfe, 0xba, 0xbe}, // Mach-O universal
+		{'M', 'Z'},               // Windows
 	} {
 		if bytes.HasPrefix(head, magic) {
 			return true
@@ -66,10 +73,10 @@ func isNativeExecutable(head []byte) bool {
 
 // sdkVersionFile reads <sdk>/version for the executable bin, which must be <sdk>/bin/dart.
 func sdkVersionFile(sdk, bin string) string {
-	if filepath.Base(bin) != "dart" || filepath.Base(filepath.Dir(bin)) != "bin" {
+	if filepath.Base(bin) != proc.Exe("dart") || filepath.Base(filepath.Dir(bin)) != "bin" {
 		return ""
 	}
-	if st, err := os.Stat(bin); err != nil || st.Mode()&0o111 == 0 {
+	if st, err := os.Stat(bin); err != nil || !proc.Windows && st.Mode()&0o111 == 0 {
 		return ""
 	}
 	b, err := os.ReadFile(filepath.Join(sdk, "version"))
@@ -127,6 +134,58 @@ func settledFlutterRoot(wrapper string) string {
 	yaml, err1 := os.Stat(filepath.Join(tools, "pubspec.yaml"))
 	lock, err2 := os.Stat(filepath.Join(tools, "pubspec.lock"))
 	if err1 != nil || err2 != nil || yaml.ModTime().After(lock.ModTime()) {
+		return ""
+	}
+	return root
+}
+
+// settledFlutterRootBat is settledFlutterRoot for bin\dart.bat. Its bin\internal\shared.bat can
+// rebuild the tool first, which does not change the Dart SDK. It only downloads another SDK when
+// bin\cache\engine-dart-sdk.stamp is not the engine version of the checkout, and it fails before
+// running dart.exe if PowerShell, git, or the git checkout is missing or on 32-bit Windows.
+func settledFlutterRootBat(wrapper string) string {
+	if !strings.EqualFold(filepath.Base(wrapper), "dart.bat") || !strings.EqualFold(filepath.Base(filepath.Dir(wrapper)), "bin") {
+		return ""
+	}
+	if !strings.Contains(string(readHead(wrapper, 4096)), "shared.bat") {
+		return ""
+	}
+	root := filepath.Dir(filepath.Dir(wrapper))
+	if _, err := os.Stat(filepath.Join(root, "bin", "internal", "shared.bat")); err != nil {
+		return ""
+	}
+	if _, err := os.Lstat(filepath.Join(root, "bin", "internal", "bootstrap.bat")); !os.IsNotExist(err) {
+		return ""
+	}
+	if os.Getenv("FLUTTER_PREBUILT_ENGINE_VERSION") != "" {
+		return ""
+	}
+	if strings.EqualFold(os.Getenv("PROCESSOR_ARCHITECTURE"), "x86") && os.Getenv("PROCESSOR_ARCHITEW6432") == "" {
+		return ""
+	}
+	// update_engine_version.ps1 runs git -C "$flutterRoot" ls-files bin/internal/engine.version;
+	// without git or a git checkout it falls back to content_aware_hash.ps1 and fails.
+	if _, err := exec.LookPath("git"); err != nil {
+		return ""
+	}
+	if proc.Windows {
+		if _, err := exec.LookPath("pwsh"); err != nil {
+			if _, err := exec.LookPath("PowerShell.exe"); err != nil {
+				return ""
+			}
+		}
+	}
+	if gitHead(filepath.Join(root, ".git")) == "" {
+		return ""
+	}
+	want, err1 := os.ReadFile(filepath.Join(root, "bin", "internal", "engine.version"))
+	stamp, err2 := os.ReadFile(filepath.Join(root, "bin", "cache", "engine.stamp"))
+	have, err3 := os.ReadFile(filepath.Join(root, "bin", "cache", "engine-dart-sdk.stamp"))
+	w := bytes.TrimSpace(want)
+	if err1 != nil || err2 != nil || err3 != nil || len(w) == 0 || bytes.ContainsAny(w, " \t\r\n") {
+		return ""
+	}
+	if !bytes.Equal(w, bytes.TrimSpace(stamp)) || !bytes.Equal(w, bytes.TrimSpace(have)) {
 		return ""
 	}
 	return root

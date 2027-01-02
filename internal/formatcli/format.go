@@ -5,7 +5,6 @@ import (
 	"bytes"
 	"errors"
 	"fmt"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -14,6 +13,8 @@ import (
 	"unicode/utf8"
 
 	"github.com/codenameakshay/dartgo/internal/format"
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 // InternalError is a panic inside the formatter.
@@ -59,14 +60,51 @@ func FormatSourceNamed(src *format.SourceCode, name string, o format.Options) (*
 // nameSyntaxError sets the path a syntax error reports.
 func nameSyntaxError(err error, name string) {
 	if syntax, ok := err.(*format.FormatterException); ok && name != "" {
-		if uri, err := url.Parse(name); err == nil && uri.Scheme == "" {
-			name = uri.Path
-		}
-		if !strings.Contains(name, "://") {
-			name = filepath.Clean(name)
-		}
-		syntax.URI = name
+		syntax.URI = prettyName(name)
 	}
+}
+
+// prettyName is how package:source_span shows name: p.prettyUri(Uri.parse(name)).
+// C:\a b.dart has the scheme c; file: and schemeless URIs become normalized paths,
+// made relative to the physical working directory when that has no more components.
+func prettyName(name string) string {
+	uri, err := project.ParseURI(name)
+	if err != nil {
+		return filepath.Clean(name)
+	}
+	if uri.Scheme != "" && uri.Scheme != "file" {
+		return uri.String()
+	}
+	return prettyPath(filepath.Clean(uri.FilePath()))
+}
+
+func prettyPath(path string) string {
+	wd, err := os.Getwd()
+	if err != nil {
+		return path
+	}
+	if !proc.Windows { // Getwd can return $PWD, which can go through links
+		if real, err := filepath.EvalSymlinks(wd); err == nil {
+			wd = real
+		}
+	}
+	return prettyPathFrom(path, wd)
+}
+
+func prettyPathFrom(path, wd string) string {
+	full := path
+	if proc.Windows && filepath.VolumeName(path) == "" && strings.HasPrefix(path, `\`) {
+		full = filepath.VolumeName(wd) + path
+	}
+	rel, err := filepath.Rel(wd, full)
+	if err != nil || !filepath.IsAbs(full) {
+		return path
+	}
+	sep := string(filepath.Separator)
+	if strings.Count(rel, sep) > strings.Count(path[len(filepath.VolumeName(path)):], sep) {
+		return path
+	}
+	return rel
 }
 
 // jsonString is dart:convert's jsonEncode of a string: only quotes, backslashes and
@@ -182,18 +220,7 @@ func formatWithDart(src, name string, o format.Options) (string, error) {
 		if errors.As(err, &ee) && ee.ExitCode() == 65 {
 			msg := strings.TrimRight(stderr.String(), "\n")
 			if stagedName != "" {
-				display := name
-				if display == "" {
-					display = "."
-				} else {
-					if uri, uerr := url.Parse(display); uerr == nil && uri.Scheme == "" {
-						display = uri.Path
-					}
-					if !strings.Contains(display, "://") {
-						display = filepath.Clean(display)
-					}
-				}
-				msg = strings.ReplaceAll(msg, stagedName, display)
+				msg = strings.ReplaceAll(msg, prettyName(stagedName), prettyName(name))
 			}
 			return "", &DartSyntaxError{msg}
 		}

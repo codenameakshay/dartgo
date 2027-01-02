@@ -7,7 +7,6 @@ import (
 	"errors"
 	"fmt"
 	"io"
-	"net/url"
 	"os"
 	"os/exec"
 	"path/filepath"
@@ -16,9 +15,11 @@ import (
 	"strings"
 	"sync"
 	"sync/atomic"
-	"syscall"
 	"time"
 	"unicode"
+
+	"github.com/codenameakshay/dartgo/internal/proc"
+	"github.com/codenameakshay/dartgo/internal/project"
 )
 
 var residentWorkSeq atomic.Uint64
@@ -109,7 +110,7 @@ func (c *residentCompiler) start(initFrom string) error {
 	_ = os.Remove(c.workDill + ".incremental.dill")
 	args := c.env.frontendArgsFor(c.packages, c.workDill, initFrom, c.defines, c.trackWidgetCreation)
 	cmd := exec.Command(c.env.DartAOT, args...)
-	cmd.SysProcAttr = &syscall.SysProcAttr{Setpgid: true}
+	proc.NewGroup(cmd)
 	cmd.Dir = c.dir
 	stdin, err := cmd.StdinPipe()
 	if err != nil {
@@ -227,7 +228,7 @@ func (c *residentCompiler) compileOnce(ctx context.Context, scriptPath, outDill,
 		}
 	}()
 
-	uri := (&url.URL{Scheme: "file", Path: scriptPath}).String()
+	uri := project.FileURL(scriptPath).String()
 	var writeErr error
 	if !c.started {
 		c.started = true

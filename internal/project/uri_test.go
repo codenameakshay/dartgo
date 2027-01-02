@@ -1,6 +1,9 @@
 package project
 
-import "testing"
+import (
+	"path/filepath"
+	"testing"
+)
 
 func TestURIResolve(t *testing.T) {
 	for _, tc := range []struct{ base, ref, want string }{
@@ -55,8 +58,17 @@ func TestURIParse(t *testing.T) {
 }
 
 func TestPackageFilePathRoundTrip(t *testing.T) {
-	u := FileURI("/a b/é.dart")
-	if u.String() != "file:///a%20b/%C3%A9.dart" || u.FilePath() != "/a b/é.dart" {
-		t.Fatal(u, u.FilePath())
+	paths := map[string]string{"/a b/é.dart": "file:///a%20b/%C3%A9.dart"}
+	if filepath.Separator == '\\' {
+		paths = map[string]string{
+			`C:\a b\é.dart`:         "file:///C:/a%20b/%C3%A9.dart",
+			`\\server\share\a.dart`: "file://server/share/a.dart",
+		}
+	}
+	for path, want := range paths {
+		u := FileURI(path)
+		if u.String() != want || u.FilePath() != path || PathOfURL(FileURL(path)) != path {
+			t.Errorf("%s: %s, %s, %s", path, u, u.FilePath(), PathOfURL(FileURL(path)))
+		}
 	}
 }
